@@ -35,7 +35,7 @@ Read this file before starting any feature phase after Phase 5.
 | `diagnostics` | `Partial` | Active Control Agent modules refresh and any missing manual endpoint raw views are accounted for. |
 | `motors` | `Partial` | Motor table is stable against real robot payloads and runtime/mode controls match source/Phase 5 expectations. |
 | `moves` | `Placeholder` | Move catalog, filtering, 3D preview, playback/stop, and Look controls are migrated. |
-| `media` | `Placeholder` | Camera, library, audio, and Bluetooth tabs are migrated with explicit camera traffic controls. |
+| `media` | `Partial` | Daemon mixer audible/latency QA, capture still, media download/export, audio loopback, restore path, and remote-access policy are migrated or explicitly deferred. |
 | `files` | `Placeholder` | Read-only remote file browser is migrated through desktop-safe SSH/platform boundary. |
 | `apps` | `Placeholder` | App manager and sleep policy editor are migrated. |
 | `nas` | `Placeholder` | NAS wizard, probe, SSH setup actions, and mount verification are migrated as desktop-only. |
@@ -259,16 +259,71 @@ Must migrate:
 
 Already present in Flutter:
 
-- Route placeholder only.
+- Phase 6 real Media route with Camera, Media Library, Audio, and Bluetooth tabs.
+- Camera tab shows daemon media status, camera sources, raw daemon media/camera payloads, and the Control Agent `/ws/v2/daemon-webrtc` signal path.
+- Phase 6B adds a native `flutter_webrtc` runtime probe, real daemon WebRTC signalling, `RTCVideoView` rendering surface, and Stop/route-change/dispose cleanup. A Windows native probe has validated real daemon offer parsing and answer creation; SDP fields must preserve terminal CRLF and must not use generic UI string trimming. WebRTC Start/Stop remains explicit and does not auto-open video traffic.
+- Media Library tab reads Agent media library status/files on explicit refresh and renders list, empty, degraded, and raw states. Current real device returns `media_root_automount_not_ready` because `/mnt/reachy-media` is an unmounted autofs/NAS placeholder; this is a NAS/media-root configuration gap, not a Flutter blocking call.
+- Audio tab shows routes/backend/playback state, output/microphone volume state, slider/number/apply volume controls, default-route action, mixer restart, repair audio service, and raw payloads. All mutations go through Control Agent `/api/v2/commands`.
+- Bluetooth tab shows controller, pairing, connected/known devices, compatibility, errors, pairing detail/passkey, pairing start/stop, and device trust/connect/disconnect/forget actions. All mutations go through Control Agent `/api/v2/commands`.
+- Agent volume commands wrap official daemon `/api/volume/set` and `/api/volume/microphone/set`; Flutter does not call daemon REST, `bluetoothctl`, PipeWire, BlueALSA, Testbench, or the Python SDK directly.
+- `docs/sdk-webrtc-conflicts.md` records the browser WebRTC versus Flutter Windows native WebRTC conflict.
+- Phase 6D adds WebRTC voice controls, default PTT with remote audio muted,
+  and headset/listen modes. Phase 6E removes the external SDK bridge and moves
+  Bluetooth phone music into daemon `GstMediaServer` through a daemon-native
+  GStreamer audio mixer. Normal mode keeps daemon media as the only
+  camera/mic/speaker owner; direct BlueALSA speaker playback is not the normal
+  path while WebRTC media is active.
+- Phase 6F makes the media path stable enough for continued migration: Flutter
+  gates WebRTC incoming audio with explicit `media.webrtc_ptt.start/stop`
+  commands, daemon drops incoming WebRTC audio unless PTT is active, mixer
+  branches use short/leaky queues, and Audio/Bluetooth pages can show mixer
+  latency, queue level, dropped buffers, active sources, overload, priority, and
+  PTT state.
+- 2026-06-28 PTT correction: live sessions now prepare a muted local audio
+  sender before WebRTC answer creation, including listen-only mode. PTT toggles
+  the existing track and daemon gate instead of adding/removing the sender after
+  negotiation. If an answer contains audio `recvonly`, treat that session as
+  unable to support PTT and restart with the current build.
+- Phase 6F deploys daemon and Agent as wheels on the robot. The normal daemon
+  runtime path is `/venvs/mini_daemon`, and Agent service uses a wheel
+  working-directory drop-in so old source checkouts do not shadow installed
+  code.
 
 Known gaps:
 
-- Entire Media route is pending.
+- Real video playback code is migrated in Phase 6B, and robot-side signalling plus native Windows offer/answer handling has been smoke-tested through `welcome -> list -> sessionStarted -> peer(sdp offer)`. Manual Flutter first-frame rendering smoke remains pending.
+- Capture still depends on validated live video frame capture and remains disabled.
+- Media library download/export still requires a desktop-safe file boundary and remains Phase 8.
+- Media Library content listing depends on fixing NAS/media root availability or adding a local-media fallback directory.
+- Media capture save/archive/delete actions are not migrated.
+- Audio loopback test remains deferred because it combines daemon volume changes, Testbench recording/playback, cleanup, and timing-sensitive side effects.
+- Restore audio path remains deferred because it combines daemon runtime readiness, media acquire, output/microphone volume restore, and health verification.
+- Bluetooth phone music now uses daemon mixer path:
+  `bluealsasrc -> audioconvert/audioresample -> audiomixer -> Reachy speaker`.
+  2026-06-28 API smoke on `192.168.1.108` confirmed phone connect, BlueALSA A2DP
+  PCM detection, daemon mixer `bluetooth.active=true`, `audiblePathReady=true`,
+  and daemon-only speaker ownership. Human confirmation of audible speaker
+  output, output level, distortion, and latency under simultaneous WebRTC
+  video/PTT is still required.
+- Flutter WebRTC now defaults to PTT with remote audio muted. Listen-only and
+  headset modes explicitly unmute remote audio; PC mic capture is explicit.
+- PTT is daemon-gated. API smoke confirms `media.webrtc_ptt.start` ducks
+  Bluetooth with `dropReason=ptt` and stop/clear restores Bluetooth. Subjective
+  PTT latency, duck/drop sound quality, and Bluetooth recovery still need
+  operator listening tests under actual phone music and live video load.
+- Real-device diagnostics on 2026-06-28 showed Bluetooth source active with
+  mixer `queueLevel=0` and `droppedBuffers=0`; remaining stutter should be
+  investigated as daemon media load, live telemetry load, WebRTC session count,
+  or user-session audio service contention before adding any alternate audio
+  route.
+- Real-device smoke for volume, default route, mixer repair, pairing, and device actions must be user-triggered; no automatic state-changing smoke is allowed.
 
 Suggested phase:
 
-- Phase 6 for Camera/WebRTC and read-only audio/Bluetooth status.
-- Phase 7/8 for media library downloads and advanced repair actions.
+- Phase 7/9 follow-up for daemon mixer subjective audible output, latency, and
+  ducking quality confirmation after repeated real-use sessions.
+- Manual Phase 6B real-device video smoke, then capture-still enablement if the renderer can provide a stable frame capture path.
+- Phase 7/8 for media library downloads, audio loopback/restore path, capture still, and remote-access policy.
 
 ### Files
 
@@ -430,9 +485,24 @@ Must migrate:
 
 - Existing Flutter event log should evolve into source parity: filtering, search, copy, export, clear, stats, and route-level diagnostics view.
 
+Already present in Flutter:
+
+- `EventLogController` is the central event log module under
+  `lib/src/core/logging/event_log.dart`.
+- Events support structured `details`, tags, level, timestamp, filtering,
+  search, text export, compact detail formatting, and clear.
+- Diagnostics Logs consumes the central controller for table display,
+  filtering, details, copy/export, and clearing. Feature pages should not create
+  separate log stores or independent log UIs.
+
+Known gaps:
+
+- Persisted log retention and file rotation are not implemented yet.
+- Rich route-to-log deep links and detail overlays remain Phase 7 polish.
+
 Suggested phase:
 
-- Phase 7.
+- Mostly migrated in Phase 5.5/6F; remaining polish belongs to Phase 7.
 
 ### Desktop Platform Bridge
 

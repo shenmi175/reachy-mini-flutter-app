@@ -49,3 +49,6 @@ agent/**/.venv/
 agent/**/__pycache__/
 agent/**/.pytest_cache/
 agent/**/*.pyc
+
+# External SDK/reference repositories
+external/reachy_mini/

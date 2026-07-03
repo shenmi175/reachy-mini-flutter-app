@@ -16,6 +16,12 @@ Target app:
 - `E:\develop\reachy_mini_flutter`
 - Flutter app targeting Windows first. Android and iOS are deferred until the Windows app is stable.
 
+Official SDK reference:
+
+- `E:\develop\reachy_mini_flutter\external\reachy_mini`
+- Independent clone of `pollen-robotics/reachy_mini`; keep it as a separate Git repository and do not vendor it into the Flutter app.
+- Read its `AGENTS.md`, REST API docs, SDK core concepts, media architecture, and JavaScript SDK reference before changing daemon-aligned behavior.
+
 Embedded Control Agent:
 
 - `E:\develop\reachy_mini_flutter\agent\reachy-control-agent`
@@ -49,9 +55,10 @@ MVP-only pages.
 
 ## Current Implementation State
 
-- Phase 1, Phase 2, Phase 3, Phase 4, Phase 4.5, Phase 5, and Phase 5.5 are complete for the current Windows scope.
+- Phase 1, Phase 2, Phase 3, Phase 4, Phase 4.5, Phase 5, Phase 5.5, Phase 6, Phase 6B, Phase 6C, Phase 6D, Phase 6E, and Phase 6F are implemented for the current Windows scope. Phase 6E removes the external SDK Bluetooth bridge path and makes daemon `GstMediaServer` the single owner of speaker mixing. Phase 6F tightens that route for stability: WebRTC mic audio is daemon-gated by explicit PTT start/stop, realtime mixer branches use short/leaky queues, and daemon/Agent deployment now uses wheel installs instead of live overlay/source imports.
 - The Control Agent source is now embedded under `agent/reachy-control-agent` for independent maintenance with the Flutter workspace.
-- Runtime dependencies currently added by migration work: `window_manager`, `http`, and `shared_preferences`.
+- Runtime dependencies currently added by migration work: `window_manager`,
+  `http`, `shared_preferences`, and `flutter_webrtc`.
 - The app shell owns root state for active route, sidebar, theme, language, config loading, overview controller, live monitoring controller, command controller, and event log.
 - `core/*` owns config, result, and event log types; `services/*` owns endpoint metadata, URL building, HTTP, command client models, WebSocket transport, storage, the retained read-only probe service, snapshot collection, live event parsing, runtime-mode inference, and telemetry normalization.
 - Phase 4 monitoring source of truth is split by responsibility:
@@ -64,13 +71,45 @@ MVP-only pages.
 - Diagnostics is no longer a placeholder: it has Status, Interfaces, Raw data, and Logs tabs with endpoint checklist rows, raw payload inspection, event stats, level filter, search, copy, export, and clear.
 - Motors has source-parity telemetry fields for present/target position, temperature, voltage, mode, compliant/stiff display, plus Phase 5 motor mode controls.
 - Phase 5 command source of truth is `CommandController` plus `HttpReachyCommandClient`, which posts only to Control Agent `/api/v2/commands`.
-- Phase 5 implemented the safety MVP only: Stop all, daemon reconnect, deep standby, resume, and motor mode commands. Move playback, App manager, SSH, NAS, proxy, Agent deployment UI, WebRTC, daemon WebRTC socket, and video stream remain unimplemented in Flutter.
+- Phase 5 implemented the safety MVP only: Stop all, daemon reconnect, deep standby, resume, and motor mode commands. Move playback, App manager, SSH, NAS, proxy, and Agent deployment UI remain unimplemented in Flutter.
+- Phase 6 replaced the Media placeholder with Camera, Media Library, Audio, and Bluetooth tabs. Phase 6B added `flutter_webrtc` behind `services/webrtc`, native Windows runtime probing, real `/ws/v2/daemon-webrtc` signalling, and Stop/route-change/dispose cleanup tests. A 2026-06-27 Windows native probe confirmed real daemon offer -> remote description -> answer works; the earlier `Invalid type or sdp` error was caused by trimming the SDP terminal CRLF.
+- Phase 6C aligned Audio/Bluetooth with the official daemon/SDK boundary. Flutter now sends audio volume, route, repair, pairing, and Bluetooth device actions only through `CommandController` -> Control Agent `/api/v2/commands`; it does not call `bluetoothctl`, PipeWire, BlueALSA, Testbench, Python SDK, or daemon REST directly from widgets. Agent volume commands wrap official daemon `/api/volume/*` REST endpoints.
+- 2026-06-28 Phase 6D media boundary update: normal mode keeps daemon `GstMediaServer` as the camera/mic/speaker owner. Flutter WebRTC now supports explicit audio modes (`listenOnly`, `pushToTalk`, `headsetConversation`), local mic capture with echo cancellation/noise suppression/auto gain constraints, default PTT with remote audio muted, remote mute control, and persistent video across route/tab changes until explicit Stop or app dispose.
+- 2026-06-28 Phase 6E media mixer update: Bluetooth phone music, WebRTC incoming voice, and daemon sound playback now converge in daemon `GstMediaServer` through a daemon-native GStreamer `audiomixer` and one Reachy speaker sink. The deleted path is `bluetooth_audio_bridge_worker`, Agent `BluetoothAudioBridgeService`, `bluetooth.audio_bridge_*` commands, and Flutter bridge UI/copy. The retained commands are `media.bluetooth_audio.start`, `media.bluetooth_audio.stop`, `media.bluetooth_audio.status`, and `media.audio_mixer.clear`; Agent only proxies daemon REST.
+- 2026-06-28 Phase 6F stability update: Flutter no longer lets daemon process local PC mic audio for the whole WebRTC session. PTT active sends `media.webrtc_ptt.start` through Agent to daemon `POST /api/media/audio-mixer/webrtc/ptt/start`; PTT release and Stop send `media.webrtc_ptt.stop`, flush incoming audio, and return mixer state to idle. Headset continuous mode remains available but is a high-load explicit mode.
+- 2026-06-28 PTT negotiation correction: the Flutter WebRTC peer must prepare a disabled local audio track before answering the daemon offer, even when the visible mode is listen-only. The answer must not be `a=recvonly` for audio if later PTT is expected to work; PTT should only toggle the already-negotiated local track plus daemon gate. Do not release the local audio sender when switching to listen-only during an active session; release only on Stop/dispose.
+- Phase 6F daemon mixer diagnostics include `latencyMs`, `queueLevel`, `droppedBuffers`, `activeSources`, `overloaded`, `sourcePriority`, and `ptt`. Flutter Media Audio/Bluetooth surfaces should display these as operational health; high queue/latency means drop/duck policy needs tuning, not a second media path.
+- Phase 6F deployment source of truth: daemon overlay source stays in `external/reachy_mini`, but the robot runs a wheel installed into `/venvs/mini_daemon`; `/etc/systemd/system/reachy-mini-daemon.service.d/overlay.conf` must stay disabled. Control Agent runs from its venv wheel, with a systemd drop-in setting `WorkingDirectory=/opt/reachy-control-agent/deploy` so old `/opt/reachy-control-agent/reachy_control_agent` source cannot shadow the installed wheel.
+- Agent source-copy deploy scripts do not update the wheel-mode service path. When changing Agent runtime code or config, build/install the Agent wheel into `/opt/reachy-control-agent/.venv`; otherwise the robot may keep running stale `site-packages` code even if `/opt/reachy-control-agent` source files changed.
+- Use `tools/deploy_daemon_wheel.ps1` for daemon/Agent deployment. The script builds wheels, uploads them to `pollen@192.168.1.108`, installs with `--no-deps`, disables `bluealsa-aplay.service`, disables daemon overlay drop-ins, applies the Agent wheel working-directory drop-in, restarts services, and checks daemon/Agent/mixer health. Daemon startup can take about 2-3 minutes because it may refresh `/venvs/apps_venv`; do not treat that as failure until the deploy health wait expires.
+- 2026-06-28 strict media cleanup: do not keep media fallback paths in runnable code. Local `GStreamerAudio` is retired as an explicit error shell; Agent does not expose PipeWire routes or `wpctl`/`pw-cli` command allowlists; BlueALSA PCM presence is diagnostics only and must not be used to mark a Bluetooth device connected. If daemon mixer, BlueALSA, Reachy ALSA sink, or WebRTC mic capture fails, surface the error directly instead of routing through an alternate speaker/mic path.
+- Logging policy: feature code must write structured events through `EventLogController` in `lib/src/core/logging/event_log.dart`. Diagnostics is the centralized UI for filtering, search, copy/export, and details; do not build separate feature-specific log stores or log panels unless they consume the same controller.
+- 2026-06-28 media load calibration: real-device sampling during live video plus Bluetooth music showed daemon media around 57-60% of one core, Agent reduced from about 24% to about 13% after lowering live topic frequency, BlueALSA around 1-2%, and no mixer queue/drop accumulation. If Bluetooth stutter remains, inspect daemon media load, WebRTC session count, and user-session PipeWire/WirePlumber activity before adding any new audio path.
+- 2026-06-28 real-device media API smoke after strict cleanup: deployed daemon and Agent wheels to `192.168.1.108`; services active; no `bluealsa-aplay`, bridge worker, or mixer worker process running; phone `C8:68:DE:49:E8:08` connected through Agent; `media.bluetooth_audio.start` made daemon mixer `running=true`, `bluetooth.active=true`, `audiblePathReady=true`; `media.webrtc_ptt.start` set Bluetooth `ducked=true/dropReason=ptt`, and `media.webrtc_ptt.stop` plus `media.audio_mixer.clear` restored `ducked=false`. Human audible quality still requires local listening confirmation.
+- Media remains `Partial`: manual user confirmation of audible daemon mixer Bluetooth output, PTT ducking quality, capture still, media download/export, audio loopback, restore audio path, and remote-access policy remain deferred.
+- 2026-06-27 Phase 6/6B media smoke after Agent route hardening:
+  `192.168.1.108:8044` returns quickly for health, camera catalog, audio
+  routes, Bluetooth status, snapshot, live `robot/system/media`, and daemon
+  WebRTC signalling. Media Library is still degraded because
+  `/mnt/reachy-media` is only a systemd autofs placeholder for
+  `192.168.2.2:/volume3/reachy-media`; status/files now return a structured
+  `media_root_automount_not_ready` payload in about 0.15s instead of
+  triggering a blocking NFS mount.
 - Commands that can change robot state require explicit user action in the UI; real-device command smoke checks must still get just-in-time user confirmation before execution.
 - 2026-06-27 real-device command smoke was explicitly authorized and completed through Control Agent `/api/v2/commands`: Stop all, Reconnect daemon, Deep standby, Resume, motors.disable, motors.gravity_compensation, and motors.enable all returned HTTP 200 in the Agent journal. Final readback: mode `active`, daemon `running`, motor mode `enabled`, health degraded only because Testbench `:8042` is unreachable.
 - Flutter connection summaries must treat `OverviewPollingStatus.error` as degraded/partial API, not offline. Only `OverviewPollingStatus.offline` should produce `API offline`. Optional Testbench failure must not override daemon-active runtime state.
 - Runtime inference must treat daemon `state: running` as active even when a nested `running: false` flag is present, because the flag can mean no active app/move or backend-ready false, not deep standby.
 - New visible UI copy must be localized for both Chinese and English in the same change; technical command IDs and endpoint paths can remain untranslated.
 - `docs/migration-feature-inventory.md` is the route-level parity checklist. A route that only has a placeholder, generic empty panel, or MVP slice must stay marked `Placeholder`, `MVP`, or `Partial`; do not mark it `Migrated`.
+- Phase 6 uses the official SDK repository as the daemon/media contract reference:
+  - The daemon owns camera and audio hardware through its media server.
+  - REST and the JavaScript SDK WebRTC data channel are sibling transports into the same daemon command backend.
+  - Audio/Bluetooth device management is a Control Agent desktop boundary. Use daemon REST where the daemon already owns behavior, such as volume, but do not duplicate system service orchestration in Flutter.
+  - Browser WebRTC code from the source app cannot be ported 1:1 to Flutter Windows; conflicts must be recorded in `docs/sdk-webrtc-conflicts.md`.
+  - Flutter Media currently exposes read-only Camera, Media Library, Audio, and Bluetooth tabs plus an explicit WebRTC entry. Phase 6B validates `flutter_webrtc` at build/startup level, preserves SDP payloads without generic trimming, and gates real video signalling behind a runtime probe; manual first-frame smoke on the real Reachy is still required before capture or richer media controls.
+- Phase 6D local echo rule: default camera/video start is PTT mode with PC microphone disabled and remote audio muted. Robot microphone monitoring is explicit via listen-only/headset modes or remote unmute. PC microphone capture is explicit through PTT or headset mode and uses `flutter_webrtc` echo cancellation/noise suppression/auto gain constraints where available.
+- Phase 6B Windows build note: `flutter_webrtc` C++ sources require MSVC `/utf-8` in this CP936 environment because generated plugin targets use `/WX`; keep the project-level `windows/CMakeLists.txt` UTF-8 option unless the plugin fixes this upstream.
+- Windows Flutter build/test network note: if direct pub.dev DNS fails, use `HTTP_PROXY=http://127.0.0.1:10808`, `HTTPS_PROXY=http://127.0.0.1:10808`, `PUB_HOSTED_URL=https://pub.flutter-io.cn`, and `FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn`. For `flutter test`, also set `NO_PROXY=localhost,127.0.0.1,::1` and `no_proxy=localhost,127.0.0.1,::1`; otherwise the local flutter_tester VM Service WebSocket can be sent through the proxy and fail with `Invalid WebSocket upgrade request`.
 - Phase 4.5 added and deployed `reachy-control-agent` resilience fixes before command migration:
   - Deployment target was `pollen@192.168.1.108` using `C:\Users\99299\.ssh\reachy_mini_ed25519`.
   - Agent `/api/v2/health` stays lightweight and reports `ok: true` with `degraded/issues` instead of failing the route when optional or testbench systems are unavailable.
@@ -89,15 +128,39 @@ MVP-only pages.
 - Keep Stop / safety controls visible whenever control actions exist.
 - Default to read-only monitoring until a user explicitly triggers control or maintenance actions.
 - Camera and WebRTC traffic must be explicit user actions, not automatic background traffic.
+- Daemon and official SDK semantics are the source of truth for robot/media behavior. Control Agent may aggregate, isolate failures, and provide desktop-only boundaries, but Flutter must not invent a parallel hardware or command model.
 - Keep LAN/VPN safety assumptions intact. Do not expose `8000`, `8042`, `8044`, or `8443` publicly.
 - Do not store secrets, daemon credentials, cloud tokens, SSH private key contents, or proxy credentials in code.
 - Preserve the original app's Chinese/English product copy where practical.
 - Update docs in the same change when migration scope, module boundaries, or phase status changes.
 
+## Global UI Stability and Audit Rules
+
+- Any page, function, status surface, card, list item, or visible copy must not repeatedly appear and disappear during polling, refresh, daemon restart, Agent restart, transient network failure, or recovery windows. Keep layout slots stable and change inline state, icons, tone, or copy instead.
+- Refresh must not cause page jitter. Do not insert or remove global banners, cards, or rows for transient probe states; use stable per-surface indicators and keep the last stable display data until failure is confirmed.
+- Any functional audit must load and follow the `reachy-functional-audit` skill and must use the `computer-use` skill to control the real Windows app window. The audited content-area control must be clicked in the app; REST, SSH, logs, source reading, or tests may only supplement evidence and must not replace the UI click.
+- Any new or modified feature must first check for existing reusable controllers, services, widgets, models, endpoint catalogs, command clients, and logging interfaces. Prefer extension or reuse over building a parallel path from scratch.
+- Any added or changed feature interface must be documented in `docs/interface-contracts.md` in the same change, including command ids, endpoint paths, state contracts, display semantics, and logging contracts where relevant.
+- Every modification or new feature must run focused tests plus a global connectivity check for affected routes and shared state surfaces. Safety, control, media, WebRTC, command, logging, connection-summary, or recovery changes require real-device review with UI, Flutter/app log, Agent/daemon log, robot state, and physical-observation status recorded.
+
 ## Testing Policy During Migration
 
 The project is optimizing for migration speed.
 
+- Build network defaults on this Windows machine:
+  - Direct `pub.dev` lookup can fail. For Flutter commands, set:
+    - `PUB_HOSTED_URL=https://pub.flutter-io.cn`
+    - `FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn`
+  - Local proxy port is `127.0.0.1:10808`. If the proxy exposes HTTP/HTTPS
+    proxy mode, set `HTTP_PROXY=http://127.0.0.1:10808` and
+    `HTTPS_PROXY=http://127.0.0.1:10808` before `flutter pub get`,
+    `flutter build windows`, or `flutter run -d windows`.
+  - If that local proxy is SOCKS-only, use
+    `ALL_PROXY=socks5://127.0.0.1:10808` instead of `HTTP_PROXY` /
+    `HTTPS_PROXY`.
+  - For `flutter test`, do not let the local proxy intercept flutter_tester's
+    local WebSocket. Either omit `HTTP_PROXY` / `HTTPS_PROXY`, or set
+    `NO_PROXY=localhost,127.0.0.1,::1`.
 - Do not run full tests after every small change.
 - For normal implementation steps, prefer compile-level checks only when they are cheap.
 - At the end of each phase, run the phase validation listed in `docs/migration-roadmap.md`.
@@ -165,11 +228,12 @@ For each new migration task:
 1. Read `AGENTIC.md`.
 2. Read `docs/migration-roadmap.md`.
 3. Read `docs/migration-feature-inventory.md`.
-4. Read the matching source feature under `F:\project\reachu-mini-app\desktop-control\src`.
-5. Read the matching source service boundary under `src/services`.
-6. For Agent-side work, read `agent/reachy-control-agent` as the active source and use the old Agent path only as reference.
-7. Implement the smallest phase-aligned Flutter or Agent slice.
-8. Update `docs/migration-roadmap.md` and `docs/migration-feature-inventory.md` status notes if scope or decisions changed.
+4. For daemon/SDK/media/control behavior, read `external/reachy_mini/AGENTS.md` and the matching official docs under `external/reachy_mini/docs/source`.
+5. Read the matching source feature under `F:\project\reachu-mini-app\desktop-control\src`.
+6. Read the matching source service boundary under `src/services`.
+7. For Agent-side work, read `agent/reachy-control-agent` as the active source and use the old Agent path only as reference.
+8. Implement the smallest phase-aligned Flutter or Agent slice.
+9. Update `docs/migration-roadmap.md`, `docs/migration-feature-inventory.md`, and conflict docs if scope or decisions changed.
 
 ## Source Feature Map
 
