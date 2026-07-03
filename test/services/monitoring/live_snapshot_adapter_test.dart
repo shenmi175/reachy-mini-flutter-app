@@ -47,6 +47,24 @@ void main() {
     });
   });
 
+  test('robot topic ready false does not mark daemon as unreachable', () {
+    final snapshot = mergeLiveSnapshot(
+      null,
+      const LiveEventEnvelope(
+        raw: {},
+        topic: LiveTopic.robot,
+        type: 'update',
+        payload: {'state': 'running', 'ready': false},
+      ),
+    );
+
+    expect(snapshot.result('daemon.status')?.data, {
+      'state': 'running',
+      'running': true,
+      'ready': false,
+    });
+  });
+
   test('error live envelope marks agent offline', () {
     final snapshot = mergeLiveSnapshot(
       null,

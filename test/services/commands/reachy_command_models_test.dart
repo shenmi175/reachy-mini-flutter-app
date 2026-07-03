@@ -13,19 +13,86 @@ void main() {
       'id': 'daemon.start',
       'params': <String, Object?>{},
     });
+    expect(buildDaemonRestartCommand().toJson(), {
+      'id': 'daemon.restart',
+      'params': <String, Object?>{},
+    });
+    expect(buildAgentRestartCommand().toJson(), {
+      'id': 'agent.restart',
+      'params': <String, Object?>{},
+    });
     expect(buildResumeCommand(60).toJson(), {
       'id': 'robot.resume',
       'params': {'outputVolume': 60},
     });
     expect(buildMotorModeCommand(ReachyMotorMode.enabled).id, 'motors.enable');
     expect(
-      buildMotorModeCommand(ReachyMotorMode.gravityCompensation).id,
-      'motors.gravity_compensation',
-    );
-    expect(
       buildMotorModeCommand(ReachyMotorMode.disabled).id,
       'motors.disable',
     );
+    expect(buildAudioVolumeCommand(AudioVolumeTarget.output, 150).toJson(), {
+      'id': 'audio.set_output_volume',
+      'params': {'volume': 100},
+    });
+    expect(buildAudioVolumeCommand(AudioVolumeTarget.microphone, -2).toJson(), {
+      'id': 'audio.set_microphone_volume',
+      'params': {'volume': 0},
+    });
+    expect(buildAudioRouteCommand('  reachy-speaker  ').toJson(), {
+      'id': 'audio.route_default',
+      'params': {'routeId': 'reachy-speaker'},
+    });
+    expect(
+      buildAudioRepairCommand(
+        ReachyCommandId.audioRepairRestartUserAudio,
+      ).toJson(),
+      {'id': 'audio.repair_restart_user_audio', 'params': <String, Object?>{}},
+    );
+    expect(
+      buildBluetoothPairingCommand(active: true, durationSeconds: 600).toJson(),
+      {
+        'id': 'bluetooth.pairing_start',
+        'params': {'durationSeconds': 300},
+      },
+    );
+    expect(buildBluetoothPairingCommand(active: false).toJson(), {
+      'id': 'bluetooth.pairing_stop',
+      'params': <String, Object?>{},
+    });
+    expect(
+      buildBluetoothDeviceCommand(
+        BluetoothDeviceAction.connect,
+        ' 11:22 ',
+      ).toJson(),
+      {
+        'id': 'bluetooth.device_connect',
+        'params': {'address': '11:22'},
+      },
+    );
+    expect(
+      buildBluetoothAudioSourceCommand(
+        BluetoothAudioSourceAction.start,
+        address: ' 11:22:33:44:55:66 ',
+      ).toJson(),
+      {
+        'id': 'media.bluetooth_audio.start',
+        'params': {'address': '11:22:33:44:55:66'},
+      },
+    );
+    expect(
+      buildBluetoothAudioSourceCommand(
+        BluetoothAudioSourceAction.stop,
+      ).toJson(),
+      {'id': 'media.bluetooth_audio.stop', 'params': <String, Object?>{}},
+    );
+    expect(buildClearAudioMixerCommand().toJson(), {
+      'id': 'media.audio_mixer.clear',
+      'params': <String, Object?>{},
+    });
+    expect(buildClearIncomingAudioCommand().toJson(), {
+      'id': 'media.clear_incoming_audio',
+      'params': <String, Object?>{},
+    });
   });
 
   test('sleep policy defaults match source app defaults', () {
@@ -69,6 +136,7 @@ void main() {
         'ok': true,
         'data': {
           'commandId': 'robot.resume',
+          'requestId': 'req-1',
           'message': 'ok',
           'data': {'resumed': true},
         },
@@ -77,6 +145,7 @@ void main() {
 
     expect(result.ok, isTrue);
     expect(result.commandId, 'robot.resume');
+    expect(result.requestId, 'req-1');
     expect(result.message, 'ok');
     expect(result.data, {'resumed': true});
   });
@@ -100,6 +169,43 @@ void main() {
     expect(httpFailure.error, 'offline');
     expect(httpFailure.status, 503);
   });
+
+  test(
+    'command result adapter surfaces daemon detail from command failure',
+    () {
+      final result = commandResultFromApi(
+        buildBluetoothAudioSourceCommand(BluetoothAudioSourceAction.start),
+        _apiResult(true, {
+          'ok': false,
+          'error': {
+            'code': 'command_failed',
+            'message': 'Command failed',
+            'detail': {
+              'commandId': 'media.bluetooth_audio.start',
+              'data': {
+                'ok': false,
+                'error': 'bluetooth_audio_source_inactive',
+                'message':
+                    'GstAlsaSrc bluetooth_audio_source streaming stopped',
+                'audioMixer': {
+                  'lastError':
+                      'GstAlsaSrc bluetooth_audio_source streaming stopped',
+                },
+              },
+            },
+          },
+        }),
+      );
+
+      expect(result.ok, isFalse);
+      expect(result.commandId, 'media.bluetooth_audio.start');
+      expect(
+        result.error,
+        'GstAlsaSrc bluetooth_audio_source streaming stopped',
+      );
+      expect(result.data, isA<Map<String, Object?>>());
+    },
+  );
 }
 
 ApiResult<Object?> _apiResult(

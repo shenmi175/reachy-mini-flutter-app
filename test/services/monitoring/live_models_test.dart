@@ -51,14 +51,17 @@ void main() {
   test('selects topics by active route', () {
     expect(topicsForRoute(DesktopRouteId.overview), {
       LiveTopic.robot,
-      LiveTopic.system,
       LiveTopic.media,
       LiveTopic.moves,
     });
     expect(topicsForRoute(DesktopRouteId.motors), {
       LiveTopic.robot,
-      LiveTopic.system,
     });
-    expect(topicsForRoute(DesktopRouteId.media), contains(LiveTopic.camera));
+    expect(topicsForRoute(DesktopRouteId.media), {
+      LiveTopic.robot,
+      LiveTopic.media,
+      LiveTopic.bluetooth,
+      LiveTopic.audio,
+    });
   });
 }

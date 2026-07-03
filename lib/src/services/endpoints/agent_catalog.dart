@@ -4,8 +4,13 @@ abstract final class AgentEndpoints {
   static const health = '/api/v2/health';
   static const snapshot = '/api/v2/snapshot';
   static const modules = '/api/v2/modules';
+  static const metricsCatalog = '/api/v2/metrics/catalog';
+  static const metricsSummary = '/api/v2/metrics/summary';
+  static const metricsRecent = '/api/v2/metrics/recent';
   static const commands = '/api/v2/commands';
   static const cameras = '/api/v2/cameras';
+  static const mediaLibraryStatus = '/api/v2/media/library/status';
+  static const mediaLibraryFiles = '/api/v2/media/library/files?limit=100';
   static const moves = '/api/v2/moves';
   static const bluetoothStatus = '/api/v2/bluetooth/status';
   static const bluetoothDevices = '/api/v2/bluetooth/devices';
@@ -55,6 +60,28 @@ const agentReadEndpoints = <EndpointSpec>[
     group: 'Agent',
     risk: EndpointRisk.read,
     poll: PollKind.inventory,
+  ),
+  EndpointSpec(
+    id: 'agent.media_library_status',
+    source: EndpointSource.agent,
+    method: HttpVerb.get,
+    path: AgentEndpoints.mediaLibraryStatus,
+    label: 'Media library status',
+    group: 'Media',
+    risk: EndpointRisk.read,
+    poll: PollKind.inventory,
+    optional: true,
+  ),
+  EndpointSpec(
+    id: 'agent.media_library_files',
+    source: EndpointSource.agent,
+    method: HttpVerb.get,
+    path: AgentEndpoints.mediaLibraryFiles,
+    label: 'Media library files',
+    group: 'Media',
+    risk: EndpointRisk.read,
+    poll: PollKind.inventory,
+    optional: true,
   ),
   EndpointSpec(
     id: 'agent.moves',

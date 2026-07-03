@@ -6,8 +6,11 @@ import '../features/control/command_controller.dart';
 import '../features/control/control_panels.dart';
 import '../features/diagnostics/diagnostics_controller.dart';
 import '../features/diagnostics/diagnostics_page.dart';
+import '../features/media/media_controller.dart';
+import '../features/media/media_page.dart';
 import '../features/monitoring/live_monitoring_controller.dart';
 import '../features/monitoring/motors_page.dart';
+import '../features/monitoring/trends_controller.dart';
 import '../features/monitoring/trends_page.dart';
 import '../features/overview/overview_controller.dart';
 import '../features/overview/overview_page.dart';
@@ -32,6 +35,9 @@ class AppShell extends StatelessWidget {
     required this.isDarkMode,
     required this.language,
     required this.liveState,
+    required this.mediaController,
+    required this.trendsController,
+    required this.machineLog,
     required this.onCommand,
     required this.overviewState,
     required this.sidebarCollapsed,
@@ -52,6 +58,9 @@ class AppShell extends StatelessWidget {
   final bool isDarkMode;
   final AppLanguage language;
   final LiveMonitoringState liveState;
+  final MediaController mediaController;
+  final TrendsController trendsController;
+  final List<EventLogEntry> machineLog;
   final CommandIntentHandler onCommand;
   final OverviewState overviewState;
   final bool sidebarCollapsed;
@@ -105,8 +114,6 @@ class AppShell extends StatelessWidget {
                       onRouteSelected: onRouteSelected,
                       onThemeToggle: onThemeToggle,
                       connectionSummary: connectionSummary,
-                      liveState: liveState,
-                      overviewState: overviewState,
                     ),
                     Expanded(
                       child: _MainContent(
@@ -118,7 +125,11 @@ class AppShell extends StatelessWidget {
                         eventLog: eventLog,
                         connectionSummary: connectionSummary,
                         liveState: liveState,
+                        mediaController: mediaController,
+                        trendsController: trendsController,
+                        machineLog: machineLog,
                         onCommand: onCommand,
+                        onRouteSelected: onRouteSelected,
                         overviewState: overviewState,
                         runtimeMode: runtimeMode,
                       ),
@@ -138,12 +149,8 @@ class AppShell extends StatelessWidget {
                       activeRoute: activeRoute,
                       collapsed: sidebarCollapsed,
                       copy: copy,
-                      initializing: initializing,
-                      connectionSummary: connectionSummary,
                       onCollapsedChanged: onSidebarCollapsedChanged,
                       onRouteSelected: onRouteSelected,
-                      liveState: liveState,
-                      overviewState: overviewState,
                     ),
                   ),
                   Expanded(
@@ -161,8 +168,6 @@ class AppShell extends StatelessWidget {
                             onLanguageToggle: onLanguageToggle,
                             onRefresh: onRefresh,
                             onThemeToggle: onThemeToggle,
-                            liveState: liveState,
-                            overviewState: overviewState,
                           ),
                           const SizedBox(height: 14),
                           Expanded(
@@ -175,7 +180,11 @@ class AppShell extends StatelessWidget {
                               eventLog: eventLog,
                               connectionSummary: connectionSummary,
                               liveState: liveState,
+                              mediaController: mediaController,
+                              trendsController: trendsController,
+                              machineLog: machineLog,
                               onCommand: onCommand,
+                              onRouteSelected: onRouteSelected,
                               overviewState: overviewState,
                               runtimeMode: runtimeMode,
                             ),
@@ -198,30 +207,20 @@ class _Sidebar extends StatelessWidget {
   const _Sidebar({
     required this.activeRoute,
     required this.collapsed,
-    required this.connectionSummary,
     required this.copy,
-    required this.initializing,
-    required this.liveState,
     required this.onCollapsedChanged,
     required this.onRouteSelected,
-    required this.overviewState,
   });
 
   final DesktopRouteId activeRoute;
   final bool collapsed;
-  final ConnectionSummary connectionSummary;
   final AppCopy copy;
-  final bool initializing;
-  final LiveMonitoringState liveState;
   final ValueChanged<bool> onCollapsedChanged;
   final ValueChanged<DesktopRouteId> onRouteSelected;
-  final OverviewState overviewState;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.consoleColors;
-    final statusTone = connectionSummary.tone;
-    final statusLabel = _connectionStatusLabel(copy, connectionSummary.overall);
 
     return AppPanel(
       padding: const EdgeInsets.all(14),
@@ -290,32 +289,6 @@ class _Sidebar extends StatelessWidget {
               ],
             ),
           ),
-          if (!collapsed) ...[
-            const SizedBox(height: 12),
-            StatusPill(
-              icon: Icons.monitor_heart_outlined,
-              label: copy.liveStateLabel,
-              value: statusLabel,
-              tone: statusTone,
-              expanded: true,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              copy.privateNote,
-              style: TextStyle(
-                color: colors.textDim,
-                fontSize: 12,
-                height: 1.45,
-              ),
-            ),
-          ] else
-            Tooltip(
-              message: '${copy.liveStateLabel}: $statusLabel',
-              child: Icon(
-                Icons.monitor_heart_outlined,
-                color: statusTone.color(colors),
-              ),
-            ),
         ],
       ),
     );
@@ -469,11 +442,9 @@ class _TopBar extends StatelessWidget {
     required this.initializing,
     required this.isDarkMode,
     required this.language,
-    required this.liveState,
     required this.onLanguageToggle,
     required this.onRefresh,
     required this.onThemeToggle,
-    required this.overviewState,
   });
 
   final DesktopRouteDefinition activeDefinition;
@@ -482,15 +453,14 @@ class _TopBar extends StatelessWidget {
   final bool initializing;
   final bool isDarkMode;
   final AppLanguage language;
-  final LiveMonitoringState liveState;
   final VoidCallback onLanguageToggle;
   final VoidCallback onRefresh;
   final VoidCallback onThemeToggle;
-  final OverviewState overviewState;
 
   @override
   Widget build(BuildContext context) {
-    final statusBusy = initializing || overviewState.pollInFlight;
+    final statusBusy = initializing || connectionSummary.display.busy;
+    final statusValue = _connectionStatusLabel(copy, connectionSummary.overall);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -510,10 +480,9 @@ class _TopBar extends StatelessWidget {
           children: [
             StatusPill(
               label: copy.status.connection,
-              value: statusBusy
-                  ? copy.probing
-                  : _connectionStatusLabel(copy, connectionSummary.overall),
+              value: statusValue,
               tone: statusBusy ? StatusTone.info : connectionSummary.tone,
+              busy: statusBusy,
             ),
             ActionButton(
               icon: Icons.refresh_rounded,
@@ -554,12 +523,10 @@ class _MobileHeader extends StatelessWidget {
     required this.initializing,
     required this.isDarkMode,
     required this.language,
-    required this.liveState,
     required this.onLanguageToggle,
     required this.onRefresh,
     required this.onRouteSelected,
     required this.onThemeToggle,
-    required this.overviewState,
   });
 
   final DesktopRouteId activeRoute;
@@ -568,17 +535,16 @@ class _MobileHeader extends StatelessWidget {
   final bool initializing;
   final bool isDarkMode;
   final AppLanguage language;
-  final LiveMonitoringState liveState;
   final VoidCallback onLanguageToggle;
   final VoidCallback onRefresh;
   final ValueChanged<DesktopRouteId> onRouteSelected;
   final VoidCallback onThemeToggle;
-  final OverviewState overviewState;
 
   @override
   Widget build(BuildContext context) {
     final activeDefinition = desktopRouteById(activeRoute);
-    final statusBusy = initializing || overviewState.pollInFlight;
+    final statusBusy = initializing || connectionSummary.display.busy;
+    final statusValue = _connectionStatusLabel(copy, connectionSummary.overall);
 
     return Padding(
       padding: const EdgeInsets.all(12),
@@ -630,10 +596,9 @@ class _MobileHeader extends StatelessWidget {
               children: [
                 StatusPill(
                   label: copy.status.connection,
-                  value: statusBusy
-                      ? copy.probing
-                      : _connectionStatusLabel(copy, connectionSummary.overall),
+                  value: statusValue,
                   tone: statusBusy ? StatusTone.info : connectionSummary.tone,
+                  busy: statusBusy,
                 ),
                 for (final route in desktopRoutes)
                   ChoiceChip(
@@ -667,7 +632,11 @@ class _MainContent extends StatelessWidget {
     required this.diagnosticsController,
     required this.eventLog,
     required this.liveState,
+    required this.mediaController,
+    required this.trendsController,
+    required this.machineLog,
     required this.onCommand,
+    required this.onRouteSelected,
     required this.overviewState,
     required this.runtimeMode,
   });
@@ -680,60 +649,71 @@ class _MainContent extends StatelessWidget {
   final DiagnosticsController diagnosticsController;
   final List<EventLogEntry> eventLog;
   final LiveMonitoringState liveState;
+  final MediaController mediaController;
+  final TrendsController trendsController;
+  final List<EventLogEntry> machineLog;
   final CommandIntentHandler onCommand;
+  final ValueChanged<DesktopRouteId> onRouteSelected;
   final OverviewState overviewState;
   final RuntimeMode runtimeMode;
 
   @override
   Widget build(BuildContext context) {
-    final agentOnline = _agentOnline(overviewState);
-    return ClipRect(
-      child: SingleChildScrollView(
-        child: switch (activeDefinition.id) {
-          DesktopRouteId.overview => OverviewPage(
-            agentOnline: agentOnline,
-            commandState: commandState,
-            config: config,
-            connectionSummary: connectionSummary,
-            copy: copy,
-            eventLog: eventLog,
-            onCommand: onCommand,
-            runtimeMode: runtimeMode,
-            state: overviewState,
-          ),
-          DesktopRouteId.trends => TrendsPage(
-            copy: copy,
-            liveState: liveState,
-            overviewState: overviewState,
-          ),
-          DesktopRouteId.diagnostics => DiagnosticsPage(
-            connectionSummary: connectionSummary,
-            controller: diagnosticsController,
-            copy: copy,
-            events: eventLog,
-            snapshot: overviewState.snapshot,
-          ),
-          DesktopRouteId.motors => MotorsPage(
-            agentOnline: agentOnline,
-            commandState: commandState,
-            connectionSummary: connectionSummary,
-            copy: copy,
-            liveState: liveState,
-            onCommand: onCommand,
-            runtimeMode: runtimeMode,
-          ),
-          _ => RoutePlaceholderPage(copy: copy, route: activeDefinition),
+    final agentOnline = connectionSummary.display.commandReady;
+    final controlsLocked = connectionSummary.display.controlsLocked;
+    final page = switch (activeDefinition.id) {
+      DesktopRouteId.overview => OverviewPage(
+        agentOnline: agentOnline,
+        commandState: commandState,
+        config: config,
+        controlsLocked: controlsLocked,
+        copy: copy,
+        eventLog: eventLog,
+        machineLog: machineLog,
+        onCommand: onCommand,
+        onNavigate: onRouteSelected,
+        onViewLogs: () {
+          diagnosticsController.setTab(DiagnosticsTab.logs);
+          onRouteSelected(DesktopRouteId.diagnostics);
         },
+        runtimeMode: runtimeMode,
+        state: overviewState,
       ),
-    );
+      DesktopRouteId.trends => TrendsPage(
+        copy: copy,
+        controller: trendsController,
+      ),
+      DesktopRouteId.diagnostics => DiagnosticsPage(
+        connectionSummary: connectionSummary,
+        controller: diagnosticsController,
+        copy: copy,
+        events: eventLog,
+        snapshot: overviewState.latestProbeSnapshot ?? overviewState.snapshot,
+      ),
+      DesktopRouteId.motors => MotorsPage(
+        agentOnline: agentOnline,
+        commandState: commandState,
+        connectionSummary: connectionSummary,
+        controlsLocked: controlsLocked,
+        copy: copy,
+        liveState: liveState,
+        onCommand: onCommand,
+        runtimeMode: runtimeMode,
+      ),
+      DesktopRouteId.media => MediaPage(
+        agentOnline: agentOnline && !controlsLocked,
+        commandState: commandState,
+        config: config,
+        controller: mediaController,
+        copy: copy,
+        onCommand: onCommand,
+        overviewState: overviewState,
+        runtimeMode: runtimeMode,
+      ),
+      _ => RoutePlaceholderPage(copy: copy, route: activeDefinition),
+    };
+    return ClipRect(child: SingleChildScrollView(child: page));
   }
-}
-
-bool _agentOnline(OverviewState state) {
-  final agentHealth = state.snapshot?.result('agent.health');
-  if (agentHealth != null) return agentHealth.ok;
-  return state.status == OverviewPollingStatus.ready ||
-      state.status == OverviewPollingStatus.error;
 }
 
 class _BrandMark extends StatelessWidget {
@@ -785,6 +765,7 @@ String _connectionStatusLabel(AppCopy copy, ConnectionOverallStatus status) {
     ConnectionOverallStatus.degraded => copy.degraded,
     ConnectionOverallStatus.offline => copy.offline,
     ConnectionOverallStatus.probing => copy.probing,
+    ConnectionOverallStatus.recovering => copy.recovering,
     ConnectionOverallStatus.fallback => copy.status.pollingFallback,
   };
 }

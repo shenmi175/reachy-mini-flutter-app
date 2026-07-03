@@ -32,6 +32,9 @@ class CommandState {
 
   ReachyCommandResult? resultFor(String commandId) => results[commandId];
 
+  ReachyCommandResult? get lastResult =>
+      results.isEmpty ? null : results.values.last;
+
   CommandState copyWith({
     CommandExecutionStatus? status,
     String? busyCommandId,
@@ -98,7 +101,12 @@ class CommandController extends ChangeNotifier {
     _markStarted(command.id);
     eventLog.info(
       'Command sent: ${command.id}',
+      source: 'flutter',
+      category: 'command',
+      commandId: command.id,
+      parameters: command.params,
       tags: ['commands', command.id],
+      details: {'params': command.params},
     );
 
     try {
@@ -108,12 +116,24 @@ class CommandController extends ChangeNotifier {
       if (result.ok) {
         eventLog.info(
           'Command completed: ${command.id}',
+          source: 'flutter',
+          category: 'command',
+          requestId: result.requestId,
+          commandId: command.id,
+          state: 'completed',
           tags: ['commands', command.id],
+          details: _resultDetails(result),
         );
       } else {
         eventLog.error(
           'Command failed: ${command.id} - ${result.error ?? 'unknown error'}',
+          source: 'flutter',
+          category: 'command',
+          requestId: result.requestId,
+          commandId: command.id,
+          state: 'failed',
           tags: ['commands', command.id],
+          details: _resultDetails(result),
         );
       }
       await onCommandFinished?.call(result);
@@ -130,7 +150,12 @@ class CommandController extends ChangeNotifier {
       _markFinished(command.id, result);
       eventLog.error(
         'Command failed: ${command.id} - $error',
+        source: 'flutter',
+        category: 'command',
+        commandId: command.id,
+        state: 'failed',
         tags: ['commands', command.id],
+        details: _resultDetails(result),
       );
       await onCommandFinished?.call(result);
       return result;
@@ -179,4 +204,16 @@ class CommandController extends ChangeNotifier {
     _disposed = true;
     super.dispose();
   }
+}
+
+Map<String, Object?> _resultDetails(ReachyCommandResult result) {
+  return {
+    'commandId': result.commandId,
+    'requestId': result.requestId,
+    'ok': result.ok,
+    'status': result.status,
+    'latencyMs': result.latencyMs,
+    'message': result.message,
+    'error': result.error,
+  };
 }

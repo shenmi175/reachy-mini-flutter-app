@@ -14,6 +14,9 @@ class AgentSnapshotView {
     this.runningMoves = const [],
     this.media,
     this.camera,
+    this.bluetooth,
+    this.audio,
+    this.audioMixer,
     this.diagnostics,
   });
 
@@ -28,6 +31,9 @@ class AgentSnapshotView {
   final List<Object?> runningMoves;
   final Object? media;
   final Object? camera;
+  final Object? bluetooth;
+  final Object? audio;
+  final Object? audioMixer;
   final Map<String, Object?>? diagnostics;
 }
 
@@ -44,6 +50,9 @@ AgentSnapshotView normalizeAgentSnapshot(Object? value) {
   final agentOk =
       _readBool(agent, const ['ok', 'healthy', 'reachable', 'connected']) ??
       true;
+  final explicitDaemonReachable =
+      _readBool(agent, const ['daemonReachable', 'daemon_reachable']) ??
+      _readBool(source, const ['daemonReachable', 'daemon_reachable']);
 
   return AgentSnapshotView(
     timestamp: timestamp,
@@ -60,16 +69,54 @@ AgentSnapshotView normalizeAgentSnapshot(Object? value) {
       'status',
     ]),
     daemonReachable:
-        _readBool(agent, const ['daemonReachable', 'daemon_reachable']) ??
-        _readBool(robot, const ['ready', 'running', 'is_running']),
+        explicitDaemonReachable ?? _inferDaemonReachableFromRobot(robot),
     robotState: _readString(robot, const ['state', 'status', 'mode']),
     robotReady: _readBool(robot, const ['ready', 'running', 'is_running']),
     runningMoves: _readList(robot, const ['runningMoves', 'running_moves']),
     media: source['media'],
     camera: source['camera'] ?? source['cameras'],
+    bluetooth: source['bluetooth'],
+    audio: source['audio'],
+    audioMixer: source['audioMixer'] ?? source['audio_mixer'],
     diagnostics: diagnostics,
     raw: value,
   );
+}
+
+bool? _inferDaemonReachableFromRobot(Map<String, Object?>? robot) {
+  if (robot == null || robot.isEmpty) return null;
+
+  final explicit = _readBool(robot, const [
+    'daemonReachable',
+    'daemon_reachable',
+  ]);
+  if (explicit != null) return explicit;
+
+  final state = _readString(robot, const ['state', 'status', 'mode']);
+  if (state != null) {
+    final normalized = state.toLowerCase().trim();
+    if (const [
+      'offline',
+      'unreachable',
+      'disconnected',
+      'connection_error',
+    ].contains(normalized)) {
+      return false;
+    }
+    return true;
+  }
+
+  const daemonIdentityKeys = {
+    'hardware_id',
+    'wlan_ip',
+    'version',
+    'pose',
+    'head_pose',
+    'body_yaw',
+    'raw',
+    'control_mode',
+  };
+  return robot.keys.any(daemonIdentityKeys.contains) ? true : null;
 }
 
 MonitoringSnapshot agentSnapshotToMonitoringSnapshot(
@@ -121,8 +168,42 @@ MonitoringSnapshot agentSnapshotToMonitoringSnapshot(
       timestamp: timestamp,
     );
   }
+  if (snapshot.bluetooth != null) {
+    results['agent.bluetooth_status'] = okSnapshotResult(
+      snapshot.bluetooth,
+      timestamp: timestamp,
+    );
+  }
+  if (snapshot.audio != null) {
+    results['agent.audio_routes'] = okSnapshotResult(
+      snapshot.audio,
+      timestamp: timestamp,
+    );
+  }
+  if (snapshot.audioMixer != null) {
+    results['daemon.audio_mixer'] = okSnapshotResult(
+      snapshot.audioMixer,
+      timestamp: timestamp,
+    );
+  }
 
   final testbench = _record(snapshot.diagnostics?['testbench']);
+  final daemonDiagnostics = _record(snapshot.diagnostics?['daemon']);
+  final outputVolume = daemonDiagnostics?['output_volume'];
+  if (outputVolume != null) {
+    results['daemon.output_volume'] = okSnapshotResult(
+      outputVolume,
+      timestamp: timestamp,
+    );
+  }
+  final microphoneVolume = daemonDiagnostics?['microphone_volume'];
+  if (microphoneVolume != null) {
+    results['daemon.microphone_volume'] = okSnapshotResult(
+      microphoneVolume,
+      timestamp: timestamp,
+    );
+  }
+
   if (testbench != null) {
     final reachable = _readBool(testbench, const [
       'reachable',

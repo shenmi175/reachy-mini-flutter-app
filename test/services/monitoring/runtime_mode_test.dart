@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reachy_mini_flutter/src/core/result/api_result.dart';
+import 'package:reachy_mini_flutter/src/services/monitoring/agent_snapshot_view.dart';
 import 'package:reachy_mini_flutter/src/services/monitoring/monitoring_snapshot.dart';
 import 'package:reachy_mini_flutter/src/services/monitoring/runtime_mode.dart';
 
@@ -39,6 +40,57 @@ void main() {
       inferRuntimeMode(
         _snapshot({
           'agent.health': _result(true, {'ok': true}),
+          'daemon.media': _result(true, {'released': true}),
+        }),
+      ),
+      RuntimeMode.deepStandby,
+    );
+  });
+
+  test('media released overrides running daemon and robot state', () {
+    expect(
+      inferRuntimeMode(
+        _snapshot({
+          'agent.health': _result(true, {'ok': true}),
+          'daemon.status': _result(true, {
+            'state': 'running',
+            'running': true,
+            'media_released': true,
+          }),
+        }),
+      ),
+      RuntimeMode.deepStandby,
+    );
+
+    expect(
+      inferRuntimeMode(
+        _snapshot({
+          'agent.health': _result(true, {'ok': true}),
+          'agent.snapshot': _result(
+            true,
+            AgentSnapshotView(
+              timestamp: DateTime(2026, 6, 27, 10),
+              agentOk: true,
+              raw: {
+                'data': {
+                  'robot': {'state': 'running'},
+                  'media': {'released': true},
+                },
+              },
+              robotState: 'running',
+              media: {'released': true, 'available': false},
+            ),
+          ),
+        }),
+      ),
+      RuntimeMode.deepStandby,
+    );
+
+    expect(
+      inferRuntimeMode(
+        _snapshot({
+          'agent.health': _result(true, {'ok': true}),
+          'daemon.status': _result(true, {'state': 'running'}),
           'daemon.media': _result(true, {'released': true}),
         }),
       ),

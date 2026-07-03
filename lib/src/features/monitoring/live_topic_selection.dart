@@ -2,18 +2,18 @@ import '../../app/route_registry.dart';
 import '../../services/monitoring/live_models.dart';
 
 Set<LiveTopic> topicsForRoute(DesktopRouteId route) {
-  final topics = <LiveTopic>{LiveTopic.robot, LiveTopic.system};
+  final topics = <LiveTopic>{LiveTopic.robot};
   switch (route) {
     case DesktopRouteId.overview:
       topics.addAll({LiveTopic.media, LiveTopic.moves});
     case DesktopRouteId.trends:
-      topics.addAll({LiveTopic.stats, LiveTopic.processes});
+      break;
     case DesktopRouteId.motors:
       break;
     case DesktopRouteId.moves:
       topics.addAll({LiveTopic.moves, LiveTopic.look});
     case DesktopRouteId.media:
-      topics.addAll({LiveTopic.media, LiveTopic.camera, LiveTopic.audio});
+      topics.addAll({LiveTopic.media, LiveTopic.audio, LiveTopic.bluetooth});
     case DesktopRouteId.apps:
       topics.add(LiveTopic.apps);
     case DesktopRouteId.diagnostics:

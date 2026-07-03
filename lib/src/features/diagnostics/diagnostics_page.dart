@@ -102,6 +102,7 @@ class _HealthTab extends StatelessWidget {
               value: _connectionStatusLabel(copy, connectionSummary.overall),
               detail: connectionSummary.detail ?? copy.lastUpdated,
               tone: connectionSummary.tone,
+              busy: _isBusyStatus(connectionSummary.overall),
             ),
             for (final source in sources)
               MetricCard(
@@ -111,6 +112,7 @@ class _HealthTab extends StatelessWidget {
                 detail:
                     source.detail ?? _snapshotDetail(snapshot, source.id, copy),
                 tone: source.tone,
+                busy: _isBusyStatus(source.status),
               ),
           ],
         );
@@ -539,6 +541,7 @@ class _EventTable extends StatelessWidget {
           DataColumn(label: Text(copy.diagnostics.logLevel)),
           const DataColumn(label: Text('Tags')),
           const DataColumn(label: Text('Message')),
+          const DataColumn(label: Text('Details')),
         ],
         rows: [
           for (final event in events)
@@ -556,6 +559,16 @@ class _EventTable extends StatelessWidget {
                 ),
                 DataCell(Text(event.tags.join(', '))),
                 DataCell(Text(event.message)),
+                DataCell(
+                  SizedBox(
+                    width: 360,
+                    child: Text(
+                      compactDetails(event.details),
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
               ],
             ),
         ],
@@ -626,8 +639,14 @@ String _connectionStatusLabel(AppCopy copy, ConnectionOverallStatus status) {
     ConnectionOverallStatus.degraded => copy.degraded,
     ConnectionOverallStatus.offline => copy.offline,
     ConnectionOverallStatus.probing => copy.probing,
+    ConnectionOverallStatus.recovering => copy.recovering,
     ConnectionOverallStatus.fallback => copy.status.pollingFallback,
   };
+}
+
+bool _isBusyStatus(ConnectionOverallStatus status) {
+  return status == ConnectionOverallStatus.probing ||
+      status == ConnectionOverallStatus.recovering;
 }
 
 String _sourceLabel(AppCopy copy, ConnectionSourceId id) {

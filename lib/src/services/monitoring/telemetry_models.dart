@@ -232,6 +232,8 @@ class ProcessRow {
   const ProcessRow({
     required this.pid,
     required this.name,
+    this.displayName,
+    this.ownerKind,
     this.username,
     this.status,
     this.cpuPercent,
@@ -245,6 +247,8 @@ class ProcessRow {
 
   final int pid;
   final String name;
+  final String? displayName;
+  final String? ownerKind;
   final String? username;
   final String? status;
   final double? cpuPercent;
@@ -254,6 +258,9 @@ class ProcessRow {
   final double? uptimeSeconds;
   final String? command;
   final Object? raw;
+
+  String get title =>
+      displayName == null || displayName!.isEmpty ? name : displayName!;
 }
 
 class PoseSummary {
@@ -462,7 +469,10 @@ List<NetworkMetric> normalizeNetworkMetrics(Object? value) {
 }
 
 List<ProcessRow> normalizeProcessRows(Object? value) {
-  final raw = _unwrapData(value, const ['processes', 'items', 'data']);
+  var raw = _unwrapData(value, const ['processes', 'items', 'data']);
+  if (raw is! Iterable) {
+    raw = _unwrapData(value, const ['processes', 'processes', 'items', 'data']);
+  }
   if (raw is! Iterable) return const <ProcessRow>[];
   final rows = raw
       .map(_processFromRecord)
@@ -760,6 +770,12 @@ ProcessRow? _processFromRecord(Object? item) {
   return ProcessRow(
     pid: pid,
     name: name,
+    displayName: _string(root, const [
+      'displayName',
+      'display_name',
+      'display',
+    ]),
+    ownerKind: _string(root, const ['ownerKind', 'owner_kind', 'owner']),
     username: _string(root, const ['username', 'user']),
     status: _string(root, const ['status', 'state']),
     cpuPercent: _double(root, const [
@@ -915,7 +931,7 @@ ProcessRow? _maxProcessBy(
 }
 
 String _processSearchText(ProcessRow row) {
-  return '${row.pid} ${row.name} ${row.command ?? ''} ${row.username ?? ''}'
+  return '${row.pid} ${row.title} ${row.name} ${row.ownerKind ?? ''} ${row.command ?? ''} ${row.username ?? ''}'
       .toLowerCase();
 }
 

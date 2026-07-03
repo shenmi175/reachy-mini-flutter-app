@@ -128,8 +128,16 @@ void _copyTopicPayload(
         payload,
         timestamp: timestamp,
       );
+      results['agent.bluetooth_status'] = okSnapshotResult(
+        payload,
+        timestamp: timestamp,
+      );
     case LiveTopic.audio:
       results['agent.audio'] = okSnapshotResult(payload, timestamp: timestamp);
+      results['agent.audio_routes'] = okSnapshotResult(
+        payload,
+        timestamp: timestamp,
+      );
     case LiveTopic.events:
       results['agent.events'] = okSnapshotResult(payload, timestamp: timestamp);
     case LiveTopic.visionMetadata:
@@ -144,14 +152,17 @@ Map<String, Object?>? _daemonStatusFrom(Object? value) {
   final record = _record(value);
   if (record == null) return null;
   final state = record['state'] ?? record['status'] ?? record['mode'];
-  final stateRunning = state?.toString().toLowerCase().contains('run');
-  final ready =
-      _readBool(record, const ['ready', 'running', 'is_running']) ??
-      stateRunning;
-  if (state == null && ready == null) return null;
+  final reachable =
+      _readBool(record, const ['daemonReachable', 'daemon_reachable']) ??
+      (state == null
+          ? _readBool(record, const ['running', 'is_running'])
+          : true);
+  final ready = _readBool(record, const ['ready']);
+  if (state == null && reachable == null && ready == null) return null;
   final status = <String, Object?>{};
   if (state != null) status['state'] = state;
-  if (ready != null) status['running'] = ready;
+  if (reachable != null) status['running'] = reachable;
+  if (ready != null) status['ready'] = ready;
   return status;
 }
 

@@ -1,24 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../theme/console_theme.dart';
+import 'status_indicator.dart';
+import 'status_tone.dart';
 
-enum StatusTone {
-  good,
-  warn,
-  bad,
-  idle,
-  info;
-
-  Color color(ConsoleColors colors) {
-    return switch (this) {
-      StatusTone.good => colors.good,
-      StatusTone.warn => colors.warn,
-      StatusTone.bad => colors.bad,
-      StatusTone.idle => colors.idle,
-      StatusTone.info => colors.accent,
-    };
-  }
-}
+export 'status_tone.dart';
 
 class StatusPill extends StatelessWidget {
   const StatusPill({
@@ -27,10 +13,12 @@ class StatusPill extends StatelessWidget {
     required this.value,
     required this.tone,
     this.icon,
+    this.busy = false,
     this.expanded = false,
   });
 
   final IconData? icon;
+  final bool busy;
   final String label;
   final String value;
   final StatusTone tone;
@@ -39,7 +27,6 @@ class StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.consoleColors;
-    final toneColor = tone.color(colors);
     return Container(
       constraints: expanded
           ? const BoxConstraints(minHeight: 42)
@@ -53,18 +40,8 @@ class StatusPill extends StatelessWidget {
       child: Row(
         mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
         children: [
-          if (icon != null) ...[
-            Icon(icon, size: 18, color: toneColor),
-            const SizedBox(width: 8),
-          ] else
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: toneColor,
-                shape: BoxShape.circle,
-              ),
-              child: const SizedBox(width: 8, height: 8),
-            ),
-          if (icon == null) const SizedBox(width: 8),
+          StatusIndicator(tone: tone, icon: icon, busy: busy, size: 18),
+          const SizedBox(width: 8),
           Flexible(
             child: Text(
               '$label · $value',

@@ -17,6 +17,7 @@ class MotorsPage extends StatelessWidget {
     required this.agentOnline,
     required this.commandState,
     required this.connectionSummary,
+    required this.controlsLocked,
     required this.copy,
     required this.liveState,
     required this.onCommand,
@@ -26,6 +27,7 @@ class MotorsPage extends StatelessWidget {
   final bool agentOnline;
   final CommandState commandState;
   final ConnectionSummary connectionSummary;
+  final bool controlsLocked;
   final AppCopy copy;
   final LiveMonitoringState liveState;
   final CommandIntentHandler onCommand;
@@ -49,6 +51,7 @@ class MotorsPage extends StatelessWidget {
                     connectionSummary.overall,
                   ),
                   tone: connectionSummary.tone,
+                  busy: _isBusyStatus(connectionSummary.overall),
                   expanded: true,
                 ),
               ),
@@ -59,6 +62,7 @@ class MotorsPage extends StatelessWidget {
                 destructive: true,
                 onPressed:
                     agentOnline &&
+                        !controlsLocked &&
                         !commandState.isBusy(ReachyCommandId.stopAll.value)
                     ? () => onCommand(
                         context,
@@ -75,6 +79,7 @@ class MotorsPage extends StatelessWidget {
         MotorModeControls(
           agentOnline: agentOnline,
           commandState: commandState,
+          controlsLocked: controlsLocked,
           copy: copy,
           onCommand: onCommand,
           runtimeMode: runtimeMode,
@@ -185,8 +190,14 @@ String _connectionStatusLabel(AppCopy copy, ConnectionOverallStatus status) {
     ConnectionOverallStatus.degraded => copy.degraded,
     ConnectionOverallStatus.offline => copy.offline,
     ConnectionOverallStatus.probing => copy.probing,
+    ConnectionOverallStatus.recovering => copy.recovering,
     ConnectionOverallStatus.fallback => copy.status.pollingFallback,
   };
+}
+
+bool _isBusyStatus(ConnectionOverallStatus status) {
+  return status == ConnectionOverallStatus.probing ||
+      status == ConnectionOverallStatus.recovering;
 }
 
 String _stiffText(AppCopy copy, bool? stiff) {

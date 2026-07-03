@@ -93,23 +93,17 @@ class DiagnosticsController extends ChangeNotifier {
   }
 
   List<EventLogEntry> visibleEvents(List<EventLogEntry> events) {
-    final query = _state.eventQuery.trim().toLowerCase();
-    return events
-        .where((entry) {
-          if (_state.eventFilter != EventLogFilter.all &&
-              entry.level.name != _state.eventFilter.name) {
-            return false;
-          }
-          if (query.isEmpty) return true;
-          final haystack = '${entry.message} ${entry.tags.join(' ')}'
-              .toLowerCase();
-          return haystack.contains(query);
-        })
-        .toList(growable: false);
+    final level = switch (_state.eventFilter) {
+      EventLogFilter.all => null,
+      EventLogFilter.info => EventLogLevel.info,
+      EventLogFilter.warn => EventLogLevel.warn,
+      EventLogFilter.error => EventLogLevel.error,
+    };
+    return filterEventEntries(events, level: level, query: _state.eventQuery);
   }
 
   Future<void> copyVisibleEvents(List<EventLogEntry> events) async {
-    await Clipboard.setData(ClipboardData(text: _eventsText(events)));
+    await Clipboard.setData(ClipboardData(text: eventLog.exportText(events)));
     _setState(_state.copyWith(actionMessage: 'copied'));
   }
 
@@ -123,7 +117,7 @@ class DiagnosticsController extends ChangeNotifier {
     await directory.create(recursive: true);
     final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
     final file = File('${directory.path}\\reachy-mini-$stamp.log');
-    await file.writeAsString(_eventsText(events));
+    await file.writeAsString(eventLog.exportText(events));
     _setState(_state.copyWith(actionMessage: file.path));
     return file;
   }
@@ -177,15 +171,6 @@ String compactJson(Object? value, {int maxChars = 2200}) {
   }
   if (text.length <= maxChars) return text;
   return '${text.substring(0, maxChars)}\n...';
-}
-
-String _eventsText(List<EventLogEntry> events) {
-  return events
-      .map((event) {
-        final tags = event.tags.isEmpty ? '' : ' [${event.tags.join(',')}]';
-        return '${event.timestamp.toIso8601String()} ${event.level.name.toUpperCase()}$tags ${event.message}';
-      })
-      .join('\n');
 }
 
 String? _resultDetail(ApiResult<Object?>? result) {

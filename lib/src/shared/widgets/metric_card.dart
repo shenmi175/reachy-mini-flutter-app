@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../theme/console_theme.dart';
-import 'status_pill.dart';
+import 'status_indicator.dart';
+import 'status_tone.dart';
 
 class MetricCard extends StatelessWidget {
   const MetricCard({
@@ -11,6 +12,7 @@ class MetricCard extends StatelessWidget {
     required this.value,
     required this.detail,
     required this.tone,
+    this.busy = false,
   });
 
   final IconData icon;
@@ -18,6 +20,7 @@ class MetricCard extends StatelessWidget {
   final String value;
   final String detail;
   final StatusTone tone;
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
@@ -38,25 +41,7 @@ class MetricCard extends StatelessWidget {
               children: [
                 Icon(icon, color: toneColor, size: 22),
                 const Spacer(),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: toneColor.withValues(alpha: 0.16),
-                    shape: BoxShape.circle,
-                  ),
-                  child: SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: Center(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: toneColor,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const SizedBox(width: 7, height: 7),
-                      ),
-                    ),
-                  ),
-                ),
+                StatusIndicator(tone: tone, busy: busy, size: 16),
               ],
             ),
             const SizedBox(height: 12),

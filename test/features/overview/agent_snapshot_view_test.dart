@@ -12,6 +12,18 @@ void main() {
         'running_moves': ['wave'],
       },
       'media': {'ready': true},
+      'bluetooth': {'available': true},
+      'audio': {
+        'routes': [
+          {'id': 'reachy'},
+        ],
+      },
+      'audioMixer': {
+        'available': true,
+        'sources': [
+          {'kind': 'bluetooth'},
+        ],
+      },
     });
 
     expect(snapshot.agentOk, isTrue);
@@ -20,6 +32,18 @@ void main() {
     expect(snapshot.robotReady, isTrue);
     expect(snapshot.runningMoves, ['wave']);
     expect(snapshot.media, {'ready': true});
+    expect(snapshot.bluetooth, {'available': true});
+    expect(snapshot.audio, {
+      'routes': [
+        {'id': 'reachy'},
+      ],
+    });
+    expect(snapshot.audioMixer, {
+      'available': true,
+      'sources': [
+        {'kind': 'bluetooth'},
+      ],
+    });
   });
 
   test('unwraps payload, data, and snapshot envelopes', () {
@@ -37,12 +61,51 @@ void main() {
     expect(snapshot.agentMessage, 'down');
   });
 
+  test('does not treat robot ready false as daemon unreachable', () {
+    final snapshot = normalizeAgentSnapshot({
+      'agent': {'ok': true},
+      'robot': {
+        'state': 'running',
+        'ready': false,
+        'version': '1.8.4',
+        'hardware_id': 'cf3869c442348893',
+      },
+    });
+    final monitoring = agentSnapshotToMonitoringSnapshot(snapshot);
+    final daemonStatus = monitoring.result('daemon.status');
+
+    expect(snapshot.daemonReachable, isTrue);
+    expect(snapshot.robotReady, isFalse);
+    expect(daemonStatus?.ok, isTrue);
+    expect(daemonStatus?.data, containsPair('running', true));
+    expect(daemonStatus?.data, containsPair('ready', false));
+  });
+
   test('maps normalized agent snapshot into monitoring endpoint results', () {
     final snapshot = agentSnapshotToMonitoringSnapshot(
       normalizeAgentSnapshot({
         'agent': {'ok': true},
         'robot': {'state': 'running', 'ready': true},
         'media': {'ready': true},
+        'bluetooth': {'available': true},
+        'audio': {
+          'routes': [
+            {'id': 'reachy'},
+          ],
+        },
+        'audioMixer': {'running': true},
+        'diagnostics': {
+          'daemon': {
+            'output_volume': {
+              'ok': true,
+              'payload': {'volume': 60},
+            },
+            'microphone_volume': {
+              'ok': true,
+              'payload': {'volume': 100},
+            },
+          },
+        },
       }),
     );
 
@@ -50,5 +113,16 @@ void main() {
     expect(snapshot.result('daemon.status')?.ok, isTrue);
     expect(snapshot.result('daemon.running_moves')?.ok, isTrue);
     expect(snapshot.result('daemon.media')?.ok, isTrue);
+    expect(snapshot.result('agent.bluetooth_status')?.ok, isTrue);
+    expect(snapshot.result('agent.audio_routes')?.ok, isTrue);
+    expect(snapshot.result('daemon.audio_mixer')?.data, {'running': true});
+    expect(snapshot.result('daemon.output_volume')?.data, {
+      'ok': true,
+      'payload': {'volume': 60},
+    });
+    expect(snapshot.result('daemon.microphone_volume')?.data, {
+      'ok': true,
+      'payload': {'volume': 100},
+    });
   });
 }

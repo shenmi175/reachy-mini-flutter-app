@@ -16,6 +16,7 @@ class ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final style = FilledButton.styleFrom(
       minimumSize: const Size(0, 42),
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -25,7 +26,20 @@ class ActionButton extends StatelessWidget {
         onPressed: onPressed,
         icon: Icon(icon, size: 18),
         label: Text(label),
-        style: style,
+        style: style.copyWith(
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return colorScheme.surfaceContainerHighest;
+            }
+            return colorScheme.errorContainer;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return colorScheme.onSurfaceVariant;
+            }
+            return colorScheme.onErrorContainer;
+          }),
+        ),
       );
     }
     return FilledButton.icon(

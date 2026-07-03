@@ -111,4 +111,15 @@ const daemonReadEndpoints = <EndpointSpec>[
     risk: EndpointRisk.read,
     poll: PollKind.core,
   ),
+  EndpointSpec(
+    id: 'daemon.audio_mixer',
+    source: EndpointSource.daemon,
+    method: HttpVerb.get,
+    path: '/api/media/audio-mixer/status',
+    label: 'Daemon audio mixer',
+    group: 'Audio',
+    risk: EndpointRisk.read,
+    poll: PollKind.core,
+    optional: true,
+  ),
 ];

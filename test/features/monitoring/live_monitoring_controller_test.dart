@@ -28,17 +28,17 @@ void main() {
     expect(transport.uris.single.path, '/ws/v2/live');
     expect(
       transport.uris.single.queryParameters['topics'],
-      'robot,system,media,moves',
+      'robot,media,moves',
     );
     expect(jsonDecode(transport.connections.single.sent.single), {
-      'subscribe': ['robot', 'system', 'media', 'moves'],
+      'subscribe': ['robot', 'media', 'moves'],
     });
 
     transport.connections.single.emit(
       jsonEncode({
-        'topic': 'system',
+        'topic': 'robot',
         'type': 'update',
-        'payload': {'cpu_percent': 10},
+        'payload': {'state': 'running'},
       }),
     );
     await _flushAsync();
@@ -50,7 +50,7 @@ void main() {
   });
 
   test(
-    'merges live messages into trend history and snapshot callback',
+    'trends route subscribes only robot live topic and leaves metrics to Netdata',
     () async {
       final transport = _FakeTransport();
       final snapshots = <MonitoringSnapshot>[];
@@ -63,27 +63,26 @@ void main() {
       controller.start(defaultAppConfig, DesktopRouteId.trends);
       await _flushAsync();
 
+      expect(transport.uris.single.queryParameters['topics'], 'robot');
+      expect(jsonDecode(transport.connections.single.sent.single), {
+        'subscribe': ['robot'],
+      });
+
       transport.connections.single.emit(
         jsonEncode({
-          'topic': 'system',
+          'topic': 'robot',
           'type': 'update',
-          'payload': {
-            'cpu': {'percent': 25, 'temperature_c': 44},
-            'memory': {'percent': 40},
-            'disks': [
-              {'name': 'root', 'mount': '/', 'percent': 70},
-            ],
-          },
+          'payload': {'state': 'running', 'running': true},
         }),
       );
       await _flushAsync();
 
-      expect(controller.state.metrics?.cpuPercent, 25);
-      expect(controller.state.metrics?.memoryPercent, 40);
-      expect(controller.state.metrics?.diskPercent, 70);
-      expect(controller.state.metrics?.temperatureC, 44);
-      expect(controller.state.history, hasLength(1));
-      expect(snapshots.single.result('agent.system')?.ok, isTrue);
+      expect(controller.state.metrics?.cpuPercent, isNull);
+      expect(controller.state.metrics?.memoryPercent, isNull);
+      expect(controller.state.metrics?.diskPercent, isNull);
+      expect(controller.state.history, isEmpty);
+      expect(snapshots.single.result('agent.robot')?.ok, isTrue);
+      expect(snapshots.single.result('agent.system'), isNull);
 
       controller.dispose();
     },
@@ -105,7 +104,7 @@ void main() {
 
       expect(transport.connections, hasLength(1));
       expect(jsonDecode(transport.connections.single.sent.last), {
-        'subscribe': ['robot', 'system', 'media', 'camera', 'audio'],
+        'subscribe': ['robot', 'media', 'bluetooth', 'audio'],
       });
 
       controller.dispose();
@@ -137,9 +136,9 @@ void main() {
 
     transport.connections.last.emit(
       jsonEncode({
-        'topic': 'system',
+        'topic': 'robot',
         'type': 'update',
-        'payload': {'cpu_percent': 10},
+        'payload': {'state': 'running'},
       }),
     );
     await _flushAsync();
@@ -180,9 +179,9 @@ void main() {
     await _flushAsync();
     transport.connections.single.emit(
       jsonEncode({
-        'topic': 'system',
+        'topic': 'robot',
         'type': 'update',
-        'payload': {'cpu_percent': 25},
+        'payload': {'state': 'running'},
       }),
     );
     await _flushAsync();

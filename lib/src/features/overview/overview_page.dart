@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_copy.dart';
-import '../../app/connection_summary.dart';
+import '../../app/route_registry.dart';
 import '../../core/config/app_config.dart';
 import '../../core/logging/event_log.dart';
 import '../../features/control/command_controller.dart';
 import '../../features/control/control_panels.dart';
+import '../../services/monitoring/monitoring_snapshot.dart';
 import '../../services/monitoring/runtime_mode.dart';
-import '../../services/monitoring/telemetry_models.dart';
 import '../../shared/theme/console_theme.dart';
 import '../../shared/widgets/widgets.dart';
 import 'overview_controller.dart';
@@ -19,10 +19,13 @@ class OverviewPage extends StatelessWidget {
     required this.agentOnline,
     required this.commandState,
     required this.config,
-    required this.connectionSummary,
+    required this.controlsLocked,
     required this.copy,
     required this.eventLog,
+    required this.machineLog,
     required this.onCommand,
+    required this.onNavigate,
+    required this.onViewLogs,
     required this.runtimeMode,
     required this.state,
   });
@@ -30,10 +33,13 @@ class OverviewPage extends StatelessWidget {
   final bool agentOnline;
   final CommandState commandState;
   final AppConfig config;
-  final ConnectionSummary connectionSummary;
+  final bool controlsLocked;
   final AppCopy copy;
   final List<EventLogEntry> eventLog;
+  final List<EventLogEntry> machineLog;
   final CommandIntentHandler onCommand;
+  final ValueChanged<DesktopRouteId> onNavigate;
+  final VoidCallback onViewLogs;
   final RuntimeMode runtimeMode;
   final OverviewState state;
 
@@ -42,309 +48,451 @@ class OverviewPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = constraints.maxWidth > 980
-                ? 4
-                : constraints.maxWidth > 640
-                ? 2
-                : 1;
-            return GridView.count(
-              crossAxisCount: columns,
-              crossAxisSpacing: 14,
-              mainAxisSpacing: 14,
-              childAspectRatio: columns == 1
-                  ? 2.8
-                  : columns == 2
-                  ? 1.7
-                  : 1.5,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              children: [
-                for (final item in state.summaries)
-                  MetricCard(
-                    icon: _summaryIcon(item.id),
-                    label: _localizedSummaryLabel(copy, item),
-                    value: _localizedValue(copy, item),
-                    detail: _localizedDetail(copy, item.detail),
-                    tone: _statusTone(item.tone),
-                  ),
-              ],
-            );
-          },
+        _OverviewStatusDeck(copy: copy, onNavigate: onNavigate, state: state),
+        const SizedBox(height: 14),
+        SafetyControlsPanel(
+          agentOnline: agentOnline,
+          commandState: commandState,
+          config: config,
+          controlsLocked: controlsLocked,
+          copy: copy,
+          onCommand: onCommand,
+          runtimeMode: runtimeMode,
+          title: _localizedText(copy, '安全 / 快捷控制', 'Safety / quick controls'),
         ),
         const SizedBox(height: 14),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 2,
-              child: _OverviewDetailPanel(
-                connectionSummary: connectionSummary,
-                copy: copy,
-                runtimeMode: runtimeMode,
-                state: state,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                children: [
-                  SafetyControlsPanel(
-                    agentOnline: agentOnline,
-                    commandState: commandState,
-                    config: config,
-                    copy: copy,
-                    onCommand: onCommand,
-                    runtimeMode: runtimeMode,
-                  ),
-                  const SizedBox(height: 14),
-                  _ConnectionStatusPanel(
-                    connectionSummary: connectionSummary,
-                    copy: copy,
-                    state: state,
-                  ),
-                ],
-              ),
-            ),
-          ],
+        _EventLogSplitPanel(
+          copy: copy,
+          appEvents: eventLog,
+          machineEvents: machineLog,
+          onViewLogs: onViewLogs,
         ),
-        const SizedBox(height: 14),
-        _EventLogPanel(copy: copy, events: eventLog),
       ],
     );
   }
 }
 
-class _OverviewDetailPanel extends StatelessWidget {
-  const _OverviewDetailPanel({
-    required this.connectionSummary,
+class _OverviewStatusDeck extends StatelessWidget {
+  const _OverviewStatusDeck({
     required this.copy,
-    required this.runtimeMode,
+    required this.onNavigate,
     required this.state,
   });
 
-  final ConnectionSummary connectionSummary;
   final AppCopy copy;
-  final RuntimeMode runtimeMode;
+  final ValueChanged<DesktopRouteId> onNavigate;
   final OverviewState state;
 
   @override
   Widget build(BuildContext context) {
-    final snapshot = state.snapshot;
-    final pose = extractPose(
-      snapshot?.result('agent.robot')?.data ??
-          snapshot?.result('agent.snapshot')?.data,
-    );
-    final point = snapshot == null ? null : snapshotToTrendPoint(snapshot);
-    return AppPanel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.precision_manufacturing_outlined,
-                color: context.consoleColors.accentText,
-                size: 34,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      copy.dashboardReadyTitle,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      copy.dashboardReadyDetail,
-                      style: TextStyle(color: context.consoleColors.textMuted),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              StatusPill(
-                icon: Icons.monitor_heart_outlined,
-                label: copy.status.connection,
-                value: _connectionStatusLabel(copy, connectionSummary.overall),
-                tone: connectionSummary.tone,
-              ),
-              StatusPill(
-                icon: Icons.shield_outlined,
-                label: copy.status.runtime,
-                value: _runtimeLabel(copy, runtimeMode),
-                tone: connectionSummary.source(ConnectionSourceId.runtime).tone,
-              ),
-              StatusPill(
-                icon: Icons.schedule_rounded,
-                label: copy.lastUpdated,
-                value: state.lastUpdated == null
-                    ? copy.unavailable
-                    : TimeOfDay.fromDateTime(
-                        state.lastUpdated!,
-                      ).format(context),
-                tone: state.lastUpdated == null
-                    ? StatusTone.idle
-                    : StatusTone.info,
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final columns = constraints.maxWidth > 760 ? 3 : 1;
-              return GridView.count(
-                crossAxisCount: columns,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: columns == 1 ? 4.2 : 1.8,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
+    final control = _summaryById(state, 'summary.control_link');
+    final media = _summaryById(state, 'summary.media');
+    final safety = _summaryById(state, 'summary.safety');
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 900;
+        final businessCards = compact
+            ? Column(
                 children: [
-                  MetricCard(
-                    icon: Icons.threesixty_rounded,
-                    label: 'Yaw',
-                    value: _angle(pose.yaw),
-                    detail: 'Head pose',
-                    tone: pose.yaw == null ? StatusTone.idle : StatusTone.info,
+                  _OverviewBusinessCard(
+                    icon: Icons.photo_camera_outlined,
+                    item: media,
+                    copy: copy,
+                    onPressed: () => onNavigate(DesktopRouteId.media),
+                    linkLabel: _localizedText(copy, '进入媒体', 'Open media'),
+                    rows: _mediaRows(copy, state.snapshot),
                   ),
-                  MetricCard(
-                    icon: Icons.swap_vert_rounded,
-                    label: 'Pitch',
-                    value: _angle(pose.pitch),
-                    detail: 'Head pose',
-                    tone: pose.pitch == null
-                        ? StatusTone.idle
-                        : StatusTone.info,
-                  ),
-                  MetricCard(
-                    icon: Icons.network_ping_rounded,
-                    label: copy.monitoring.latency,
-                    value: point?.pollLatencyMs == null
-                        ? copy.unavailable
-                        : '${point!.pollLatencyMs}ms',
-                    detail: connectionSummary.detail ?? copy.status.agentApi,
-                    tone: point?.pollLatencyMs == null
-                        ? StatusTone.idle
-                        : StatusTone.good,
+                  const SizedBox(height: 14),
+                  _OverviewBusinessCard(
+                    icon: Icons.shield_outlined,
+                    item: safety,
+                    copy: copy,
+                    onPressed: null,
+                    linkLabel: null,
+                    rows: _safetyRows(copy, state.snapshot),
                   ),
                 ],
+              )
+            : IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                  Expanded(
+                    child: _OverviewBusinessCard(
+                      icon: Icons.photo_camera_outlined,
+                      item: media,
+                      copy: copy,
+                      onPressed: () => onNavigate(DesktopRouteId.media),
+                      linkLabel: _localizedText(copy, '进入媒体', 'Open media'),
+                      rows: _mediaRows(copy, state.snapshot),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: _OverviewBusinessCard(
+                      icon: Icons.shield_outlined,
+                      item: safety,
+                      copy: copy,
+                      onPressed: null,
+                      linkLabel: null,
+                      rows: _safetyRows(copy, state.snapshot),
+                    ),
+                  ),
+                  ],
+                ),
               );
-            },
-          ),
-          if (state.errorMessage != null) ...[
-            const SizedBox(height: 12),
-            StatusPill(
-              icon: Icons.warning_amber_rounded,
-              label: copy.degraded,
-              value: state.errorMessage!,
-              tone: StatusTone.warn,
-              expanded: true,
+
+        if (compact) {
+          return Column(
+            children: [
+              _OverviewHeroCard(
+                copy: copy,
+                item: control,
+                onDetails: () => onNavigate(DesktopRouteId.diagnostics),
+                state: state,
+              ),
+              const SizedBox(height: 14),
+              businessCards,
+            ],
+          );
+        }
+
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+            Expanded(
+              flex: 2,
+              child: _OverviewHeroCard(
+                copy: copy,
+                item: control,
+                onDetails: () => onNavigate(DesktopRouteId.diagnostics),
+                state: state,
+              ),
             ),
-          ],
-        ],
-      ),
+            const SizedBox(width: 14),
+            Expanded(flex: 2, child: businessCards),
+            ],
+          ),
+        );
+      },
     );
   }
 }
 
-class _ConnectionStatusPanel extends StatelessWidget {
-  const _ConnectionStatusPanel({
-    required this.connectionSummary,
+class _OverviewHeroCard extends StatelessWidget {
+  const _OverviewHeroCard({
     required this.copy,
+    required this.item,
+    required this.onDetails,
     required this.state,
   });
 
-  final ConnectionSummary connectionSummary;
   final AppCopy copy;
+  final OverviewSummaryItem item;
+  final VoidCallback onDetails;
   final OverviewState state;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppPanel(
-      child: Column(
-        children: [
-          StatusPill(
-            icon: Icons.monitor_heart_outlined,
-            label: copy.status.agentApi,
-            value: _connectionStatusLabel(
-              copy,
-              connectionSummary.source(ConnectionSourceId.agentApi).status,
-            ),
-            tone: connectionSummary.source(ConnectionSourceId.agentApi).tone,
-            expanded: true,
-          ),
-          const SizedBox(height: 10),
-          StatusPill(
-            icon: Icons.sensors_rounded,
-            label: copy.status.liveStream,
-            value: _connectionStatusLabel(
-              copy,
-              connectionSummary.source(ConnectionSourceId.liveStream).status,
-            ),
-            tone: connectionSummary.source(ConnectionSourceId.liveStream).tone,
-            expanded: true,
-          ),
-          const SizedBox(height: 10),
-          StatusPill(
-            icon: Icons.shield_outlined,
-            label: copy.status.runtime,
-            value: _connectionStatusLabel(
-              copy,
-              connectionSummary.source(ConnectionSourceId.runtime).status,
-            ),
-            tone: connectionSummary.source(ConnectionSourceId.runtime).tone,
-            expanded: true,
-          ),
-          if (state.lastUpdated != null) ...[
-            const SizedBox(height: 10),
-            StatusPill(
-              icon: Icons.schedule_rounded,
-              label: copy.lastUpdated,
-              value: TimeOfDay.fromDateTime(state.lastUpdated!).format(context),
-              tone: connectionSummary.source(ConnectionSourceId.agentApi).tone,
-              expanded: true,
-            ),
-          ],
-          if (state.errorMessage != null) ...[
-            const SizedBox(height: 10),
-            StatusPill(
-              icon: Icons.error_outline_rounded,
-              label: _localizedText(copy, '快照', 'Snapshot'),
-              value: state.errorMessage!,
-              tone: StatusTone.bad,
-              expanded: true,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _EventLogPanel extends StatelessWidget {
-  const _EventLogPanel({required this.copy, required this.events});
-
-  final AppCopy copy;
-  final List<EventLogEntry> events;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.consoleColors;
-    final visibleEvents = events.take(5).toList(growable: false);
+    final tone = _statusTone(item.tone);
+    final toneColor = tone.color(colors);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface.withValues(alpha: 0.96),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.border),
+        gradient: LinearGradient(
+          colors: [
+            toneColor.withValues(alpha: 0.18),
+            colors.surface.withValues(alpha: 0.96),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _HeroStatusMark(tone: tone, busy: item.recovering),
+            const SizedBox(width: 26),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _localizedText(copy, '系统状态', 'System status'),
+                          style: TextStyle(
+                            color: colors.textDim,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      _OverviewLinkButton(
+                        label: _localizedText(copy, '查看详情', 'View details'),
+                        onPressed: onDetails,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    _localizedValue(copy, item),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                      color: colors.text,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _heroDetail(copy, item),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: colors.textMuted, height: 1.4),
+                  ),
+                  const SizedBox(height: 22),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: [
+                      StatusPill(
+                        label: 'Agent',
+                        value: _agentStatusText(copy, state.snapshot),
+                        tone: _agentStatusTone(state.snapshot),
+                      ),
+                      StatusPill(
+                        label: 'Daemon',
+                        value: _daemonStatusText(copy, state.snapshot),
+                        tone: _daemonStatusTone(state.snapshot),
+                      ),
+                      StatusPill(
+                        label: _localizedText(copy, '运行时间', 'Runtime'),
+                        value: _runtimeText(copy, state),
+                        tone: StatusTone.idle,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
+class _HeroStatusMark extends StatelessWidget {
+  const _HeroStatusMark({required this.tone, required this.busy});
+
+  final bool busy;
+  final StatusTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    final color = tone.color(colors);
+    return SizedBox.square(
+      dimension: 128,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: color.withValues(alpha: 0.75), width: 5),
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: 0.32),
+              blurRadius: 28,
+              spreadRadius: 4,
+            ),
+          ],
+        ),
+        child: Center(
+          child: busy
+              ? SizedBox.square(
+                  dimension: 54,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 4,
+                    valueColor: AlwaysStoppedAnimation<Color>(color),
+                  ),
+                )
+              : Icon(Icons.check_rounded, size: 54, color: colors.text),
+        ),
+      ),
+    );
+  }
+}
+
+class _OverviewBusinessCard extends StatelessWidget {
+  const _OverviewBusinessCard({
+    required this.copy,
+    required this.icon,
+    required this.item,
+    required this.linkLabel,
+    required this.onPressed,
+    required this.rows,
+  });
+
+  final AppCopy copy;
+  final IconData icon;
+  final OverviewSummaryItem item;
+  final String? linkLabel;
+  final VoidCallback? onPressed;
+  final List<_InfoRowData> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    final tone = _statusTone(item.tone);
+    final toneColor = tone.color(colors);
+    return AppPanel(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: toneColor.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: toneColor.withValues(alpha: 0.35)),
+                ),
+                child: SizedBox.square(
+                  dimension: 42,
+                  child: Icon(icon, color: toneColor),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  _localizedSummaryLabel(copy, item),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ),
+              ),
+              StatusIndicator(tone: tone, busy: item.recovering, size: 16),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Text(
+            _localizedValue(copy, item),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 12),
+          for (final row in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _InfoRow(row: row),
+            ),
+          if (onPressed != null) ...[
+            const SizedBox(height: 8),
+            Divider(color: colors.border),
+            _OverviewLinkButton(label: linkLabel!, onPressed: onPressed!),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _OverviewLinkButton extends StatelessWidget {
+  const _OverviewLinkButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: onPressed,
+      iconAlignment: IconAlignment.end,
+      icon: const Icon(Icons.chevron_right_rounded, size: 18),
+      label: Text(label),
+    );
+  }
+}
+
+class _InfoRowData {
+  const _InfoRowData(this.label, this.value, {this.tone});
+
+  final String label;
+  final StatusTone? tone;
+  final String value;
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.row});
+
+  final _InfoRowData row;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(row.label, style: TextStyle(color: colors.textMuted)),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  row.value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    color: colors.text,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (row.tone != null) ...[
+                const SizedBox(width: 6),
+                StatusIndicator(tone: row.tone!, size: 14),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EventLogSplitPanel extends StatelessWidget {
+  const _EventLogSplitPanel({
+    required this.copy,
+    required this.appEvents,
+    required this.machineEvents,
+    required this.onViewLogs,
+  });
+
+  final AppCopy copy;
+  final List<EventLogEntry> appEvents;
+  final List<EventLogEntry> machineEvents;
+  final VoidCallback onViewLogs;
+
+  @override
+  Widget build(BuildContext context) {
     return AppPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,57 +504,323 @@ class _EventLogPanel extends StatelessWidget {
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
-          if (visibleEvents.isEmpty)
-            Text(copy.eventLogEmpty, style: TextStyle(color: colors.textMuted))
-          else
-            for (final event in visibleEvents)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 74,
-                      child: Text(
-                        TimeOfDay.fromDateTime(event.timestamp).format(context),
-                        style: TextStyle(color: colors.textDim, fontSize: 12),
-                      ),
-                    ),
-                    StatusPill(
-                      label: _eventLevelLabel(event.level),
-                      value: event.tags.join(', '),
-                      tone: _eventLevelTone(event.level),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        event.message,
-                        style: TextStyle(color: colors.textMuted),
-                      ),
-                    ),
-                  ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final compact = constraints.maxWidth < 980;
+              final panels = [
+                _EventLogList(
+                  copy: copy,
+                  title: _localizedText(copy, '应用日志', 'Application logs'),
+                  events: appEvents,
+                  onViewLogs: onViewLogs,
                 ),
-              ),
+                _EventLogList(
+                  copy: copy,
+                  title: _localizedText(copy, '机器日志', 'Machine logs'),
+                  events: machineEvents,
+                  onViewLogs: onViewLogs,
+                ),
+              ];
+              if (compact) {
+                return Column(
+                  children: [panels[0], const SizedBox(height: 12), panels[1]],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: panels[0]),
+                  const SizedBox(width: 14),
+                  Expanded(child: panels[1]),
+                ],
+              );
+            },
+          ),
         ],
       ),
     );
   }
 }
 
-IconData _summaryIcon(String id) {
-  return switch (id) {
-    'summary.agent' => Icons.hub_outlined,
-    'summary.daemon' => Icons.memory_rounded,
-    'summary.media' => Icons.photo_camera_outlined,
-    'summary.safety' => Icons.shield_outlined,
-    _ => Icons.monitor_heart_outlined,
+class _EventLogList extends StatelessWidget {
+  const _EventLogList({
+    required this.copy,
+    required this.title,
+    required this.events,
+    required this.onViewLogs,
+  });
+
+  final AppCopy copy;
+  final String title;
+  final List<EventLogEntry> events;
+  final VoidCallback onViewLogs;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    final visibleEvents = events.take(5).toList(growable: false);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceAlt.withValues(alpha: 0.62),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: colors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 10, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                _OverviewLinkButton(
+                  label: _localizedText(copy, '查看更多', 'View more'),
+                  onPressed: onViewLogs,
+                ),
+              ],
+            ),
+          ),
+          Divider(height: 1, color: colors.border),
+          if (visibleEvents.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Text(
+                copy.eventLogEmpty,
+                style: TextStyle(color: colors.textMuted),
+              ),
+            )
+          else
+            for (final event in visibleEvents)
+              _EventLogRow(copy: copy, event: event),
+        ],
+      ),
+    );
+  }
+}
+
+class _EventLogRow extends StatelessWidget {
+  const _EventLogRow({required this.copy, required this.event});
+
+  final AppCopy copy;
+  final EventLogEntry event;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: colors.border)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 64,
+              child: Text(
+                TimeOfDay.fromDateTime(event.timestamp).format(context),
+                style: TextStyle(color: colors.textDim, fontSize: 12),
+              ),
+            ),
+            StatusPill(
+              label: _eventLevelLabel(event.level),
+              value: _eventSourceLabel(event),
+              tone: _eventLevelTone(event.level),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                event.message,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: colors.textMuted, fontSize: 12),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+OverviewSummaryItem _summaryById(OverviewState state, String id) {
+  return state.summaries.firstWhere(
+    (summary) => summary.id == id,
+    orElse: () => OverviewSummaryItem(
+      id: id,
+      label: id,
+      value: 'Unknown',
+      detail: 'not requested',
+      tone: OverviewSummaryTone.idle,
+    ),
+  );
+}
+
+String _heroDetail(AppCopy copy, OverviewSummaryItem item) {
+  if (item.value == 'Ready') {
+    return _localizedText(
+      copy,
+      'Reachy mini 准备就绪，所有系统运行正常。',
+      'Reachy mini is ready and core systems are operating normally.',
+    );
+  }
+  return _summaryDetail(copy, item);
+}
+
+List<_InfoRowData> _mediaRows(AppCopy copy, MonitoringSnapshot? snapshot) {
+  final media = _resultRecord(snapshot, 'daemon.media');
+  final mixer = _resultRecord(snapshot, 'daemon.audio_mixer');
+  final released = _boolText(
+    copy,
+    _boolValue(media, const ['released', 'media_released']),
+  );
+  final available = _boolText(copy, _boolValue(media, const ['available']));
+  final activeSources =
+      mixer?['activeSources'] ?? mixer?['active_sources'] ?? '-';
+  final serviceOk = snapshot?.result('daemon.media')?.ok == true;
+  return [
+    _InfoRowData(_localizedText(copy, '已释放', 'Released'), released),
+    _InfoRowData(_localizedText(copy, '可用', 'Available'), available),
+    _InfoRowData(
+      _localizedText(copy, '活动音源', 'Active sources'),
+      activeSources.toString(),
+    ),
+    _InfoRowData(
+      _localizedText(copy, '媒体服务', 'Media service'),
+      serviceOk ? _localizedText(copy, '正常', 'Normal') : copy.unavailable,
+      tone: serviceOk ? StatusTone.good : StatusTone.warn,
+    ),
+  ];
+}
+
+List<_InfoRowData> _safetyRows(AppCopy copy, MonitoringSnapshot? snapshot) {
+  final runningMoves = snapshot?.result('daemon.running_moves')?.data;
+  final runningMoveCount = runningMoves is List ? runningMoves.length : 0;
+  final safe = runningMoveCount == 0;
+  return [
+    _InfoRowData(
+      _localizedText(copy, 'daemon 动作', 'Daemon moves'),
+      '$runningMoveCount',
+    ),
+    _InfoRowData(
+      _localizedText(copy, '安全等级', 'Safety level'),
+      safe ? copy.safety : _localizedText(copy, '注意', 'Attention'),
+      tone: safe ? StatusTone.good : StatusTone.warn,
+    ),
+  ];
+}
+
+String _agentStatusText(AppCopy copy, MonitoringSnapshot? snapshot) {
+  final result = snapshot?.result('agent.health');
+  if (result == null) return '-';
+  if (!result.ok) return copy.offline;
+  final record = _recordFrom(result.data);
+  if (record == null || record.isEmpty) return copy.online;
+  return '${record.length}';
+}
+
+StatusTone _agentStatusTone(MonitoringSnapshot? snapshot) {
+  final result = snapshot?.result('agent.health');
+  if (result == null) return StatusTone.idle;
+  return result.ok ? StatusTone.good : StatusTone.bad;
+}
+
+String _daemonStatusText(AppCopy copy, MonitoringSnapshot? snapshot) {
+  final result = snapshot?.result('daemon.status');
+  final record = _recordFrom(result?.data);
+  if (result == null) return '-';
+  if (!result.ok) return copy.offline;
+  if (_boolValue(record, const ['running', 'started', 'is_running']) == true) {
+    return _localizedText(copy, '运行中', 'Running');
+  }
+  final state = record?['state'] ?? record?['status'];
+  if (state != null && state.toString().trim().isNotEmpty) {
+    return state.toString();
+  }
+  return copy.online;
+}
+
+StatusTone _daemonStatusTone(MonitoringSnapshot? snapshot) {
+  final result = snapshot?.result('daemon.status');
+  if (result == null) return StatusTone.idle;
+  return result.ok ? StatusTone.good : StatusTone.bad;
+}
+
+String _runtimeText(AppCopy copy, OverviewState state) {
+  final record = _resultRecord(state.snapshot, 'daemon.status');
+  final seconds = _intValue(
+    record?['uptime_seconds'] ?? record?['uptimeSeconds'] ?? record?['uptime'],
+  );
+  if (seconds != null && seconds >= 0) return _formatDuration(seconds);
+  return '-';
+}
+
+Map<String, Object?>? _resultRecord(MonitoringSnapshot? snapshot, String id) {
+  return _recordFrom(snapshot?.result(id)?.data);
+}
+
+Map<String, Object?>? _recordFrom(Object? value) {
+  if (value is Map<String, Object?>) return value;
+  if (value is Map) return Map<String, Object?>.from(value);
+  return null;
+}
+
+String _boolText(AppCopy copy, bool? value) {
+  return switch (value) {
+    true => _localizedText(copy, 'true', 'true'),
+    false => _localizedText(copy, 'false', 'false'),
+    null => '-',
   };
+}
+
+bool? _boolValue(Map<String, Object?>? record, List<String> keys) {
+  if (record == null) return null;
+  for (final key in keys) {
+    final value = record[key];
+    if (value is bool) return value;
+    if (value is num) return value > 0;
+    if (value is String) {
+      final normalized = value.toLowerCase().trim();
+      if (['true', 'yes', 'ok', 'running', 'ready'].contains(normalized)) {
+        return true;
+      }
+      if (['false', 'no', 'offline', 'stopped', 'error'].contains(normalized)) {
+        return false;
+      }
+    }
+  }
+  return null;
+}
+
+int? _intValue(Object? value) {
+  if (value is int) return value;
+  if (value is num) return value.round();
+  if (value is String) return int.tryParse(value.trim());
+  return null;
+}
+
+String _formatDuration(int seconds) {
+  final duration = Duration(seconds: seconds);
+  final days = duration.inDays;
+  final hours = duration.inHours.remainder(24).toString().padLeft(2, '0');
+  final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+  final secs = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+  if (days > 0) return '${days}d $hours:$minutes:$secs';
+  return '$hours:$minutes:$secs';
 }
 
 String _localizedSummaryLabel(AppCopy copy, OverviewSummaryItem item) {
   return switch (item.id) {
-    'summary.agent' => _localizedText(copy, '智能体', 'Agent'),
-    'summary.daemon' => _localizedText(copy, 'Daemon', 'Daemon'),
+    'summary.control_link' => _localizedText(copy, '控制链路', 'Control link'),
     'summary.media' => _localizedText(copy, '媒体', 'Media'),
     'summary.safety' => _localizedText(copy, '安全', 'Safety'),
     _ => item.label,
@@ -416,6 +830,9 @@ String _localizedSummaryLabel(AppCopy copy, OverviewSummaryItem item) {
 String _localizedValue(AppCopy copy, OverviewSummaryItem item) {
   return switch (item.value) {
     'Connected' => copy.online,
+    'Connecting' => _localizedText(copy, '连接中', 'Connecting'),
+    'Confirming' => _localizedText(copy, '正在确认', 'Confirming'),
+    'Recovering' => copy.recovering,
     'Offline' => copy.offline,
     'Waiting' => copy.probing,
     'No response' => copy.offline,
@@ -424,16 +841,29 @@ String _localizedValue(AppCopy copy, OverviewSummaryItem item) {
     'Running' => _localizedText(copy, '运行中', 'Running'),
     'Reported' => _localizedText(copy, '已上报', 'Reported'),
     'Ready' => _localizedText(copy, '就绪', 'Ready'),
+    'Released' => _localizedText(copy, '已释放', 'Released'),
+    'Unavailable' => copy.unavailable,
     'Motion active' => _localizedText(copy, '有动作运行', 'Motion active'),
     'No active move' => _localizedText(copy, '无活动动作', 'No active move'),
     _ => item.value,
   };
 }
 
+String _summaryDetail(AppCopy copy, OverviewSummaryItem item) {
+  final detail = _localizedDetail(copy, item.detail);
+  if (item.recovering) return detail;
+  if (!item.stale) return detail;
+  return '${_localizedText(copy, '上次稳定读数', 'Last stable reading')} · $detail';
+}
+
 String _localizedDetail(AppCopy copy, String detail) {
   if (copy.language == AppLanguage.en) return detail;
+  if (detail == 'attempting to reconnect') return '正在尝试连接';
+  if (detail == 'confirming daemon status') return '正在确认 daemon 状态';
+  if (detail == 'confirming media status') return '正在确认媒体状态';
+  if (detail == 'confirming safety status') return '正在确认安全状态';
   if (detail == 'waiting for snapshot') return '等待快照';
-  if (detail == 'no command service in Phase 3') return '命令服务已在 Phase 5 接入';
+  if (detail == 'no command service in Phase 3') return '命令服务已在第 5 阶段接入';
   if (detail == 'not requested') return '未请求';
   if (detail == 'ok') return '正常';
   if (detail == 'request failed') return '请求失败';
@@ -449,11 +879,17 @@ String _localizedDetail(AppCopy copy, String detail) {
 
   return detail
       .replaceAll('state:', '状态:')
+      .replaceAll('last stable:', '上次稳定读数:')
       .replaceAll('status:', '状态:')
       .replaceAll('connected:', '连接:')
       .replaceAll('running:', '运行:')
       .replaceAll('mode:', '模式:')
-      .replaceAll('name:', '名称:');
+      .replaceAll('name:', '名称:')
+      .replaceAll('released:', '已释放:')
+      .replaceAll('available:', '可用:')
+      .replaceAll('audiblePathReady:', '可发声路径:')
+      .replaceAll('activeSources:', '活动音源:')
+      .replaceAll('lastError:', '最后错误:');
 }
 
 StatusTone _statusTone(OverviewSummaryTone tone) {
@@ -474,6 +910,16 @@ String _eventLevelLabel(EventLogLevel level) {
   };
 }
 
+String _eventSourceLabel(EventLogEntry event) {
+  if (event.source != null && event.category != null) {
+    return '${event.source} · ${event.category}';
+  }
+  if (event.source != null) return event.source!;
+  if (event.commandId != null) return event.commandId!;
+  if (event.tags.isNotEmpty) return event.tags.join(', ');
+  return event.domain.name;
+}
+
 StatusTone _eventLevelTone(EventLogLevel level) {
   return switch (level) {
     EventLogLevel.info => StatusTone.info,
@@ -484,36 +930,4 @@ StatusTone _eventLevelTone(EventLogLevel level) {
 
 String _localizedText(AppCopy copy, String zh, String en) {
   return copy.language == AppLanguage.zh ? zh : en;
-}
-
-String _runtimeLabel(AppCopy copy, RuntimeMode mode) {
-  return switch (mode) {
-    RuntimeMode.active => _localizedText(copy, '运行中', 'active'),
-    RuntimeMode.deepStandby => copy.control.deepStandby,
-    RuntimeMode.daemonUnreachable => _localizedText(
-      copy,
-      'daemon 不可达',
-      'daemon unreachable',
-    ),
-    RuntimeMode.testbenchOffline => _localizedText(
-      copy,
-      'testbench 离线',
-      'testbench offline',
-    ),
-  };
-}
-
-String _angle(double? value) {
-  if (value == null) return '-';
-  return '${value.toStringAsFixed(1)} deg';
-}
-
-String _connectionStatusLabel(AppCopy copy, ConnectionOverallStatus status) {
-  return switch (status) {
-    ConnectionOverallStatus.online => copy.online,
-    ConnectionOverallStatus.degraded => copy.degraded,
-    ConnectionOverallStatus.offline => copy.offline,
-    ConnectionOverallStatus.probing => copy.probing,
-    ConnectionOverallStatus.fallback => copy.status.pollingFallback,
-  };
 }

@@ -38,8 +38,15 @@ class HttpReachyCommandClient implements ReachyCommandClient {
         poll: PollKind.manual,
       ),
       body: command.toJson(),
-      timeout: timeout,
+      timeout: _timeoutFor(command.commandId),
     );
     return commandResultFromApi(command, result);
+  }
+
+  Duration _timeoutFor(ReachyCommandId commandId) {
+    return switch (commandId) {
+      ReachyCommandId.daemonRestart => const Duration(seconds: 210),
+      _ => timeout,
+    };
   }
 }

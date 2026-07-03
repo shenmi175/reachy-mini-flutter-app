@@ -90,7 +90,15 @@ void main() {
     });
     final processes = normalizeProcessRows({
       'processes': [
-        {'pid': 1, 'name': 'python', 'cpu_percent': 10, 'rss': 1048576},
+        {
+          'pid': 1,
+          'name': 'python',
+          'display_name': 'Reachy daemon',
+          'owner_kind': 'reachy-daemon',
+          'cpu_percent': 10,
+          'rss': 1048576,
+          'cmdline': ['python', '-m', 'reachy_mini.daemon.app.main'],
+        },
         {'pid': 2, 'name': 'agent', 'cpu_percent': 80, 'memory_percent': 5},
       ],
     });
@@ -103,8 +111,11 @@ void main() {
     expect(metrics?.network.single.rxKbps, 5);
     expect(metrics?.wifi?.signalPercent, 80);
     expect(processes.first.name, 'agent');
+    expect(processes.last.name, 'python');
+    expect(processes.last.displayName, 'Reachy daemon');
+    expect(processes.last.title, 'Reachy daemon');
     expect(
-      filterAndSortProcessRows(processes, 'python', ProcessSortKey.cpu),
+      filterAndSortProcessRows(processes, 'reachy-daemon', ProcessSortKey.cpu),
       hasLength(1),
     );
     expect(pose.yaw, 1.5);

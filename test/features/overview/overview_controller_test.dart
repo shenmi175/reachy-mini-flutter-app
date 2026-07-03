@@ -104,6 +104,234 @@ void main() {
 
     expect(controller.state.status, OverviewPollingStatus.polling);
   });
+
+  test('keeps last stable snapshot during transient failures', () async {
+    final clock = _FakeClock(DateTime(2026, 6, 26, 10));
+    final controller = OverviewController(
+      collector: _QueueCollector([
+        _onlineSnapshot(),
+        _offlineSnapshot(),
+        _offlineSnapshot(),
+        _offlineSnapshot(),
+        _offlineSnapshot(),
+      ]),
+      eventLog: EventLogController(),
+      now: clock.now,
+    );
+
+    await controller.refresh(manual: false);
+    expect(controller.state.status, OverviewPollingStatus.ready);
+    expect(controller.state.snapshot?.result('daemon.status')?.ok, isTrue);
+
+    await controller.refresh(manual: true);
+    expect(controller.state.status, OverviewPollingStatus.recovering);
+    expect(controller.state.hasStaleData, isTrue);
+    expect(controller.state.snapshot?.result('daemon.status')?.ok, isTrue);
+
+    await controller.refresh(manual: true);
+    expect(controller.state.status, OverviewPollingStatus.recovering);
+
+    await controller.refresh(manual: true);
+    expect(controller.state.status, OverviewPollingStatus.recovering);
+    expect(
+      controller.state.recoveryMode,
+      OverviewRecoveryMode.automaticReconnect,
+    );
+    expect(
+      controller.state.confirmedFailedEndpointIds,
+      contains('agent.health'),
+    );
+
+    clock.advance(
+      OverviewController.agentRecoveryWindow + const Duration(seconds: 1),
+    );
+    await controller.refresh(manual: true);
+    expect(controller.state.status, OverviewPollingStatus.offline);
+
+    controller.dispose();
+  });
+
+  test(
+    'first transient Agent failure renders recovering placeholders',
+    () async {
+      final controller = OverviewController(
+        collector: _QueueCollector([_offlineSnapshot()]),
+        eventLog: EventLogController(),
+      );
+
+      await controller.refresh(manual: true);
+
+      expect(controller.state.status, OverviewPollingStatus.recovering);
+      expect(controller.state.snapshot?.result('daemon.status'), isNotNull);
+      expect(controller.state.summaries[0].value, 'Connecting');
+      expect(controller.state.summaries[1].value, 'Confirming');
+      expect(controller.state.confirmedFailedEndpointIds, isEmpty);
+
+      controller.dispose();
+    },
+  );
+
+  test('requires two successful probes before clearing recovery', () async {
+    final controller = OverviewController(
+      collector: _QueueCollector([
+        _onlineSnapshot(),
+        _offlineSnapshot(),
+        _onlineSnapshot(),
+        _onlineSnapshot(),
+      ]),
+      eventLog: EventLogController(),
+    );
+
+    await controller.refresh(manual: false);
+    await controller.refresh(manual: true);
+    expect(controller.state.status, OverviewPollingStatus.recovering);
+
+    await controller.refresh(manual: true);
+    expect(controller.state.status, OverviewPollingStatus.recovering);
+
+    await controller.refresh(manual: true);
+    expect(controller.state.status, OverviewPollingStatus.ready);
+    expect(controller.state.hasStaleData, isFalse);
+
+    controller.dispose();
+  });
+
+  test(
+    'service recovery window stays active until stable probes return',
+    () async {
+      final clock = _FakeClock(DateTime(2026, 6, 26, 10));
+      final controller = OverviewController(
+        collector: _QueueCollector([
+          _onlineSnapshot(),
+          _onlineSnapshot(),
+          _onlineSnapshot(),
+        ]),
+        eventLog: EventLogController(),
+        now: clock.now,
+      );
+
+      controller.beginServiceRecovery(OverviewRecoveryMode.daemonRestart);
+      expect(controller.state.status, OverviewPollingStatus.recovering);
+
+      await controller.refresh(manual: true);
+      expect(controller.state.status, OverviewPollingStatus.recovering);
+
+      await controller.refresh(manual: true);
+      expect(controller.state.status, OverviewPollingStatus.recovering);
+      expect(controller.state.recoveryMode, OverviewRecoveryMode.daemonRestart);
+
+      clock.advance(OverviewController.serviceRecoveryMinVisibleWindow);
+      await controller.refresh(manual: true);
+      expect(controller.state.status, OverviewPollingStatus.ready);
+      expect(controller.state.recoveryMode, OverviewRecoveryMode.none);
+
+      controller.dispose();
+    },
+  );
+
+  test(
+    'daemon recovery window keeps last-good snapshot through failures',
+    () async {
+      final clock = _FakeClock(DateTime(2026, 6, 26, 10));
+      final controller = OverviewController(
+        collector: _QueueCollector([
+          _onlineSnapshot(),
+          _offlineSnapshot(),
+          _offlineSnapshot(),
+          _offlineSnapshot(),
+          _onlineSnapshot(),
+          _onlineSnapshot(),
+        ]),
+        eventLog: EventLogController(),
+        now: clock.now,
+      );
+
+      await controller.refresh(manual: false);
+      controller.beginServiceRecovery(OverviewRecoveryMode.daemonRestart);
+
+      await controller.refresh(manual: true);
+      await controller.refresh(manual: true);
+      await controller.refresh(manual: true);
+
+      expect(controller.state.status, OverviewPollingStatus.recovering);
+      expect(controller.state.confirmedFailedEndpointIds, isEmpty);
+      expect(controller.state.snapshot?.result('agent.health')?.ok, isTrue);
+      expect(controller.state.snapshot?.result('daemon.status')?.ok, isTrue);
+      expect(controller.state.staleEndpointIds, contains('daemon.status'));
+
+      clock.advance(OverviewController.serviceRecoveryMinVisibleWindow);
+      await controller.refresh(manual: true);
+      expect(controller.state.status, OverviewPollingStatus.recovering);
+
+      await controller.refresh(manual: true);
+      expect(controller.state.status, OverviewPollingStatus.ready);
+      expect(controller.state.recoveryMode, OverviewRecoveryMode.none);
+
+      controller.dispose();
+    },
+  );
+
+  test(
+    'live snapshot does not clear automatic reconnect readiness state',
+    () async {
+      final clock = _FakeClock(DateTime(2026, 6, 26, 10));
+      final controller = OverviewController(
+        collector: _QueueCollector([
+          _onlineSnapshot(),
+          _offlineSnapshot(),
+          _offlineSnapshot(),
+          _offlineSnapshot(),
+          _onlineSnapshot(),
+          _onlineSnapshot(),
+        ]),
+        eventLog: EventLogController(),
+        now: clock.now,
+      );
+
+      await controller.refresh(manual: false);
+      await controller.refresh(manual: true);
+      await controller.refresh(manual: true);
+      await controller.refresh(manual: true);
+
+      expect(controller.state.status, OverviewPollingStatus.recovering);
+      expect(
+        controller.state.recoveryMode,
+        OverviewRecoveryMode.automaticReconnect,
+      );
+
+      controller.applyLiveSnapshot(_liveRecoverySnapshot());
+
+      expect(controller.state.status, OverviewPollingStatus.recovering);
+      expect(
+        controller.state.recoveryMode,
+        OverviewRecoveryMode.automaticReconnect,
+      );
+      expect(controller.state.successCounts['agent.health'], isNull);
+      expect(controller.state.snapshot?.result('agent.health')?.ok, isTrue);
+
+      clock.advance(OverviewController.serviceRecoveryMinVisibleWindow);
+      await controller.refresh(manual: true);
+      expect(controller.state.status, OverviewPollingStatus.recovering);
+
+      await controller.refresh(manual: true);
+      expect(controller.state.status, OverviewPollingStatus.ready);
+      expect(controller.state.recoveryMode, OverviewRecoveryMode.none);
+
+      controller.dispose();
+    },
+  );
+}
+
+class _FakeClock {
+  _FakeClock(this.value);
+
+  DateTime value;
+
+  DateTime now() => value;
+
+  void advance(Duration duration) {
+    value = value.add(duration);
+  }
 }
 
 class _CountingCollector implements SnapshotCollector {
@@ -135,6 +363,24 @@ class _PendingCollector implements SnapshotCollector {
   }
 }
 
+class _QueueCollector implements SnapshotCollector {
+  _QueueCollector(this.snapshots);
+
+  final List<MonitoringSnapshot> snapshots;
+  int index = 0;
+
+  @override
+  Future<MonitoringSnapshot> collect(
+    AppConfig config,
+    PollBucket bucket,
+  ) async {
+    final safeIndex = index < snapshots.length ? index : snapshots.length - 1;
+    final current = snapshots[safeIndex];
+    index += 1;
+    return current;
+  }
+}
+
 MonitoringSnapshot _onlineSnapshot() {
   final timestamp = DateTime(2026, 6, 26, 10);
   return MonitoringSnapshot(
@@ -145,6 +391,32 @@ MonitoringSnapshot _onlineSnapshot() {
         'agent': {'ok': true},
       }),
       'daemon.status': _result(true, timestamp, {'running': true}),
+    },
+  );
+}
+
+MonitoringSnapshot _offlineSnapshot() {
+  final timestamp = DateTime(2026, 6, 26, 10);
+  final result = _result(false, timestamp, null, error: 'offline');
+  return MonitoringSnapshot(
+    timestamp: timestamp,
+    results: {'agent.health': result, 'agent.snapshot': result},
+  );
+}
+
+MonitoringSnapshot _liveRecoverySnapshot() {
+  final timestamp = DateTime(2026, 6, 26, 10);
+  return MonitoringSnapshot(
+    timestamp: timestamp,
+    results: {
+      'agent.health': _result(true, timestamp, {'version': 'live'}),
+      'agent.snapshot': _result(true, timestamp, {
+        'agent': {'ok': true},
+      }),
+      'daemon.status': _result(true, timestamp, {'running': true}),
+      'agent.live.robot': _result(true, timestamp, {
+        'pose': {'yaw': 0.1},
+      }),
     },
   );
 }

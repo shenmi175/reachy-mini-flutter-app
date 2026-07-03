@@ -86,7 +86,7 @@ const desktopRoutes = <DesktopRouteDefinition>[
   DesktopRouteDefinition(
     id: DesktopRouteId.apps,
     group: DesktopRouteGroup.resources,
-    zhLabel: 'App',
+    zhLabel: '应用',
     enLabel: 'App',
     icon: Icons.apps_rounded,
   ),
