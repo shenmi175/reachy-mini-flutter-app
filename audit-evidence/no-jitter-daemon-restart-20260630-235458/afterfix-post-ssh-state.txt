@@ -1,0 +1,216 @@
+﻿=== date ===
+Tue 30 Jun 17:17:59 BST 2026
+
+=== services ===
+--- reachy-control-agent.service ---
+active
+NRestarts=0
+ExecMainPID=973
+ActiveState=active
+SubState=running
+--- reachy-mini-daemon.service ---
+active
+NRestarts=0
+ExecMainPID=31852
+ActiveState=active
+SubState=running
+
+=== top processes ===
+    PID    PPID %CPU %MEM STAT COMMAND         COMMAND
+    973       1 11.3  2.2 Rsl  python          /opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app
+  32464     959 10.2  0.2 Ss   sshd-session    sshd-session: pollen [priv]
+  32475   32474  9.0  0.0 Ss   bash            bash -s
+  31860   31852  8.9  4.9 SLl  python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    755       1  0.6  0.1 Ss   dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+     87       2  0.4  0.0 S<   vchiq-slot/0    [vchiq-slot/0]
+    315       1  0.2  0.4 Ss   systemd-journal /usr/lib/systemd/systemd-journald
+     18       2  0.2  0.0 I    rcu_preempt     [rcu_preempt]
+  28852       2  0.1  0.0 I<   kworker/u21:2-b [kworker/u21:2-brcmf_wq/mmc1:0001:1]
+  20429       2  0.1  0.0 I    kworker/u17:1-e [kworker/u17:1-events_unbound]
+  25006       2  0.1  0.0 I    kworker/u17:2-e [kworker/u17:2-events_unbound]
+  22197       2  0.0  0.0 I    kworker/u17:0-i [kworker/u17:0-iou_exit]
+  30229       2  0.0  0.0 I    kworker/u17:3-e [kworker/u17:3-events_unbound]
+  28716       2  0.0  0.0 I    kworker/0:1-eve [kworker/0:1-events]
+  25279       2  0.0  0.0 I<   kworker/u21:0-h [kworker/u21:0-hci0]
+    753       1  0.0  0.1 Ss   bluetoothd      /usr/libexec/bluetooth/bluetoothd
+  30942       2  0.0  0.0 I    kworker/0:0-eve [kworker/0:0-events]
+    758       1  0.0  0.1 Ssl  polkitd         /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+  29719       2  0.0  0.0 I    kworker/2:2-eve [kworker/2:2-events]
+  28350       2  0.0  0.0 I    kworker/3:3-mm_ [kworker/3:3-mm_percpu_wq]
+      1       0  0.0  0.3 Ss   systemd         /sbin/init
+  30681       2  0.0  0.0 I    kworker/1:0-eve [kworker/1:0-events]
+     88       2  0.0  0.0 S<   vchiq-recy/0    [vchiq-recy/0]
+    650       2  0.0  0.0 S    brcmf_wdog/mmc1 [brcmf_wdog/mmc1:0001:1]
+
+=== agent health localhost ===
+{"detail":"Not Found"}
+
+=== daemon status via agent ===
+{"type":"daemon_status","robot_name":"reachy_mini","state":"running","wireless_version":true,"desktop_app_daemon":false,"simulation_enabled":false,"mockup_sim_enabled":false,"no_media":false,"media_released":false,"camera_specs_name":"wireless","backend_status":{"ready":false,"motor_control_mode":"disabled","last_alive":null,"control_loop_stats":{"mean_control_loop_frequency":49.44762221505825,"max_control_loop_interval":0.022881746292114258,"nb_error":0,"motor_controller":"ControlLoopStats(period=~19.97ms, read_dt=~1.95 ms, write_dt=~0.41 ms)"},"error":null},"error":null,"wlan_ip":"192.168.1.108","version":"1.8.4","hardware_id":"cf3869c442348893"}
+
+=== daemon media via agent ===
+{"detail":"Not Found"}
+
+=== recent control-agent journal ===
+Jun 30 17:16:43 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:16:44 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:16:45 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:16:46 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:16:47 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:16:48 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:16:49 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:16:50 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:16:51 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:16:52 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:16:53 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:16:54 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:16:55 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:16:56 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:16:58 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:16:58 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:00 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:00 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:02 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:03 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:04 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:05 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:06 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:07 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:08 reachy-mini python[973]: INFO:     192.168.1.106:54158 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+Jun 30 17:17:09 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:09 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:10 reachy-mini python[973]: INFO:     192.168.1.106:58127 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+Jun 30 17:17:11 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:11 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:13 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:13 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:15 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:15 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:17 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:18 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:19 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:20 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:21 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:22 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:23 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:24 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:26 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:26 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:28 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:28 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:30 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:30 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:32 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:32 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:34 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:34 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:36 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:36 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:38 reachy-mini python[973]: INFO:     192.168.1.106:54216 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+Jun 30 17:17:38 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:39 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:40 reachy-mini python[973]: INFO:     192.168.1.106:54218 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+Jun 30 17:17:40 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:41 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:42 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:43 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:44 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:45 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:46 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:47 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:48 reachy-mini python[973]: INFO:     192.168.1.106:52048 - "POST /api/v2/commands HTTP/1.1" 200 OK
+Jun 30 17:17:49 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:49 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:49 reachy-mini python[973]: INFO:     192.168.1.106:58077 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+Jun 30 17:17:51 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:51 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:53 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:53 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:55 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:55 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:57 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:57 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:59 reachy-mini python[973]: INFO:     192.168.1.106:56817 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 30 17:17:59 reachy-mini python[973]: INFO:     192.168.1.106:54591 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+
+=== recent daemon journal ===
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: [3:12:58.172701583] [32379]  WARN CameraSensor camera_sensor_legacy.cpp:502 'imx708_wide': No sensor delays found in static properties. Assuming unverified defaults.
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: [3:12:58.173457125] [32379]  INFO Camera camera_manager.cpp:223 Adding camera '/base/soc/i2c0mux/i2c@0/imx708@1a' for pipeline handler rpi/vc4
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: [3:12:58.173487735] [32379]  INFO RPI vc4.cpp:445 Registered camera /base/soc/i2c0mux/i2c@0/imx708@1a to Unicam device /dev/media0 and ISP device /dev/media2
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: [3:12:58.181608716] [32387]  INFO Camera camera.cpp:1215 configuring streams: (0) 1280x720-YUYV/Rec709
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: [3:12:58.182161225] [32379]  INFO RPI vc4.cpp:620 Sensor: /base/soc/i2c0mux/i2c@0/imx708@1a - Selected sensor format: 1536x864-SRGGB10_1X10/RAW - Selected unicam format: 1536x864-pRAA/RAW
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.daemon.daemon - INFO - Starting central signaling relay...
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Starting relay service...
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Thread starting, creating event loop...
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Relay thread started: Thread-6 (_run_in_thread)
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.daemon.daemon - INFO - Central signaling relay started
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.daemon.daemon - INFO - Daemon started successfully.
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: uvicorn.error - INFO - Application startup complete.
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _run_loop started
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: uvicorn.error - INFO - Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Starting connection attempts
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _connect_and_relay() starting
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Attempting to connect to local websocket: ws://127.0.0.1:8443
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: 2026-06-30T16:17:48.338262Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: New WebSocket connection this_id=9f04f241-912c-4a7d-8660-0ce0b0283a69
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Local websocket connection established
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Waiting for welcome message from local websocket...
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Local message handler task started
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Connected to local GStreamer signaling server peer_id=9f04f241-912c-4a7d-8660-0ce0b0283a69
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: 2026-06-30T16:17:48.344533Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Text(Utf8Bytes(b"{\"type\": \"setPeerStatus\", \"roles\": [\"listener\"], \"meta\": {\"name\": \"central-relay\"}}")))
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: 2026-06-30T16:17:48.344714Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::handlers: registered as [Listener] peer_id=9f04f241-912c-4a7d-8660-0ce0b0283a69
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Local WebRTC connection verified (welcome received)
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] heartbeat loop interval=5.0s
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38104 - "GET /api/daemon/status HTTP/1.1" 200
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: reachy_mini.media.media_server - INFO - opusenc tuned for discovery: inband-fec=True, packet-loss-percentage=20
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38120 - "GET /api/daemon/status HTTP/1.1" 200
+Jun 30 17:17:48 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38150 - "GET /api/move/running HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: reachy_mini.daemon.app.routers.volume_control_linux - INFO - Using amixer (ALSA) backend
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38212 - "GET /api/volume/current HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38224 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38128 - "GET /api/state/full HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38144 - "GET /api/media/status HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38148 - "GET /api/camera/specs HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38156 - "GET /api/state/full?with_control_mode=true&with_head_pose=true&with_body_yaw=true&with_antenna_positions=true HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38168 - "GET /api/apps/current-app-status HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38182 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38194 - "GET /api/motors/status HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38206 - "GET /api/daemon/robot-app-lock-status HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38230 - "GET /api/daemon/status HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38232 - "GET /api/state/full HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38236 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38120 - "GET /api/apps/list-available/installed HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38232 - "GET /api/daemon/status HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38238 - "GET /api/media/status HTTP/1.1" 200
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: reachy_mini.utils.discovery - INFO - mDNS service registered: reachy_mini on port 8000
+Jun 30 17:17:49 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:38250 - "GET /api/state/full HTTP/1.1" 200
+Jun 30 17:17:50 reachy-mini launcher.sh[31860]: 2026-06-30T16:17:50.518596Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: New WebSocket connection this_id=59d99143-b204-4e59-936e-d11902508486
+Jun 30 17:17:50 reachy-mini launcher.sh[31860]: 2026-06-30T16:17:50.520354Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Text(Utf8Bytes(b"{\"type\":\"setPeerStatus\",\"roles\":[\"producer\"],\"meta\":{\"name\":\"reachymini\"},\"peerId\":\"59d99143-b204-4e59-936e-d11902508486\"}")))
+Jun 30 17:17:50 reachy-mini launcher.sh[31860]: 2026-06-30T16:17:50.520588Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::handlers: registered as [Producer] peer_id=59d99143-b204-4e59-936e-d11902508486
+Jun 30 17:17:51 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57630 - "GET /api/state/full HTTP/1.1" 200
+Jun 30 17:17:51 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57640 - "GET /api/move/running HTTP/1.1" 200
+Jun 30 17:17:51 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57648 - "GET /api/media/status HTTP/1.1" 200
+Jun 30 17:17:52 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57662 - "GET /api/state/full HTTP/1.1" 200
+Jun 30 17:17:52 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57662 - "GET /api/daemon/status HTTP/1.1" 200
+Jun 30 17:17:53 reachy-mini launcher.sh[31860]: reachy_mini.media.media_server - INFO - Pipeline latency (live=True, min_latency=84000000, max_latency=1019675000)
+Jun 30 17:17:53 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57664 - "GET /api/state/full HTTP/1.1" 200
+Jun 30 17:17:54 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57680 - "GET /api/media/status HTTP/1.1" 200
+Jun 30 17:17:54 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57694 - "GET /api/state/full HTTP/1.1" 200
+Jun 30 17:17:54 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57694 - "GET /api/daemon/status HTTP/1.1" 200
+Jun 30 17:17:55 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57698 - "GET /api/state/full HTTP/1.1" 200
+Jun 30 17:17:56 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57704 - "GET /api/media/status HTTP/1.1" 200
+Jun 30 17:17:56 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57710 - "GET /api/state/full HTTP/1.1" 200
+Jun 30 17:17:56 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57710 - "GET /api/daemon/status HTTP/1.1" 200
+Jun 30 17:17:56 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57726 - "GET /api/move/running HTTP/1.1" 200
+Jun 30 17:17:57 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57730 - "GET /api/state/full HTTP/1.1" 200
+Jun 30 17:17:58 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57736 - "GET /api/media/status HTTP/1.1" 200
+Jun 30 17:17:58 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57742 - "GET /api/state/full HTTP/1.1" 200
+Jun 30 17:17:58 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57742 - "GET /api/daemon/status HTTP/1.1" 200
+Jun 30 17:17:59 reachy-mini launcher.sh[31860]: reachy_mini.media.central_signaling_relay - WARNING - [Central Relay] State transition: connecting -> error | Central server unreachable: Connection timeout to host https://pollen-robotics-reachy-mini-central.hf.space/events
+Jun 30 17:17:59 reachy-mini launcher.sh[31860]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Central SSE handler exited, will reconnect
+Jun 30 17:17:59 reachy-mini launcher.sh[31860]: 2026-06-30T16:17:59.135456Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Close(Some(CloseFrame { code: Normal, reason: Utf8Bytes(b"") })))
+Jun 30 17:17:59 reachy-mini launcher.sh[31860]: 2026-06-30T16:17:59.135515Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: connection closed: Some(CloseFrame { code: Normal, reason: Utf8Bytes(b"") }) this_id=9f04f241-912c-4a7d-8660-0ce0b0283a69
+Jun 30 17:17:59 reachy-mini launcher.sh[31860]: 2026-06-30T16:17:59.135687Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::handlers: removing peer peer_id=9f04f241-912c-4a7d-8660-0ce0b0283a69
+Jun 30 17:17:59 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57746 - "GET /api/state/full HTTP/1.1" 200
+Jun 30 17:17:59 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57760 - "GET /health HTTP/1.1" 404
+Jun 30 17:17:59 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57774 - "GET /api/daemon/status HTTP/1.1" 200
+Jun 30 17:17:59 reachy-mini launcher.sh[31860]: uvicorn.access - INFO - 127.0.0.1:57786 - "GET /api/daemon/media/status HTTP/1.1" 404

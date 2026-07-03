@@ -1,0 +1,21 @@
+﻿2026-06-30T15:06:04+01:00
+    PID %CPU %MEM COMMAND         COMMAND
+  12064  200  0.0 ps              ps -eo pid,pcpu,pmem,comm,args --sort=-pcpu
+  12009 47.7  0.3 systemd         /usr/lib/systemd/systemd --user
+    987 40.0  4.9 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+  12059 30.0  0.0 dbus-daemon     /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+  12052 21.0  0.0 mpris-proxy     /usr/bin/mpris-proxy
+    973 12.4  2.2 python          /opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app
+  11993  3.2  0.2 sshd-session    sshd-session: pollen [priv]
+    755  0.7  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+     87  0.4  0.0 vchiq-slot/0    [vchiq-slot/0]
+    315  0.3  0.6 systemd-journal /usr/lib/systemd/systemd-journald
+     18  0.2  0.0 rcu_preempt     [rcu_preempt]
+    670  0.2  0.0 kworker/u21:3-b [kworker/u21:3-brcmf_wq/mmc1:0001:1]
+      1  0.0  0.3 systemd         /sbin/init
+    753  0.0  0.1 bluetoothd      /usr/libexec/bluetooth/bluetoothd
+   9816  0.0  0.0 kworker/0:3-eve [kworker/0:3-events]
+  11082  0.0  0.0 kworker/0:1-eve [kworker/0:1-events]
+  11144  0.0  0.0 kworker/1:2-eve [kworker/1:2-events]
+    758  0.0  0.1 polkitd         /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+     40  0.0  0.0 kworker/u19:0-i [kworker/u19:0-iou_exit]

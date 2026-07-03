@@ -1,0 +1,978 @@
+﻿{
+    "ok":  true,
+    "data":  {
+                 "entries":  [
+                                 {
+                                     "id":  "journal:bacfc79e7a44cee9",
+                                     "timestamp":  "2026-06-29T17:00:35+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:35+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:0d342448020e7661",
+                                     "timestamp":  "2026-06-29T17:00:36+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:42766 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:36+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:42766 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:44ef9d8775a02dec",
+                                     "timestamp":  "2026-06-29T17:00:36+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:36+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:d881370e7c154baa",
+                                     "timestamp":  "2026-06-29T17:00:36+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:42772 - \"GET /api/media/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:36+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:42772 - \"GET /api/media/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:671e2447880ccfc4",
+                                     "timestamp":  "2026-06-29T17:00:37+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:42788 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:37+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:42788 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:ce75ba1b251c08f1",
+                                     "timestamp":  "2026-06-29T17:00:37+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:42788 - \"GET /api/daemon/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:37+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:42788 - \"GET /api/daemon/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:828d9191ab245f53",
+                                     "timestamp":  "2026-06-29T17:00:37+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:37+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:7c5ecef11b0ea6a8",
+                                     "timestamp":  "2026-06-29T17:00:38+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:42804 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:38+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:42804 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:079bd2cbe6b50d1d",
+                                     "timestamp":  "2026-06-29T17:00:38+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:42818 - \"GET /api/media/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:38+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:42818 - \"GET /api/media/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:e2d4a7572e1cf4f5",
+                                     "timestamp":  "2026-06-29T17:00:39+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:42830 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:39+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:42830 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:b2b1043131357007",
+                                     "timestamp":  "2026-06-29T17:00:39+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:42830 - \"GET /api/daemon/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:39+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:42830 - \"GET /api/daemon/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:dc48fbe3ab0b2813",
+                                     "timestamp":  "2026-06-29T17:00:39+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:39+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:200ce697616eca2d",
+                                     "timestamp":  "2026-06-29T17:00:39+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:42840 - \"GET /api/move/running HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:39+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:42840 - \"GET /api/move/running HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:841bb603fce06451",
+                                     "timestamp":  "2026-06-29T17:00:40+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:42844 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:40+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:42844 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:0ac8aa97e518912d",
+                                     "timestamp":  "2026-06-29T17:00:40+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:42846 - \"GET /api/media/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:40+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:42846 - \"GET /api/media/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:93250ec88909d691",
+                                     "timestamp":  "2026-06-29T17:00:41+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:41+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:56a96f5cedffd718",
+                                     "timestamp":  "2026-06-29T17:00:41+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:42854 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:41+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:42854 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:4c08f3dd90c9ae30",
+                                     "timestamp":  "2026-06-29T17:00:41+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:42854 - \"GET /api/daemon/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:41+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:42854 - \"GET /api/daemon/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:62cf944f904c4f8d",
+                                     "timestamp":  "2026-06-29T17:00:41+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:41+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:d52b58bfbacd18a8",
+                                     "timestamp":  "2026-06-29T17:00:42+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38830 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:42+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38830 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:b6f8a03488a5464e",
+                                     "timestamp":  "2026-06-29T17:00:43+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38838 - \"GET /api/media/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:43+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38838 - \"GET /api/media/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:f153721995b1940c",
+                                     "timestamp":  "2026-06-29T17:00:43+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38852 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:43+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38852 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:43e6b587b046c611",
+                                     "timestamp":  "2026-06-29T17:00:43+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38852 - \"GET /api/daemon/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:43+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38852 - \"GET /api/daemon/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:be00428e061ba0c9",
+                                     "timestamp":  "2026-06-29T17:00:43+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:43+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:206be3d63551014b",
+                                     "timestamp":  "2026-06-29T17:00:45+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38854 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:45+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38854 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:00155a9070f567ba",
+                                     "timestamp":  "2026-06-29T17:00:45+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38868 - \"GET /api/media/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:45+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38868 - \"GET /api/media/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:34407334b4c231a8",
+                                     "timestamp":  "2026-06-29T17:00:45+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38882 - \"GET /api/move/running HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:45+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38882 - \"GET /api/move/running HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:68aca893f54926a0",
+                                     "timestamp":  "2026-06-29T17:00:46+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:46+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:f415a000b9ed18bb",
+                                     "timestamp":  "2026-06-29T17:00:46+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38894 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:46+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38894 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:413fb2a6baebc3c5",
+                                     "timestamp":  "2026-06-29T17:00:46+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38894 - \"GET /api/daemon/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:46+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38894 - \"GET /api/daemon/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:c82f5fa51605550a",
+                                     "timestamp":  "2026-06-29T17:00:47+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38904 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:47+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38904 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:251f505cccf458b0",
+                                     "timestamp":  "2026-06-29T17:00:47+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38912 - \"GET /api/media/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:47+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38912 - \"GET /api/media/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:cdf7feb5d353c993",
+                                     "timestamp":  "2026-06-29T17:00:47+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:47+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:8fd1a0595f8563e6",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:b6c4fb8572741cb8",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38958 - \"GET /api/move/running HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38958 - \"GET /api/move/running HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:67ae2af5a4e82028",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38922 - \"GET /api/daemon/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38922 - \"GET /api/daemon/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:f1a9d9c6b3d3c7b3",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:39006 - \"GET /api/volume/current HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:39006 - \"GET /api/volume/current HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:1bfa310feaf08f4a",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:39012 - \"GET /api/volume/microphone/current HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:39012 - \"GET /api/volume/microphone/current HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:2ac7ea66399b9072",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38932 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38932 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:fceff97fabc99426",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38934 - \"GET /api/media/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38934 - \"GET /api/media/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:c46ca477d8eb2680",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38946 - \"GET /api/camera/specs HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38946 - \"GET /api/camera/specs HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:11acdc21160ccc2b",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38970 - \"GET /api/state/full?with_control_mode=true\u0026with_head_pose=true\u0026with_body_yaw=true\u0026with_antenna_positions=true HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38970 - \"GET /api/state/full?with_control_mode=true\u0026with_head_pose=true\u0026with_body_yaw=true\u0026with_antenna_positions=true HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:2d8534c541149daa",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38972 - \"GET /api/apps/current-app-status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38972 - \"GET /api/apps/current-app-status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:d9676a295ec85a8c",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:39000 - \"GET /api/daemon/robot-app-lock-status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:39000 - \"GET /api/daemon/robot-app-lock-status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:3947b5fcf70f7989",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38986 - \"GET /api/motors/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38986 - \"GET /api/motors/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:f85edac800c11efb",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38982 - \"GET /api/media/audio-mixer/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38982 - \"GET /api/media/audio-mixer/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:d0fb6aaf2f7df5ac",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:39034 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:39034 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:5e09550a310b3281",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:39020 - \"GET /api/daemon/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:39020 - \"GET /api/daemon/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:0f6c1ae954748ce6",
+                                     "timestamp":  "2026-06-29T17:00:48+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:39046 - \"GET /api/media/audio-mixer/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:39046 - \"GET /api/media/audio-mixer/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:9b14393fd8ebf30e",
+                                     "timestamp":  "2026-06-29T17:00:49+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:38922 - \"GET /api/apps/list-available/installed HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:49+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38922 - \"GET /api/apps/list-available/installed HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:829f0bd9e7edb435",
+                                     "timestamp":  "2026-06-29T17:00:49+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:39034 - \"GET /api/daemon/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:49+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:39034 - \"GET /api/daemon/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:e540a7e8b909a0cb",
+                                     "timestamp":  "2026-06-29T17:00:49+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:61170 - \"GET /api/v2/snapshot HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:49+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:61170 - \"GET /api/v2/snapshot HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:ddabd19721e257f0",
+                                     "timestamp":  "2026-06-29T17:00:49+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:39054 - \"GET /api/media/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:49+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:39054 - \"GET /api/media/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:483b25efcff061f4",
+                                     "timestamp":  "2026-06-29T17:00:49+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:39060 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:49+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:39060 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:19d2e39fe8d4ca25",
+                                     "timestamp":  "2026-06-29T17:00:50+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:50+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:c2a132a35af11436",
+                                     "timestamp":  "2026-06-29T17:00:50+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:39072 - \"GET /api/move/running HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:50+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:39072 - \"GET /api/move/running HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:bf99d50f49d18169",
+                                     "timestamp":  "2026-06-29T17:00:50+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:39074 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:50+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:39074 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:3d66a62db47b51dd",
+                                     "timestamp":  "2026-06-29T17:00:50+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:39074 - \"GET /api/daemon/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:50+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:39074 - \"GET /api/daemon/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:6a0e63b2c1c6820d",
+                                     "timestamp":  "2026-06-29T17:00:51+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:39084 - \"GET /api/media/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:51+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:39084 - \"GET /api/media/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:8782eb8ea8b9a9f4",
+                                     "timestamp":  "2026-06-29T17:00:52+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:51884 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:52+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:51884 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:9caab1c26d9340ed",
+                                     "timestamp":  "2026-06-29T17:00:52+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:52+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:ee0b75a1957c34c9",
+                                     "timestamp":  "2026-06-29T17:00:52+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:52+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:12d247e09f7138bd",
+                                     "timestamp":  "2026-06-29T17:00:53+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:51900 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:53+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:51900 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:e5f7bd2ac59d18b4",
+                                     "timestamp":  "2026-06-29T17:00:53+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:51900 - \"GET /api/daemon/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:53+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:51900 - \"GET /api/daemon/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:4dc1819c43cc6ee7",
+                                     "timestamp":  "2026-06-29T17:00:53+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:51906 - \"GET /api/media/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:53+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:51906 - \"GET /api/media/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:fc5e5d0148b73219",
+                                     "timestamp":  "2026-06-29T17:00:54+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:51908 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:54+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:51908 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:2751fbc0faa6f332",
+                                     "timestamp":  "2026-06-29T17:00:54+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:54+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:452e61f7762a2dc8",
+                                     "timestamp":  "2026-06-29T17:00:55+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:51912 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:55+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:51912 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:16677c80e8510cd7",
+                                     "timestamp":  "2026-06-29T17:00:55+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:51912 - \"GET /api/daemon/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:55+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:51912 - \"GET /api/daemon/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:017c6d23d60debf6",
+                                     "timestamp":  "2026-06-29T17:00:55+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:51926 - \"GET /api/move/running HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:55+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:51926 - \"GET /api/move/running HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:f8e68592d75dbb2b",
+                                     "timestamp":  "2026-06-29T17:00:55+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:51930 - \"GET /api/media/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:55+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:51930 - \"GET /api/media/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:94b206a3f8b6ad2a",
+                                     "timestamp":  "2026-06-29T17:00:56+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:56+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - \"GET /api/v2/logs/recent?limit=80 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:2eb907e986065126",
+                                     "timestamp":  "2026-06-29T17:00:56+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:51938 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:56+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:51938 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:02e5c58ac282ad2c",
+                                     "timestamp":  "2026-06-29T17:00:57+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "2026-06-29T16:00:57.236074Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Pong(b\"\"))",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:57+01:00 reachy-mini launcher.sh[980]: 2026-06-29T16:00:57.236074Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Pong(b\"\"))"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:da705cb42516d69c",
+                                     "timestamp":  "2026-06-29T17:00:57+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:51950 - \"GET /api/state/full HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:57+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:51950 - \"GET /api/state/full HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:a8313bcd87c5eade",
+                                     "timestamp":  "2026-06-29T17:00:57+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:51950 - \"GET /api/daemon/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:57+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:51950 - \"GET /api/daemon/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:1c7fb066ad9efe94",
+                                     "timestamp":  "2026-06-29T17:00:57+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:57+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:20961205cd9fbe7e",
+                                     "timestamp":  "2026-06-29T17:00:57+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:51964 - \"GET /api/daemon/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:57+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:51964 - \"GET /api/daemon/status HTTP/1.1\" 200"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:65ebfc11ef3a4a14",
+                                     "timestamp":  "2026-06-29T17:00:57+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:50422 - \"GET /api/v2/health HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:57+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:50422 - \"GET /api/v2/health HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:a73f11865aa067db",
+                                     "timestamp":  "2026-06-29T17:00:58+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.access - INFO - 127.0.0.1:51978 - \"GET /api/media/status HTTP/1.1\" 200",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:00:58+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:51978 - \"GET /api/media/status HTTP/1.1\" 200"
+                                                 }
+                                 }
+                             ],
+                 "nextSinceId":  null,
+                 "degraded":  false,
+                 "errors":  [
+
+                            ]
+             },
+    "meta":  {
+                 "ts":  1782748858024,
+                 "module":  "logs",
+                 "source":  "control-agent",
+                 "version":  "0.3.1"
+             }
+}

@@ -1,0 +1,43 @@
+﻿{
+    "available":  true,
+    "running":  false,
+    "speakerSink":  "reachymini_audio_sink",
+    "sources":  [
+
+                ],
+    "latencyMs":  0,
+    "queueLevel":  0,
+    "droppedBuffers":  0,
+    "bufferGapCount":  0,
+    "maxBufferGapMs":  0,
+    "activeSources":  0,
+    "overloaded":  false,
+    "sourcePriority":  {
+
+                       },
+    "ptt":  {
+                "active":  false,
+                "startedAt":  null
+            },
+    "incomingAudioPeers":  0,
+    "incomingAudioPeerIds":  [
+
+                             ],
+    "sourceIds":  [
+
+                  ],
+    "bluetooth":  null,
+    "webrtc":  [
+
+               ],
+    "daemonSound":  null,
+    "ducking":  false,
+    "lastError":  null,
+    "lastErrorCode":  null,
+    "lastFailedSource":  null,
+    "lastEvent":  null,
+    "eventCounts":  {
+
+                    },
+    "timestamp":  1782830055009
+}

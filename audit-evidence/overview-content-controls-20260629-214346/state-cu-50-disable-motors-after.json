@@ -1,0 +1,106 @@
+﻿{
+    "label":  "cu-disable-motors-after",
+    "timestamp":  "2026-06-29T22:11:33.4990739+08:00",
+    "computerUseAction":  "clicked disable motors element 57",
+    "robot":  {
+                  "name":  "reachy_mini",
+                  "state":  "running",
+                  "ready":  false,
+                  "motor_control_mode":  "disabled",
+                  "hardware_id":  "cf3869c442348893",
+                  "wlan_ip":  "192.168.1.108",
+                  "version":  "1.8.4",
+                  "pose":  {
+                               "x":  -0.022466714994119688,
+                               "y":  0.0012683021952056108,
+                               "z":  -0.04530245695314275,
+                               "roll":  0.06939568916317215,
+                               "pitch":  0.4825591750647682,
+                               "yaw":  0.0154631830687413
+                           },
+                  "body_yaw":  0.010737865515199285,
+                  "antennas_position":  [
+                                            2.8961557275280905,
+                                            3.0449518639529973
+                                        ],
+                  "raw":  {
+                              "control_mode":  "disabled",
+                              "head_pose":  {
+                                                "x":  -0.022466714994119688,
+                                                "y":  0.0012683021952056108,
+                                                "z":  -0.04530245695314275,
+                                                "roll":  0.06939568916317215,
+                                                "pitch":  0.4825591750647682,
+                                                "yaw":  0.0154631830687413
+                                            },
+                              "head_joints":  null,
+                              "body_yaw":  0.010737865515199285,
+                              "antennas_position":  [
+                                                        2.8961557275280905,
+                                                        3.0449518639529973
+                                                    ],
+                              "timestamp":  "2026-06-29T14:11:31.927703Z",
+                              "passive_joints":  null,
+                              "doa":  null
+                          }
+              },
+    "daemon":  {
+                   "type":  "daemon_status",
+                   "robot_name":  "reachy_mini",
+                   "state":  "running",
+                   "wireless_version":  true,
+                   "desktop_app_daemon":  false,
+                   "simulation_enabled":  false,
+                   "mockup_sim_enabled":  false,
+                   "no_media":  false,
+                   "media_released":  false,
+                   "camera_specs_name":  "wireless",
+                   "backend_status":  {
+                                          "ready":  false,
+                                          "motor_control_mode":  "disabled",
+                                          "last_alive":  null,
+                                          "control_loop_stats":  {
+                                                                     "mean_control_loop_frequency":  48.35975701326766,
+                                                                     "max_control_loop_interval":  0.03511476516723633,
+                                                                     "nb_error":  0,
+                                                                     "motor_controller":  "ControlLoopStats(period=~20.00ms, read_dt=~1.93 ms, write_dt=~0.34 ms)"
+                                                                 },
+                                          "error":  null
+                                      },
+                   "error":  null,
+                   "wlan_ip":  "192.168.1.108",
+                   "version":  "1.8.4",
+                   "hardware_id":  "cf3869c442348893"
+               },
+    "motors":  {
+                   "mode":  "disabled"
+               },
+    "httpMeta":  [
+                     {
+                         "name":  "agent.snapshot",
+                         "ok":  true,
+                         "latencyMs":  1378,
+                         "error":  null
+                     },
+                     {
+                         "name":  "daemon.status",
+                         "ok":  true,
+                         "latencyMs":  24,
+                         "error":  null
+                     },
+                     {
+                         "name":  "daemon.motors",
+                         "ok":  true,
+                         "latencyMs":  5,
+                         "error":  null
+                     }
+                 ],
+    "ssh":  [
+                {
+                    "name":  "agent_service_journal",
+                    "exitCode":  1,
+                    "latencyMs":  341,
+                    "output":  "Failed to parse timestamp: 6"
+                }
+            ]
+}

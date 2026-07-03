@@ -1,0 +1,79 @@
+﻿{
+    "timestamp":  "2026-06-29T20:28:55+08:00",
+    "http":  [
+                 {
+                     "name":  "agent.health",
+                     "ok":  false,
+                     "latencyMs":  6048,
+                     "error":  "The operation has timed out."
+                 },
+                 {
+                     "name":  "agent.snapshot",
+                     "ok":  false,
+                     "latencyMs":  6012,
+                     "error":  "The operation has timed out."
+                 },
+                 {
+                     "name":  "agent.commands_options",
+                     "ok":  false,
+                     "latencyMs":  6014,
+                     "error":  "The operation has timed out."
+                 },
+                 {
+                     "name":  "daemon.status",
+                     "ok":  false,
+                     "latencyMs":  6020,
+                     "error":  "The operation has timed out."
+                 },
+                 {
+                     "name":  "daemon.motors",
+                     "ok":  false,
+                     "latencyMs":  6015,
+                     "error":  "The operation has timed out."
+                 },
+                 {
+                     "name":  "daemon.audio_mixer",
+                     "ok":  false,
+                     "latencyMs":  6012,
+                     "error":  "The operation has timed out."
+                 }
+             ],
+    "ssh":  [
+                {
+                    "name":  "identity_time",
+                    "exitCode":  255,
+                    "latencyMs":  8323,
+                    "output":  "ssh.exe : Connection timed out during banner exchange\r\nAt line:6 char:54\r\n+ ... e($Name,$Cmd){ $start=Get-Date; $out=\u0026 ssh @sshBase $Cmd 2\u003e\u00261 | Out-S ...\r\n+                                          ~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (Connection time...banner exchange:String) [], RemoteException\r\n    + FullyQualifiedErrorId : NativeCommandError\r\n \r\nConnection to 192.168.1.108 port 22 timed out\r\n"
+                },
+                {
+                    "name":  "process_load",
+                    "exitCode":  255,
+                    "latencyMs":  8092,
+                    "output":  "ssh.exe : Connection timed out during banner exchange\r\nAt line:6 char:54\r\n+ ... e($Name,$Cmd){ $start=Get-Date; $out=\u0026 ssh @sshBase $Cmd 2\u003e\u00261 | Out-S ...\r\n+                                          ~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (Connection time...banner exchange:String) [], RemoteException\r\n    + FullyQualifiedErrorId : NativeCommandError\r\n \r\nConnection to 192.168.1.108 port 22 timed out\r\n"
+                },
+                {
+                    "name":  "ports",
+                    "exitCode":  255,
+                    "latencyMs":  8067,
+                    "output":  "ssh.exe : Connection timed out during banner exchange\r\nAt line:6 char:54\r\n+ ... e($Name,$Cmd){ $start=Get-Date; $out=\u0026 ssh @sshBase $Cmd 2\u003e\u00261 | Out-S ...\r\n+                                          ~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (Connection time...banner exchange:String) [], RemoteException\r\n    + FullyQualifiedErrorId : NativeCommandError\r\n \r\nConnection to 192.168.1.108 port 22 timed out\r\n"
+                },
+                {
+                    "name":  "services",
+                    "exitCode":  255,
+                    "latencyMs":  8079,
+                    "output":  "ssh.exe : Connection timed out during banner exchange\r\nAt line:6 char:54\r\n+ ... e($Name,$Cmd){ $start=Get-Date; $out=\u0026 ssh @sshBase $Cmd 2\u003e\u00261 | Out-S ...\r\n+                                          ~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (Connection time...banner exchange:String) [], RemoteException\r\n    + FullyQualifiedErrorId : NativeCommandError\r\n \r\nConnection to 192.168.1.108 port 22 timed out\r\n"
+                },
+                {
+                    "name":  "agent_journal_before",
+                    "exitCode":  255,
+                    "latencyMs":  8069,
+                    "output":  "ssh.exe : Connection timed out during banner exchange\r\nAt line:6 char:54\r\n+ ... e($Name,$Cmd){ $start=Get-Date; $out=\u0026 ssh @sshBase $Cmd 2\u003e\u00261 | Out-S ...\r\n+                                          ~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (Connection time...banner exchange:String) [], RemoteException\r\n    + FullyQualifiedErrorId : NativeCommandError\r\n \r\nConnection to 192.168.1.108 port 22 timed out\r\n"
+                },
+                {
+                    "name":  "daemon_journal_before",
+                    "exitCode":  255,
+                    "latencyMs":  8105,
+                    "output":  "ssh.exe : Connection timed out during banner exchange\r\nAt line:6 char:54\r\n+ ... e($Name,$Cmd){ $start=Get-Date; $out=\u0026 ssh @sshBase $Cmd 2\u003e\u00261 | Out-S ...\r\n+                                          ~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (Connection time...banner exchange:String) [], RemoteException\r\n    + FullyQualifiedErrorId : NativeCommandError\r\n \r\nConnection to 192.168.1.108 port 22 timed out\r\n"
+                }
+            ]
+}

@@ -1,0 +1,53 @@
+{
+  "label": "ui-overview-after-fix",
+  "timestamp": "2026-06-29T14:44:22.684Z",
+  "window": {
+    "app": "process:E:\\develop\\reachy_mini_flutter\\build\\windows\\x64\\runner\\Debug\\reachy_mini_flutter.exe",
+    "id": 65864344,
+    "title": "Reachy Mini Control"
+  },
+  "screenshots": [
+    {
+      "id": "screenshot-0",
+      "width": 1428,
+      "height": 939,
+      "originX": 209,
+      "originY": -49,
+      "zIndex": 0
+    }
+  ],
+  "selectedLines": [
+    "\t\t\t\t\t\t\t10 文本 总览",
+    "\t\t\t\t\t\t\t11 文本 监控 · 总览、状态卡、安全入口",
+    "\t\t\t\t\t\t\t12 文本 连接状态 · 部分在线",
+    "\t\t\t\t\t\t\t\t\t\t19 文本 总览",
+    "\t\t\t\t\t\t\t\t\t\t23 文本 电机",
+    "\t\t\t\t\t\t\t\t\t\t25 文本 媒体",
+    "\t\t\t\t\t\t\t\t\t\t37 文本 DAEMON 运行中 状态: running, 运行: false",
+    "\t\t\t\t\t\t\t\t\t\t38 文本 媒体 已释放 已释放: true, 可用: false, 活动音源: 0",
+    "\t\t\t\t\t\t\t\t\t\t39 文本 安全 无活动动作 0 个 daemon 动作",
+    "\t\t\t\t\t\t\t\t40 文本 总览轮询已接入",
+    "\t\t\t\t\t\t\t\t41 文本 安全",
+    "\t\t\t\t\t\t\t\t42 文本 状态轮询只读；安全面板会通过 Control Agent 发送真实控制命令。",
+    "\t\t\t\t\t\t\t\t43 文本 第 5 阶段命令路径：Control Agent /api/v2/commands。",
+    "\t\t\t\t\t\t\t\t44 文本 连接状态 · 部分在线",
+    "\t\t\t\t\t\t\t\t45 文本 运行态 · 深度待机",
+    "\t\t\t\t\t\t\t\t47 文本 运行态 · 深度待机",
+    "\t\t\t\t\t\t\t\t55 文本 命令 · 就绪",
+    "\t\t\t\t\t\t\t\t56 按钮 唤醒机器人",
+    "\t\t\t\t\t\t\t\t57 文本 Agent 接口 · 部分在线",
+    "\t\t\t\t\t\t\t\t59 文本 运行态 · 部分在线",
+    "\t\t\t\t\t\t\t\t66 文本 Agent snapshot 轮询完成，1 个接口失败：testbench.connection"
+  ],
+  "buttonLines": [
+    "\t\t\t\t\t\t\t9 按钮 隐藏菜单",
+    "\t\t\t\t\t\t\t13 按钮 刷新",
+    "\t\t\t\t\t\t\t14 按钮 EN. 切换语言",
+    "\t\t\t\t\t\t\t15 按钮 切换到亮色主题",
+    "\t\t\t\t\t\t\t\t54 按钮 停止全部",
+    "\t\t\t\t\t\t\t\t56 按钮 唤醒机器人",
+    "\t\t\t76 按钮 最小化",
+    "\t\t\t77 按钮 最大化",
+    "\t\t\t78 按钮 关闭"
+  ]
+}

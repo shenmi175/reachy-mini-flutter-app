@@ -1,0 +1,24 @@
+﻿Launching lib\main.dart on Windows in debug mode...
+Building Windows application...                                    11.5s
+√ Built build\windows\x64\runner\Debug\reachy_mini_flutter.exe
+Syncing files to device Windows...                                 105ms
+
+Flutter run key commands.
+r Hot reload. 
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on Windows is available at: http://127.0.0.1:53985/47ZF7xHm5_0=/
+The Flutter DevTools debugger and profiler on Windows is available at: http://127.0.0.1:53985/47ZF7xHm5_0=/devtools/?uri=ws://127.0.0.1:53985/47ZF7xHm5_0=/ws
+
+Performing hot reload...                                        
+Reloaded 8 of 1146 libraries in 950ms (compile: 186 ms, reload: 252 ms, reassemble: 271 ms).
+
+Performing hot restart...                                       
+Restarted application in 587ms.
+
+Performing hot restart...                                       
+Restarted application in 647ms.

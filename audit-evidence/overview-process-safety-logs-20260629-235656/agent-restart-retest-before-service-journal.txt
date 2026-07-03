@@ -1,0 +1,98 @@
+﻿2026-06-29T17:08:16+01:00
+● reachy-control-agent.service - Reachy Mini Control Agent
+     Loaded: loaded (/etc/systemd/system/reachy-control-agent.service; enabled; preset: enabled)
+    Drop-In: /etc/systemd/system/reachy-control-agent.service.d
+             └─wheel.conf
+     Active: active (running) since Mon 2026-06-29 17:06:16 BST; 1min 59s ago
+ Invocation: c4e5fae871b0410a832f8be98decc10e
+   Main PID: 25766 (python)
+      Tasks: 6 (limit: 3920)
+        CPU: 23.162s
+     CGroup: /system.slice/reachy-control-agent.service
+             └─25766 /opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app
+
+Jun 29 17:08:03 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 29 17:08:05 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 29 17:08:07 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 29 17:08:09 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 29 17:08:11 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 29 17:08:14 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 29 17:08:15 reachy-mini python[25766]: INFO:     192.168.1.106:50363 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+Jun 29 17:08:15 reachy-mini python[25766]: INFO:     192.168.1.106:50365 - "GET /api/v2/health HTTP/1.1" 200 OK
+Jun 29 17:08:16 reachy-mini python[25766]: INFO:     192.168.1.106:50365 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jun 29 17:08:16 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:16+01:00 reachy-mini systemd[1]: Started reachy-control-agent.service - Reachy Mini Control Agent.
+2026-06-29T17:06:18+01:00 reachy-mini python[25766]: INFO:     Started server process [25766]
+2026-06-29T17:06:18+01:00 reachy-mini python[25766]: INFO:     Waiting for application startup.
+2026-06-29T17:06:18+01:00 reachy-mini python[25766]: INFO:     Application startup complete.
+2026-06-29T17:06:18+01:00 reachy-mini python[25766]: INFO:     Uvicorn running on http://0.0.0.0:8044 (Press CTRL+C to quit)
+2026-06-29T17:06:18+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:20+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:61688 - "WebSocket /ws/v2/live?topics=robot%2Csystem%2Cmedia%2Cmoves" [accepted]
+2026-06-29T17:06:20+01:00 reachy-mini python[25766]: INFO:     connection open
+2026-06-29T17:06:21+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:21+01:00 reachy-mini python[25766]: INFO:     127.0.0.1:52928 - "GET /api/v2/health HTTP/1.1" 200 OK
+2026-06-29T17:06:21+01:00 reachy-mini python[25766]: INFO:     127.0.0.1:52938 - "GET /api/v2/logs/recent?limit=2 HTTP/1.1" 200 OK
+2026-06-29T17:06:21+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:61687 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-06-29T17:06:23+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:25+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:27+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:29+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:31+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:33+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:35+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:37+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:39+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:42+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:44+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:46+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:48+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:50+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:52+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:54738 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-06-29T17:06:52+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:54+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:56+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:06:58+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:00+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:03+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:05+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:07+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:09+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:11+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:53632 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:12+01:00 reachy-mini python[25766]: INFO:     connection closed
+2026-06-29T17:07:14+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49242 - "WebSocket /ws/v2/live?topics=robot%2Csystem%2Cmedia%2Cmoves" [accepted]
+2026-06-29T17:07:14+01:00 reachy-mini python[25766]: INFO:     connection open
+2026-06-29T17:07:14+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:15+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49241 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-06-29T17:07:16+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:18+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:20+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:22+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:25+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:27+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:29+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:31+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:33+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:35+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:38+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:40+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:42+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:44+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:45+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:63063 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-06-29T17:07:46+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:49+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:51+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:53+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:55+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:57+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:07:59+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:01+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:03+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:05+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:07+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:09+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:11+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:14+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:15+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:50363 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-06-29T17:08:15+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:50365 - "GET /api/v2/health HTTP/1.1" 200 OK
+2026-06-29T17:08:16+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:50365 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:16+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK

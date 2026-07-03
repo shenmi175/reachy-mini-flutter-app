@@ -1,0 +1,220 @@
+﻿2026-06-29T16:57:18+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60068 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:19+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60074 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:57:19+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53980 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-06-29T16:57:19+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60090 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:20+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+2026-06-29T16:57:20+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60104 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60104 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60112 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:21+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60126 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:22+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:22+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48574 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:22+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48574 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:23+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48582 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:23+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48598 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:24+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48608 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:57:24+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:24+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48618 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:24+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48618 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:25+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48630 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:25+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+2026-06-29T16:57:25+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48646 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:26+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:27+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48648 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:27+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48648 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:27+01:00 reachy-mini launcher.sh[980]: 2026-06-29T15:57:27.228600Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Pong(b""))
+2026-06-29T16:57:27+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48662 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:28+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48674 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:28+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:29+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48688 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:29+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48688 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:29+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48698 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:57:29+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48714 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:30+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48718 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:30+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:30+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+2026-06-29T16:57:31+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48722 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:31+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48722 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:31+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:48736 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:32+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60446 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:32+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:33+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60450 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:33+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60450 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:33+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60452 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:34+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60468 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:57:34+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:34+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60484 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:35+01:00 reachy-mini launcher.sh[980]: 2026-06-29T15:57:35.203615Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Pong(b""))
+2026-06-29T16:57:35+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60496 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:35+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60496 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:35+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60512 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:35+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+2026-06-29T16:57:36+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:37+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60514 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:38+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60516 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:38+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60516 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:38+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60518 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:38+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:39+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60530 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:39+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60538 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:57:40+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60554 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:40+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60554 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:40+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60570 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:41+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:41+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+2026-06-29T16:57:41+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:60580 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:42+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53182 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:42+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53182 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:42+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53186 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:43+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:43+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53190 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:44+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53198 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:44+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53198 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:44+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53200 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:44+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53216 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:57:45+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:45+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53224 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:46+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+2026-06-29T16:57:46+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53228 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:46+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53228 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:46+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53234 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:47+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:47+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53240 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53242 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53274 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:57:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53340 - "GET /api/volume/current HTTP/1.1" 200
+2026-06-29T16:57:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53348 - "GET /api/volume/microphone/current HTTP/1.1" 200
+2026-06-29T16:57:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53258 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53264 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53268 - "GET /api/camera/specs HTTP/1.1" 200
+2026-06-29T16:57:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53290 - "GET /api/state/full?with_control_mode=true&with_head_pose=true&with_body_yaw=true&with_antenna_positions=true HTTP/1.1" 200
+2026-06-29T16:57:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53298 - "GET /api/apps/current-app-status HTTP/1.1" 200
+2026-06-29T16:57:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53304 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-06-29T16:57:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53316 - "GET /api/motors/status HTTP/1.1" 200
+2026-06-29T16:57:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53332 - "GET /api/daemon/robot-app-lock-status HTTP/1.1" 200
+2026-06-29T16:57:48+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53360 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:49+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:49+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53242 - "GET /api/apps/list-available/installed HTTP/1.1" 200
+2026-06-29T16:57:49+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53364 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-06-29T16:57:49+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53376 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:49+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53376 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:49+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53380 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:49+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:60713 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-06-29T16:57:49+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53386 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:57:50+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53400 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:51+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53408 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:51+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:51+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:53416 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:51+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+2026-06-29T16:57:52+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52670 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:52+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52670 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:53+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52686 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:53+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:53+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52696 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:54+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52698 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:54+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52698 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:54+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52706 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:57:55+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:55+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52716 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:55+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52722 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:56+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52736 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:56+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52736 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:57+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+2026-06-29T16:57:57+01:00 reachy-mini launcher.sh[980]: 2026-06-29T15:57:57.229893Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Pong(b""))
+2026-06-29T16:57:57+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:57+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52748 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:57+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52758 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:57:58+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52760 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:58+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52760 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:57:59+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:57:59+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52762 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:57:59+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52772 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:58:00+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52780 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:58:01+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52786 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:01+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:52786 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:58:01+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:58:02+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50570 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:02+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+2026-06-29T16:58:02+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50586 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:58:03+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50592 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:03+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50592 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:58:03+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:58:04+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50594 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:04+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50606 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:58:05+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50612 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:58:05+01:00 reachy-mini launcher.sh[980]: 2026-06-29T15:58:05.209692Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Pong(b""))
+2026-06-29T16:58:05+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50616 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:05+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50616 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:58:06+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:58:06+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50624 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:58:06+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50640 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:07+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+2026-06-29T16:58:07+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50646 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:07+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50646 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:58:08+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:58:08+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50658 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:58:08+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50662 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:09+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50676 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:09+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50676 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:58:10+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:58:10+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50690 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:58:10+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50706 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:58:11+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:50712 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:12+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37738 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:12+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37738 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:58:12+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:58:12+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37754 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:58:12+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+2026-06-29T16:58:13+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37762 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:14+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:58:14+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37764 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:14+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37764 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:58:14+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37770 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:58:15+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37778 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:58:15+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37790 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:16+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:58:16+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37796 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:16+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37796 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:58:16+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37808 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:58:17+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37824 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:18+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37858 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:58:18+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37830 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:58:18+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:58:18+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37832 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:18+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+2026-06-29T16:58:18+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37916 - "GET /api/volume/current HTTP/1.1" 200
+2026-06-29T16:58:18+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37922 - "GET /api/volume/microphone/current HTTP/1.1" 200
+2026-06-29T16:58:18+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37846 - "GET /api/camera/specs HTTP/1.1" 200
+2026-06-29T16:58:18+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37842 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:58:18+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37866 - "GET /api/state/full?with_control_mode=true&with_head_pose=true&with_body_yaw=true&with_antenna_positions=true HTTP/1.1" 200
+2026-06-29T16:58:18+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37874 - "GET /api/apps/current-app-status HTTP/1.1" 200
+2026-06-29T16:58:18+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37888 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-06-29T16:58:18+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37912 - "GET /api/daemon/robot-app-lock-status HTTP/1.1" 200
+2026-06-29T16:58:18+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37930 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:58:18+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37904 - "GET /api/motors/status HTTP/1.1" 200
+2026-06-29T16:58:19+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37830 - "GET /api/apps/list-available/installed HTTP/1.1" 200
+2026-06-29T16:58:19+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37934 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:19+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37942 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-06-29T16:58:19+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37934 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:58:19+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:50238 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-06-29T16:58:19+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37954 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:58:19+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37970 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37984 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:37980 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:50243 - "GET /api/v2/health HTTP/1.1" 200 OK
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38000 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38034 - "GET /api/move/running HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38092 - "GET /api/volume/current HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini python[24384]: INFO:     192.168.1.106:53982 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38104 - "GET /api/volume/microphone/current HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38002 - "GET /api/state/full HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38010 - "GET /api/media/status HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38018 - "GET /api/camera/specs HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38046 - "GET /api/state/full?with_control_mode=true&with_head_pose=true&with_body_yaw=true&with_antenna_positions=true HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38056 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38062 - "GET /api/motors/status HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38052 - "GET /api/apps/current-app-status HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38076 - "GET /api/daemon/robot-app-lock-status HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38112 - "GET /api/daemon/status HTTP/1.1" 200
+2026-06-29T16:58:20+01:00 reachy-mini launcher.sh[980]: uvicorn.access - INFO - 127.0.0.1:38120 - "GET /api/media/audio-mixer/status HTTP/1.1" 200

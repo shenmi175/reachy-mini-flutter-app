@@ -1,0 +1,1008 @@
+﻿{
+    "ok":  true,
+    "data":  {
+                 "entries":  [
+                                 {
+                                     "id":  "1",
+                                     "timestamp":  1782749403377,
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "error",
+                                     "category":  "command",
+                                     "message":  "Command failed: daemon.restart",
+                                     "requestId":  "5a277a09f99f415fb428215cd6d8a876",
+                                     "commandId":  "daemon.restart",
+                                     "latencyMs":  16933,
+                                     "details":  {
+                                                     "params":  {
+
+                                                                },
+                                                     "result":  {
+                                                                    "ok":  null,
+                                                                    "message":  "daemon restart accepted but daemon status did not recover in time",
+                                                                    "error":  "daemon restart accepted but daemon status did not recover in time",
+                                                                    "audioMixer":  null,
+                                                                    "daemon":  {
+                                                                                   "ok":  null,
+                                                                                   "state":  null,
+                                                                                   "media_released":  null,
+                                                                                   "message":  "All connection attempts failed"
+                                                                               },
+                                                                    "statusCode":  null
+                                                                }
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:5500a914e8562ecc",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "daemon",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "Stopping reachy-mini-daemon.service - Reachy Mini AP Launcher Service...",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini systemd[1]: Stopping reachy-mini-daemon.service - Reachy Mini AP Launcher Service..."
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:af7ceb5f0d4d0fc1",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "error",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.error - INFO - Shutting down",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: uvicorn.error - INFO - Shutting down"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:5aa33519dca18bff",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:a815be9d2ae57823",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "error",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.error - INFO - Waiting for application shutdown.",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: uvicorn.error - INFO - Waiting for application shutdown."
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:aa38728b2ddb0492",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "__main__ - INFO - Dataset updater task cancelled",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: __main__ - INFO - Dataset updater task cancelled"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:a3cedd3fd70c85e1",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.utils.discovery - INFO - mDNS service unregistered: reachy_mini",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: reachy_mini.utils.discovery - INFO - mDNS service unregistered: reachy_mini"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:1be142e0d2d7ab64",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "__main__ - INFO - Shutting down app manager...",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: __main__ - INFO - Shutting down app manager..."
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:b955d54e08391a60",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "__main__ - INFO - Shutting down daemon...",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: __main__ - INFO - Shutting down daemon..."
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:d4b1651eefc85dd6",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.daemon.daemon - INFO - Stopping Reachy Mini daemon...",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: reachy_mini.daemon.daemon - INFO - Stopping Reachy Mini daemon..."
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:2db297a264b29829",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "2026-06-29T16:10:03.847604Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Close(None))",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: 2026-06-29T16:10:03.847604Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Close(None))"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:45e00e7911afdfe6",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "2026-06-29T16:10:03.847645Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: connection closed: None this_id=7b5e5ee8-5b05-471a-b347-de9f6f85b3c9",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: 2026-06-29T16:10:03.847645Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: connection closed: None this_id=7b5e5ee8-5b05-471a-b347-de9f6f85b3c9"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:6a50a5fd6403a895",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "2026-06-29T16:10:03.847862Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::handlers: removing peer peer_id=7b5e5ee8-5b05-471a-b347-de9f6f85b3c9",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: 2026-06-29T16:10:03.847862Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::handlers: removing peer peer_id=7b5e5ee8-5b05-471a-b347-de9f6f85b3c9"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:245248a3ff410bb4",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Stopping relay service...",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Stopping relay service..."
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:58d587dd7b51d0e0",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "2026-06-29T16:10:03.997726Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Close(Some(CloseFrame { code: Normal, reason: Utf8Bytes(b\"\") })))",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: 2026-06-29T16:10:03.997726Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Close(Some(CloseFrame { code: Normal, reason: Utf8Bytes(b\"\") })))"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:8578d62e3a34135c",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "2026-06-29T16:10:03.997777Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: connection closed: Some(CloseFrame { code: Normal, reason: Utf8Bytes(b\"\") }) this_id=2257d2eb-87e3-42aa-af31-f2fe65602c05",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: 2026-06-29T16:10:03.997777Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: connection closed: Some(CloseFrame { code: Normal, reason: Utf8Bytes(b\"\") }) this_id=2257d2eb-87e3-42aa-af31-f2fe65602c05"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:d2e4795ac07a904d",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "2026-06-29T16:10:03.998070Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::handlers: removing peer peer_id=2257d2eb-87e3-42aa-af31-f2fe65602c05",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: 2026-06-29T16:10:03.998070Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::handlers: removing peer peer_id=2257d2eb-87e3-42aa-af31-f2fe65602c05"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:b3e5118c186d6fbb",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Local GStreamer WebSocket connection closed",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Local GStreamer WebSocket connection closed"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:f1ba94f47ee73681",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Token update triggered reconnect",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Token update triggered reconnect"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:aa2794df585815fc",
+                                     "timestamp":  "2026-06-29T17:10:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Local WebSocket handler exited, will reconnect",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:03+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Local WebSocket handler exited, will reconnect"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:188ab106ba210bc8",
+                                     "timestamp":  "2026-06-29T17:10:04+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.central_signaling_relay - INFO - [Central Relay] State transition: connected -\u003e reconnecting | Connection lost, reconnecting...",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:04+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] State transition: connected -\u003e reconnecting | Connection lost, reconnecting..."
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:24333f89e5341dc0",
+                                     "timestamp":  "2026-06-29T17:10:04+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Thread event loop finished",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:04+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] Thread event loop finished"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:9f112fae1f3126fb",
+                                     "timestamp":  "2026-06-29T17:10:04+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.central_signaling_relay - INFO - [Central Relay] State transition: reconnecting -\u003e stopped | Relay stopped",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:04+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] State transition: reconnecting -\u003e stopped | Relay stopped"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:cb9cbdadfc71d638",
+                                     "timestamp":  "2026-06-29T17:10:04+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.daemon.daemon - INFO - Central signaling relay stopped",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:04+01:00 reachy-mini launcher.sh[980]: reachy_mini.daemon.daemon - INFO - Central signaling relay stopped"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:f740e5036e7e6adf",
+                                     "timestamp":  "2026-06-29T17:10:04+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.daemon.daemon - INFO - Putting Reachy Mini to sleep...",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:04+01:00 reachy-mini launcher.sh[980]: reachy_mini.daemon.daemon - INFO - Putting Reachy Mini to sleep..."
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:0a4cbc8b352276c0",
+                                     "timestamp":  "2026-06-29T17:10:04+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.media_server - INFO - Using ALSA device reachymini_audio_sink for playback.",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:04+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.media_server - INFO - Using ALSA device reachymini_audio_sink for playback."
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:7d68612cb4ae69a7",
+                                     "timestamp":  "2026-06-29T17:10:04+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.media_server - INFO - Daemon audio mixer started",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:04+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.media_server - INFO - Daemon audio mixer started"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:59e06e4978880d42",
+                                     "timestamp":  "2026-06-29T17:10:04+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.media_server - INFO - Audio mixer source added: sound",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:04+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.media_server - INFO - Audio mixer source added: sound"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:18073fb1ea365b53",
+                                     "timestamp":  "2026-06-29T17:10:05+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:05+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:16c73169125eaffb",
+                                     "timestamp":  "2026-06-29T17:10:07+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.media_server - INFO - Daemon audio mixer EOS",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:07+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.media_server - INFO - Daemon audio mixer EOS"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:7e22dbecba09e3dc",
+                                     "timestamp":  "2026-06-29T17:10:07+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:07+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:98d0fb57768d53b6",
+                                     "timestamp":  "2026-06-29T17:10:07+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.media.media_server - INFO - Audio mixer source removed: sound",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:07+01:00 reachy-mini launcher.sh[980]: reachy_mini.media.media_server - INFO - Audio mixer source removed: sound"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:08790af01a435ee3",
+                                     "timestamp":  "2026-06-29T17:10:08+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy_mini.daemon.daemon - INFO - Daemon stopped successfully.",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:08+01:00 reachy-mini launcher.sh[980]: reachy_mini.daemon.daemon - INFO - Daemon stopped successfully."
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:354701bc3cade69c",
+                                     "timestamp":  "2026-06-29T17:10:08+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "error",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.error - INFO - Application shutdown complete.",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:08+01:00 reachy-mini launcher.sh[980]: uvicorn.error - INFO - Application shutdown complete."
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:129b3517d93b0e00",
+                                     "timestamp":  "2026-06-29T17:10:08+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "error",
+                                     "category":  "journal",
+                                     "message":  "uvicorn.error - INFO - Finished server process [980]",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:08+01:00 reachy-mini launcher.sh[980]: uvicorn.error - INFO - Finished server process [980]"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:73b5bf707ec11141",
+                                     "timestamp":  "2026-06-29T17:10:08+01:00",
+                                     "domain":  "machine",
+                                     "source":  "daemon",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy-mini-daemon.service: Deactivated successfully.",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:08+01:00 reachy-mini systemd[1]: reachy-mini-daemon.service: Deactivated successfully."
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:8128a209c82aa418",
+                                     "timestamp":  "2026-06-29T17:10:08+01:00",
+                                     "domain":  "machine",
+                                     "source":  "daemon",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "Stopped reachy-mini-daemon.service - Reachy Mini AP Launcher Service.",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:08+01:00 reachy-mini systemd[1]: Stopped reachy-mini-daemon.service - Reachy Mini AP Launcher Service."
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:c5c7524a15d96329",
+                                     "timestamp":  "2026-06-29T17:10:08+01:00",
+                                     "domain":  "machine",
+                                     "source":  "daemon",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "reachy-mini-daemon.service: Consumed 1h 45min 18.057s CPU time.",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:08+01:00 reachy-mini systemd[1]: reachy-mini-daemon.service: Consumed 1h 45min 18.057s CPU time."
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:f6c28f7de81bca25",
+                                     "timestamp":  "2026-06-29T17:10:08+01:00",
+                                     "domain":  "machine",
+                                     "source":  "daemon",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "Started reachy-mini-daemon.service - Reachy Mini AP Launcher Service.",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:08+01:00 reachy-mini systemd[1]: Started reachy-mini-daemon.service - Reachy Mini AP Launcher Service."
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:36c96e72a9ac0883",
+                                     "timestamp":  "2026-06-29T17:10:08+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "pam_unix(sudo:session): session closed for user root",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:08+01:00 reachy-mini sudo[26398]: pam_unix(sudo:session): session closed for user root"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:8982d45f1c22bc03",
+                                     "timestamp":  "2026-06-29T17:10:08+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "pollen : PWD=/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/wireless ; USER=root ; COMMAND=/usr/sbin/rfkill unblock wifi",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:08+01:00 reachy-mini sudo[26416]:   pollen : PWD=/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/wireless ; USER=root ; COMMAND=/usr/sbin/rfkill unblock wifi"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:990f0c645e9c9454",
+                                     "timestamp":  "2026-06-29T17:10:08+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:08+01:00 reachy-mini sudo[26416]: pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:78ec87eb4e3988c7",
+                                     "timestamp":  "2026-06-29T17:10:08+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "unblock set for type wifi",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:08+01:00 reachy-mini rfkill[26418]: unblock set for type wifi"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:eb6ec7784ab08cb0",
+                                     "timestamp":  "2026-06-29T17:10:08+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "pam_unix(sudo:session): session closed for user root",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:08+01:00 reachy-mini sudo[26416]: pam_unix(sudo:session): session closed for user root"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:6b64b9fc110004c8",
+                                     "timestamp":  "2026-06-29T17:10:09+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:09+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:a9b6b1750762a696",
+                                     "timestamp":  "2026-06-29T17:10:11+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:11+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:c9965c5e5d7efd75",
+                                     "timestamp":  "2026-06-29T17:10:13+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "All files under /venvs are owned by pollen",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:13+01:00 reachy-mini launcher.sh[26419]: All files under /venvs are owned by pollen"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:d914a57de7ba0ec7",
+                                     "timestamp":  "2026-06-29T17:10:13+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "Bluetooth service and commands are up to date",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:13+01:00 reachy-mini launcher.sh[26419]: Bluetooth service and commands are up to date"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:6f000d886acb5e2f",
+                                     "timestamp":  "2026-06-29T17:10:13+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "Wireless daemon service is up to date",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:13+01:00 reachy-mini launcher.sh[26419]: Wireless daemon service is up to date"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:fc116b4ffdc1902b",
+                                     "timestamp":  "2026-06-29T17:10:13+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:13+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:387006baae12e37d",
+                                     "timestamp":  "2026-06-29T17:10:13+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "Daemon: 1.8.4 (source=pypi, ref=None)",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:13+01:00 reachy-mini launcher.sh[26419]: Daemon: 1.8.4 (source=pypi, ref=None)"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:2fed38d0fe96242c",
+                                     "timestamp":  "2026-06-29T17:10:13+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "Apps:   1.7.3 (source=pypi, ref=None)",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:13+01:00 reachy-mini launcher.sh[26419]: Apps:   1.7.3 (source=pypi, ref=None)"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:1ee6124821f3f274",
+                                     "timestamp":  "2026-06-29T17:10:14+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:54917 - \"GET /api/v2/snapshot HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:14+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:54917 - \"GET /api/v2/snapshot HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:73a76888a8aa757d",
+                                     "timestamp":  "2026-06-29T17:10:16+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:16+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:2bfe22e4310a7077",
+                                     "timestamp":  "2026-06-29T17:10:18+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:18+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:f78c6926719e4927",
+                                     "timestamp":  "2026-06-29T17:10:19+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:54917 - \"GET /api/v2/snapshot HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:19+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:54917 - \"GET /api/v2/snapshot HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:026a4a8c0d8dff31",
+                                     "timestamp":  "2026-06-29T17:10:20+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "error",
+                                     "category":  "journal",
+                                     "message":  "Command failed: request_id=5a277a09f99f415fb428215cd6d8a876 id=daemon.restart latency_ms=16933 detail={\u0027ok\u0027: None, \u0027message\u0027: \u0027daemon restart accepted but daemon status did not recover in time\u0027, \u0027error\u0027: \u0027daemon restart accepted but daemon status did not recover in time\u0027, \u0027audioMixer\u0027: None, \u0027daemon\u0027: {\u0027ok\u0027: None, \u0027state\u0027: None, \u0027media_released\u0027: None, \u0027message\u0027: \u0027All connection attempts failed\u0027}, \u0027statusCode\u0027: None}",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:20+01:00 reachy-mini python[26150]: Command failed: request_id=5a277a09f99f415fb428215cd6d8a876 id=daemon.restart latency_ms=16933 detail={\u0027ok\u0027: None, \u0027message\u0027: \u0027daemon restart accepted but daemon status did not recover in time\u0027, \u0027error\u0027: \u0027daemon restart accepted but daemon status did not recover in time\u0027, \u0027audioMixer\u0027: None, \u0027daemon\u0027: {\u0027ok\u0027: None, \u0027state\u0027: None, \u0027media_released\u0027: None, \u0027message\u0027: \u0027All connection attempts failed\u0027}, \u0027statusCode\u0027: None}"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:5ea52b7e8b6bd8ef",
+                                     "timestamp":  "2026-06-29T17:10:20+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:58508 - \"POST /api/v2/commands HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:20+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:58508 - \"POST /api/v2/commands HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:bc622c485fc87c5f",
+                                     "timestamp":  "2026-06-29T17:10:21+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:21+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:ab6683f0e935d9c5",
+                                     "timestamp":  "2026-06-29T17:10:23+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:23+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:e1a8e6f2681993b0",
+                                     "timestamp":  "2026-06-29T17:10:25+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:25+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:ccf1a37a4f17915b",
+                                     "timestamp":  "2026-06-29T17:10:27+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:27+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:8056d6a7a323e62c",
+                                     "timestamp":  "2026-06-29T17:10:29+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:29+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:415125b16fd56ceb",
+                                     "timestamp":  "2026-06-29T17:10:31+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:31+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:e8de826b3e112903",
+                                     "timestamp":  "2026-06-29T17:10:33+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:33+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:6006f21bdaad4eba",
+                                     "timestamp":  "2026-06-29T17:10:35+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:35+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:c8a4bf8c0c052953",
+                                     "timestamp":  "2026-06-29T17:10:37+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:37+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:2933fd50bddbbeb9",
+                                     "timestamp":  "2026-06-29T17:10:39+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:39+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:aaab1b6dd28edeeb",
+                                     "timestamp":  "2026-06-29T17:10:41+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:41+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:f606dc7b53050061",
+                                     "timestamp":  "2026-06-29T17:10:43+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:43+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:52675a6768c50272",
+                                     "timestamp":  "2026-06-29T17:10:44+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:53954 - \"GET /api/v2/snapshot HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:44+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:53954 - \"GET /api/v2/snapshot HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:c8ed18ca87f39a61",
+                                     "timestamp":  "2026-06-29T17:10:45+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:45+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:2cc3278de71fc84b",
+                                     "timestamp":  "2026-06-29T17:10:47+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:47+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:3425adc24350c279",
+                                     "timestamp":  "2026-06-29T17:10:50+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:50+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:69540887ed372816",
+                                     "timestamp":  "2026-06-29T17:10:52+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:52+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:c5029f61205ac16f",
+                                     "timestamp":  "2026-06-29T17:10:54+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:54+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:5d19b0b07bf061f8",
+                                     "timestamp":  "2026-06-29T17:10:56+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:56+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:f16a88b7b9513490",
+                                     "timestamp":  "2026-06-29T17:10:59+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:10:59+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:02ab701660388f59",
+                                     "timestamp":  "2026-06-29T17:11:01+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:11:01+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:98bff1fa16508e40",
+                                     "timestamp":  "2026-06-29T17:11:03+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:11:03+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - \"GET /api/v2/logs/recent?limit=80\u0026since_id=1 HTTP/1.1\" 200 OK"
+                                                 }
+                                 },
+                                 {
+                                     "id":  "journal:2dc4ab026ffc4123",
+                                     "timestamp":  "2026-06-29T17:11:04+01:00",
+                                     "domain":  "machine",
+                                     "source":  "control-agent",
+                                     "level":  "info",
+                                     "category":  "journal",
+                                     "message":  "INFO:     192.168.1.106:60953 - \"GET /api/v2/health HTTP/1.1\" 200 OK",
+                                     "details":  {
+                                                     "raw":  "2026-06-29T17:11:04+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60953 - \"GET /api/v2/health HTTP/1.1\" 200 OK"
+                                                 }
+                                 }
+                             ],
+                 "nextSinceId":  "1",
+                 "degraded":  false,
+                 "errors":  [
+
+                            ]
+             },
+    "meta":  {
+                 "ts":  1782749464133,
+                 "module":  "logs",
+                 "source":  "control-agent",
+                 "version":  "0.3.1"
+             }
+}

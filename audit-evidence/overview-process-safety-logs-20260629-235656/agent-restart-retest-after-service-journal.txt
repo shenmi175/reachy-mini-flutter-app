@@ -1,0 +1,69 @@
+﻿2026-06-29T17:09:12+01:00
+● reachy-control-agent.service - Reachy Mini Control Agent
+     Loaded: loaded (/etc/systemd/system/reachy-control-agent.service; enabled; preset: enabled)
+    Drop-In: /etc/systemd/system/reachy-control-agent.service.d
+             └─wheel.conf
+     Active: active (running) since Mon 2026-06-29 17:08:40 BST; 31s ago
+ Invocation: 065ff478af354109bf479e007fa049f3
+   Main PID: 26150 (python)
+      Tasks: 6 (limit: 3920)
+        CPU: 8.737s
+     CGroup: /system.slice/reachy-control-agent.service
+             └─26150 /opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app
+
+Jun 29 17:08:55 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+Jun 29 17:08:58 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+Jun 29 17:09:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+Jun 29 17:09:02 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+Jun 29 17:09:04 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+Jun 29 17:09:06 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+Jun 29 17:09:08 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+Jun 29 17:09:10 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+Jun 29 17:09:11 reachy-mini python[26150]: INFO:     192.168.1.106:61233 - "GET /api/v2/health HTTP/1.1" 200 OK
+Jun 29 17:09:12 reachy-mini python[26150]: INFO:     192.168.1.106:61233 - "GET /api/v2/logs/recent?limit=120 HTTP/1.1" 200 OK
+2026-06-29T17:08:26+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:28+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:30+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:32+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:35+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:37+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:38+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:60909 - "POST /api/v2/commands HTTP/1.1" 200 OK
+2026-06-29T17:08:39+01:00 reachy-mini sudo[26120]:   pollen : PWD=/opt/reachy-control-agent/deploy ; USER=root ; COMMAND=/usr/bin/systemctl --no-block restart reachy-control-agent.service
+2026-06-29T17:08:39+01:00 reachy-mini sudo[26120]: pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
+2026-06-29T17:08:39+01:00 reachy-mini systemd[1]: Stopping reachy-control-agent.service - Reachy Mini Control Agent...
+2026-06-29T17:08:39+01:00 reachy-mini sudo[26120]: pam_unix(sudo:session): session closed for user root
+2026-06-29T17:08:39+01:00 reachy-mini python[25766]: INFO:     Shutting down
+2026-06-29T17:08:39+01:00 reachy-mini python[25766]: INFO:     connection closed
+2026-06-29T17:08:39+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:49243 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-06-29T17:08:39+01:00 reachy-mini python[25766]: INFO:     Waiting for connections to close. (CTRL+C to force quit)
+2026-06-29T17:08:40+01:00 reachy-mini python[25766]: INFO:     192.168.1.106:60910 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-06-29T17:08:40+01:00 reachy-mini python[25766]: INFO:     Waiting for application shutdown.
+2026-06-29T17:08:40+01:00 reachy-mini python[25766]: INFO:     Application shutdown complete.
+2026-06-29T17:08:40+01:00 reachy-mini python[25766]: INFO:     Finished server process [25766]
+2026-06-29T17:08:40+01:00 reachy-mini systemd[1]: reachy-control-agent.service: Deactivated successfully.
+2026-06-29T17:08:40+01:00 reachy-mini systemd[1]: Stopped reachy-control-agent.service - Reachy Mini Control Agent.
+2026-06-29T17:08:40+01:00 reachy-mini systemd[1]: reachy-control-agent.service: Consumed 27.180s CPU time.
+2026-06-29T17:08:40+01:00 reachy-mini systemd[1]: Started reachy-control-agent.service - Reachy Mini Control Agent.
+2026-06-29T17:08:42+01:00 reachy-mini python[26150]: INFO:     Started server process [26150]
+2026-06-29T17:08:42+01:00 reachy-mini python[26150]: INFO:     Waiting for application startup.
+2026-06-29T17:08:42+01:00 reachy-mini python[26150]: INFO:     Application startup complete.
+2026-06-29T17:08:42+01:00 reachy-mini python[26150]: INFO:     Uvicorn running on http://0.0.0.0:8044 (Press CTRL+C to quit)
+2026-06-29T17:08:42+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+2026-06-29T17:08:43+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60911 - "WebSocket /ws/v2/live?topics=robot%2Csystem%2Cmedia%2Cmoves" [accepted]
+2026-06-29T17:08:43+01:00 reachy-mini python[26150]: INFO:     connection open
+2026-06-29T17:08:45+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+2026-06-29T17:08:46+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60912 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-06-29T17:08:47+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+2026-06-29T17:08:49+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+2026-06-29T17:08:51+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+2026-06-29T17:08:53+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+2026-06-29T17:08:55+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+2026-06-29T17:08:58+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+2026-06-29T17:09:00+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+2026-06-29T17:09:02+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+2026-06-29T17:09:04+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+2026-06-29T17:09:06+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+2026-06-29T17:09:08+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+2026-06-29T17:09:10+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:60913 - "GET /api/v2/logs/recent?limit=80&since_id=1 HTTP/1.1" 200 OK
+2026-06-29T17:09:11+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:61233 - "GET /api/v2/health HTTP/1.1" 200 OK
+2026-06-29T17:09:12+01:00 reachy-mini python[26150]: INFO:     192.168.1.106:61233 - "GET /api/v2/logs/recent?limit=120 HTTP/1.1" 200 OK

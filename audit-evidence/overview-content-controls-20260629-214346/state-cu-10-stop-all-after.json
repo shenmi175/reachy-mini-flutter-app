@@ -1,0 +1,179 @@
+﻿{
+    "label":  "cu-stop-all-after",
+    "timestamp":  "2026-06-29T22:04:45.0309136+08:00",
+    "computerUseAction":  "clicked stop all at window-relative 780,585",
+    "health":  {
+                   "mode":  "active",
+                   "ok":  true,
+                   "degraded":  true,
+                   "issues":  [
+                                  {
+                                      "source":  "testbench",
+                                      "error":  "All connection attempts failed",
+                                      "critical":  false
+                                  }
+                              ],
+                   "version":  "0.3.1",
+                   "daemonReachable":  true,
+                   "testbenchReachable":  false,
+                   "timestamp":  1782741882940,
+                   "sources":  {
+                                   "daemon":  {
+                                                  "url":  "http://127.0.0.1:8000",
+                                                  "status":  {
+                                                                 "type":  "daemon_status",
+                                                                 "robot_name":  "reachy_mini",
+                                                                 "state":  "running",
+                                                                 "wireless_version":  true,
+                                                                 "desktop_app_daemon":  false,
+                                                                 "simulation_enabled":  false,
+                                                                 "mockup_sim_enabled":  false,
+                                                                 "no_media":  false,
+                                                                 "media_released":  false,
+                                                                 "camera_specs_name":  "wireless",
+                                                                 "backend_status":  {
+                                                                                        "ready":  false,
+                                                                                        "motor_control_mode":  "disabled",
+                                                                                        "last_alive":  null,
+                                                                                        "control_loop_stats":  {
+                                                                                                                   "mean_control_loop_frequency":  49.67016134012726,
+                                                                                                                   "max_control_loop_interval":  0.020244836807250977,
+                                                                                                                   "nb_error":  0,
+                                                                                                                   "motor_controller":  "ControlLoopStats(period=~20.00ms, read_dt=~1.93 ms, write_dt=~0.42 ms)"
+                                                                                                               },
+                                                                                        "error":  null
+                                                                                    },
+                                                                 "error":  null,
+                                                                 "wlan_ip":  "192.168.1.108",
+                                                                 "version":  "1.8.4",
+                                                                 "hardware_id":  "cf3869c442348893"
+                                                             }
+                                              },
+                                   "testbench":  {
+                                                     "url":  "http://127.0.0.1:8042",
+                                                     "status":  {
+                                                                    "error":  "All connection attempts failed"
+                                                                }
+                                                 }
+                               }
+               },
+    "robot":  {
+                  "name":  "reachy_mini",
+                  "state":  "running",
+                  "ready":  false,
+                  "motor_control_mode":  "disabled",
+                  "hardware_id":  "cf3869c442348893",
+                  "wlan_ip":  "192.168.1.108",
+                  "version":  "1.8.4",
+                  "pose":  {
+                               "x":  -0.02246622584228018,
+                               "y":  0.0012625306474035721,
+                               "z":  -0.045264618054730144,
+                               "roll":  0.06739858451052434,
+                               "pitch":  0.4810119624583531,
+                               "yaw":  0.015918102304178797
+                           },
+                  "body_yaw":  0.010737865515199285,
+                  "antennas_position":  [
+                                            2.8961557275280905,
+                                            3.0434178831651124
+                                        ],
+                  "raw":  {
+                              "control_mode":  "disabled",
+                              "head_pose":  {
+                                                "x":  -0.02246622584228018,
+                                                "y":  0.0012625306474035721,
+                                                "z":  -0.045264618054730144,
+                                                "roll":  0.06739858451052434,
+                                                "pitch":  0.4810119624583531,
+                                                "yaw":  0.015918102304178797
+                                            },
+                              "head_joints":  null,
+                              "body_yaw":  0.010737865515199285,
+                              "antennas_position":  [
+                                                        2.8961557275280905,
+                                                        3.0434178831651124
+                                                    ],
+                              "timestamp":  "2026-06-29T14:04:43.594878Z",
+                              "passive_joints":  null,
+                              "doa":  null
+                          }
+              },
+    "daemon":  {
+                   "type":  "daemon_status",
+                   "robot_name":  "reachy_mini",
+                   "state":  "running",
+                   "wireless_version":  true,
+                   "desktop_app_daemon":  false,
+                   "simulation_enabled":  false,
+                   "mockup_sim_enabled":  false,
+                   "no_media":  false,
+                   "media_released":  false,
+                   "camera_specs_name":  "wireless",
+                   "backend_status":  {
+                                          "ready":  false,
+                                          "motor_control_mode":  "disabled",
+                                          "last_alive":  null,
+                                          "control_loop_stats":  {
+                                                                     "mean_control_loop_frequency":  47.63199774391176,
+                                                                     "max_control_loop_interval":  0.033555030822753906,
+                                                                     "nb_error":  0,
+                                                                     "motor_controller":  "ControlLoopStats(period=~20.00ms, read_dt=~1.93 ms, write_dt=~0.42 ms)"
+                                                                 },
+                                          "error":  null
+                                      },
+                   "error":  null,
+                   "wlan_ip":  "192.168.1.108",
+                   "version":  "1.8.4",
+                   "hardware_id":  "cf3869c442348893"
+               },
+    "motors":  {
+                   "mode":  "disabled"
+               },
+    "runningMoves":  {
+                         "value":  [
+
+                                   ],
+                         "Count":  0
+                     },
+    "httpMeta":  [
+                     {
+                         "name":  "agent.health",
+                         "ok":  true,
+                         "latencyMs":  226,
+                         "error":  null
+                     },
+                     {
+                         "name":  "agent.snapshot",
+                         "ok":  true,
+                         "latencyMs":  1338,
+                         "error":  null
+                     },
+                     {
+                         "name":  "daemon.status",
+                         "ok":  true,
+                         "latencyMs":  22,
+                         "error":  null
+                     },
+                     {
+                         "name":  "daemon.motors",
+                         "ok":  true,
+                         "latencyMs":  8,
+                         "error":  null
+                     },
+                     {
+                         "name":  "daemon.running_moves",
+                         "ok":  true,
+                         "latencyMs":  5,
+                         "error":  null
+                     }
+                 ],
+    "ssh":  [
+                {
+                    "name":  "journal_user_recent",
+                    "exitCode":  1,
+                    "latencyMs":  373,
+                    "output":  "Failed to parse timestamp: 3"
+                }
+            ]
+}
