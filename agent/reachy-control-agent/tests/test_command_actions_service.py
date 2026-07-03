@@ -78,6 +78,7 @@ class CommandActionsServiceTests(unittest.IsolatedAsyncioTestCase):
                 ("http://daemon/api/move/stop", {"uuid": "uuid-1"}),
                 ("http://daemon/api/move/stop", {"uuid": "uuid-2"}),
                 ("http://testbench/api/continuous_move/stop", None),
+                ("http://daemon/api/media/audio-mixer/clear", None),
             ],
         )
 
@@ -113,6 +114,7 @@ class CommandActionsServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(look_reasons, ["deep_standby"])
         self.assertEqual(payload["sleep_policy"], {"policy": "ok"})
         self.assertEqual(payload["bluetooth_pairing"], {"ok": True, "pairing": "stopped"})
+        self.assertEqual(payload["audio_mixer_clear"]["url"], "http://daemon/api/media/audio-mixer/clear")
         self.assertEqual(sleeps, [1.2])
         self.assertEqual(posts[-1], ("http://daemon/api/motors/set_mode/disabled", None))
 

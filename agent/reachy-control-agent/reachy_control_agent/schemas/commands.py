@@ -21,12 +21,23 @@ class CommandResultPayload(BaseModel):
         extra = "allow"
 
 
-def command_result_payload(command_id: str, data: Any, message: str = "ok") -> dict[str, Any]:
-    return dump_model(CommandResultPayload(commandId=command_id, message=message, data=data))
+def command_result_payload(
+    command_id: str,
+    data: Any,
+    message: str = "ok",
+    request_id: str | None = None,
+) -> dict[str, Any]:
+    payload = dump_model(CommandResultPayload(commandId=command_id, message=message, data=data))
+    if request_id:
+        payload["requestId"] = request_id
+    return payload
 
 
-def command_error_detail(command_id: str, data: Any) -> dict[str, Any]:
-    return {"commandId": command_id, "data": data}
+def command_error_detail(command_id: str, data: Any, request_id: str | None = None) -> dict[str, Any]:
+    detail = {"commandId": command_id, "data": data}
+    if request_id:
+        detail["requestId"] = request_id
+    return detail
 
 
 class CommandEnvelope(BaseModel):

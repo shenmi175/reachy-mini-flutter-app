@@ -9,15 +9,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from reachy_control_agent.bluetooth_audio import (  # noqa: E402
     BluetoothAudioService,
-    CommandOutput,
-    ControlledCommandRunner,
     latest_passkey,
     pairing_prompt_marker,
     parse_bluetoothctl_devices,
     parse_bluetoothctl_info,
     parse_bluetoothctl_show,
     parse_bluealsa_pcm_list,
-    parse_wpctl_status,
+)
+from reachy_control_agent.services.controlled_commands import (  # noqa: E402
+    CommandOutput,
+    ControlledCommandRunner,
 )
 
 
@@ -34,19 +35,11 @@ class FakePairingAgentSession:
 
 
 class FakeRunner(ControlledCommandRunner):
-    def __init__(self, tools: set[str] | None = None, wpctl_status: str | None = None, bluealsa_pcms: str | None = None) -> None:
+    def __init__(self, tools: set[str] | None = None, bluealsa_pcms: str | None = None) -> None:
         self.calls: list[list[str]] = []
         self.agent_sessions_started = 0
         self.agent_sessions_closed = 0
-        self.tools = tools or {"bluetoothctl", "wpctl", "pw-cli", "pipewire-pulse", "wireplumber"}
-        self.wpctl_status = wpctl_status or (
-            "Audio\n"
-            "  Sinks:\n"
-            "  *   45. Built-in Audio Analog Stereo [vol: 0.40]\n"
-            "      58. reachymini_audio_sink [vol: 1.00]\n"
-            "  Sources:\n"
-            "      46. Built-in Audio Analog Stereo\n"
-        )
+        self.tools = tools or {"bluetoothctl"}
         self.bluealsa_pcms = bluealsa_pcms or ""
 
     def exists(self, command: str) -> bool:
@@ -62,14 +55,16 @@ class FakeRunner(ControlledCommandRunner):
     async def run(self, argv: list[str], timeout: float = 5.0) -> CommandOutput:
         self.validate(argv)
         self.calls.append(argv)
-        if argv == ["wpctl", "status"]:
-            return CommandOutput(argv, 0, self.wpctl_status)
         if argv == ["bluealsa-cli", "list-pcms"]:
             return CommandOutput(argv, 0, self.bluealsa_pcms)
-        if argv in (["systemctl", "is-active", "bluealsa.service"], ["systemctl", "is-active", "bluealsa-aplay.service"]):
+        if argv == ["systemctl", "is-active", "bluealsa.service"]:
             return CommandOutput(argv, 0, "active\n")
-        if argv in (["systemctl", "is-enabled", "bluealsa.service"], ["systemctl", "is-enabled", "bluealsa-aplay.service"]):
+        if argv == ["systemctl", "is-active", "bluealsa-aplay.service"]:
+            return CommandOutput(argv, 3, "inactive\n")
+        if argv == ["systemctl", "is-enabled", "bluealsa.service"]:
             return CommandOutput(argv, 0, "enabled\n")
+        if argv == ["systemctl", "is-enabled", "bluealsa-aplay.service"]:
+            return CommandOutput(argv, 1, "disabled\n")
         if argv == ["bluetoothctl", "show"]:
             return CommandOutput(argv, 0, "Controller AA:BB:CC:DD:EE:FF reachy-mini\n\tPowered: yes\n\tDiscoverable: yes\n\tPairable: yes\n")
         if argv[:2] == ["bluetoothctl", "devices"]:
@@ -99,9 +94,6 @@ class FakeMixer:
 
     async def status(self) -> dict:
         return self.payload
-
-    async def restart(self) -> dict:
-        return {"ok": True, "mixer": {**self.payload, "running": True}}
 
 
 class BluetoothAudioParserTests(unittest.TestCase):
@@ -136,20 +128,6 @@ class BluetoothAudioParserTests(unittest.TestCase):
         self.assertTrue(details["connected"])
         self.assertTrue(details["supportsA2dp"])
         self.assertEqual(details["battery"], 100)
-
-    def test_parses_pipewire_routes(self) -> None:
-        routes = parse_wpctl_status(
-            "Audio\n"
-            " \u251c\u2500 Sinks:\n"
-            " \u2502  *   45. Built-in Audio Analog Stereo [vol: 0.40]\n"
-            " \u2502      58. reachymini_audio_sink [vol: 1.00]\n"
-            " \u251c\u2500 Sources:\n"
-            " \u2502      46. Built-in Audio Analog Stereo\n",
-        )
-        self.assertEqual(len(routes), 2)
-        self.assertEqual(routes[0]["id"], "45")
-        self.assertTrue(routes[0]["default"])
-        self.assertTrue(routes[1]["isReachySpeaker"])
 
     def test_parses_bluealsa_pcm_streams(self) -> None:
         pcms = parse_bluealsa_pcm_list("/org/bluealsa/hci0/dev_11_22_33_44_55_66/a2dpsrc/sink\n")
@@ -192,7 +170,11 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_start_pairing_reuses_active_agent_session(self) -> None:
         runner = FakeRunner()
-        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0)
+        service = BluetoothAudioService(
+            runner=runner,
+            now=lambda: 1000.0,
+            mixer=FakeMixer({"backend": "daemon-gst-media-server", "available": True, "running": True, "errors": []}),
+        )
 
         await service.start_pairing(30)
         restarted = await service.start_pairing(30)
@@ -214,7 +196,11 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
                 )
 
         runner = FailingAgentRunner()
-        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0)
+        service = BluetoothAudioService(
+            runner=runner,
+            now=lambda: 1000.0,
+            mixer=FakeMixer({"backend": "daemon-gst-media-server", "available": True, "running": True, "errors": []}),
+        )
 
         started = await service.start_pairing(30)
 
@@ -235,7 +221,11 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
                 return await super().run(argv, timeout)
 
         runner = FailingDiscoverableRunner()
-        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0)
+        service = BluetoothAudioService(
+            runner=runner,
+            now=lambda: 1000.0,
+            mixer=FakeMixer({"backend": "daemon-gst-media-server", "available": True, "running": True, "errors": []}),
+        )
 
         started = await service.start_pairing(30)
 
@@ -247,16 +237,15 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(["bluetoothctl", "pairable", "no"], runner.calls)
 
     async def test_device_list_includes_connection_details(self) -> None:
-        service = BluetoothAudioService(runner=FakeRunner(tools={"bluetoothctl", "wpctl", "pw-cli", "pipewire-pulse", "wireplumber", "systemctl"}), now=lambda: 1000.0)
+        service = BluetoothAudioService(runner=FakeRunner(tools={"bluetoothctl", "systemctl"}), now=lambda: 1000.0)
         payload = await service.bluetooth_devices()
         self.assertEqual(payload["devices"][0]["address"], "11:22:33:44:55:66")
         self.assertTrue(payload["devices"][0]["connected"])
         self.assertIn("A2DP Sink", payload["devices"][0]["capabilities"])
 
-    async def test_detects_pipewire_backend_when_required_tools_are_present(self) -> None:
-        service = BluetoothAudioService(runner=FakeRunner(tools={"bluetoothctl", "wpctl", "pw-cli", "pipewire-pulse", "wireplumber", "systemctl"}), now=lambda: 1000.0)
+    async def test_rejects_pipewire_backend_without_bluealsa(self) -> None:
+        service = BluetoothAudioService(runner=FakeRunner(tools={"bluetoothctl", "systemctl"}), now=lambda: 1000.0)
         with (
-            patch("reachy_control_agent.bluetooth_audio.libspa_bluetooth_present", return_value=True),
             patch(
                 "reachy_control_agent.bluetooth_audio.detect_reachy_speaker_files",
                 return_value={"alsaDevice": "reachymini_audio_sink", "hardware": "Reachy Mini Audio", "alsaDevicePresent": True},
@@ -264,7 +253,9 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
         ):
             backend = await service.detect_audio_backend()
 
-        self.assertEqual(backend["mode"], "pipewire")
+        self.assertEqual(backend["mode"], "none")
+        self.assertEqual(backend["strategy"], "strict-daemon-mixer")
+        self.assertIn("audio_backend_missing", [error["code"] for error in backend["errors"]])
         self.assertIn("bluealsa_missing", [error["code"] for error in backend["errors"]])
         self.assertIn("install_bluealsa_tools", [action["id"] for action in backend["repairActions"]])
         self.assertIn("restart_user_audio", [action["id"] for action in backend["repairActions"]])
@@ -273,10 +264,9 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(restart_action["commandId"], "audio.repair_restart_user_audio")
 
     async def test_detects_bluealsa_preferred_when_available(self) -> None:
-        runner = FakeRunner(tools={"bluetoothctl", "wpctl", "pw-cli", "pipewire-pulse", "wireplumber", "bluealsa", "bluealsa-cli", "bluealsa-aplay", "systemctl"})
+        runner = FakeRunner(tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "bluealsa-aplay", "systemctl"})
         service = BluetoothAudioService(runner=runner, now=lambda: 1000.0)
         with (
-            patch("reachy_control_agent.bluetooth_audio.libspa_bluetooth_present", return_value=True),
             patch(
                 "reachy_control_agent.bluetooth_audio.detect_reachy_speaker_files",
                 return_value={"alsaDevice": "reachymini_audio_sink", "hardware": "Reachy Mini Audio", "alsaDevicePresent": True},
@@ -287,11 +277,10 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(backend["mode"], "bluealsa")
         self.assertEqual([error["code"] for error in backend["errors"]], [])
 
-    async def test_detects_bluealsa_when_pipewire_is_unavailable(self) -> None:
+    async def test_detects_bluealsa_without_pipewire_requirements(self) -> None:
         runner = FakeRunner(tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "bluealsa-aplay", "systemctl"})
         service = BluetoothAudioService(runner=runner, now=lambda: 1000.0)
         with (
-            patch("reachy_control_agent.bluetooth_audio.libspa_bluetooth_present", return_value=False),
             patch(
                 "reachy_control_agent.bluetooth_audio.detect_reachy_speaker_files",
                 return_value={"alsaDevice": "reachymini_audio_sink", "hardware": "Reachy Mini Audio", "alsaDevicePresent": True},
@@ -300,13 +289,12 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
             backend = await service.detect_audio_backend()
 
         self.assertEqual(backend["mode"], "bluealsa")
-        self.assertIn("wpctl_missing", [error["code"] for error in backend["errors"]])
-        self.assertIn("install_pipewire_tools", [action["id"] for action in backend["repairActions"]])
+        self.assertNotIn("wpctl_missing", [error["code"] for error in backend["errors"]])
+        self.assertNotIn("install_pipewire_tools", [action["id"] for action in backend["repairActions"]])
 
-    async def test_reports_missing_a2dp_pipewire_profile(self) -> None:
+    async def test_reports_missing_bluealsa_backend(self) -> None:
         service = BluetoothAudioService(runner=FakeRunner(), now=lambda: 1000.0)
         with (
-            patch("reachy_control_agent.bluetooth_audio.libspa_bluetooth_present", return_value=False),
             patch(
                 "reachy_control_agent.bluetooth_audio.detect_reachy_speaker_files",
                 return_value={"alsaDevice": "reachymini_audio_sink", "hardware": "Reachy Mini Audio", "alsaDevicePresent": True},
@@ -315,33 +303,32 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
             backend = await service.detect_audio_backend()
 
         self.assertEqual(backend["mode"], "none")
-        self.assertIn("a2dp_sink_profile_missing", [error["code"] for error in backend["errors"]])
+        self.assertIn("audio_backend_missing", [error["code"] for error in backend["errors"]])
         actions = {action["id"]: action for action in backend["repairActions"]}
-        self.assertIn("install_pipewire_bluetooth_spa", actions)
-        self.assertEqual(actions["install_pipewire_bluetooth_spa"]["packageHints"], ["libspa-0.2-bluetooth"])
+        self.assertIn("install_bluealsa_tools", actions)
+        self.assertEqual(actions["install_bluealsa_tools"]["packageHints"], ["bluez-alsa-utils"])
 
     async def test_audio_routes_reports_missing_reachy_speaker_route(self) -> None:
         runner = FakeRunner(
-            wpctl_status=(
-                "Audio\n"
-                "  Sinks:\n"
-                "  *   45. Built-in Audio Analog Stereo [vol: 0.40]\n"
-                "  Sources:\n"
-            ),
         )
         service = BluetoothAudioService(runner=runner, now=lambda: 1000.0)
-        service._cache["backend"] = (1000.0, {"mode": "pipewire", "errors": [], "repairActions": []})
-        payload = await service.audio_routes()
+        service._cache["backend"] = (1000.0, {"mode": "unsupported", "errors": [], "repairActions": []})
+        with patch("reachy_control_agent.services.audio_routes.detect_reachy_output_users", return_value=[]):
+            payload = await service.audio_routes()
 
         self.assertIsNone(payload["reachySpeakerRouteId"])
-        self.assertIn("reachy_speaker_route_missing", [error["code"] for error in payload["errors"]])
+        self.assertIn("unsupported_audio_backend", [error["code"] for error in payload["errors"]])
 
     async def test_audio_routes_reports_bluealsa_playback_streams(self) -> None:
         runner = FakeRunner(
             tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "bluealsa-aplay", "systemctl"},
             bluealsa_pcms="/org/bluealsa/hci0/dev_11_22_33_44_55_66/a2dpsrc/sink\n",
         )
-        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0)
+        service = BluetoothAudioService(
+            runner=runner,
+            now=lambda: 1000.0,
+            mixer=FakeMixer({"backend": "daemon-gst-media-server", "available": True, "running": True, "bluetooth": {"running": True, "active": True}, "errors": []}),
+        )
         service._cache["backend"] = (
             1000.0,
             {
@@ -352,7 +339,8 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
                 "repairActions": [],
             },
         )
-        payload = await service.audio_routes()
+        with patch("reachy_control_agent.services.audio_routes.detect_reachy_output_users", return_value=[]):
+            payload = await service.audio_routes()
 
         self.assertEqual(payload["defaultRouteId"], "bluealsa-reachy-speaker")
         self.assertTrue(payload["routes"][0]["available"])
@@ -361,6 +349,49 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payload["playback"]["activePcms"][0]["address"], "11:22:33:44:55:66")
         self.assertEqual(payload["activeStream"]["address"], "11:22:33:44:55:66")
         self.assertTrue(payload["audiblePathReady"])
+
+    async def test_audio_routes_marks_legacy_direct_speaker_output_conflict_not_audible(self) -> None:
+        runner = FakeRunner(
+            tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "bluealsa-aplay", "systemctl"},
+            bluealsa_pcms="/org/bluealsa/hci0/dev_11_22_33_44_55_66/a2dpsrc/sink\n",
+        )
+        service = BluetoothAudioService(
+            runner=runner,
+            now=lambda: 1000.0,
+            mixer=FakeMixer({"backend": "daemon-gst-media-server", "available": True, "running": True, "errors": []}),
+        )
+        service._cache["backend"] = (
+            1000.0,
+            {
+                "mode": "bluealsa",
+                "tools": {"bluealsa": True},
+                "reachySpeaker": {"alsaDevicePresent": True},
+                "errors": [],
+                "repairActions": [],
+            },
+        )
+
+        with patch(
+            "reachy_control_agent.services.audio_routes.detect_reachy_output_users",
+            return_value=[
+                {
+                    "pid": 201873,
+                    "command": "bluealsa-aplay -S --pcm=plughw:CARD=Audio,DEV=0",
+                    "path": "/dev/snd/pcmC0D0p",
+                    "ownerKind": "legacy-direct-speaker",
+                }
+            ],
+        ):
+            payload = await service.audio_routes()
+
+        self.assertFalse(payload["audiblePathReady"])
+        self.assertTrue(payload["outputBusy"])
+        self.assertEqual(payload["outputUsers"][0]["ownerKind"], "legacy-direct-speaker")
+        errors = {error["code"]: error for error in payload["errors"]}
+        self.assertIn("reachy_speaker_output_busy", errors)
+        self.assertIn("audio_stream_not_audible", errors)
+        self.assertEqual(errors["audio_stream_not_audible"]["severity"], "error")
+        self.assertFalse(payload["ok"])
 
     async def test_audio_diagnostics_marks_active_stream_not_audible(self) -> None:
         runner = FakeRunner(
@@ -384,9 +415,11 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(payload["ok"])
         self.assertEqual(payload["activeStream"]["address"], "11:22:33:44:55:66")
         self.assertFalse(payload["audiblePathReady"])
-        self.assertIn("audio_stream_not_audible", [error["code"] for error in payload["errors"]])
+        errors = {error["code"]: error for error in payload["errors"]}
+        self.assertIn("audio_stream_not_audible", errors)
+        self.assertEqual(errors["audio_stream_not_audible"]["severity"], "error")
 
-    async def test_bluetooth_status_uses_bluealsa_stream_as_connected_fallback(self) -> None:
+    async def test_bluetooth_status_does_not_use_bluealsa_stream_as_connection_source(self) -> None:
         class BluealsaStreamRunner(FakeRunner):
             async def run(self, argv: list[str], timeout: float = 5.0) -> CommandOutput:
                 if argv == ["bluetoothctl", "devices", "Connected"]:
@@ -419,9 +452,7 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
         service = BluetoothAudioService(runner=runner, now=lambda: 1000.0)
         status = await service.bluetooth_status()
 
-        self.assertEqual(status["connectedDevices"][0]["address"], "11:22:33:44:55:66")
-        self.assertTrue(status["connectedDevices"][0]["connected"])
-        self.assertTrue(status["connectedDevices"][0]["activeAudio"])
+        self.assertEqual(status["connectedDevices"], [])
 
     async def test_restart_user_audio_restarts_bluealsa_services_when_available(self) -> None:
         runner = FakeRunner(tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "bluealsa-aplay", "systemctl"})
@@ -432,9 +463,10 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(payload["ok"])
         self.assertIn(["systemctl", "daemon-reload"], runner.calls)
         self.assertIn(["systemctl", "enable", "--now", "bluealsa.service"], runner.calls)
-        self.assertIn(["systemctl", "enable", "--now", "bluealsa-aplay.service"], runner.calls)
         self.assertIn(["systemctl", "restart", "bluealsa.service"], runner.calls)
-        self.assertIn(["systemctl", "restart", "bluealsa-aplay.service"], runner.calls)
+        self.assertIn(["systemctl", "disable", "--now", "bluealsa-aplay.service"], runner.calls)
+        self.assertIn(["systemctl", "--user", "mask", "--now", "pipewire.service"], runner.calls)
+        self.assertIn(["systemctl", "--user", "mask", "--now", "pipewire.socket"], runner.calls)
 
     async def test_disconnect_connected_devices_uses_allowlisted_disconnect(self) -> None:
         runner = FakeRunner()

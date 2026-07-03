@@ -14,8 +14,6 @@ JsonGetter = Callable[[httpx.AsyncClient, str], Awaitable[tuple[bool, Any]]]
 ClientCollector = Callable[[httpx.AsyncClient], Awaitable[Any]]
 AsyncCollector = Callable[[], Awaitable[Any]]
 RobotNormalizer = Callable[[Any, Any], dict[str, Any]]
-SystemMetricsCollector = Callable[[], dict[str, Any]]
-ProcessCollector = Callable[[], list[dict[str, Any]]]
 ErrorFormatter = Callable[[Any], str]
 
 
@@ -27,10 +25,8 @@ class LiveCollectorDependencies:
     get_json: JsonGetter
     normalize_robot: RobotNormalizer
     look_status_payload: ClientCollector
-    system_metrics: SystemMetricsCollector
     camera_catalog: ClientCollector
     move_catalog: ClientCollector
-    top_processes: ProcessCollector
     app_catalog: ClientCollector
     bluetooth_status: AsyncCollector
     bluetooth_devices: AsyncCollector
@@ -47,11 +43,9 @@ class LiveCollectors:
         collectors: dict[str, LiveCollector] = {
             "robot": self.collect_robot,
             "look": self.collect_look,
-            "system": self.collect_system,
             "media": self.collect_media,
             "camera": self.collect_camera,
             "moves": self.collect_moves,
-            "processes": self.collect_processes,
             "apps": self.collect_apps,
             "bluetooth": self.collect_bluetooth,
             "audio": self.collect_audio,
@@ -77,9 +71,6 @@ class LiveCollectors:
         async with httpx.AsyncClient(timeout=self.deps.timeout) as client:
             return await self.deps.look_status_payload(client)
 
-    async def collect_system(self) -> dict[str, Any]:
-        return self.deps.system_metrics()
-
     async def collect_media(self) -> Any:
         async with httpx.AsyncClient(timeout=self.deps.timeout) as client:
             ok, payload = await media_status(client, self.deps.daemon_url, self.deps.get_json)
@@ -92,9 +83,6 @@ class LiveCollectors:
     async def collect_moves(self) -> dict[str, Any]:
         async with httpx.AsyncClient(timeout=self.deps.timeout) as client:
             return await self.deps.move_catalog(client)
-
-    async def collect_processes(self) -> dict[str, Any]:
-        return {"processes": self.deps.top_processes()}
 
     async def collect_apps(self) -> dict[str, Any]:
         async with httpx.AsyncClient(timeout=self.deps.timeout) as client:

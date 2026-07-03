@@ -26,7 +26,7 @@ class FakeBluetoothAudio:
             "available": True,
             "controller": {"powered": True, "discoverable": False, "pairable": False},
             "pairing": {"active": False, "secondsRemaining": 0},
-            "backend": {"mode": "pipewire"},
+            "backend": {"mode": "bluealsa", "strategy": "strict-daemon-mixer"},
             "errors": [],
         }
 
@@ -46,8 +46,8 @@ class FakeBluetoothAudio:
 
     async def audio_routes(self) -> dict[str, Any]:
         return {
-            "backend": {"mode": "pipewire"},
-            "routes": [{"id": "58", "name": "reachymini_audio_sink", "default": False, "isReachySpeaker": True}],
+            "backend": {"mode": "bluealsa", "strategy": "strict-daemon-mixer"},
+            "routes": [{"id": "bluealsa-reachy-speaker", "name": "Daemon audio mixer Bluetooth source", "default": True, "kind": "daemon-audio-mixer", "isReachySpeaker": True}],
             "mixer": {"running": False, "available": True},
             "audiblePathReady": False,
             "errors": [],
@@ -65,9 +65,6 @@ class FakeBluetoothAudio:
     async def set_default_audio_route(self, route_id: str) -> dict[str, Any]:
         self.default_route_id = route_id
         return {"ok": True, "routeId": route_id}
-
-    async def restart_bluetooth_mixer(self) -> dict[str, Any]:
-        return {"ok": True, "mixer": {"running": True}}
 
     async def restart_user_audio(self) -> dict[str, Any]:
         return {"ok": True, "errors": []}
@@ -117,14 +114,14 @@ class ControlAgentBluetoothEndpointTests(unittest.TestCase):
         self.assertEqual(bluetooth_status.status_code, 200)
         self.assertTrue(bluetooth_status.json()["ok"])
         self.assertEqual(bluetooth_status.json()["meta"]["module"], "bluetooth")
-        self.assertEqual(bluetooth_status.json()["data"]["backend"]["mode"], "pipewire")
+        self.assertEqual(bluetooth_status.json()["data"]["backend"]["mode"], "bluealsa")
         self.assertEqual(bluetooth_devices.status_code, 200)
         self.assertEqual(bluetooth_devices.json()["meta"]["module"], "bluetooth")
         self.assertEqual(bluetooth_devices.json()["data"]["devices"][0]["address"], "11:22:33:44:55:66")
         self.assertEqual(audio_routes.status_code, 200)
         self.assertTrue(audio_routes.json()["ok"])
         self.assertEqual(audio_routes.json()["meta"]["module"], "audio")
-        self.assertEqual(audio_routes.json()["data"]["routes"][0]["id"], "58")
+        self.assertEqual(audio_routes.json()["data"]["routes"][0]["id"], "bluealsa-reachy-speaker")
         self.assertEqual(audio_diagnostics.status_code, 200)
         self.assertEqual(audio_diagnostics.json()["meta"]["module"], "audio")
         self.assertEqual(audio_diagnostics.json()["data"]["errors"][0]["code"], "bluetooth_connected_no_audio_stream")

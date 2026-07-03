@@ -79,6 +79,8 @@ class CommandOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
             apply_sleep_policy=passthrough,  # type: ignore[arg-type]
             deep_standby=passthrough,  # type: ignore[arg-type]
             resume_robot=passthrough,  # type: ignore[arg-type]
+            restart_daemon=passthrough,  # type: ignore[arg-type]
+            restart_agent=passthrough,  # type: ignore[arg-type]
             stop_running_moves=stop_running_moves,  # type: ignore[arg-type]
             stop_look_mode=stop_look_mode,
             look_target=look_target,
@@ -89,7 +91,6 @@ class CommandOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
             stop_bluetooth_pairing=stop_bluetooth_pairing,
             bluetooth_device_action=bluetooth_device_action,
             set_default_audio_route=set_default_audio_route,
-            restart_bluetooth_mixer=audio_action,
             restart_user_audio=audio_action,
             dataset_for_category=lambda category: f"dataset/{category}" if category else "",
         )
@@ -129,6 +130,16 @@ class CommandOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
         ok, payload = result
         self.assertTrue(ok)
         self.assertTrue(payload["url"].endswith("/api/move/play/goto_sleep"))
+
+    async def test_robot_owner_does_not_support_gravity_compensation_placeholder(self) -> None:
+        result = await command_robot.dispatch_robot_command(
+            object(),  # type: ignore[arg-type]
+            "motors.gravity_compensation",
+            {},
+            self.deps,
+        )
+
+        self.assertIsNone(result)
 
     async def test_look_moves_owner_converts_http_exception_to_command_failure(self) -> None:
         result = await command_look_moves.dispatch_look_moves_command(

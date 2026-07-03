@@ -93,6 +93,24 @@ class SystemMetricsOwnerServiceTests(unittest.TestCase):
         self.assertEqual(rows[0]["name"], "high")
         self.assertEqual(rows[0]["memory_rss_mb"], 20.0)
 
+    def test_process_identity_uses_real_reachy_command_lines_only(self) -> None:
+        self.assertEqual(
+            system_metrics_process.process_identity(
+                "python",
+                ["python", "-u", "-m", "reachy_mini.daemon.app.main", "--wireless-version"],
+            ),
+            {"display_name": "Reachy daemon", "owner_kind": "reachy-daemon"},
+        )
+        self.assertEqual(
+            system_metrics_process.process_identity(
+                "python",
+                ["/opt/reachy-control-agent/.venv/bin/python", "-m", "reachy_control_agent.app"],
+            ),
+            {"display_name": "Control Agent", "owner_kind": "control-agent"},
+        )
+        self.assertEqual(system_metrics_process.process_identity("python", ["python", "script.py"]), {})
+        self.assertEqual(system_metrics_process.process_identity("kworker/u1:0", []), {})
+
 
 if __name__ == "__main__":
     unittest.main()

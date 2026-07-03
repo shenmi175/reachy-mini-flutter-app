@@ -12,8 +12,6 @@ ClientCollector = Callable[[httpx.AsyncClient], Awaitable[Any]]
 AsyncCollector = Callable[[], Awaitable[Any]]
 DiagnosticBuilder = Callable[[bool, Any], dict[str, Any]]
 RobotNormalizer = Callable[[Any, Any], dict[str, Any]]
-SystemMetricsCollector = Callable[[], dict[str, Any]]
-ProcessCollector = Callable[[], list[dict[str, Any]]]
 
 
 @dataclass(frozen=True)
@@ -53,8 +51,6 @@ class SnapshotDependencies:
     bluetooth_devices: AsyncCollector
     audio_routes: AsyncCollector
     normalize_robot: RobotNormalizer
-    system_metrics: SystemMetricsCollector
-    top_processes: ProcessCollector
     diagnostic_payload: DiagnosticBuilder
 
 
@@ -71,6 +67,7 @@ class SnapshotTasks:
     bluetooth: asyncio.Task[Any]
     bluetooth_devices: asyncio.Task[Any]
     audio_routes: asyncio.Task[Any]
+    audio_mixer: asyncio.Task[tuple[bool, Any]]
     testbench: asyncio.Task[tuple[bool, Any]]
     testbench_daemon: asyncio.Task[tuple[bool, Any]]
     testbench_status: asyncio.Task[tuple[bool, Any]]
@@ -102,6 +99,7 @@ class SnapshotCollectedData:
     bluetooth: Any
     bluetooth_devices_payload: Any
     audio: Any
+    audio_mixer: Any
     testbench_ok: bool
     testbench: Any
     testbench_daemon_ok: bool

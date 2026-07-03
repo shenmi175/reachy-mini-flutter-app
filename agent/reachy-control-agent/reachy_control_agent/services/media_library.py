@@ -4,6 +4,7 @@ import html
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 from datetime import datetime
 from pathlib import Path
@@ -86,8 +87,8 @@ class MediaLibraryService:
 
     def status(self) -> dict[str, Any]:
         config = self.get_config()
-        media = root_status(Path(config["mediaRoot"]))
-        nas = root_status(Path(config["nasRoot"]))
+        media = self._root_status_without_automount(Path(config["mediaRoot"]))
+        nas = self._root_status_without_automount(Path(config["nasRoot"]))
         errors = [*media["errors"], *nas["errors"]]
         return {
             "ok": media["ready"] and nas["ready"],
@@ -100,7 +101,19 @@ class MediaLibraryService:
     def list_files(self, category: str | None = None, limit: int = 500) -> dict[str, Any]:
         normalized_category = normalize_category_filter(category)
         config = self.get_config()
-        root = self._require_root_ready(Path(config["mediaRoot"]), require_write=False)
+        root_candidate = Path(config["mediaRoot"])
+        root_check = self._root_status_without_automount(root_candidate, require_write=False)
+        if not root_check["ready"]:
+            return {
+                "ok": False,
+                "mode": "direct-nas",
+                "root": str(root_candidate),
+                "count": 0,
+                "items": [],
+                "errors": root_check["errors"],
+                "rootStatus": root_check,
+            }
+        root = self._require_root_ready(root_candidate, require_write=False)
         nas_root = validate_root_path(config["nasRoot"])
         items: list[dict[str, Any]] = []
         errors: list[dict[str, str]] = []
@@ -207,6 +220,12 @@ class MediaLibraryService:
     def _media_root(self) -> Path:
         return validate_root_path(self.get_config()["mediaRoot"])
 
+    def _root_status_without_automount(self, root: Path, require_write: bool = True) -> dict[str, Any]:
+        automount = _automount_placeholder_status(root)
+        if automount is not None:
+            return automount
+        return root_status(root, require_write=require_write)
+
     def _require_root_ready(self, root: Path, require_write: bool) -> Path:
         status = root_status(root, require_write=require_write)
         if not status["exists"]:
@@ -225,3 +244,56 @@ class MediaLibraryService:
         if not file_path.exists() or not file_path.is_file():
             raise HTTPException(status_code=404, detail="Media file not found")
         return root, nas_root, file_path, relative_path
+
+
+def _automount_placeholder_status(root: Path) -> dict[str, Any] | None:
+    if os.name != "posix" or shutil.which("findmnt") is None:
+        return None
+    try:
+        completed = subprocess.run(
+            ["findmnt", "-J", "-T", str(root), "-o", "TARGET,SOURCE,FSTYPE,OPTIONS"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=0.5,
+        )
+    except Exception:  # noqa: BLE001
+        return None
+    if completed.returncode != 0 or not completed.stdout.strip():
+        return None
+    try:
+        data = json.loads(completed.stdout)
+    except json.JSONDecodeError:
+        return None
+    filesystems = data.get("filesystems")
+    if not isinstance(filesystems, list) or not filesystems:
+        return None
+    mount = filesystems[0]
+    if not isinstance(mount, dict):
+        return None
+    fstype = str(mount.get("fstype") or "")
+    source = str(mount.get("source") or "")
+    if fstype != "autofs" and source != "systemd-1":
+        return None
+    message = f"Media root is an automount placeholder and is not mounted: {root}"
+    return {
+        "path": str(root),
+        "exists": True,
+        "isDirectory": False,
+        "readable": False,
+        "writable": False,
+        "ready": False,
+        "errors": [
+            {
+                "code": "media_root_automount_not_ready",
+                "message": message,
+                "severity": "warn",
+            }
+        ],
+        "mount": {
+            "target": mount.get("target"),
+            "source": source,
+            "fstype": fstype,
+            "options": mount.get("options"),
+        },
+    }

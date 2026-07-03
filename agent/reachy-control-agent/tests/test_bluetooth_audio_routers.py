@@ -21,7 +21,7 @@ class FakeBluetoothAudioService:
 
     async def bluetooth_status(self) -> dict[str, Any]:
         self.actions.append(("bluetooth_status", None))
-        return {"available": True, "backend": {"mode": "pipewire"}}
+        return {"available": True, "backend": {"mode": "bluealsa", "strategy": "strict-daemon-mixer"}}
 
     async def bluetooth_devices(self) -> dict[str, Any]:
         self.actions.append(("bluetooth_devices", None))
@@ -41,7 +41,7 @@ class FakeBluetoothAudioService:
 
     async def audio_routes(self) -> dict[str, Any]:
         self.actions.append(("audio_routes", None))
-        return {"routes": [{"id": "58", "name": "reachymini_audio_sink"}], "errors": []}
+        return {"routes": [{"id": "bluealsa-reachy-speaker", "name": "Daemon audio mixer Bluetooth source", "kind": "daemon-audio-mixer"}], "errors": []}
 
     async def audio_diagnostics(self) -> dict[str, Any]:
         self.actions.append(("audio_diagnostics", None))
@@ -50,10 +50,6 @@ class FakeBluetoothAudioService:
     async def set_default_audio_route(self, route_id: str) -> dict[str, Any]:
         self.actions.append(("set_default_audio_route", route_id))
         return {"ok": True, "routeId": route_id}
-
-    async def restart_bluetooth_mixer(self) -> dict[str, Any]:
-        self.actions.append(("restart_bluetooth_mixer", None))
-        return {"ok": True, "mixer": {"running": True}}
 
     async def restart_user_audio(self) -> dict[str, Any]:
         self.actions.append(("restart_user_audio", None))
@@ -127,7 +123,7 @@ class AudioRouterTests(unittest.TestCase):
 
         self.assertEqual(routes.status_code, 200)
         self.assertEqual(routes.json()["meta"]["module"], "audio")
-        self.assertEqual(routes.json()["data"]["routes"][0]["id"], "58")
+        self.assertEqual(routes.json()["data"]["routes"][0]["id"], "bluealsa-reachy-speaker")
         self.assertEqual(diagnostics.json()["meta"]["module"], "audio")
         self.assertEqual(self.guards, [])
         self.assertEqual(

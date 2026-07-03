@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -87,12 +88,39 @@ class MediaLibraryServiceTests(unittest.TestCase):
         self.assertTrue(result["deleted"])
         self.assertFalse(source.exists())
 
-    def test_missing_nas_root_is_a_hard_error(self) -> None:
+    def test_missing_nas_root_returns_degraded_listing(self) -> None:
         missing = Path(self.temp_dir.name) / "missing"
         service = MediaLibraryService(config_path=Path(self.temp_dir.name) / "missing-config.json", default_root=str(missing))
-        with self.assertRaises(HTTPException) as raised:
-            service.list_files()
-        self.assertEqual(raised.exception.status_code, 503)
+        listed = service.list_files()
+
+        self.assertFalse(listed["ok"])
+        self.assertEqual(listed["count"], 0)
+        self.assertEqual(listed["errors"][0]["code"], "missing")
+
+    def test_automount_placeholder_returns_degraded_status_without_listing(self) -> None:
+        automount_status = {
+            "path": str(self.root),
+            "exists": True,
+            "isDirectory": False,
+            "readable": False,
+            "writable": False,
+            "ready": False,
+            "errors": [{"code": "media_root_automount_not_ready", "message": "not mounted"}],
+            "mount": {"fstype": "autofs", "source": "systemd-1"},
+        }
+
+        with patch(
+            "reachy_control_agent.services.media_library._automount_placeholder_status",
+            return_value=automount_status,
+        ):
+            status = self.service.status()
+            listed = self.service.list_files()
+
+        self.assertFalse(status["ok"])
+        self.assertEqual(status["errors"][0]["code"], "media_root_automount_not_ready")
+        self.assertFalse(listed["ok"])
+        self.assertEqual(listed["count"], 0)
+        self.assertEqual(listed["rootStatus"]["mount"]["fstype"], "autofs")
 
 
 class MediaLibraryEndpointTests(unittest.TestCase):

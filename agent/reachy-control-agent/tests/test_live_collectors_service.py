@@ -37,10 +37,8 @@ class LiveCollectorsServiceTests(unittest.IsolatedAsyncioTestCase):
                 get_json=get_json,
                 normalize_robot=lambda status, state: {"status": status, "state": state},
                 look_status_payload=client_payload,
-                system_metrics=lambda: {"cpu": {"percent": 1}},
                 camera_catalog=client_payload,
                 move_catalog=client_payload,
-                top_processes=lambda: [{"pid": 1}],
                 app_catalog=client_payload,
                 bluetooth_status=bluetooth_status,
                 bluetooth_devices=bluetooth_devices,
@@ -52,7 +50,7 @@ class LiveCollectorsServiceTests(unittest.IsolatedAsyncioTestCase):
     def test_build_registry_uses_intervals_and_expected_topics(self) -> None:
         collectors = self.make_collectors()
         registry = collectors.build_registry({"robot": 0.2, "system": 1.0, "bluetooth": 2.0})
-        self.assertEqual(sorted(registry), ["bluetooth", "robot", "system"])
+        self.assertEqual(sorted(registry), ["bluetooth", "robot"])
         self.assertEqual(registry["robot"].interval_seconds, 0.2)
 
     async def test_bluetooth_collector_merges_devices(self) -> None:

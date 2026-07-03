@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 import sys
 import unittest
 from pathlib import Path
@@ -48,6 +49,16 @@ class FakeMediaLibraryService:
         return {"ok": True, "deleted": True, "fileId": file_id}
 
 
+class SlowMediaLibraryService(FakeMediaLibraryService):
+    def status(self) -> dict[str, Any]:
+        time.sleep(0.05)
+        return super().status()
+
+    def list_files(self, category: str | None = None, limit: int = 500) -> dict[str, Any]:
+        time.sleep(0.05)
+        return super().list_files(category=category, limit=limit)
+
+
 class MediaLibraryRouteServiceTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
         self.media_library = FakeMediaLibraryService()
@@ -58,10 +69,10 @@ class MediaLibraryRouteServiceTests(unittest.IsolatedAsyncioTestCase):
 
         self.service = MediaLibraryRouteService(lambda: self.media_library, reject_deep_standby)  # type: ignore[arg-type]
 
-    def test_config_status_and_list_return_media_envelopes(self) -> None:
+    async def test_config_status_and_list_return_media_envelopes(self) -> None:
         config = self.service.config()
-        status = self.service.status()
-        files = self.service.list_files(category="capture", limit=3)
+        status = await self.service.status()
+        files = await self.service.list_files(category="capture", limit=3)
 
         self.assertTrue(config["ok"])
         self.assertEqual(config["meta"]["module"], "media")
@@ -69,6 +80,26 @@ class MediaLibraryRouteServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(status["data"]["mode"], "direct-nas")
         self.assertEqual(files["data"]["category"], "capture")
         self.assertEqual(self.media_library.list_request, ("capture", 3))
+
+    async def test_status_and_list_return_timeout_envelopes(self) -> None:
+        media_library = SlowMediaLibraryService()
+
+        async def reject_deep_standby(message: str) -> None:
+            self.guard_messages.append(message)
+
+        service = MediaLibraryRouteService(
+            lambda: media_library,
+            reject_deep_standby,
+            route_timeout_seconds=0.001,
+        )
+
+        status = await service.status()
+        files = await service.list_files()
+
+        self.assertFalse(status["ok"])
+        self.assertEqual(status["error"]["code"], "media_library_status_timeout")
+        self.assertFalse(files["ok"])
+        self.assertEqual(files["error"]["code"], "media_library_files_timeout")
 
     def test_update_config_returns_envelope(self) -> None:
         body = self.service.update_config(MediaLibraryConfigRequest(mediaRoot="/media2", nasRoot="/nas2"))

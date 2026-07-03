@@ -42,23 +42,6 @@ def _format_error(value: BaseException) -> str:
     return str(value) or value.__class__.__name__
 
 
-def _safe_sync_collect(name: str, collector: Any) -> tuple[Any, dict[str, Any] | None]:
-    started_at = time.monotonic()
-    try:
-        return collector(), None
-    except Exception as exc:  # noqa: BLE001
-        return (
-            {"ok": False, "error": _format_error(exc), "source": name},
-            {
-                "ok": False,
-                "source": name,
-                "latencyMs": int((time.monotonic() - started_at) * 1000),
-                "optional": True,
-                "error": _format_error(exc),
-            },
-        )
-
-
 def diagnostics_payload(
     data: SnapshotCollectedData,
     deps: SnapshotDependencies,
@@ -76,19 +59,11 @@ def diagnostics_payload(
 def compose_snapshot_payload(data: SnapshotCollectedData, deps: SnapshotDependencies) -> dict[str, Any]:
     robot = deps.normalize_robot(data.daemon_status_payload if data.daemon_ok else {}, data.daemon_state)
     bluetooth = merge_bluetooth_devices(data.bluetooth, data.bluetooth_devices_payload)
-    system, system_diagnostic = _safe_sync_collect("system", deps.system_metrics)
-    processes, processes_diagnostic = _safe_sync_collect("processes", deps.top_processes)
     collector_diagnostics = dict(data.collector_diagnostics)
-    if system_diagnostic:
-        collector_diagnostics["system"] = system_diagnostic
-    if processes_diagnostic:
-        collector_diagnostics["processes"] = processes_diagnostic
     return {
         "timestamp": int(time.time() * 1000),
         "agent": data.agent,
         "robot": robot,
-        "system": system,
-        "processes": {"processes": processes} if isinstance(processes, list) else processes,
         "media": data.media,
         "camera": data.camera,
         "moves": data.moves,
@@ -96,5 +71,6 @@ def compose_snapshot_payload(data: SnapshotCollectedData, deps: SnapshotDependen
         "apps": data.apps,
         "bluetooth": bluetooth,
         "audio": data.audio,
+        "audioMixer": data.audio_mixer,
         "diagnostics": diagnostics_payload(data, deps, collector_diagnostics),
     }

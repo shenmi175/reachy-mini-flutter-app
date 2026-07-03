@@ -42,7 +42,7 @@ async def build_health_payload(
     daemon_ok, daemon = await daemon_task
     testbench_ok, testbench = await testbench_task
     mode = "active"
-    if daemon_ok and isinstance(daemon, dict) and daemon.get("state") == "stopped":
+    if daemon_ok and _daemon_status_is_deep_standby(daemon):
         mode = "deep_standby"
     elif not daemon_ok:
         mode = "daemon_unreachable"
@@ -65,3 +65,20 @@ async def build_health_payload(
             "testbench": {"url": testbench_url, "status": testbench},
         },
     }
+
+
+def _daemon_status_is_deep_standby(daemon: Any) -> bool:
+    if not isinstance(daemon, dict):
+        return False
+    state = str(daemon.get("state") or daemon.get("status") or "").strip().lower()
+    if state in {"stopped", "standby", "deep_standby"} or "standby" in state:
+        return True
+    media_released = daemon.get("media_released")
+    if media_released is True:
+        return True
+    if isinstance(media_released, str) and media_released.strip().lower() in {"true", "yes", "1"}:
+        return True
+    media = daemon.get("media")
+    if isinstance(media, dict) and media.get("released") is True:
+        return True
+    return False

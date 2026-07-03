@@ -51,6 +51,15 @@ def build_route_handlers(runtime: Any) -> ControlAgentRouteHandlers:
     def look_modes() -> dict[str, Any]:
         return runtime.look_modes_payload()
 
+    async def metrics_catalog() -> dict[str, Any]:
+        return await runtime.metrics_catalog()
+
+    async def metrics_summary() -> dict[str, Any]:
+        return await runtime.metrics_summary()
+
+    async def metrics_recent(view: str, range_id: str, step: str) -> dict[str, Any]:
+        return await runtime.metrics_recent(view, range_id, step)
+
     return ControlAgentRouteHandlers(
         health=health,
         snapshot=snapshot,
@@ -66,6 +75,9 @@ def build_route_handlers(runtime: Any) -> ControlAgentRouteHandlers:
         model_urdf=model_urdf,
         look_status=look_status,
         look_modes=look_modes,
+        metrics_catalog=metrics_catalog,
+        metrics_summary=metrics_summary,
+        metrics_recent=metrics_recent,
     )
 
 

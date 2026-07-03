@@ -8,6 +8,7 @@ from typing import Any
 import httpx
 
 from ..clients.daemon import (
+    audio_mixer_status,
     daemon_status,
     full_state,
     media_status,
@@ -106,6 +107,7 @@ def create_snapshot_tasks(client: httpx.AsyncClient, deps: SnapshotDependencies)
         bluetooth=asyncio.create_task(deps.bluetooth_status()),
         bluetooth_devices=asyncio.create_task(deps.bluetooth_devices()),
         audio_routes=asyncio.create_task(deps.audio_routes()),
+        audio_mixer=asyncio.create_task(audio_mixer_status(client, deps.daemon_url, deps.get_json)),
         testbench=asyncio.create_task(testbench_connection_status(client, deps.testbench_url, deps.get_json)),
         testbench_daemon=asyncio.create_task(testbench_daemon_status(client, deps.testbench_url, deps.get_json)),
         testbench_status=asyncio.create_task(testbench_status(client, deps.testbench_url, deps.get_json)),
@@ -145,6 +147,7 @@ async def collect_snapshot_data(
         ("bluetooth", tasks.bluetooth, True),
         ("bluetooth_devices", tasks.bluetooth_devices, True),
         ("audio_routes", tasks.audio_routes, True),
+        ("audio_mixer", tasks.audio_mixer, True),
         ("testbench", tasks.testbench, True),
         ("testbench_daemon", tasks.testbench_daemon, True),
         ("testbench_status", tasks.testbench_status, True),
@@ -179,6 +182,7 @@ async def collect_snapshot_data(
     bluetooth_result = results["bluetooth"]
     bluetooth_devices_result = results["bluetooth_devices"]
     audio_routes_result = results["audio_routes"]
+    audio_mixer_result = results["audio_mixer"]
     testbench_result = results["testbench"]
     testbench_daemon_result = results["testbench_daemon"]
     testbench_status_result = results["testbench_status"]
@@ -207,6 +211,7 @@ async def collect_snapshot_data(
         bluetooth=_payload_or_diagnostic(bluetooth_result),
         bluetooth_devices_payload=_payload_or_diagnostic(bluetooth_devices_result),
         audio=_payload_or_diagnostic(audio_routes_result),
+        audio_mixer=_payload_or_diagnostic(audio_mixer_result),
         testbench_ok=testbench_result.ok,
         testbench=_payload_or_diagnostic(testbench_result),
         testbench_daemon_ok=testbench_daemon_result.ok,

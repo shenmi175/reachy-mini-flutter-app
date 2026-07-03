@@ -13,9 +13,11 @@ from .routers.bluetooth import create_bluetooth_router
 from .routers.commands import create_commands_router
 from .routers.health import create_health_router
 from .routers.live import create_live_router
+from .routers.logs import create_logs_router
 from .routers.look import create_look_router
 from .routers.media import create_media_router
 from .routers.media_library import create_media_library_router
+from .routers.metrics import create_metrics_router
 from .routers.moves import create_moves_router
 from .routers.snapshot import create_snapshot_router
 
@@ -45,6 +47,9 @@ class ControlAgentRouteHandlers:
     model_urdf: FileProvider
     look_status: JsonProvider
     look_modes: LookModesProvider
+    metrics_catalog: JsonProvider
+    metrics_summary: JsonProvider
+    metrics_recent: Callable[[str, str, str], Awaitable[dict[str, Any]]]
 
 
 @dataclass(frozen=True)
@@ -76,6 +81,8 @@ def create_control_agent_app(
     )
     app.include_router(create_health_router(handlers.health))
     app.include_router(create_snapshot_router(handlers.snapshot))
+    app.include_router(create_metrics_router(handlers.metrics_catalog, handlers.metrics_summary, handlers.metrics_recent))
     app.include_router(create_commands_router(lambda: handlers.run_command))
+    app.include_router(create_logs_router())
     app.include_router(create_live_router(handlers.live_ws, handlers.daemon_webrtc_ws))
     return app

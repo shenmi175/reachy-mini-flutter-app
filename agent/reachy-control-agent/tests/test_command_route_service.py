@@ -8,7 +8,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from reachy_control_agent.schemas.commands import CommandEnvelope, CommandRequestV2, command_result_payload  # noqa: E402
-from reachy_control_agent.services.command_route import CommandRouteService  # noqa: E402
+from reachy_control_agent.services.command_route import CommandRouteService, recent_command_log_entries  # noqa: E402
 
 
 class FakeClientContext:
@@ -49,7 +49,7 @@ class CommandRouteServiceTests(unittest.IsolatedAsyncioTestCase):
 
         async def run_command(client: object, command_id: str, params: dict[str, Any]) -> tuple[bool, Any]:
             calls.append((client, command_id, params))
-            return True, {"params": params}
+            return True, {"message": "accepted", "params": params}
 
         service = CommandRouteService(lambda: run_command, factory)  # type: ignore[arg-type]
         body = await service.execute(CommandRequestV2(id="look.target", params={"yaw": 0.1}))
@@ -57,11 +57,16 @@ class CommandRouteServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(body["ok"])
         self.assertEqual(body["meta"]["module"], "commands")
         self.assertEqual(body["data"]["commandId"], "look.target")
+        self.assertEqual(body["data"]["message"], "accepted")
+        self.assertIsInstance(body["data"]["requestId"], str)
+        self.assertTrue(body["data"]["requestId"])
         self.assertEqual(calls, [(factory.client, "look.target", {"yaw": 0.1})])
         self.assertEqual(factory.opened, 1)
         self.assertEqual(factory.closed, 1)
 
     async def test_execute_returns_error_envelope(self) -> None:
+        before = len(recent_command_log_entries(limit=200))
+
         async def run_command(_client: object, command_id: str, params: dict[str, Any]) -> tuple[bool, Any]:
             return False, {"id": command_id, "params": params, "reason": "blocked"}
 
@@ -71,7 +76,13 @@ class CommandRouteServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(body["ok"])
         self.assertEqual(body["error"]["code"], "command_failed")
         self.assertEqual(body["error"]["detail"]["commandId"], "deep_standby")
+        self.assertIsInstance(body["error"]["detail"]["requestId"], str)
+        self.assertTrue(body["error"]["detail"]["requestId"])
         self.assertEqual(body["meta"]["module"], "commands")
+        entries = recent_command_log_entries(limit=200)
+        self.assertGreater(len(entries), before)
+        self.assertEqual(entries[-1]["commandId"], "deep_standby")
+        self.assertEqual(entries[-1]["requestId"], body["error"]["detail"]["requestId"])
 
 
 if __name__ == "__main__":

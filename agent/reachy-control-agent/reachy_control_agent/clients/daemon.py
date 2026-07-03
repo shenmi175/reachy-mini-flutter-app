@@ -174,6 +174,40 @@ async def stop_sound(client: httpx.AsyncClient, daemon_url: str, poster: JsonPos
     return await poster(client, endpoint(daemon_url, "/api/media/stop_sound"), None)
 
 
+async def clear_incoming_audio(client: httpx.AsyncClient, daemon_url: str, poster: JsonPoster = post_json) -> tuple[bool, Any]:
+    return await poster(client, endpoint(daemon_url, "/api/media/clear_incoming_audio"), None)
+
+
+async def audio_mixer_status(client: httpx.AsyncClient, daemon_url: str, getter: JsonGetter = get_json) -> tuple[bool, Any]:
+    return await getter(client, endpoint(daemon_url, "/api/media/audio-mixer/status"))
+
+
+async def start_bluetooth_audio(
+    client: httpx.AsyncClient,
+    daemon_url: str,
+    address: str | None = None,
+    poster: JsonPoster = post_json,
+) -> tuple[bool, Any]:
+    payload = {"address": address} if address else {}
+    return await poster(client, endpoint(daemon_url, "/api/media/audio-mixer/bluetooth/start"), payload)
+
+
+async def stop_bluetooth_audio(client: httpx.AsyncClient, daemon_url: str, poster: JsonPoster = post_json) -> tuple[bool, Any]:
+    return await poster(client, endpoint(daemon_url, "/api/media/audio-mixer/bluetooth/stop"), None)
+
+
+async def clear_audio_mixer(client: httpx.AsyncClient, daemon_url: str, poster: JsonPoster = post_json) -> tuple[bool, Any]:
+    return await poster(client, endpoint(daemon_url, "/api/media/audio-mixer/clear"), None)
+
+
+async def start_webrtc_ptt(client: httpx.AsyncClient, daemon_url: str, poster: JsonPoster = post_json) -> tuple[bool, Any]:
+    return await poster(client, endpoint(daemon_url, "/api/media/audio-mixer/webrtc/ptt/start"), None)
+
+
+async def stop_webrtc_ptt(client: httpx.AsyncClient, daemon_url: str, poster: JsonPoster = post_json) -> tuple[bool, Any]:
+    return await poster(client, endpoint(daemon_url, "/api/media/audio-mixer/webrtc/ptt/stop"), None)
+
+
 async def set_output_volume(
     client: httpx.AsyncClient,
     daemon_url: str,
@@ -181,6 +215,15 @@ async def set_output_volume(
     poster: JsonPoster = post_json,
 ) -> tuple[bool, Any]:
     return await poster(client, endpoint(daemon_url, "/api/volume/set"), {"volume": max(0, min(100, volume))})
+
+
+async def set_microphone_volume(
+    client: httpx.AsyncClient,
+    daemon_url: str,
+    volume: int,
+    poster: JsonPoster = post_json,
+) -> tuple[bool, Any]:
+    return await poster(client, endpoint(daemon_url, "/api/volume/microphone/set"), {"volume": max(0, min(100, volume))})
 
 
 async def release_media(client: httpx.AsyncClient, daemon_url: str, poster: JsonPoster = post_json) -> tuple[bool, Any]:

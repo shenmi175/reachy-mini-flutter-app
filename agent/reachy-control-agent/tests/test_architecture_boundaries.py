@@ -21,6 +21,7 @@ ALLOWED_ROOT_APP_SUPPORT_FILES = {
     "app_route_runtime_core.py",
     "app_route_runtime_live.py",
     "app_route_runtime_look.py",
+    "app_route_runtime_metrics.py",
     "app_route_runtime_moves.py",
     "app_route_runtime_patch.py",
     "app_route_runtime_resources.py",
@@ -133,6 +134,8 @@ class ArchitectureBoundaryTests(unittest.TestCase):
         for path in python_files(PACKAGE):
             source = path.read_text(encoding="utf-8")
             matched = [marker for marker in legacy_markers if marker in source]
+            if path.name == "netdata.py":
+                matched = [marker for marker in matched if "/api/v1" not in marker]
             if matched:
                 offenders.append(f"{path.relative_to(ROOT).as_posix()} -> {', '.join(matched)}")
 

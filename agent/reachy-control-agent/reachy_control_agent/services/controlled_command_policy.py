@@ -1,13 +1,9 @@
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
-from .audio import BLUEALSA_SYSTEM_SERVICES, USER_AUDIO_SERVICES
+from .audio import BLUEALSA_APLAY_SERVICE, BLUEALSA_SYSTEM_SERVICES, USER_AUDIO_SERVICES
 from .bluetooth import normalize_mac_address
-
-ROUTE_ID_RE = re.compile(r"^[A-Za-z0-9_.:@-]{1,96}$")
-
 
 def validate_controlled_command(argv: list[str]) -> None:
     if not argv:
@@ -16,17 +12,17 @@ def validate_controlled_command(argv: list[str]) -> None:
     if command == "bluetoothctl":
         validate_bluetoothctl(argv)
         return
-    if command == "wpctl":
-        validate_wpctl(argv)
-        return
-    if command == "pw-cli":
-        validate_pw_cli(argv)
-        return
     if command == "bluealsa-cli":
         validate_bluealsa_cli(argv)
         return
     if command == "systemctl":
         validate_systemctl(argv)
+        return
+    if command == "journalctl":
+        validate_journalctl(argv)
+        return
+    if command == "sudo":
+        validate_sudo(argv)
         return
     raise ValueError(f"command is not allowlisted: {command}")
 
@@ -53,22 +49,6 @@ def validate_bluetoothctl(argv: list[str]) -> None:
     raise ValueError(f"bluetoothctl command is not allowlisted: {' '.join(argv[1:])}")
 
 
-def validate_wpctl(argv: list[str]) -> None:
-    if argv == ["wpctl", "status"]:
-        return
-    if len(argv) == 3 and argv[1] == "set-default" and ROUTE_ID_RE.match(argv[2]):
-        return
-    if len(argv) == 4 and argv[1] == "set-volume" and ROUTE_ID_RE.match(argv[2]) and re.match(r"^\d{1,3}%?$|^[01](\.\d+)?$", argv[3]):
-        return
-    raise ValueError(f"wpctl command is not allowlisted: {' '.join(argv[1:])}")
-
-
-def validate_pw_cli(argv: list[str]) -> None:
-    if len(argv) in {2, 3} and argv[1] in {"info", "list-objects", "ls"}:
-        return
-    raise ValueError(f"pw-cli command is not allowlisted: {' '.join(argv[1:])}")
-
-
 def validate_bluealsa_cli(argv: list[str]) -> None:
     if argv == ["bluealsa-cli", "list-pcms"]:
         return
@@ -78,14 +58,52 @@ def validate_bluealsa_cli(argv: list[str]) -> None:
 def validate_systemctl(argv: list[str]) -> None:
     if argv == ["systemctl", "daemon-reload"]:
         return
-    if len(argv) == 4 and argv[1:3] == ["--user", "restart"] and argv[3] in set(USER_AUDIO_SERVICES):
+    readable_services = {*BLUEALSA_SYSTEM_SERVICES, BLUEALSA_APLAY_SERVICE}
+    if len(argv) == 3 and argv[1] == "is-active" and argv[2] in readable_services:
         return
-    if len(argv) == 3 and argv[1] == "is-active" and argv[2] in set(BLUEALSA_SYSTEM_SERVICES):
-        return
-    if len(argv) == 3 and argv[1] == "is-enabled" and argv[2] in set(BLUEALSA_SYSTEM_SERVICES):
+    if len(argv) == 3 and argv[1] == "is-enabled" and argv[2] in readable_services:
         return
     if len(argv) == 4 and argv[1:3] == ["enable", "--now"] and argv[3] in set(BLUEALSA_SYSTEM_SERVICES):
         return
     if len(argv) == 3 and argv[1] == "restart" and argv[2] in set(BLUEALSA_SYSTEM_SERVICES):
         return
+    if argv == ["systemctl", "stop", "bluealsa-aplay.service"]:
+        return
+    if argv == ["systemctl", "disable", "--now", BLUEALSA_APLAY_SERVICE]:
+        return
+    if len(argv) == 5 and argv[1:4] == ["--user", "mask", "--now"] and argv[4] in set(USER_AUDIO_SERVICES):
+        return
     raise ValueError(f"systemctl command is not allowlisted: {' '.join(argv[1:])}")
+
+
+def validate_sudo(argv: list[str]) -> None:
+    if argv == ["sudo", "-n", "systemctl", "stop", "bluealsa-aplay.service"]:
+        return
+    if argv == ["sudo", "-n", "systemctl", "restart", "reachy-mini-daemon.service"]:
+        return
+    if argv == ["sudo", "-n", "systemctl", "--no-block", "restart", "reachy-control-agent.service"]:
+        return
+    raise ValueError(f"sudo command is not allowlisted: {' '.join(argv[1:])}")
+
+
+def validate_journalctl(argv: list[str]) -> None:
+    allowed_prefix = [
+        "journalctl",
+        "-u",
+        "reachy-control-agent.service",
+        "-u",
+        "reachy-mini-daemon.service",
+    ]
+    if len(argv) == 10 and argv[:5] == allowed_prefix and argv[5] == "-n" and argv[7:] == ["--no-pager", "-o", "short-iso"]:
+        _validate_limit(argv[6])
+        return
+    raise ValueError(f"journalctl command is not allowlisted: {' '.join(argv[1:])}")
+
+
+def _validate_limit(value: str) -> None:
+    try:
+        limit = int(value)
+    except ValueError as exc:
+        raise ValueError("journalctl limit must be numeric") from exc
+    if limit < 1 or limit > 200:
+        raise ValueError("journalctl limit must be between 1 and 200")

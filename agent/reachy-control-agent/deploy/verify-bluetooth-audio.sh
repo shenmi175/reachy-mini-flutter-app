@@ -77,15 +77,11 @@ fi
 
 openapi_json="$(fetch "${AGENT_URL}/openapi.json" || true)"
 for path in \
-  /api/v1/bluetooth/status \
-  /api/v1/bluetooth/devices \
-  /api/v1/bluetooth/pairing/start \
-  /api/v1/bluetooth/pairing/stop \
-  /api/v1/audio/routes \
-  /api/v1/audio/diagnostics \
-  /api/v1/audio/mixer/restart \
-  /api/v1/audio/routes/default \
-  /api/v1/audio/repair/restart-user-audio
+  /api/v2/bluetooth/status \
+  /api/v2/bluetooth/devices \
+  /api/v2/audio/routes \
+  /api/v2/audio/diagnostics \
+  /api/v2/commands
 do
   if printf '%s' "${openapi_json}" | grep -Fq "\"${path}\""; then
     note "OpenAPI route present: ${path}"
@@ -94,7 +90,7 @@ do
   fi
 done
 
-for endpoint in /api/v1/bluetooth/status /api/v1/bluetooth/devices /api/v1/audio/routes /api/v1/audio/diagnostics; do
+for endpoint in /api/v2/bluetooth/status /api/v2/bluetooth/devices /api/v2/audio/routes /api/v2/audio/diagnostics; do
   if fetch "${AGENT_URL}${endpoint}" >/dev/null; then
     note "endpoint reachable: ${endpoint}"
   else
@@ -104,7 +100,7 @@ done
 
 require_command bluetoothctl
 require_command bluealsa-cli
-require_command bluealsa-aplay
+optional_command bluealsa-aplay
 optional_command wpctl
 optional_command pw-cli
 optional_command pipewire-pulse
@@ -122,19 +118,14 @@ if command -v systemctl >/dev/null 2>&1; then
     fail "bluealsa.service is not active"
   fi
   if systemctl is-enabled --quiet bluealsa-aplay.service; then
-    note "bluealsa-aplay.service: enabled"
+    fail "bluealsa-aplay.service must be disabled; daemon GstMediaServer owns the speaker sink"
   else
-    fail "bluealsa-aplay.service is not enabled"
+    note "bluealsa-aplay.service: disabled"
   fi
   if systemctl is-active --quiet bluealsa-aplay.service; then
-    note "bluealsa-aplay.service: active"
+    fail "bluealsa-aplay.service must be inactive; daemon audio mixer owns playback"
   else
-    fail "bluealsa-aplay.service is not active"
-  fi
-  if systemctl cat bluealsa-aplay.service 2>/dev/null | grep -Fq -- '--pcm=plughw:CARD=Audio,DEV=0'; then
-    note "bluealsa-aplay.service: Reachy speaker PCM override present"
-  else
-    fail "bluealsa-aplay.service does not route to plughw:CARD=Audio,DEV=0"
+    note "bluealsa-aplay.service: inactive"
   fi
 fi
 

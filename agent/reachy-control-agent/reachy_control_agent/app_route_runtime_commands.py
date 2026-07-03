@@ -17,6 +17,8 @@ from .services.command_actions import (
 )
 from .services.command_dispatch import dispatch_command
 from .services.command_model import CommandDependencies
+from .services.system_control import restart_agent as restart_agent_from_service
+from .services.system_control import restart_daemon as restart_daemon_from_service
 
 
 def _sleep(runtime: Any) -> Any:
@@ -63,6 +65,8 @@ class CommandRouteRuntimeMixin:
             apply_sleep_policy=self.apply_sleep_policy,
             deep_standby=self.deep_standby,
             resume_robot=self.resume_robot,
+            restart_daemon=self.restart_daemon,
+            restart_agent=self.restart_agent,
             stop_running_moves=self.stop_running_moves,
             stop_look_mode=self.stop_look_mode,
             look_target=self.look_target_command,
@@ -73,7 +77,6 @@ class CommandRouteRuntimeMixin:
             stop_bluetooth_pairing=self.bluetooth_audio.stop_pairing,
             bluetooth_device_action=self.bluetooth_audio.device_action,
             set_default_audio_route=self.bluetooth_audio.set_default_audio_route,
-            restart_bluetooth_mixer=self.bluetooth_audio.restart_bluetooth_mixer,
             restart_user_audio=self.bluetooth_audio.restart_user_audio,
             dataset_for_category=self.dataset_for_category,
         )
@@ -91,6 +94,17 @@ class CommandRouteRuntimeMixin:
 
     async def resume_robot(self, client: httpx.AsyncClient, params: dict[str, Any]) -> tuple[bool, Any]:
         return await resume_robot_from_service(client, params, self.command_action_dependencies())
+
+    async def restart_daemon(self, client: httpx.AsyncClient, params: dict[str, Any]) -> tuple[bool, Any]:
+        return await restart_daemon_from_service(
+            client,
+            runtime_config(self, "DAEMON_URL"),
+            self.bluetooth_audio.runner,
+            self.get_json,
+        )
+
+    async def restart_agent(self, client: httpx.AsyncClient, params: dict[str, Any]) -> tuple[bool, Any]:
+        return await restart_agent_from_service(self.bluetooth_audio.runner)
 
     async def stop_running_moves(self, client: httpx.AsyncClient) -> tuple[bool, Any]:
         return await stop_running_moves_from_service(client, self.command_action_dependencies())

@@ -21,27 +21,25 @@ import uvicorn
 import websockets
 PY
 then
-  sudo "$APP_DIR/.venv/bin/pip" install "fastapi>=0.110" "uvicorn[standard]>=0.27" "httpx>=0.27" "psutil>=5.9" "websockets>=12"
+sudo "$APP_DIR/.venv/bin/pip" install "fastapi>=0.110" "uvicorn[standard]>=0.27" "httpx>=0.27" "psutil>=5.9" "websockets>=12"
 fi
 sudo cp "$APP_DIR/deploy/reachy-control-agent.service" "$SERVICE"
-if command -v bluealsa-aplay >/dev/null 2>&1; then
-  sudo mkdir -p /etc/systemd/system/bluealsa-aplay.service.d
-  printf '%s\n' \
-    '[Service]' \
-    'ExecStart=' \
-    'ExecStart=/usr/bin/bluealsa-aplay -S --pcm=plughw:CARD=Audio,DEV=0 --volume=none' \
-    'Restart=always' \
-    'RestartSec=2' \
-    | sudo tee /etc/systemd/system/bluealsa-aplay.service.d/reachy-speaker.conf >/dev/null
-fi
 sudo systemctl daemon-reload
 if systemctl list-unit-files bluealsa.service >/dev/null 2>&1; then
   sudo systemctl enable --now bluealsa.service || true
 fi
-if command -v bluealsa-aplay >/dev/null 2>&1; then
-  sudo systemctl enable --now bluealsa-aplay.service
-  sudo systemctl restart bluealsa-aplay.service || true
+if systemctl list-unit-files bluealsa-aplay.service >/dev/null 2>&1; then
+  sudo systemctl disable --now bluealsa-aplay.service || true
+  sudo rm -f /etc/systemd/system/bluealsa-aplay.service.d/reachy-speaker.conf
+  sudo rmdir /etc/systemd/system/bluealsa-aplay.service.d 2>/dev/null || true
 fi
+systemctl --user mask --now \
+  pipewire-pulse.service \
+  pipewire.service \
+  wireplumber.service \
+  pipewire-pulse.socket \
+  pipewire.socket 2>/dev/null || true
+sudo systemctl daemon-reload
 sudo systemctl enable reachy-control-agent.service
 sudo systemctl restart reachy-control-agent.service
 systemctl status reachy-control-agent.service --no-pager

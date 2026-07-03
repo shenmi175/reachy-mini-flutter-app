@@ -43,8 +43,6 @@ class CoreRouteRuntimeMixin:
                     bluetooth_devices=self.bluetooth_audio.bluetooth_devices,
                     audio_routes=self.bluetooth_audio.audio_routes,
                     normalize_robot=self.normalize_robot,
-                    system_metrics=self.system_metrics,
-                    top_processes=self.top_processes,
                     diagnostic_payload=self.diagnostic_payload,
                 ),
                 timeout_seconds=runtime_config(self, "SNAPSHOT_COLLECTOR_TIMEOUT_SECONDS"),

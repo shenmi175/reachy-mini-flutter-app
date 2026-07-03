@@ -88,7 +88,6 @@ class CommandRuntime(CommandRouteRuntimeMixin):
             stop_pairing=_bluetooth_action,
             device_action=_bluetooth_device_action,
             set_default_audio_route=_set_default_audio_route,
-            restart_bluetooth_mixer=_bluetooth_action,
             restart_user_audio=_bluetooth_action,
             disconnect_connected_devices=_bluetooth_action,
         )
@@ -172,7 +171,6 @@ class AppCommandOwnerTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(seen["deps"].start_bluetooth_pairing, runtime.bluetooth_audio.start_pairing)
         self.assertIs(seen["deps"].bluetooth_device_action, runtime.bluetooth_audio.device_action)
         self.assertIs(seen["deps"].set_default_audio_route, runtime.bluetooth_audio.set_default_audio_route)
-        self.assertIs(seen["deps"].restart_bluetooth_mixer, runtime.bluetooth_audio.restart_bluetooth_mixer)
         self.assertIs(seen["deps"].dataset_for_category, runtime.dataset_for_category)
 
     async def test_deep_standby_uses_current_runtime_sleep_policy(self) -> None:

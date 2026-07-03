@@ -1,14 +1,15 @@
 from __future__ import annotations
 
+import os
 import time
 from typing import Any, Callable, Awaitable
+
+import httpx
 
 from .services.audio import (
     command_errors,
     detect_reachy_speaker_files,
-    libspa_bluetooth_present,
     parse_bluealsa_pcm_list,
-    parse_wpctl_status,
     status_error,
 )
 from .services.audio_runtime import BluetoothAudioRuntimeService
@@ -21,17 +22,8 @@ from .services.bluetooth import (
     parse_bluetoothctl_info,
     parse_bluetoothctl_show,
 )
-from .services.bluetooth_mixer import BluetoothMixerService
 from .services.controlled_commands import (
-    CommandOutput,
     ControlledCommandRunner,
-)
-from .services.controlled_command_policy import (
-    validate_bluealsa_cli,
-    validate_bluetoothctl,
-    validate_pw_cli,
-    validate_systemctl,
-    validate_wpctl,
 )
 from .services.bluetooth_pairing import BluetoothPairingService
 
@@ -41,11 +33,11 @@ class BluetoothAudioService:
         self,
         runner: ControlledCommandRunner | None = None,
         now: Callable[[], float] | None = None,
-        mixer: BluetoothMixerService | None = None,
+        mixer: Any | None = None,
     ) -> None:
         self.runner = runner or ControlledCommandRunner()
         self.now = now or time.time
-        self.mixer = mixer or BluetoothMixerService(now=self.now)
+        self.mixer = mixer or DaemonAudioMixerStatusProxy(now=self.now)
         self.audio_runtime = BluetoothAudioRuntimeService(runner=self.runner, mixer=self.mixer, now=self.now)
         self._cache: dict[str, tuple[float, Any]] = {}
         self.pairing = BluetoothPairingService(self.runner, self.now, self._invalidate)
@@ -131,11 +123,6 @@ class BluetoothAudioService:
         connected_devices = await self._connected_devices()
         return await self.audio_runtime.audio_diagnostics(backend, connected_devices)
 
-    async def restart_bluetooth_mixer(self) -> dict[str, Any]:
-        result = await self.mixer.restart()
-        self._cache.clear()
-        return result
-
     async def set_default_audio_route(self, route_id: str) -> dict[str, Any]:
         routes = await self.audio_routes()
         result = await self.audio_runtime.set_default_audio_route(route_id, routes)
@@ -170,7 +157,6 @@ class BluetoothAudioService:
 
     async def detect_audio_backend(self) -> dict[str, Any]:
         return await self.audio_runtime.detect_audio_backend(
-            libspa_bluetooth_present_fn=libspa_bluetooth_present,
             detect_reachy_speaker_files_fn=detect_reachy_speaker_files,
         )
 
@@ -201,29 +187,10 @@ class BluetoothAudioService:
             address = str(device["address"]).upper()
             by_address[address] = {**device, "address": address, "connected": True}
 
-        if self.runner.exists("bluealsa-cli"):
-            playback = await self.bluealsa_playback_status()
-            for pcm in playback.get("activePcms", []):
-                address = str(pcm.get("address") or "").upper()
-                try:
-                    address = normalize_mac_address(address)
-                except ValueError:
-                    continue
-                current = by_address.get(address, {"address": address, "name": address})
-                current["connected"] = True
-                current["activeAudio"] = True
-                current["audioProfile"] = pcm.get("profile")
-                by_address[address] = current
-
         devices: list[dict[str, Any]] = []
         for address, device in sorted(by_address.items(), key=lambda item: item[1].get("name", "")):
             details = await self._device_info(address)
-            enriched = {**device, **details}
-            if device.get("activeAudio"):
-                enriched["connected"] = True
-                enriched["activeAudio"] = True
-                enriched["audioProfile"] = device.get("audioProfile")
-            devices.append(enriched)
+            devices.append({**device, **details})
         return devices
 
     async def _device_info(self, address: str) -> dict[str, Any]:
@@ -243,3 +210,43 @@ class BluetoothAudioService:
     def _invalidate(self, *keys: str) -> None:
         for key in keys:
             self._cache.pop(key, None)
+
+
+class DaemonAudioMixerStatusProxy:
+    def __init__(self, *, now: Callable[[], float], daemon_url: str | None = None) -> None:
+        self.now = now
+        self.daemon_url = (daemon_url or os.getenv("REACHY_DAEMON_URL") or "http://127.0.0.1:8000").rstrip("/")
+
+    async def status(self) -> dict[str, Any]:
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(2.0, connect=0.5)) as client:
+                response = await client.get(f"{self.daemon_url}/api/media/audio-mixer/status")
+            response.raise_for_status()
+            payload = response.json()
+            if isinstance(payload, dict):
+                return payload
+        except Exception as exc:  # noqa: BLE001
+            return {
+                "backend": "daemon-gst-media-server",
+                "available": False,
+                "running": False,
+                "managedBy": "reachy-mini-daemon",
+                "autoStart": False,
+                "errors": [
+                    {
+                        "code": "daemon_audio_mixer_status_unavailable",
+                        "message": str(exc),
+                        "severity": "warn",
+                    }
+                ],
+                "timestamp": int(self.now() * 1000),
+            }
+        return {
+            "backend": "daemon-gst-media-server",
+            "available": True,
+            "running": False,
+            "managedBy": "reachy-mini-daemon",
+            "autoStart": False,
+            "errors": [],
+            "timestamp": int(self.now() * 1000),
+        }

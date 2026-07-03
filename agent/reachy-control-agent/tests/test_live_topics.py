@@ -37,58 +37,58 @@ class LiveTopicSubscriptionTests(unittest.TestCase):
         elif "LIVE_TOPIC_STATES" in vars(app_module):
             delattr(app_module, "LIVE_TOPIC_STATES")
 
-    def test_live_topics_parse_query_and_stats_alias(self) -> None:
+    def test_live_topics_parse_query_and_ignores_resource_aliases(self) -> None:
         topics = self.route_runtime.live_topics(FakeWebSocket("robot,stats,unknown,system,processes"))
-        self.assertEqual(topics, ["robot", "system", "processes"])
+        self.assertEqual(topics, ["robot"])
 
     def test_subscribe_message_replaces_topics_and_ignores_invalid_values(self) -> None:
-        self.assertEqual(self.route_runtime.live_subscribe_topics({"subscribe": ["robot", "stats", "bad", 3]}), ["robot", "system"])
+        self.assertEqual(self.route_runtime.live_subscribe_topics({"subscribe": ["robot", "stats", "bad", 3]}), ["robot"])
         self.assertEqual(self.route_runtime.live_subscribe_topics({"subscribe": ""}), [])
         self.assertIsNone(self.route_runtime.live_subscribe_topics({"topic": "robot"}))
 
     def test_websocket_runtime_subscribe_uses_topic_collectors_without_full_snapshot(self) -> None:
-        calls = {"snapshot": 0, "system": 0, "processes": 0}
+        calls = {"snapshot": 0, "robot": 0, "audio": 0}
 
         async def fake_snapshot() -> dict[str, Any]:
             calls["snapshot"] += 1
             raise AssertionError("topic live socket should not call full snapshot")
 
-        async def collect_system() -> dict[str, Any]:
-            calls["system"] += 1
-            return {"cpu": {"percent": calls["system"]}}
+        async def collect_robot() -> dict[str, Any]:
+            calls["robot"] += 1
+            return {"mode": "active", "count": calls["robot"]}
 
-        async def collect_processes() -> dict[str, Any]:
-            calls["processes"] += 1
-            return {"processes": [{"pid": 10, "name": "python"}]}
+        async def collect_audio() -> dict[str, Any]:
+            calls["audio"] += 1
+            return {"routes": [{"id": "speaker"}]}
 
         object.__setattr__(self.route_runtime, "snapshot", fake_snapshot)
         app_module.LIVE_TOPIC_STATES = {
-            "system": LiveTopicState("system", 0.0, collect_system),
-            "processes": LiveTopicState("processes", 0.0, collect_processes),
+            "robot": LiveTopicState("robot", 0.0, collect_robot),
+            "audio": LiveTopicState("audio", 0.0, collect_audio),
         }
 
         client = TestClient(app_module.app)
-        with client.websocket_connect("/ws/v2/live?topics=system") as websocket:
+        with client.websocket_connect("/ws/v2/live?topics=robot") as websocket:
             initial = websocket.receive_json()
             self.assertEqual(initial["type"], "snapshot")
             self.assertEqual(initial["payload"]["agent"]["ok"], True)
-            system_frame = websocket.receive_json()
-            self.assertEqual(system_frame["type"], "update")
-            self.assertEqual(system_frame["topic"], "system")
+            robot_frame = websocket.receive_json()
+            self.assertEqual(robot_frame["type"], "update")
+            self.assertEqual(robot_frame["topic"], "robot")
             self.assertEqual(calls["snapshot"], 0)
-            self.assertEqual(calls["processes"], 0)
+            self.assertEqual(calls["audio"], 0)
 
-            websocket.send_json({"subscribe": ["processes"]})
-            process_frame: dict[str, Any] | None = None
+            websocket.send_json({"subscribe": ["audio"]})
+            audio_frame: dict[str, Any] | None = None
             for _ in range(5):
                 frame = websocket.receive_json()
-                if frame.get("topic") == "processes":
-                    process_frame = frame
+                if frame.get("topic") == "audio":
+                    audio_frame = frame
                     break
-            self.assertIsNotNone(process_frame)
-            self.assertEqual(process_frame["type"], "update")
+            self.assertIsNotNone(audio_frame)
+            self.assertEqual(audio_frame["type"], "update")
             self.assertEqual(calls["snapshot"], 0)
-            self.assertGreaterEqual(calls["processes"], 1)
+            self.assertGreaterEqual(calls["audio"], 1)
 
     def test_collector_error_emits_topic_error_without_closing_socket(self) -> None:
         calls = {"snapshot": 0, "media": 0}
@@ -101,13 +101,13 @@ class LiveTopicSubscriptionTests(unittest.TestCase):
             calls["media"] += 1
             raise RuntimeError("media unavailable")
 
-        async def collect_system() -> dict[str, Any]:
-            return {"cpu": {"percent": 1}}
+        async def collect_audio() -> dict[str, Any]:
+            return {"routes": []}
 
         object.__setattr__(self.route_runtime, "snapshot", fake_snapshot)
         app_module.LIVE_TOPIC_STATES = {
             "media": LiveTopicState("media", 0.0, collect_media),
-            "system": LiveTopicState("system", 0.0, collect_system),
+            "audio": LiveTopicState("audio", 0.0, collect_audio),
         }
 
         client = TestClient(app_module.app)
@@ -117,8 +117,8 @@ class LiveTopicSubscriptionTests(unittest.TestCase):
             self.assertEqual(frame["type"], "error")
             self.assertEqual(frame["topic"], "media")
             self.assertIn("media unavailable", frame["payload"]["error"])
-            websocket.send_json({"subscribe": ["system"]})
-            self.assertEqual(websocket.receive_json()["topic"], "system")
+            websocket.send_json({"subscribe": ["audio"]})
+            self.assertEqual(websocket.receive_json()["topic"], "audio")
             self.assertEqual(calls["snapshot"], 0)
 
     def test_v2_live_websocket_reuses_topic_collectors(self) -> None:

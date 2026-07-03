@@ -13,6 +13,7 @@ from .app_route_runtime_commands import CommandRouteRuntimeMixin
 from .app_route_runtime_core import CoreRouteRuntimeMixin
 from .app_route_runtime_live import LiveRouteRuntimeMixin
 from .app_route_runtime_look import LookRouteRuntimeMixin
+from .app_route_runtime_metrics import MetricsRouteRuntimeMixin
 from .app_route_runtime_moves import MoveCatalogRouteRuntimeMixin
 from .app_route_runtime_patch import PatchModuleRouteRuntimeMixin
 from .app_route_runtime_resources import ResourceRouteRuntimeMixin
@@ -30,6 +31,7 @@ class ControlAgentRouteRuntime(
     AppCatalogRouteRuntimeMixin,
     LiveRouteRuntimeMixin,
     LookRouteRuntimeMixin,
+    MetricsRouteRuntimeMixin,
     MoveCatalogRouteRuntimeMixin,
     ResourceRouteRuntimeMixin,
     SystemMetricsRouteRuntimeMixin,

@@ -8,6 +8,7 @@ import httpx
 DAEMON_URL = os.getenv("REACHY_DAEMON_URL", "http://127.0.0.1:8000").rstrip("/")
 DAEMON_WEBRTC_URL = os.getenv("REACHY_DAEMON_WEBRTC_URL", "").rstrip("/")
 TESTBENCH_URL = os.getenv("REACHY_TESTBENCH_URL", "http://127.0.0.1:8042").rstrip("/")
+NETDATA_URL = os.getenv("REACHY_NETDATA_URL", "http://127.0.0.1:19999").rstrip("/")
 HOST = os.getenv("REACHY_CONTROL_AGENT_HOST", "0.0.0.0")
 PORT = int(os.getenv("REACHY_CONTROL_AGENT_PORT", "8044"))
 POLL_SECONDS = float(os.getenv("REACHY_CONTROL_AGENT_POLL_SECONDS", "1.0"))
@@ -29,18 +30,16 @@ URDF_ROOTS = [
     Path.home() / "reachy_mini" / "src" / "reachy_mini" / "descriptions" / "reachy_mini" / "urdf",
 ]
 
-LIVE_TOPIC_IDLE_SECONDS = 0.05
-LIVE_ROBOT_STATUS_SECONDS = 1.0
+LIVE_TOPIC_IDLE_SECONDS = 0.2
+LIVE_ROBOT_STATUS_SECONDS = 2.0
 LIVE_TOPIC_COLLECT_TIMEOUT_SECONDS = 2.5
-LIVE_TOPIC_ALIASES = {"stats": "system"}
+LIVE_TOPIC_ALIASES = {}
 LIVE_TOPIC_INTERVALS = {
-    "robot": 0.2,
-    "look": 0.2,
-    "system": 1.0,
+    "robot": 1.0,
+    "look": 1.0,
     "media": 2.0,
     "camera": 5.0,
     "moves": 5.0,
-    "processes": 5.0,
     "apps": 5.0,
     "bluetooth": 2.0,
     "audio": 3.0,
@@ -57,8 +56,8 @@ LOOK_TARGET_LIMITS = {
 }
 LOOK_MODE_HZ = float(os.getenv("REACHY_CONTROL_AGENT_LOOK_MODE_HZ", "12"))
 LOOK_STATE_QUERY = (
-    "/api/state/full?with_control_mode=true&with_head_pose=true&with_target_head_pose=true"
-    "&with_body_yaw=true&with_target_body_yaw=true&with_antenna_positions=true&with_target_antenna_positions=true"
+    "/api/state/full?with_control_mode=true&with_head_pose=true"
+    "&with_body_yaw=true&with_antenna_positions=true"
 )
 LOOK_MODE_IDS = ("sway", "nod", "circle", "breathe", "figure8", "lookAround")
 

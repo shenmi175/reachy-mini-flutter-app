@@ -34,6 +34,7 @@ from reachy_control_agent.clients.daemon import (  # noqa: E402
     running_moves,
     runtime_mode,
     set_motors_mode,
+    set_microphone_volume,
     set_move_target,
     set_output_volume,
     start_app,
@@ -190,6 +191,7 @@ class DaemonClientTests(unittest.IsolatedAsyncioTestCase):
             await restart_current_app(client, "http://daemon/", fake_poster)
             await stop_sound(client, "http://daemon/", fake_poster)
             await set_output_volume(client, "http://daemon/", 150, fake_poster)
+            await set_microphone_volume(client, "http://daemon/", -5, fake_poster)
             await release_media(client, "http://daemon/", fake_poster)
             await acquire_media(client, "http://daemon/", fake_poster)
             await set_move_target(client, "http://daemon/", {"target": True}, fake_poster)
@@ -207,6 +209,7 @@ class DaemonClientTests(unittest.IsolatedAsyncioTestCase):
                 ("http://daemon/api/apps/restart-current-app", None),
                 ("http://daemon/api/media/stop_sound", None),
                 ("http://daemon/api/volume/set", {"volume": 100}),
+                ("http://daemon/api/volume/microphone/set", {"volume": 0}),
                 ("http://daemon/api/media/release", None),
                 ("http://daemon/api/media/acquire", None),
                 ("http://daemon/api/move/set_target", {"target": True}),

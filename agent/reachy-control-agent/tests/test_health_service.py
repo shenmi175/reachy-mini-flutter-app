@@ -31,6 +31,25 @@ class HealthServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(payload["daemonReachable"])
         self.assertTrue(payload["testbenchReachable"])
 
+    async def test_health_payload_marks_deep_standby_from_released_media(self) -> None:
+        async def fake_get_json(_client: object, url: str) -> tuple[bool, Any]:
+            if url.endswith("/api/daemon/status"):
+                return True, {"state": "running", "media_released": True}
+            return True, {"connected": True}
+
+        payload = await build_health_payload(
+            client=object(),  # type: ignore[arg-type]
+            get_json=fake_get_json,  # type: ignore[arg-type]
+            daemon_url="http://daemon",
+            testbench_url="http://testbench",
+            version="0.0.test",
+            timestamp=123,
+        )
+
+        self.assertEqual(payload["mode"], "deep_standby")
+        self.assertFalse(payload["degraded"])
+        self.assertTrue(payload["daemonReachable"])
+
     async def test_health_payload_marks_daemon_unreachable(self) -> None:
         async def fake_get_json(_client: object, url: str) -> tuple[bool, Any]:
             if url.endswith("/api/daemon/status"):

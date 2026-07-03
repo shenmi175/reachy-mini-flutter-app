@@ -33,6 +33,8 @@ class CommandDependencies:
     apply_sleep_policy: CommandHandler
     deep_standby: CommandHandler
     resume_robot: CommandHandler
+    restart_daemon: CommandHandler
+    restart_agent: CommandHandler
     stop_running_moves: StopMovesHandler
     stop_look_mode: StopLookHandler
     look_target: LookTargetHandler
@@ -43,6 +45,5 @@ class CommandDependencies:
     stop_bluetooth_pairing: BluetoothPairingStopHandler
     bluetooth_device_action: BluetoothDeviceActionHandler
     set_default_audio_route: AudioRouteDefaultHandler
-    restart_bluetooth_mixer: AudioServiceActionHandler
     restart_user_audio: AudioServiceActionHandler
     dataset_for_category: DatasetResolver

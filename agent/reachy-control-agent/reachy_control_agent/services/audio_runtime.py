@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from .audio import detect_reachy_speaker_files, libspa_bluetooth_present
+from .audio import detect_reachy_speaker_files
 from .audio_backend import detect_audio_backend
 from .audio_playback import bluealsa_playback_status, restart_user_audio
 from .audio_routes import audio_diagnostics, audio_routes, set_default_audio_route
@@ -58,12 +58,10 @@ class BluetoothAudioRuntimeService:
     async def detect_audio_backend(
         self,
         *,
-        libspa_bluetooth_present_fn: Callable[[], bool] = libspa_bluetooth_present,
         detect_reachy_speaker_files_fn: Callable[[], dict[str, Any]] = detect_reachy_speaker_files,
     ) -> dict[str, Any]:
         return await detect_audio_backend(
             self.runner,
-            libspa_bluetooth_present_fn=libspa_bluetooth_present_fn,
             detect_reachy_speaker_files_fn=detect_reachy_speaker_files_fn,
         )
 

@@ -70,6 +70,18 @@ class AppFactoryTests(unittest.TestCase):
         def look_modes() -> dict[str, Any]:
             return {"modes": []}
 
+        async def metrics_catalog() -> dict[str, Any]:
+            self.calls.append(("metrics_catalog", None))
+            return {"source": {"kind": "netdata", "reachable": True}, "availableCharts": []}
+
+        async def metrics_summary() -> dict[str, Any]:
+            self.calls.append(("metrics_summary", None))
+            return {"source": {"kind": "netdata", "reachable": True}, "cards": []}
+
+        async def metrics_recent(view: str, range_id: str, step: str) -> dict[str, Any]:
+            self.calls.append(("metrics_recent", {"view": view, "range": range_id, "step": step}))
+            return {"view": view, "range": range_id, "series": []}
+
         handlers = ControlAgentRouteHandlers(
             health=health,
             snapshot=snapshot,
@@ -85,6 +97,9 @@ class AppFactoryTests(unittest.TestCase):
             model_urdf=file_response,
             look_status=look_status,
             look_modes=look_modes,
+            metrics_catalog=metrics_catalog,
+            metrics_summary=metrics_summary,
+            metrics_recent=metrics_recent,
         )
         modules_router = APIRouter()
 
@@ -132,6 +147,9 @@ class AppFactoryTests(unittest.TestCase):
         legacy_look_target = self.client.post("/api/v1/look/target", json={"yaw": 0.2})
         look_status_v2 = self.client.get("/api/v2/look/status")
         look_modes_v2 = self.client.get("/api/v2/look/modes")
+        metrics_catalog_v2 = self.client.get("/api/v2/metrics/catalog")
+        metrics_summary_v2 = self.client.get("/api/v2/metrics/summary")
+        metrics_recent_v2 = self.client.get("/api/v2/metrics/recent?view=network&range=5m&step=auto")
 
         self.assertTrue(cameras_v2.json()["ok"])
         self.assertEqual(cameras_v2.json()["meta"]["module"], "media")
@@ -148,6 +166,12 @@ class AppFactoryTests(unittest.TestCase):
         self.assertEqual(look_status_v2.json()["meta"]["module"], "look")
         self.assertTrue(look_modes_v2.json()["ok"])
         self.assertEqual(look_modes_v2.json()["meta"]["module"], "look")
+        self.assertTrue(metrics_catalog_v2.json()["ok"])
+        self.assertEqual(metrics_catalog_v2.json()["meta"]["module"], "metrics")
+        self.assertTrue(metrics_summary_v2.json()["ok"])
+        self.assertEqual(metrics_summary_v2.json()["meta"]["module"], "metrics")
+        self.assertTrue(metrics_recent_v2.json()["ok"])
+        self.assertEqual(metrics_recent_v2.json()["data"]["view"], "network")
 
     def test_factory_retires_legacy_websocket_aliases(self) -> None:
         for path in ("/ws/live?topics=system", "/ws/daemon-webrtc"):

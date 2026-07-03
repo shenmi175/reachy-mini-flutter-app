@@ -118,8 +118,6 @@ class AppCoreOwnerTests(unittest.IsolatedAsyncioTestCase):
             app_catalog=app_catalog,
             bluetooth_audio=BluetoothAudio(),
             normalize_robot=lambda status, state: {"name": status.get("robot_name"), "pose": state.get("pose")},
-            system_metrics=lambda: {"cpu": {"percent": 1}},
-            top_processes=lambda: [{"pid": 1}],
         )
         runtime = ControlAgentRouteRuntime(version="unit", state=create_runtime_state(), patch_module=patch_module)  # type: ignore[arg-type]
         runtime.bluetooth_audio = patch_module.bluetooth_audio
@@ -131,6 +129,8 @@ class AppCoreOwnerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payload["camera"]["sources"][0]["id"], "daemon-webrtc")
         self.assertEqual(payload["moves"]["items"][0]["id"], "wave")
         self.assertEqual(payload["bluetooth"]["devices"][0]["name"], "speaker")
+        self.assertNotIn("system", payload)
+        self.assertNotIn("processes", payload)
 
     async def test_camera_catalog_uses_runtime_daemon_url_and_getter(self) -> None:
         async def fake_get_json(_client: httpx.AsyncClient, url: str) -> tuple[bool, Any]:

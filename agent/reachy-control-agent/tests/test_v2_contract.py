@@ -72,7 +72,13 @@ class V2ContractTests(unittest.TestCase):
             "GET /api/v2/bluetooth/devices",
             "GET /api/v2/audio/routes",
             "GET /api/v2/audio/diagnostics",
+            "GET /api/v2/logs/recent",
+            "GET /api/v2/metrics/catalog",
+            "GET /api/v2/metrics/summary",
+            "GET /api/v2/metrics/recent",
             "POST /api/v2/commands",
+            "COMMAND media.webrtc_ptt.start",
+            "COMMAND media.webrtc_ptt.stop",
             "WS /ws/v2/live",
             "WS /ws/v2/daemon-webrtc",
         }
@@ -84,6 +90,8 @@ class V2ContractTests(unittest.TestCase):
             "snapshot",
             "modules",
             "commands",
+            "logs",
+            "metrics",
             "live",
             "webrtc",
             "look",
@@ -100,7 +108,11 @@ class V2ContractTests(unittest.TestCase):
     def test_modules_route_registry_matches_router_declarations(self) -> None:
         response = self.client.get("/api/v2/modules")
         self.assertEqual(response.status_code, 200)
-        advertised = set(response.json()["data"]["routes"]["v2"])
+        advertised = {
+            route
+            for route in response.json()["data"]["routes"]["v2"]
+            if not route.startswith("COMMAND ")
+        }
 
         package = Path(__file__).resolve().parents[1] / "reachy_control_agent"
         declared: set[str] = set()
@@ -156,31 +168,31 @@ class V2ContractTests(unittest.TestCase):
         self.assertNotIn("data", body)
 
     def test_live_websocket_frames_use_v2_contract_shape(self) -> None:
-        async def collect_system() -> dict[str, Any]:
-            return {"cpu": {"percent": 42}}
+        async def collect_robot() -> dict[str, Any]:
+            return {"mode": "active"}
 
         async def collect_media() -> dict[str, Any]:
             raise RuntimeError("media unavailable")
 
         app_module.LIVE_TOPIC_STATES = {
-            "system": LiveTopicState("system", 0.0, collect_system),
+            "robot": LiveTopicState("robot", 0.0, collect_robot),
             "media": LiveTopicState("media", 0.0, collect_media),
         }
 
-        with self.client.websocket_connect("/ws/v2/live?topics=system") as websocket:
+        with self.client.websocket_connect("/ws/v2/live?topics=robot") as websocket:
             initial = websocket.receive_json()
             self.assertEqual(set(initial), {"type", "timestamp", "payload"})
             self.assertEqual(initial["type"], "snapshot")
             self.assertIsInstance(initial["timestamp"], int)
             self.assertEqual(initial["payload"]["agent"]["ok"], True)
-            self.assertEqual(initial["payload"]["agent"]["liveTopics"], ["system"])
+            self.assertEqual(initial["payload"]["agent"]["liveTopics"], ["robot"])
 
             update = websocket.receive_json()
             self.assertEqual(set(update), {"type", "topic", "timestamp", "payload"})
             self.assertEqual(update["type"], "update")
-            self.assertEqual(update["topic"], "system")
+            self.assertEqual(update["topic"], "robot")
             self.assertIsInstance(update["timestamp"], int)
-            self.assertEqual(update["payload"]["cpu"]["percent"], 42)
+            self.assertEqual(update["payload"]["mode"], "active")
 
         with self.client.websocket_connect("/ws/v2/live?topics=media") as websocket:
             self.assertEqual(websocket.receive_json()["type"], "snapshot")

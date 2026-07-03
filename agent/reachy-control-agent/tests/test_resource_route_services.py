@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import sys
 import unittest
 from pathlib import Path
@@ -60,6 +61,22 @@ class ResourceRouteServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(cameras["data"]["cameras"][0]["name"], "teleop")
         self.assertIs(stream, stream_response)
         self.assertEqual(calls, ["cameras", "stream"])
+
+    async def test_media_route_service_times_out_camera_catalog(self) -> None:
+        async def cameras_provider() -> dict[str, Any]:
+            await asyncio.sleep(0.05)
+            return {"cameras": [{"name": "late"}]}
+
+        async def stream_provider() -> StreamingResponse:
+            return StreamingResponse(iter([b"frame"]))
+
+        service = MediaRouteService(cameras_provider, stream_provider, route_timeout_seconds=0.001)
+
+        cameras = await service.cameras()
+
+        self.assertFalse(cameras["ok"])
+        self.assertEqual(cameras["error"]["code"], "media_cameras_timeout")
+        self.assertEqual(cameras["meta"]["module"], "media")
 
     async def test_moves_route_service_wraps_catalog_and_keeps_file_routes_raw(self) -> None:
         calls: list[tuple[str, Any]] = []

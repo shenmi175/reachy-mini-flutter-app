@@ -21,8 +21,8 @@ DEFAULT_LOOK_TARGET_LIMITS = {
     "antenna": (-0.9, 0.9),
 }
 DEFAULT_LOOK_STATE_QUERY = (
-    "/api/state/full?with_control_mode=true&with_head_pose=true&with_target_head_pose=true"
-    "&with_body_yaw=true&with_target_body_yaw=true&with_antenna_positions=true&with_target_antenna_positions=true"
+    "/api/state/full?with_control_mode=true&with_head_pose=true"
+    "&with_body_yaw=true&with_antenna_positions=true"
 )
 DEFAULT_LOOK_MODE_IDS = ("sway", "nod", "circle", "breathe", "figure8", "lookAround")
 

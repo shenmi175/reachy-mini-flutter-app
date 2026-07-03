@@ -68,8 +68,6 @@ class SnapshotOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
             bluetooth_devices=bluetooth_devices,
             audio_routes=audio_routes,
             normalize_robot=lambda status, state: {"name": status.get("robot_name"), "pose": state.get("pose")},
-            system_metrics=lambda: {"cpu": {"percent": 1}},
-            top_processes=lambda: [{"pid": 1}],
             diagnostic_payload=diagnostic_payload,
         )
 
@@ -94,6 +92,8 @@ class SnapshotOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payload["robot"]["name"], "Reachy")
         self.assertEqual(payload["camera"]["sources"][0]["id"], "daemon-webrtc")
         self.assertEqual(payload["bluetooth"]["devices"][0]["name"], "speaker")
+        self.assertNotIn("system", payload)
+        self.assertNotIn("processes", payload)
 
     async def test_collectors_owner_gathers_snapshot_data_from_expected_urls(self) -> None:
         seen_urls: list[str] = []

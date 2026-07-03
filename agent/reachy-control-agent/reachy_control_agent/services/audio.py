@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -7,38 +8,16 @@ from typing import Any
 REACHY_SPEAKER_KEYS = ("reachymini_audio_sink", "reachy mini audio")
 BLUEALSA_REACHY_ROUTE_ID = "bluealsa-reachy-speaker"
 BLUEALSA_OUTPUT_PCM = "plughw:CARD=Audio,DEV=0"
-BLUEALSA_SYSTEM_SERVICES = ("bluealsa.service", "bluealsa-aplay.service")
-USER_AUDIO_SERVICES = ("pipewire", "pipewire-pulse", "wireplumber")
-
-
-def parse_wpctl_status(output: str) -> list[dict[str, Any]]:
-    routes: list[dict[str, Any]] = []
-    in_sinks = False
-    for raw_line in output.splitlines():
-        line = raw_line.strip()
-        if "Sinks:" in line:
-            in_sinks = True
-            continue
-        if in_sinks and re.search(r"(Sources|Filters|Streams|Video|Settings):", line):
-            in_sinks = False
-        if not in_sinks:
-            continue
-        sink_line = re.sub(r"^[^*\d]*", "", line).strip()
-        match = re.search(r"(?P<default>\*)?\s*(?P<id>\d+)\.\s+(?P<name>.+?)(?:\s+\[vol:\s*(?P<volume>[0-9.]+)\])?\s*$", sink_line)
-        if not match:
-            continue
-        name = match.group("name").strip()
-        lower_name = name.lower()
-        routes.append({
-            "id": match.group("id"),
-            "name": name,
-            "kind": "pipewire-sink",
-            "default": bool(match.group("default")),
-            "available": True,
-            "volume": float(match.group("volume")) if match.group("volume") else None,
-            "isReachySpeaker": any(key in lower_name for key in REACHY_SPEAKER_KEYS),
-        })
-    return routes
+REACHY_OUTPUT_DEVICE_PATH = "/dev/snd/pcmC0D0p"
+BLUEALSA_APLAY_SERVICE = "bluealsa-aplay.service"
+BLUEALSA_SYSTEM_SERVICES = ("bluealsa.service",)
+USER_AUDIO_SERVICES: tuple[str, ...] = (
+    "pipewire-pulse.service",
+    "pipewire.service",
+    "wireplumber.service",
+    "pipewire-pulse.socket",
+    "pipewire.socket",
+)
 
 
 def parse_bluealsa_pcm_list(output: str) -> list[dict[str, Any]]:
@@ -64,12 +43,6 @@ def parse_bluealsa_pcm_list(output: str) -> list[dict[str, Any]]:
             entry["address"] = address
         pcms.append(entry)
     return pcms
-
-
-def resolve_audio_route(route_id: str, routes: list[dict[str, Any]]) -> dict[str, Any] | None:
-    if route_id == "reachy-speaker":
-        return next((route for route in routes if route.get("isReachySpeaker")), None)
-    return next((route for route in routes if str(route.get("id")) == route_id), None)
 
 
 def detect_reachy_speaker_files() -> dict[str, Any]:
@@ -137,22 +110,112 @@ def first_active_audio_stream(playback: dict[str, Any] | None) -> dict[str, Any]
     return None
 
 
-def audio_path_ready(backend: dict[str, Any], playback: dict[str, Any] | None, mixer: dict[str, Any] | None) -> bool:
+def audio_path_ready(
+    backend: dict[str, Any],
+    playback: dict[str, Any] | None,
+    mixer: dict[str, Any] | None,
+    output_users: list[dict[str, Any]] | None = None,
+) -> bool:
     speaker_ready = bool(backend.get("reachySpeaker", {}).get("alsaDevicePresent"))
     active_stream = first_active_audio_stream(playback) is not None
-    bluealsa_player_ready = bool(playback and playback.get("serviceActive") and playback.get("playerActive"))
-    mixer_ready = bool(mixer and mixer.get("running"))
-    return bool(speaker_ready and active_stream and (bluealsa_player_ready or mixer_ready))
+    mixer_ready = bool(mixer and mixer.get("running") and mixer_bluetooth_source_active(mixer))
+    output_busy = any(str(user.get("ownerKind") or "") not in {"daemon-media"} for user in output_users or [])
+    return bool(speaker_ready and active_stream and mixer_ready and not output_busy)
 
 
-def libspa_bluetooth_present() -> bool:
-    candidates = [
-        Path("/usr/lib/spa-0.2/bluez5/libspa-bluez5.so"),
-        Path("/lib/spa-0.2/bluez5/libspa-bluez5.so"),
-    ]
-    candidates.extend(Path("/usr/lib").glob("*/spa-0.2/bluez5/libspa-bluez5.so") if Path("/usr/lib").exists() else [])
-    candidates.extend(Path("/lib").glob("*/spa-0.2/bluez5/libspa-bluez5.so") if Path("/lib").exists() else [])
-    return any(path.exists() for path in candidates)
+def mixer_bluetooth_source_active(mixer: dict[str, Any] | None) -> bool:
+    if not mixer:
+        return False
+    bluetooth = mixer.get("bluetooth")
+    if isinstance(bluetooth, dict):
+        return bool(bluetooth.get("running") and bluetooth.get("active"))
+    sources = mixer.get("sources")
+    if isinstance(sources, list):
+        for source in sources:
+            if not isinstance(source, dict):
+                continue
+            if source.get("kind") == "bluetooth":
+                return bool(source.get("running") and source.get("active"))
+    return False
+
+
+def detect_reachy_output_users(
+    device_path: str = REACHY_OUTPUT_DEVICE_PATH,
+    proc_root: Path = Path("/proc"),
+) -> list[dict[str, Any]]:
+    """Return processes holding the Reachy speaker ALSA playback PCM.
+
+    This avoids shelling out to fuser/lsof from the Agent. It is best-effort:
+    permission races and short-lived processes are ignored so diagnostics never
+    block dashboard reads.
+    """
+
+    users: list[dict[str, Any]] = []
+    seen: set[tuple[int, str]] = set()
+    target = str(Path(device_path))
+    for pid_dir in _iter_pid_dirs(proc_root):
+        fd_dir = pid_dir / "fd"
+        try:
+            fds = list(fd_dir.iterdir())
+        except OSError:
+            continue
+        for fd in fds:
+            try:
+                link = os.readlink(fd)
+            except OSError:
+                continue
+            if link != target:
+                continue
+            try:
+                pid = int(pid_dir.name)
+            except ValueError:
+                continue
+            key = (pid, link)
+            if key in seen:
+                continue
+            seen.add(key)
+            command = _proc_command(pid_dir)
+            users.append(
+                {
+                    "pid": pid,
+                    "path": link,
+                    "command": command,
+                    "ownerKind": _audio_owner_kind(command),
+                }
+            )
+    return users
+
+
+def _iter_pid_dirs(proc_root: Path) -> list[Path]:
+    try:
+        return [path for path in proc_root.iterdir() if path.name.isdigit()]
+    except OSError:
+        return []
+
+
+def _proc_command(pid_dir: Path) -> str:
+    try:
+        raw = (pid_dir / "cmdline").read_bytes()
+        command = raw.replace(b"\x00", b" ").decode("utf-8", errors="replace").strip()
+        if command:
+            return command
+    except OSError:
+        pass
+    try:
+        return (pid_dir / "comm").read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return ""
+
+
+def _audio_owner_kind(command: str) -> str:
+    lower = command.lower()
+    if "bluealsa-aplay" in lower or "bluetooth_mixer_worker" in lower:
+        return "legacy-direct-speaker"
+    if "reachy_mini.daemon" in lower or "gstmediaserver" in lower:
+        return "daemon-media"
+    if "pipewire" in lower or "wireplumber" in lower:
+        return "pipewire"
+    return "other"
 
 
 def status_error(code: str, message: str, severity: str = "error") -> dict[str, str]:
@@ -175,7 +238,7 @@ def build_repair_actions(tools: dict[str, bool], speaker: dict[str, Any]) -> lis
         actions.append(repair_action(
             "restart_user_audio",
             "Ensure Bluetooth audio services",
-            "Reload systemd, enable and restart BlueALSA playback services, then restart user PipeWire/WirePlumber services through the Control Agent allowlist.",
+            "Reload systemd, restart BlueALSA discovery, disable legacy direct playback and mask unused user PipeWire services so daemon GstMediaServer owns the speaker.",
             kind="controlled",
             path="/api/v2/commands",
             method="POST",
@@ -190,45 +253,13 @@ def build_repair_actions(tools: dict[str, bool], speaker: dict[str, Any]) -> lis
             package_hints=["bluez"],
             operator_action="Install BlueZ on Reachy, then redeploy or restart the Control Agent.",
         ))
-    if not tools.get("bluealsa") or not tools.get("bluealsaAplay"):
+    if not tools.get("bluealsa"):
         actions.append(repair_action(
             "install_bluealsa_tools",
             "Install BlueALSA tools",
-            "BlueALSA and bluealsa-aplay provide the preferred A2DP-to-Reachy-speaker path.",
+            "BlueALSA tools expose Bluetooth A2DP PCMs that daemon GstMediaServer can consume.",
             package_hints=["bluez-alsa-utils"],
-            operator_action="Install BlueALSA on Reachy and ensure bluealsa.service plus bluealsa-aplay.service are enabled.",
-        ))
-    if not tools.get("wpctl") or not tools.get("pwCli"):
-        actions.append(repair_action(
-            "install_pipewire_tools",
-            "Install PipeWire CLI tools",
-            "wpctl and pw-cli are required for structured PipeWire route discovery and diagnostics.",
-            package_hints=["wireplumber", "pipewire-bin"],
-            operator_action="Install the PipeWire CLI packages on Reachy and run the Bluetooth audio verification script again.",
-        ))
-    if tools.get("wpctl") and not tools.get("pipewirePulse"):
-        actions.append(repair_action(
-            "install_pipewire_pulse",
-            "Install or enable pipewire-pulse",
-            "pipewire-pulse is required for PulseAudio-compatible Bluetooth A2DP sink routing under PipeWire.",
-            package_hints=["pipewire-pulse"],
-            operator_action="Install and enable the user pipewire-pulse service, then restart user audio services.",
-        ))
-    if tools.get("wpctl") and not tools.get("wireplumber"):
-        actions.append(repair_action(
-            "install_wireplumber",
-            "Install or enable WirePlumber",
-            "WirePlumber owns PipeWire session policy and Bluetooth profile routing.",
-            package_hints=["wireplumber"],
-            operator_action="Install and enable WirePlumber, then restart user audio services.",
-        ))
-    if tools.get("wpctl") and not tools.get("libspaBluetooth"):
-        actions.append(repair_action(
-            "install_pipewire_bluetooth_spa",
-            "Install PipeWire Bluetooth SPA plugin",
-            "The A2DP Sink profile depends on the PipeWire BlueZ SPA plugin.",
-            package_hints=["libspa-0.2-bluetooth"],
-            operator_action="Install libspa-0.2-bluetooth on Reachy and restart user audio services.",
+            operator_action="Install BlueALSA on Reachy and ensure bluealsa.service is enabled; keep bluealsa-aplay.service disabled.",
         ))
     if not speaker.get("alsaDevicePresent"):
         actions.append(repair_action(

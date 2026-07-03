@@ -16,8 +16,8 @@ from reachy_control_agent.services.live_topics import LiveTopicState  # noqa: E4
 from tests.legacy_assertions import assert_app_module_names_absent  # noqa: E402
 
 
-async def collect_system() -> dict[str, Any]:
-    return {"cpu": {"percent": 12}}
+async def collect_robot() -> dict[str, Any]:
+    return {"mode": "active"}
 
 
 class FakeWebSocket:
@@ -31,27 +31,27 @@ class AppLiveOwnerTests(unittest.TestCase):
             __version__="test-version",
             DAEMON_URL="http://192.168.2.10:8000",
             DAEMON_WEBRTC_URL="",
-            LIVE_TOPIC_ALIASES={"stats": "system"},
-            LIVE_TOPIC_STATES={"system": LiveTopicState("system", 0.1, collect_system)},
+            LIVE_TOPIC_ALIASES={},
+            LIVE_TOPIC_STATES={"robot": LiveTopicState("robot", 0.1, collect_robot)},
         )
         return ControlAgentRouteRuntime(version="test-version", state=create_runtime_state(), patch_module=patch_module)  # type: ignore[arg-type]
 
     def test_live_topic_state_type_is_service_owned(self) -> None:
         runtime = self.make_runtime()
 
-        self.assertIsInstance(runtime.LIVE_TOPIC_STATES["system"], LiveTopicState)
+        self.assertIsInstance(runtime.LIVE_TOPIC_STATES["robot"], LiveTopicState)
 
-    def test_normalize_uses_runtime_topic_states_and_aliases(self) -> None:
+    def test_normalize_uses_runtime_topic_states_without_resource_aliases(self) -> None:
         runtime = self.make_runtime()
 
-        self.assertEqual(runtime.normalize_live_topic("stats"), "system")
-        self.assertEqual(runtime.normalize_live_topics(["system", "stats", "bad"]), ["system"])
-        self.assertEqual(runtime.live_subscribe_topics({"subscribe": "stats,bad"}), ["system"])
+        self.assertIsNone(runtime.normalize_live_topic("stats"))
+        self.assertEqual(runtime.normalize_live_topics(["robot", "stats", "bad"]), ["robot"])
+        self.assertEqual(runtime.live_subscribe_topics({"subscribe": "stats,bad,robot"}), ["robot"])
 
     def test_snapshot_and_daemon_webrtc_use_runtime_metadata(self) -> None:
         runtime = self.make_runtime()
 
-        self.assertEqual(runtime.live_initial_snapshot({"system"})["agent"]["version"], "test-version")
+        self.assertEqual(runtime.live_initial_snapshot({"robot"})["agent"]["version"], "test-version")
         self.assertEqual(runtime.daemon_webrtc_url(), "ws://192.168.2.10:8443")
 
     def test_live_topic_helpers_are_retired_from_app_module_lazy_exports(self) -> None:
@@ -83,28 +83,28 @@ class AppLiveOwnerTests(unittest.TestCase):
         original_states = vars(app_module).get("LIVE_TOPIC_STATES")
         runtime = app_module.APP_ROUTE_RUNTIME
 
-        async def collect_runtime_system() -> dict[str, Any]:
+        async def collect_runtime_robot() -> dict[str, Any]:
             return {"runtime": True}
 
         try:
             app_module.__version__ = "live-owner-test"
             app_module.DAEMON_URL = "http://192.168.2.10:8000"
             app_module.DAEMON_WEBRTC_URL = ""
-            app_module.LIVE_TOPIC_STATES = {"system": LiveTopicState("system", 0.1, collect_runtime_system)}
-            app_module.LIVE_TOPIC_ALIASES = {"stats": "system"}
+            app_module.LIVE_TOPIC_STATES = {"robot": LiveTopicState("robot", 0.1, collect_runtime_robot)}
+            app_module.LIVE_TOPIC_ALIASES = {}
             app_module.LIVE_TOPIC_COLLECT_TIMEOUT_SECONDS = 1.0
 
             self.assertEqual(runtime.live_error_message({"detail": "offline"}), "offline")
-            self.assertEqual(runtime.normalize_live_topic("stats"), "system")
-            self.assertEqual(runtime.normalize_live_topics(["stats", "bad"]), ["system"])
-            self.assertEqual(runtime.live_subscribe_topics({"subscribe": "stats,bad"}), ["system"])
-            self.assertEqual(runtime.live_topics(FakeWebSocket("stats,bad")), ["system"])
-            self.assertEqual(runtime.live_initial_snapshot({"system"})["agent"]["version"], "live-owner-test")
+            self.assertIsNone(runtime.normalize_live_topic("stats"))
+            self.assertEqual(runtime.normalize_live_topics(["robot", "bad"]), ["robot"])
+            self.assertEqual(runtime.live_subscribe_topics({"subscribe": "stats,bad,robot"}), ["robot"])
+            self.assertEqual(runtime.live_topics(FakeWebSocket("stats,bad,robot")), ["robot"])
+            self.assertEqual(runtime.live_initial_snapshot({"robot"})["agent"]["version"], "live-owner-test")
             self.assertEqual(app_module.APP_ROUTE_RUNTIME.daemon_webrtc_url(), "ws://192.168.2.10:8443")
-            self.assertEqual(runtime.live_topic_payload({"system": {"runtime": True}}, "stats"), {"runtime": True})
+            self.assertEqual(runtime.live_topic_payload({"robot": {"runtime": True}}, "robot"), {"runtime": True})
             self.assertTrue(callable(runtime.ws_live))
 
-            payload, _timestamp, error = asyncio.run(runtime.collect_live_topic("system"))
+            payload, _timestamp, error = asyncio.run(runtime.collect_live_topic("robot"))
             self.assertEqual(payload, {"runtime": True})
             self.assertIsNone(error)
         finally:

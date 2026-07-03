@@ -34,11 +34,11 @@ def create_media_library_router(
 
     @router.get("/api/v2/media/library/status", response_model=MediaLibraryStatusEnvelope, response_model_exclude_none=True)
     async def media_library_status_v2() -> dict[str, Any]:
-        return service.status()
+        return await service.status()
 
     @router.get("/api/v2/media/library/files", response_model=MediaLibraryFilesEnvelope, response_model_exclude_none=True)
     async def media_library_files_v2(category: str | None = None, limit: int = 500) -> dict[str, Any]:
-        return service.list_files(category=category, limit=limit)
+        return await service.list_files(category=category, limit=limit)
 
     @router.post("/api/v2/media/library/captures", response_model=MediaLibraryCaptureEnvelope, response_model_exclude_none=True)
     async def media_library_capture_v2(request: MediaCaptureRequest) -> dict[str, Any]:
