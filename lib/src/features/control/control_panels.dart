@@ -451,7 +451,6 @@ String _commandLabel(AppCopy copy, ReachyCommandId commandId) {
     ReachyCommandId.audioSetOutputVolume => copy.media.outputVolume,
     ReachyCommandId.audioSetMicrophoneVolume => copy.media.microphoneVolume,
     ReachyCommandId.audioRouteDefault => copy.media.setDefaultRoute,
-    ReachyCommandId.audioRepairRestartUserAudio => copy.media.repairAudio,
     ReachyCommandId.bluetoothPairingStart => copy.media.startPairing,
     ReachyCommandId.bluetoothPairingStop => copy.media.stopPairing,
     ReachyCommandId.bluetoothDeviceTrust => copy.media.trustDevice,

@@ -88,7 +88,6 @@ class CommandRuntime(CommandRouteRuntimeMixin):
             stop_pairing=_bluetooth_action,
             device_action=_bluetooth_device_action,
             set_default_audio_route=_set_default_audio_route,
-            restart_user_audio=_bluetooth_action,
             disconnect_connected_devices=_bluetooth_action,
         )
         self.asyncio = SimpleNamespace(sleep=_sleep)

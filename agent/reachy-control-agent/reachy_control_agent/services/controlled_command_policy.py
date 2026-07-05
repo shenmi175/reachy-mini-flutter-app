@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .audio import BLUEALSA_APLAY_SERVICE, BLUEALSA_SYSTEM_SERVICES, USER_AUDIO_SERVICES
+from .audio import BLUEALSA_SERVICE
 from .bluetooth import normalize_mac_address
 
 NAS_HELPER = "/opt/reachy-control-agent/deploy/nas-mount-helper.sh"
@@ -58,29 +58,15 @@ def validate_bluealsa_cli(argv: list[str]) -> None:
 
 
 def validate_systemctl(argv: list[str]) -> None:
-    if argv == ["systemctl", "daemon-reload"]:
-        return
-    readable_services = {*BLUEALSA_SYSTEM_SERVICES, BLUEALSA_APLAY_SERVICE}
+    readable_services = {BLUEALSA_SERVICE}
     if len(argv) == 3 and argv[1] == "is-active" and argv[2] in readable_services:
         return
     if len(argv) == 3 and argv[1] == "is-enabled" and argv[2] in readable_services:
-        return
-    if len(argv) == 4 and argv[1:3] == ["enable", "--now"] and argv[3] in set(BLUEALSA_SYSTEM_SERVICES):
-        return
-    if len(argv) == 3 and argv[1] == "restart" and argv[2] in set(BLUEALSA_SYSTEM_SERVICES):
-        return
-    if argv == ["systemctl", "stop", "bluealsa-aplay.service"]:
-        return
-    if argv == ["systemctl", "disable", "--now", BLUEALSA_APLAY_SERVICE]:
-        return
-    if len(argv) == 5 and argv[1:4] == ["--user", "mask", "--now"] and argv[4] in set(USER_AUDIO_SERVICES):
         return
     raise ValueError(f"systemctl command is not allowlisted: {' '.join(argv[1:])}")
 
 
 def validate_sudo(argv: list[str]) -> None:
-    if argv == ["sudo", "-n", "systemctl", "stop", "bluealsa-aplay.service"]:
-        return
     if argv == ["sudo", "-n", "systemctl", "restart", "reachy-mini-daemon.service"]:
         return
     if argv == ["sudo", "-n", "systemctl", "--no-block", "restart", "reachy-control-agent.service"]:

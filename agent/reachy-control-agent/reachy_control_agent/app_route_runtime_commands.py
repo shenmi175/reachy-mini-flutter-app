@@ -77,7 +77,6 @@ class CommandRouteRuntimeMixin:
             stop_bluetooth_pairing=self.bluetooth_audio.stop_pairing,
             bluetooth_device_action=self.bluetooth_audio.device_action,
             set_default_audio_route=self.bluetooth_audio.set_default_audio_route,
-            restart_user_audio=self.bluetooth_audio.restart_user_audio,
             dataset_for_category=self.dataset_for_category,
         )
 

@@ -44,7 +44,8 @@ class ControlledCommandsServiceTests(unittest.TestCase):
     def test_audio_and_bluetooth_command_allowlist_is_owner_local(self) -> None:
         validate_controlled_command(["bluetoothctl", "devices", "Connected"])
         validate_bluetoothctl(["bluetoothctl", "info", "11:22:33:44:55:66"])
-        validate_systemctl(["systemctl", "restart", "bluealsa.service"])
+        validate_systemctl(["systemctl", "is-active", "bluealsa.service"])
+        validate_systemctl(["systemctl", "is-enabled", "bluealsa.service"])
         validate_controlled_command(["sudo", "-n", "systemctl", "restart", "reachy-mini-daemon.service"])
         validate_controlled_command(["sudo", "-n", "systemctl", "--no-block", "restart", "reachy-control-agent.service"])
         validate_controlled_command([
@@ -62,6 +63,12 @@ class ControlledCommandsServiceTests(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             validate_systemctl(["systemctl", "restart", "ssh.service"])
+        with self.assertRaises(ValueError):
+            validate_systemctl(["systemctl", "restart", "bluealsa.service"])
+        with self.assertRaises(ValueError):
+            validate_systemctl(["systemctl", "disable", "--now", "bluealsa-aplay.service"])
+        with self.assertRaises(ValueError):
+            validate_systemctl(["systemctl", "--user", "mask", "--now", "pipewire.service"])
         with self.assertRaises(ValueError):
             validate_controlled_command(["sudo", "-n", "systemctl", "restart", "ssh.service"])
         with self.assertRaises(ValueError):

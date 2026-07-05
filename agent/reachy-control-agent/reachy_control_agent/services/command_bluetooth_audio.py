@@ -138,11 +138,6 @@ async def dispatch_bluetooth_audio_command(
         if len(route_id) > 96:
             return False, {"error": "audio route id is too long", "statusCode": 422}
         return service_result(await deps.set_default_audio_route(route_id))
-    if command_id == "audio.repair_restart_user_audio":
-        blocked = await reject_deep_standby(deps, "Audio repair is disabled during deep standby")
-        if blocked:
-            return blocked
-        return service_result(await deps.restart_user_audio())
     return None
 
 

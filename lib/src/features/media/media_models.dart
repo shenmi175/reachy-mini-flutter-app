@@ -897,12 +897,15 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
     ..._stringList(mixer?['stutterReasons']),
   ];
   if (stutterReasons.isEmpty && stutterRisk) {
-    if (maxBufferGapMs >= 250)
+    if (maxBufferGapMs >= 250) {
       stutterReasons.add('max gap ${maxBufferGapMs}ms');
+    }
     if (lastBufferGapMs >= 120) {
       stutterReasons.add('last gap ${lastBufferGapMs}ms');
     }
-    if (queueOverrunCount > 0) stutterReasons.add('overrun $queueOverrunCount');
+    if (queueOverrunCount > 0) {
+      stutterReasons.add('overrun $queueOverrunCount');
+    }
   }
   return AudioMixerSummary(
     available: available,

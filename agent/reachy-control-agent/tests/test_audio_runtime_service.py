@@ -26,12 +26,8 @@ class FakeRunner:
             return CommandOutput(argv, 0, self.bluealsa_pcms)
         if argv == ["systemctl", "is-active", "bluealsa.service"]:
             return CommandOutput(argv, 0, "active\n")
-        if argv == ["systemctl", "is-active", "bluealsa-aplay.service"]:
-            return CommandOutput(argv, 3, "inactive\n")
         if argv == ["systemctl", "is-enabled", "bluealsa.service"]:
             return CommandOutput(argv, 0, "enabled\n")
-        if argv == ["systemctl", "is-enabled", "bluealsa-aplay.service"]:
-            return CommandOutput(argv, 1, "disabled\n")
         return CommandOutput(argv, 0, "ok")
 
 
@@ -45,7 +41,7 @@ class FakeMixer:
 
 class BluetoothAudioRuntimeServiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_detect_backend_prefers_bluealsa_when_available(self) -> None:
-        runner = FakeRunner(tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "bluealsa-aplay", "systemctl"})
+        runner = FakeRunner(tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "systemctl"})
         service = BluetoothAudioRuntimeService(runner=runner, mixer=FakeMixer(), now=lambda: 1000.0)  # type: ignore[arg-type]
 
         backend = await service.detect_audio_backend(
@@ -79,19 +75,6 @@ class BluetoothAudioRuntimeServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(payload["playerActive"])
         self.assertTrue(payload["streamActive"])
         self.assertEqual(payload["activePcms"][0]["address"], "11:22:33:44:55:66")
-
-    async def test_restart_user_audio_uses_supported_service_sets(self) -> None:
-        runner = FakeRunner(tools={"bluealsa", "bluealsa-cli", "bluealsa-aplay", "systemctl"})
-        service = BluetoothAudioRuntimeService(runner=runner, mixer=FakeMixer(), now=lambda: 1000.0)  # type: ignore[arg-type]
-
-        payload = await service.restart_user_audio()
-
-        self.assertTrue(payload["ok"])
-        self.assertIn(["systemctl", "daemon-reload"], runner.calls)
-        self.assertIn(["systemctl", "restart", "bluealsa.service"], runner.calls)
-        self.assertIn(["systemctl", "disable", "--now", "bluealsa-aplay.service"], runner.calls)
-        self.assertIn(["systemctl", "--user", "mask", "--now", "pipewire.service"], runner.calls)
-        self.assertIn(["systemctl", "--user", "mask", "--now", "pipewire.socket"], runner.calls)
 
     async def test_audio_diagnostics_reports_hard_load_risk(self) -> None:
         runner = FakeRunner(

@@ -43,12 +43,6 @@ void main() {
       'params': {'routeId': 'reachy-speaker'},
     });
     expect(
-      buildAudioRepairCommand(
-        ReachyCommandId.audioRepairRestartUserAudio,
-      ).toJson(),
-      {'id': 'audio.repair_restart_user_audio', 'params': <String, Object?>{}},
-    );
-    expect(
       buildBluetoothPairingCommand(active: true, durationSeconds: 600).toJson(),
       {
         'id': 'bluetooth.pairing_start',

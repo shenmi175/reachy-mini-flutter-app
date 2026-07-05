@@ -294,7 +294,6 @@ class MediaCopy {
     required this.volumeNotReported,
     required this.apply,
     required this.setDefaultRoute,
-    required this.repairAudio,
     required this.daemonAudioMixer,
     required this.mixerReady,
     required this.mixerRunning,
@@ -393,7 +392,6 @@ class MediaCopy {
   final String volumeNotReported;
   final String apply;
   final String setDefaultRoute;
-  final String repairAudio;
   final String daemonAudioMixer;
   final String mixerReady;
   final String mixerRunning;
@@ -712,7 +710,6 @@ const appCopyZh = AppCopy(
     volumeNotReported: '暂未上报',
     apply: '应用',
     setDefaultRoute: '设为默认路由',
-    repairAudio: '修复音频服务',
     daemonAudioMixer: 'Daemon 音频混音器',
     mixerReady: '混音器可用',
     mixerRunning: '混音器运行中',
@@ -990,7 +987,6 @@ const appCopyEn = AppCopy(
     volumeNotReported: 'Not reported yet',
     apply: 'Apply',
     setDefaultRoute: 'Set default route',
-    repairAudio: 'Repair audio service',
     daemonAudioMixer: 'Daemon audio mixer',
     mixerReady: 'Mixer ready',
     mixerRunning: 'Mixer running',
@@ -1073,7 +1069,8 @@ const appCopyEn = AppCopy(
   overviewSubtitle:
       'Monitor · Flutter Windows shell is ready; real data starts in Phase 2/3.',
   routeSubtitles: {
-    DesktopRouteId.overview: 'Monitor · overview, status cards, safety controls',
+    DesktopRouteId.overview:
+        'Monitor · overview, status cards, safety controls',
     DesktopRouteId.trends: 'Monitor · trend charts and live samples',
     DesktopRouteId.diagnostics: 'Monitor · diagnostics and endpoint checks',
     DesktopRouteId.motors: 'Control · motors and runtime state',

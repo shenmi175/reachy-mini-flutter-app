@@ -34,7 +34,7 @@ class AudioServiceModelTests(unittest.TestCase):
 
         self.assertTrue(ready)
         action_ids = [action["id"] for action in actions]
-        self.assertIn("restart_user_audio", action_ids)
+        self.assertNotIn("restart_user_audio", action_ids)
         self.assertIn("install_bluealsa_tools", action_ids)
         self.assertIn("verify_reachy_alsa_sink", action_ids)
 

@@ -66,9 +66,6 @@ class FakeBluetoothAudio:
         self.default_route_id = route_id
         return {"ok": True, "routeId": route_id}
 
-    async def restart_user_audio(self) -> dict[str, Any]:
-        return {"ok": True, "errors": []}
-
     async def disconnect_connected_devices(self) -> dict[str, Any]:
         self.connected_disconnected = True
         return {"ok": True, "devices": [{"address": "11:22:33:44:55:66"}], "errors": []}

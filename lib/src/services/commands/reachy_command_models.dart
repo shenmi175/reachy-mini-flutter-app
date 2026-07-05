@@ -14,7 +14,6 @@ enum ReachyCommandId {
   audioSetOutputVolume('audio.set_output_volume'),
   audioSetMicrophoneVolume('audio.set_microphone_volume'),
   audioRouteDefault('audio.route_default'),
-  audioRepairRestartUserAudio('audio.repair_restart_user_audio'),
   bluetoothPairingStart('bluetooth.pairing_start'),
   bluetoothPairingStop('bluetooth.pairing_stop'),
   bluetoothDeviceTrust('bluetooth.device_trust'),
@@ -275,11 +274,6 @@ ReachyCommandRequest buildAudioRouteCommand(String routeId) {
     commandId: ReachyCommandId.audioRouteDefault,
     params: params.toJson(),
   );
-}
-
-ReachyCommandRequest buildAudioRepairCommand(ReachyCommandId commandId) {
-  assert(commandId == ReachyCommandId.audioRepairRestartUserAudio);
-  return ReachyCommandRequest(commandId: commandId);
 }
 
 ReachyCommandRequest buildAudioVolumeCommand(

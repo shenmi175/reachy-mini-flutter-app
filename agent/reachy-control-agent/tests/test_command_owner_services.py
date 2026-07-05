@@ -68,9 +68,6 @@ class CommandOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
         async def set_default_audio_route(route_id: str) -> dict[str, Any]:
             return {"ok": True, "routeId": route_id}
 
-        async def audio_action() -> dict[str, Any]:
-            return {"ok": True}
-
         self.deps = CommandDependencies(
             daemon_url="http://daemon",
             testbench_url="http://testbench",
@@ -91,7 +88,6 @@ class CommandOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
             stop_bluetooth_pairing=stop_bluetooth_pairing,
             bluetooth_device_action=bluetooth_device_action,
             set_default_audio_route=set_default_audio_route,
-            restart_user_audio=audio_action,
             dataset_for_category=lambda category: f"dataset/{category}" if category else "",
         )
 

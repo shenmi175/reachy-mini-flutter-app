@@ -19,7 +19,6 @@ BluetoothPairingStartHandler = Callable[[int], Awaitable[dict[str, Any]]]
 BluetoothPairingStopHandler = Callable[[], Awaitable[dict[str, Any]]]
 BluetoothDeviceActionHandler = Callable[[str, str], Awaitable[dict[str, Any]]]
 AudioRouteDefaultHandler = Callable[[str], Awaitable[dict[str, Any]]]
-AudioServiceActionHandler = Callable[[], Awaitable[dict[str, Any]]]
 DatasetResolver = Callable[[str], str]
 CommandResult = tuple[bool, Any]
 
@@ -45,5 +44,4 @@ class CommandDependencies:
     stop_bluetooth_pairing: BluetoothPairingStopHandler
     bluetooth_device_action: BluetoothDeviceActionHandler
     set_default_audio_route: AudioRouteDefaultHandler
-    restart_user_audio: AudioServiceActionHandler
     dataset_for_category: DatasetResolver

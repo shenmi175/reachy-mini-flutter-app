@@ -4,7 +4,7 @@ from typing import Any, Callable
 
 from .audio import detect_reachy_speaker_files
 from .audio_backend import detect_audio_backend
-from .audio_playback import bluealsa_playback_status, restart_user_audio
+from .audio_playback import bluealsa_playback_status
 from .audio_routes import audio_diagnostics, audio_routes, set_default_audio_route
 from .controlled_commands import ControlledCommandRunner
 
@@ -51,9 +51,6 @@ class BluetoothAudioRuntimeService:
 
     async def bluealsa_playback_status(self) -> dict[str, Any]:
         return await bluealsa_playback_status(self.runner)
-
-    async def restart_user_audio(self) -> dict[str, Any]:
-        return await restart_user_audio(self.runner, self._timestamp)
 
     async def detect_audio_backend(
         self,

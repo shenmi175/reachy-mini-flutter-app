@@ -51,10 +51,6 @@ class FakeBluetoothAudioService:
         self.actions.append(("set_default_audio_route", route_id))
         return {"ok": True, "routeId": route_id}
 
-    async def restart_user_audio(self) -> dict[str, Any]:
-        self.actions.append(("restart_user_audio", None))
-        return {"ok": True, "errors": []}
-
 
 class BluetoothRouterTests(unittest.TestCase):
     def setUp(self) -> None:

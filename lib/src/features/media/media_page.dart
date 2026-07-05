@@ -2500,28 +2500,6 @@ class _AudioTab extends StatelessWidget {
                   ActionButton(
                     icon:
                         commandState.isBusy(
-                          ReachyCommandId.audioRepairRestartUserAudio.value,
-                        )
-                        ? Icons.hourglass_top_rounded
-                        : Icons.healing_outlined,
-                    label: copy.media.repairAudio,
-                    onPressed:
-                        _canRunMediaCommand(
-                          ReachyCommandId.audioRepairRestartUserAudio,
-                        )
-                        ? () => onCommand(
-                            context,
-                            buildAudioRepairCommand(
-                              ReachyCommandId.audioRepairRestartUserAudio,
-                            ),
-                            label: copy.media.repairAudio,
-                            requiresConfirmation: true,
-                          )
-                        : null,
-                  ),
-                  ActionButton(
-                    icon:
-                        commandState.isBusy(
                           ReachyCommandId.mediaBluetoothAudioStart.value,
                         )
                         ? Icons.hourglass_top_rounded

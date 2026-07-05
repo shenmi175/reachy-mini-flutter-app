@@ -32,12 +32,8 @@ class FakeRunner:
             return CommandOutput(argv, 0, self.bluealsa_pcms)
         if argv == ["systemctl", "is-active", "bluealsa.service"]:
             return CommandOutput(argv, 0, "active\n")
-        if argv == ["systemctl", "is-active", "bluealsa-aplay.service"]:
-            return CommandOutput(argv, 3, "inactive\n")
         if argv == ["systemctl", "is-enabled", "bluealsa.service"]:
             return CommandOutput(argv, 0, "enabled\n")
-        if argv == ["systemctl", "is-enabled", "bluealsa-aplay.service"]:
-            return CommandOutput(argv, 1, "disabled\n")
         return CommandOutput(argv, self.command_status, "ok" if self.command_status == 0 else "", "failed" if self.command_status else "")
 
 

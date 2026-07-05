@@ -9,15 +9,7 @@ REACHY_SPEAKER_KEYS = ("reachymini_audio_sink", "reachy mini audio")
 BLUEALSA_REACHY_ROUTE_ID = "bluealsa-reachy-speaker"
 BLUEALSA_OUTPUT_PCM = "plughw:CARD=Audio,DEV=0"
 REACHY_OUTPUT_DEVICE_PATH = "/dev/snd/pcmC0D0p"
-BLUEALSA_APLAY_SERVICE = "bluealsa-aplay.service"
-BLUEALSA_SYSTEM_SERVICES = ("bluealsa.service",)
-USER_AUDIO_SERVICES: tuple[str, ...] = (
-    "pipewire-pulse.service",
-    "pipewire.service",
-    "wireplumber.service",
-    "pipewire-pulse.socket",
-    "pipewire.socket",
-)
+BLUEALSA_SERVICE = "bluealsa.service"
 
 
 def parse_bluealsa_pcm_list(output: str) -> list[dict[str, Any]]:
@@ -234,17 +226,6 @@ def command_errors(results: list[Any]) -> list[dict[str, str]]:
 
 def build_repair_actions(tools: dict[str, bool], speaker: dict[str, Any]) -> list[dict[str, Any]]:
     actions: list[dict[str, Any]] = []
-    if tools.get("systemctl"):
-        actions.append(repair_action(
-            "restart_user_audio",
-            "Ensure Bluetooth audio services",
-            "Reload systemd, restart BlueALSA discovery, disable legacy direct playback and mask unused user PipeWire services so daemon GstMediaServer owns the speaker.",
-            kind="controlled",
-            path="/api/v2/commands",
-            method="POST",
-            command_id="audio.repair_restart_user_audio",
-            controlled=True,
-        ))
     if not tools.get("bluetoothctl"):
         actions.append(repair_action(
             "install_bluez_tools",

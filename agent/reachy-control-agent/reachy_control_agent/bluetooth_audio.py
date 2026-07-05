@@ -133,11 +133,6 @@ class BluetoothAudioService:
     async def bluealsa_playback_status(self) -> dict[str, Any]:
         return await self.audio_runtime.bluealsa_playback_status()
 
-    async def restart_user_audio(self) -> dict[str, Any]:
-        result = await self.audio_runtime.restart_user_audio()
-        self._cache.clear()
-        return result
-
     async def disconnect_connected_devices(self) -> dict[str, Any]:
         devices = await self._connected_devices()
         results = []
