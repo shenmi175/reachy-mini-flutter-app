@@ -22,6 +22,17 @@ const daemonReadEndpoints = <EndpointSpec>[
     poll: PollKind.core,
   ),
   EndpointSpec(
+    id: 'daemon.media_runtime',
+    source: EndpointSource.daemon,
+    method: HttpVerb.get,
+    path: '/api/media/runtime',
+    label: 'Media runtime',
+    group: 'Media',
+    risk: EndpointRisk.read,
+    poll: PollKind.core,
+    optional: true,
+  ),
+  EndpointSpec(
     id: 'daemon.camera',
     source: EndpointSource.daemon,
     method: HttpVerb.get,

@@ -171,6 +171,75 @@ void main() {
     },
   );
 
+  test(
+    'snapshot failure with healthy Agent does not enter global recovery',
+    () async {
+      final timestamp = DateTime(2026, 6, 26, 10);
+      final controller = OverviewController(
+        collector: _QueueCollector([
+          MonitoringSnapshot(
+            timestamp: timestamp,
+            results: {
+              'agent.health': _result(true, timestamp, {'version': '0.1.0'}),
+              'agent.snapshot': _result(
+                false,
+                timestamp,
+                null,
+                error: 'request timed out after 5000ms',
+              ),
+            },
+          ),
+          MonitoringSnapshot(
+            timestamp: timestamp,
+            results: {
+              'agent.health': _result(true, timestamp, {'version': '0.1.0'}),
+              'agent.snapshot': _result(
+                false,
+                timestamp,
+                null,
+                error: 'request timed out after 5000ms',
+              ),
+            },
+          ),
+          MonitoringSnapshot(
+            timestamp: timestamp,
+            results: {
+              'agent.health': _result(true, timestamp, {'version': '0.1.0'}),
+              'agent.snapshot': _result(
+                false,
+                timestamp,
+                null,
+                error: 'request timed out after 5000ms',
+              ),
+            },
+          ),
+        ]),
+        eventLog: EventLogController(),
+      );
+
+      await controller.refresh(manual: true);
+      expect(controller.state.status, OverviewPollingStatus.error);
+      expect(controller.state.snapshot?.result('agent.health')?.ok, isTrue);
+
+      await controller.refresh(manual: true);
+      await controller.refresh(manual: true);
+
+      expect(controller.state.status, OverviewPollingStatus.error);
+      expect(controller.state.snapshot?.result('agent.health')?.ok, isTrue);
+      expect(controller.state.recoveryMode, OverviewRecoveryMode.none);
+      expect(
+        controller.state.confirmedFailedEndpointIds,
+        contains('agent.snapshot'),
+      );
+      expect(
+        controller.state.confirmedFailedEndpointIds,
+        isNot(contains('agent.health')),
+      );
+
+      controller.dispose();
+    },
+  );
+
   test('requires two successful probes before clearing recovery', () async {
     final controller = OverviewController(
       collector: _QueueCollector([

@@ -26,6 +26,19 @@ void main() {
     },
   );
 
+  test(
+    'prefers fresh daemon status over stale agent snapshot reachability',
+    () {
+      final snapshot = _snapshot({
+        'agent.health': _result(true, {'ok': true}),
+        'daemon.status': _result(true, {'state': 'running', 'running': true}),
+        'agent.snapshot': _result(true, {'daemonReachable': false}),
+      });
+
+      expect(inferRuntimeMode(snapshot), RuntimeMode.active);
+    },
+  );
+
   test('detects deep standby from daemon state and media release', () {
     expect(
       inferRuntimeMode(

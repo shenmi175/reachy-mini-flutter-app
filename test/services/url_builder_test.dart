@@ -34,6 +34,13 @@ void main() {
     );
   });
 
+  test('builds encoded operation status paths', () {
+    expect(
+      AgentEndpoints.operationStatus('op/id 1'),
+      '/api/v2/operations/op%2Fid%201',
+    );
+  });
+
   test('extracts robot host from valid URLs only', () {
     expect(robotHostFromUrl(defaultAppConfig.agentBaseUrl), '192.168.1.108');
     expect(robotHostFromUrl('not a url'), '');

@@ -65,7 +65,7 @@ void main() {
     });
   });
 
-  test('error live envelope marks agent offline', () {
+  test('error live envelope is scoped to live diagnostics', () {
     final snapshot = mergeLiveSnapshot(
       null,
       const LiveEventEnvelope(
@@ -76,7 +76,9 @@ void main() {
       ),
     );
 
-    expect(snapshot.result('agent.health')?.ok, isFalse);
-    expect(snapshot.result('agent.snapshot')?.error, 'offline');
+    expect(snapshot.result('agent.health'), isNull);
+    expect(snapshot.result('agent.snapshot'), isNull);
+    expect(snapshot.result('agent.live.system.error')?.ok, isFalse);
+    expect(snapshot.result('agent.live.system.error')?.error, 'offline');
   });
 }

@@ -88,6 +88,9 @@ class AudioMixerSummary {
     required this.available,
     required this.running,
     required this.bluetoothRunning,
+    required this.bluetoothWaitingForAudio,
+    required this.bluetoothRecovering,
+    required this.audiblePathReady,
     required this.bluetoothFailed,
     required this.bluetoothSource,
     required this.speakerSink,
@@ -100,6 +103,9 @@ class AudioMixerSummary {
     required this.maxBufferGapMs,
     required this.queueUnderrunCount,
     required this.queueOverrunCount,
+    required this.recoveryCount,
+    required this.lastRecoveryReason,
+    required this.lastBufferAgeMs,
     required this.stutterRisk,
     required this.stutterLevel,
     required this.stutterReasons,
@@ -114,6 +120,9 @@ class AudioMixerSummary {
   final bool available;
   final bool running;
   final bool bluetoothRunning;
+  final bool bluetoothWaitingForAudio;
+  final bool bluetoothRecovering;
+  final bool audiblePathReady;
   final bool bluetoothFailed;
   final String bluetoothSource;
   final String speakerSink;
@@ -126,6 +135,9 @@ class AudioMixerSummary {
   final int maxBufferGapMs;
   final int queueUnderrunCount;
   final int queueOverrunCount;
+  final int recoveryCount;
+  final String lastRecoveryReason;
+  final int? lastBufferAgeMs;
   final bool stutterRisk;
   final String stutterLevel;
   final List<String> stutterReasons;
@@ -187,6 +199,8 @@ class DaemonMediaStatus {
     required this.released,
     required this.state,
     required this.detail,
+    required this.cameraRuntime,
+    required this.bluetoothAudioRuntime,
     required this.raw,
   });
 
@@ -194,7 +208,53 @@ class DaemonMediaStatus {
   final bool? released;
   final String state;
   final String detail;
+  final MediaRuntimeGateSummary cameraRuntime;
+  final MediaRuntimeGateSummary bluetoothAudioRuntime;
   final Object? raw;
+}
+
+class MediaRuntimeGateSummary {
+  const MediaRuntimeGateSummary({
+    required this.known,
+    required this.enabled,
+    required this.running,
+    required this.lastReason,
+    required this.changedAt,
+    required this.raw,
+  });
+
+  factory MediaRuntimeGateSummary.unknown() {
+    return const MediaRuntimeGateSummary(
+      known: false,
+      enabled: false,
+      running: false,
+      lastReason: '',
+      changedAt: '',
+      raw: null,
+    );
+  }
+
+  final bool known;
+  final bool enabled;
+  final bool running;
+  final String lastReason;
+  final String changedAt;
+  final Object? raw;
+
+  String get detail {
+    final parts = <String>[
+      running
+          ? 'running'
+          : enabled
+          ? 'enabled'
+          : known
+          ? 'disabled'
+          : 'runtime unknown',
+      if (lastReason.isNotEmpty) lastReason,
+      if (changedAt.isNotEmpty) changedAt,
+    ];
+    return parts.join(' / ');
+  }
 }
 
 class CameraSourceSummary {
@@ -213,6 +273,28 @@ class CameraSourceSummary {
   final String status;
   final String detail;
   final Object? raw;
+
+  bool get ready {
+    final normalized = status.trim().toLowerCase();
+    if (normalized == 'ready' || normalized == 'live' || normalized == 'ok') {
+      return true;
+    }
+    final record = _record(raw);
+    return _readBool(record, const ['ready', 'available']) == true;
+  }
+
+  String get diagnosticCode {
+    final record = _record(raw);
+    final direct = _readString(record, const ['errorCode', 'code']);
+    if (direct != null && direct.isNotEmpty) return direct;
+    final errors = _list(record?['errors']);
+    for (final error in errors ?? const []) {
+      final item = _record(error);
+      final code = _readString(item, const ['code']);
+      if (code != null && code.isNotEmpty) return code;
+    }
+    return detail;
+  }
 }
 
 class MediaLibraryStatus {
@@ -221,6 +303,7 @@ class MediaLibraryStatus {
     required this.rootPath,
     required this.detail,
     required this.errors,
+    required this.errorCode,
     required this.raw,
   });
 
@@ -228,6 +311,7 @@ class MediaLibraryStatus {
   final String rootPath;
   final String detail;
   final List<String> errors;
+  final String errorCode;
   final Object? raw;
 }
 
@@ -237,9 +321,12 @@ class MediaLibraryItem {
     required this.name,
     required this.category,
     required this.relativePath,
+    required this.sizeBytes,
     required this.sizeLabel,
     required this.modifiedLabel,
     required this.mediaType,
+    required this.archived,
+    required this.thumbnailUrl,
     required this.raw,
   });
 
@@ -247,9 +334,94 @@ class MediaLibraryItem {
   final String name;
   final String category;
   final String relativePath;
+  final int sizeBytes;
   final String sizeLabel;
   final String modifiedLabel;
   final String mediaType;
+  final bool archived;
+  final String thumbnailUrl;
+  final Object? raw;
+
+  bool get isVideo {
+    final type = mediaType.toLowerCase();
+    final path = relativePath.toLowerCase();
+    return type.startsWith('video/') ||
+        path.endsWith('.mp4') ||
+        path.endsWith('.mov') ||
+        path.endsWith('.mkv') ||
+        path.endsWith('.webm');
+  }
+
+  bool get isRecording {
+    final normalizedCategory = category.toLowerCase();
+    final path = relativePath.toLowerCase();
+    return normalizedCategory.contains('record') ||
+        path.contains('/recordings/') ||
+        path.startsWith('recordings/');
+  }
+
+  bool get isEmptyRecording => isRecording && isVideo && sizeBytes <= 0;
+
+  bool get canArchive => !archived && !isEmptyRecording;
+}
+
+class MediaRecordingSummary {
+  const MediaRecordingSummary({
+    required this.running,
+    required this.path,
+    required this.durationMs,
+    required this.sizeBytes,
+    required this.mediaType,
+    required this.videoCodec,
+    required this.audioCodec,
+    required this.hasAudio,
+    required this.detail,
+    required this.raw,
+  });
+
+  final bool running;
+  final String path;
+  final int durationMs;
+  final int sizeBytes;
+  final String mediaType;
+  final String videoCodec;
+  final String audioCodec;
+  final bool hasAudio;
+  final String detail;
+  final Object? raw;
+}
+
+class MediaStreamQualitySummary {
+  const MediaStreamQualitySummary({
+    required this.available,
+    required this.metricsComplete,
+    required this.width,
+    required this.height,
+    required this.fps,
+    required this.codec,
+    required this.bitrateKbps,
+    required this.packetLossPercent,
+    required this.droppedFrames,
+    required this.qualityScore,
+    required this.qualityLabel,
+    required this.detail,
+    required this.errors,
+    required this.raw,
+  });
+
+  final bool available;
+  final bool metricsComplete;
+  final int? width;
+  final int? height;
+  final int? fps;
+  final String codec;
+  final num? bitrateKbps;
+  final num? packetLossPercent;
+  final int? droppedFrames;
+  final num? qualityScore;
+  final String qualityLabel;
+  final String detail;
+  final List<String> errors;
   final Object? raw;
 }
 
@@ -324,6 +496,7 @@ class BluetoothStatusSummary {
 DaemonMediaStatus normalizeMediaSnapshot(Object? value) {
   final payload = unwrapEnvelope(value);
   final record = _record(payload);
+  final runtime = normalizeMediaRuntime(payload);
   final released = _readBool(record, const ['released', 'isReleased']);
   final ready =
       _readBool(record, const ['ready', 'available', 'videoReady']) ??
@@ -343,7 +516,41 @@ DaemonMediaStatus normalizeMediaSnapshot(Object? value) {
     released: released,
     state: state,
     detail: detail,
+    cameraRuntime: runtime.camera,
+    bluetoothAudioRuntime: runtime.bluetoothAudio,
     raw: payload,
+  );
+}
+
+class MediaRuntimeSummary {
+  const MediaRuntimeSummary({
+    required this.camera,
+    required this.bluetoothAudio,
+    required this.raw,
+  });
+
+  final MediaRuntimeGateSummary camera;
+  final MediaRuntimeGateSummary bluetoothAudio;
+  final Object? raw;
+}
+
+MediaRuntimeSummary normalizeMediaRuntime(Object? value) {
+  final payload = unwrapEnvelope(value);
+  final record = _record(payload);
+  final runtime = _record(record?['runtime']) ?? record;
+  final camera =
+      _record(runtime?['camera']) ??
+      _record(runtime?['cameraRuntime']) ??
+      _record(record?['cameraRuntime']);
+  final bluetoothAudio =
+      _record(runtime?['bluetoothAudio']) ??
+      _record(runtime?['bluetooth_audio']) ??
+      _record(runtime?['bluetooth']) ??
+      _record(record?['bluetoothAudioRuntime']);
+  return MediaRuntimeSummary(
+    camera: _runtimeGate(camera),
+    bluetoothAudio: _runtimeGate(bluetoothAudio),
+    raw: runtime,
   );
 }
 
@@ -368,13 +575,18 @@ List<CameraSourceSummary> normalizeCameraSources(Object? value) {
 MediaLibraryStatus normalizeMediaLibraryStatus(ApiResult<Object?>? result) {
   final payload = unwrapEnvelope(result?.data);
   final record = _record(payload);
+  final envelopeError = _envelopeError(result?.data);
   final root =
       _record(record?['mediaRoot']) ??
       _record(record?['root']) ??
       _record(record?['media_root']);
-  final errors = _stringList(record?['errors']);
+  final errors = [
+    ..._errorMessages(record?['errors']),
+    if (envelopeError.message.isNotEmpty) envelopeError.message,
+  ];
   final ready =
       result?.ok == true &&
+      envelopeError.code.isEmpty &&
       (errors.isEmpty) &&
       (_readBool(record, const ['ok', 'ready', 'available']) ??
           _readBool(root, const ['exists', 'writable']) ??
@@ -386,13 +598,16 @@ MediaLibraryStatus normalizeMediaLibraryStatus(ApiResult<Object?>? result) {
   final detail = result == null
       ? '--'
       : result.ok
-      ? _readString(root, const ['message', 'detail']) ?? rootPath
+      ? errors.isNotEmpty
+            ? errors.first
+            : _readString(root, const ['message', 'detail']) ?? rootPath
       : result.error ?? 'unavailable';
   return MediaLibraryStatus(
     ready: ready,
     rootPath: rootPath,
     detail: detail,
     errors: errors,
+    errorCode: envelopeError.code,
     raw: payload,
   );
 }
@@ -410,6 +625,99 @@ List<MediaLibraryItem> normalizeMediaLibraryItems(ApiResult<Object?>? result) {
       if (_record(entry) != null)
         _mediaLibraryItemFromRecord(_record(entry)!, items!.indexOf(entry)),
   ];
+}
+
+MediaRecordingSummary normalizeRecordingStatus(ApiResult<Object?>? result) {
+  final payload = unwrapEnvelope(result?.data);
+  final record = _record(payload);
+  final envelopeError = _envelopeError(result?.data);
+  final running =
+      result?.ok == true &&
+      envelopeError.code.isEmpty &&
+      (_readBool(record, const ['running', 'active']) ?? false);
+  final path = _readString(record, const ['path', 'outputPath']) ?? '--';
+  final sizeBytes = _readInt(record, const ['sizeBytes', 'bytes']) ?? 0;
+  final videoCodec = _readString(record, const ['videoCodec']) ?? '--';
+  final audioCodec = _readString(record, const ['audioCodec']) ?? '--';
+  final detail = envelopeError.message.isNotEmpty
+      ? envelopeError.message
+      : running
+      ? 'recording'
+      : _readString(record, const ['error', 'detail']) ??
+            (path != '--' && sizeBytes > 0
+                ? '$videoCodec/$audioCodec ${_formatBytes(sizeBytes)}'
+                : 'idle');
+  return MediaRecordingSummary(
+    running: running,
+    path: path,
+    durationMs: _readInt(record, const ['durationMs', 'durationMillis']) ?? 0,
+    sizeBytes: sizeBytes,
+    mediaType: _readString(record, const ['mediaType']) ?? '--',
+    videoCodec: videoCodec,
+    audioCodec: audioCodec,
+    hasAudio: _readBool(record, const ['hasAudio']) ?? false,
+    detail: detail,
+    raw: payload,
+  );
+}
+
+MediaStreamQualitySummary normalizeStreamQuality(ApiResult<Object?>? result) {
+  final payload = unwrapEnvelope(result?.data);
+  final record = _record(payload);
+  final envelopeError = _envelopeError(result?.data);
+  final errors = [
+    ..._errorMessages(record?['errors']),
+    if (envelopeError.message.isNotEmpty) envelopeError.message,
+    if (_readString(record, const ['error']) != null)
+      _readString(record, const ['error'])!,
+  ];
+  final envelopeOk = _readBool(_record(result?.data), const ['ok']);
+  final metricsComplete =
+      _readBool(record, const ['metricsComplete', 'complete']) ?? false;
+  final available =
+      result?.ok == true &&
+      envelopeOk != false &&
+      envelopeError.code.isEmpty &&
+      errors.isEmpty &&
+      metricsComplete;
+  final width = _readInt(record, const ['width']);
+  final height = _readInt(record, const ['height']);
+  final fps = _readInt(record, const ['fps', 'framesPerSecond']);
+  final bitrate = _readNumOrNull(record, const [
+    'bitrateKbps',
+    'bitrate',
+    'bitrateMbps',
+  ]);
+  final qualityLabel =
+      _readString(record, const ['qualityLabel', 'quality']) ?? '--';
+  final detail = available
+      ? [
+          if (width != null && height != null) '${width}x$height',
+          if (fps != null) '$fps FPS',
+          if (bitrate != null) '${bitrate.toStringAsFixed(1)} Kbps',
+        ].join(' / ')
+      : errors.isNotEmpty
+      ? errors.first
+      : result?.error ?? 'quality metrics unavailable';
+  return MediaStreamQualitySummary(
+    available: available,
+    metricsComplete: metricsComplete,
+    width: width,
+    height: height,
+    fps: fps,
+    codec: _readString(record, const ['codec']) ?? '--',
+    bitrateKbps: bitrate,
+    packetLossPercent: _readNumOrNull(record, const [
+      'packetLossPercent',
+      'packetLoss',
+    ]),
+    droppedFrames: _readInt(record, const ['droppedFrames']),
+    qualityScore: _readNumOrNull(record, const ['qualityScore']),
+    qualityLabel: qualityLabel,
+    detail: detail.isEmpty ? '--' : detail,
+    errors: errors,
+    raw: payload,
+  );
 }
 
 List<AudioRouteSummary> normalizeAudioRoutes(Object? value) {
@@ -491,11 +799,31 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
     ..._stringList(record?['errors']),
   ];
   final bluetoothActive = _readBool(bluetooth, const ['active']) ?? false;
-  final bluetoothRunning = bluetoothActive;
+  final bluetoothWaitingForAudio =
+      (_readBool(bluetooth, const ['waitingForAudio']) ?? false) ||
+      (_readBool(mixer, const ['bluetoothWaitingForAudio']) ?? false);
+  final bluetoothRecovering =
+      (_readBool(bluetooth, const ['recovering']) ?? false) ||
+      (_readBool(mixer, const ['bluetoothRecovering']) ?? false) ||
+      (_readBool(mixer, const ['bluetoothReconnectPending']) ?? false);
+  final bluetoothSourceRunning =
+      _readBool(bluetooth, const ['running']) ?? false;
   final bluetoothFailed =
       errors.isNotEmpty &&
       !bluetoothActive &&
+      !bluetoothWaitingForAudio &&
+      !bluetoothRecovering &&
       (lastFailedSource == null || lastFailedSource == 'bluetooth');
+  final bluetoothRunning =
+      !bluetoothFailed &&
+      (bluetoothActive ||
+          bluetoothWaitingForAudio ||
+          bluetoothRecovering ||
+          bluetoothSourceRunning);
+  final audiblePathReady =
+      _readBool(mixer, const ['audiblePathReady']) ??
+      _readBool(bluetooth, const ['audiblePathReady']) ??
+      bluetoothActive;
   final running =
       _readBool(mixer, const ['running', 'active']) ?? sources.isNotEmpty;
   final available =
@@ -533,16 +861,27 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
       _readInt(bluetoothEvents, const ['queue_overrun']) ??
       _readInt(mixerEvents, const ['queue_overrun']) ??
       0;
+  final recoveryCount =
+      _readInt(bluetooth, const ['recoveryCount']) ??
+      _readInt(mixer, const ['bluetoothRecoveryCount']) ??
+      0;
+  final lastRecoveryReason =
+      _readString(bluetooth, const ['lastRecoveryReason']) ??
+      _readString(mixer, const ['bluetoothLastRecoveryReason']) ??
+      '';
+  final lastBufferAgeMs =
+      _readInt(bluetooth, const ['lastBufferAgeMs']) ??
+      _readInt(mixer, const ['bluetoothLastBufferAgeMs']);
   final daemonStutterRisk =
       _readBool(bluetooth, const ['stutterRisk']) == true ||
       _readBool(mixer, const ['stutterRisk']) == true;
+  final daemonStutterRiskKnown =
+      _readBool(bluetooth, const ['stutterRisk']) != null ||
+      _readBool(mixer, const ['stutterRisk']) != null;
   final inferredStutterRisk =
-      maxBufferGapMs >= 80 ||
-      lastBufferGapMs >= 80 ||
-      bufferGapCount > 0 ||
-      queueOverrunCount > 0 ||
-      queueUnderrunCount >= 20;
-  final stutterRisk = daemonStutterRisk == true || inferredStutterRisk;
+      lastBufferGapMs >= 120 || bufferGapCount > 0 || queueOverrunCount > 0;
+  final stutterRisk =
+      daemonStutterRisk || (!daemonStutterRiskKnown && inferredStutterRisk);
   final stutterLevel =
       _readString(bluetooth, const ['stutterLevel']) ??
       _readString(mixer, const ['stutterLevel']) ??
@@ -558,18 +897,20 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
     ..._stringList(mixer?['stutterReasons']),
   ];
   if (stutterReasons.isEmpty && stutterRisk) {
-    if (maxBufferGapMs >= 80) stutterReasons.add('max gap ${maxBufferGapMs}ms');
-    if (lastBufferGapMs >= 80)
+    if (maxBufferGapMs >= 250)
+      stutterReasons.add('max gap ${maxBufferGapMs}ms');
+    if (lastBufferGapMs >= 120) {
       stutterReasons.add('last gap ${lastBufferGapMs}ms');
-    if (queueOverrunCount > 0) stutterReasons.add('overrun $queueOverrunCount');
-    if (queueUnderrunCount >= 20) {
-      stutterReasons.add('underrun $queueUnderrunCount');
     }
+    if (queueOverrunCount > 0) stutterReasons.add('overrun $queueOverrunCount');
   }
   return AudioMixerSummary(
     available: available,
     running: running,
     bluetoothRunning: bluetoothRunning,
+    bluetoothWaitingForAudio: bluetoothWaitingForAudio,
+    bluetoothRecovering: bluetoothRecovering,
+    audiblePathReady: audiblePathReady,
     bluetoothFailed: bluetoothFailed,
     bluetoothSource:
         _readString(_record(bluetooth?['metadata']), const [
@@ -590,6 +931,9 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
     maxBufferGapMs: maxBufferGapMs,
     queueUnderrunCount: queueUnderrunCount,
     queueOverrunCount: queueOverrunCount,
+    recoveryCount: recoveryCount,
+    lastRecoveryReason: lastRecoveryReason,
+    lastBufferAgeMs: lastBufferAgeMs,
     stutterRisk: stutterRisk,
     stutterLevel: stutterLevel,
     stutterReasons: stutterReasons,
@@ -597,12 +941,16 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
     overloaded: _readBool(mixer, const ['overloaded']) ?? false,
     pttActive: _readBool(ptt, const ['active']) ?? false,
     detail:
+        (bluetoothWaitingForAudio ? 'waiting for bluetooth audio' : null) ??
+        (bluetoothRecovering ? 'recovering bluetooth audio' : null) ??
         lastError ??
         ((_readBool(mixer, const ['overloaded']) ?? false)
             ? 'overloaded'
             : null) ??
         (ducking
             ? 'ducking'
+            : bluetoothWaitingForAudio
+            ? 'waiting for bluetooth audio'
             : bluetoothRunning
             ? 'bluetooth audio active'
             : webrtc.isNotEmpty
@@ -676,16 +1024,42 @@ MediaLibraryItem _mediaLibraryItemFromRecord(
       'media-$i';
   final relativePath =
       _readString(record, const ['relativePath', 'path', 'name']) ?? id;
+  final sizeBytes =
+      _readInt(record, const ['sizeBytes', 'size_bytes', 'size', 'bytes']) ?? 0;
   return MediaLibraryItem(
     id: id,
     name: _readString(record, const ['name', 'filename']) ?? relativePath,
     category: _readString(record, const ['category']) ?? '--',
     relativePath: relativePath,
-    sizeLabel: _formatBytes(_readNum(record, const ['size', 'bytes'])),
+    sizeBytes: sizeBytes,
+    sizeLabel: _formatBytes(sizeBytes),
     modifiedLabel:
         _readString(record, const ['modified', 'modifiedAt', 'mtime']) ?? '--',
     mediaType:
         _readString(record, const ['mediaType', 'mimeType', 'type']) ?? '--',
+    archived: _readBool(record, const ['archived', 'isArchived']) ?? false,
+    thumbnailUrl:
+        _readString(record, const [
+          'thumbnailUrl',
+          'thumbnail',
+          'thumbnailPath',
+        ]) ??
+        '',
+    raw: record,
+  );
+}
+
+MediaRuntimeGateSummary _runtimeGate(Map<String, Object?>? record) {
+  if (record == null) return MediaRuntimeGateSummary.unknown();
+  return MediaRuntimeGateSummary(
+    known: true,
+    enabled: _readBool(record, const ['enabled']) ?? false,
+    running: _readBool(record, const ['running', 'active']) ?? false,
+    lastReason:
+        _readString(record, const ['lastReason', 'reason', 'detail']) ?? '',
+    changedAt:
+        _readString(record, const ['changedAt', 'updatedAt', 'timestamp']) ??
+        '',
     raw: record,
   );
 }
@@ -756,6 +1130,15 @@ Map<String, Object?>? _record(Object? value) {
   if (value is Map<String, Object?>) return value;
   if (value is Map) return Map<String, Object?>.from(value);
   return null;
+}
+
+({String code, String message}) _envelopeError(Object? value) {
+  final record = _record(value);
+  final error = _record(record?['error']);
+  if (error == null) return (code: '', message: '');
+  final code = _string(error['code']) ?? '';
+  final message = _string(error['message']) ?? code;
+  return (code: code, message: message);
 }
 
 String? _string(Object? value) {
@@ -848,6 +1231,11 @@ num? _readNum(Map<String, Object?> record, List<String> keys) {
   return null;
 }
 
+num? _readNumOrNull(Map<String, Object?>? record, List<String> keys) {
+  if (record == null) return null;
+  return _readNum(record, keys);
+}
+
 String _pairingRequest(Map<String, Object?>? pairing) {
   final request =
       _record(pairing?['latestRequest']) ??
@@ -864,6 +1252,20 @@ List<String> _stringList(Object? value) {
   return const [];
 }
 
+List<String> _errorMessages(Object? value) {
+  if (value is List) {
+    return [
+      for (final item in value)
+        if (_record(item) != null)
+          _readString(_record(item), const ['message', 'code', 'error']) ??
+              item.toString()
+        else if (item.toString().trim().isNotEmpty)
+          item.toString(),
+    ];
+  }
+  return _stringList(value);
+}
+
 String _compact(Object? value) {
   if (value == null) return '--';
   final text = value.toString();
@@ -871,7 +1273,8 @@ String _compact(Object? value) {
 }
 
 String _formatBytes(num? value) {
-  if (value == null || value <= 0) return '--';
+  if (value == null || value < 0) return '--';
+  if (value == 0) return '0 B';
   final units = ['B', 'KB', 'MB', 'GB'];
   var size = value.toDouble();
   var unit = 0;

@@ -8,6 +8,7 @@ import '../core/logging/machine_log_controller.dart';
 import '../features/control/command_controller.dart';
 import '../features/diagnostics/diagnostics_controller.dart';
 import '../features/media/media_controller.dart';
+import '../features/nas/nas_controller.dart';
 import '../features/monitoring/live_monitoring_controller.dart';
 import '../features/monitoring/trends_controller.dart';
 import '../features/overview/overview_controller.dart';
@@ -16,6 +17,7 @@ import '../services/commands/reachy_command_models.dart';
 import '../services/http/reachy_http_client.dart';
 import '../services/metrics/metrics_repository.dart';
 import '../services/monitoring/snapshot_collector.dart';
+import '../services/operations/agent_operation_coordinator.dart';
 import '../services/storage/config_repository.dart';
 import '../services/storage/shared_preferences_config_repository.dart';
 import '../services/webrtc/flutter_webrtc_runtime.dart';
@@ -59,15 +61,19 @@ class _ReachyMiniAppState extends State<ReachyMiniApp> {
   late final CommandController _commandController;
   late final DiagnosticsController _diagnosticsController;
   late final MediaController _mediaController;
+  late final NasController _nasController;
   late final TrendsController _trendsController;
   late final OverviewController _overviewController;
   late final LiveMonitoringController _liveController;
   late final MachineLogController _machineLogController;
+  late final AgentOperationCoordinator _operationCoordinator;
   ReachyHttpClient? _ownedHttpClient;
   ReachyHttpClient? _ownedCommandHttpClient;
   ReachyHttpClient? _ownedMediaHttpClient;
+  ReachyHttpClient? _ownedNasHttpClient;
   ReachyHttpClient? _ownedMetricsHttpClient;
   ReachyHttpClient? _ownedMachineLogHttpClient;
+  ReachyHttpClient? _ownedOperationHttpClient;
 
   DesktopRouteId _activeRoute = DesktopRouteId.overview;
   bool _sidebarCollapsed = false;
@@ -86,6 +92,10 @@ class _ReachyMiniAppState extends State<ReachyMiniApp> {
     final webSocketTransport =
         widget.webSocketTransport ?? const DartIoWebSocketTransport();
     final commandClient = widget.commandClient ?? _createOwnedCommandClient();
+    _operationCoordinator = AgentOperationCoordinator(
+      httpClient: _createOwnedOperationHttpClient(),
+      eventLog: _eventLog,
+    );
     _overviewController = OverviewController(
       collector: collector,
       eventLog: _eventLog,
@@ -103,7 +113,13 @@ class _ReachyMiniAppState extends State<ReachyMiniApp> {
       eventLog: _eventLog,
       webRtcRuntime: widget.webRtcRuntime ?? const FlutterWebRtcRuntime(),
       webSocketTransport: webSocketTransport,
+      operationCoordinator: _operationCoordinator,
     )..addListener(_handleMediaChanged);
+    _nasController = NasController(
+      httpClient: _createOwnedNasHttpClient(),
+      eventLog: _eventLog,
+      operationCoordinator: _operationCoordinator,
+    )..addListener(_handleNasChanged);
     _trendsController = TrendsController(
       repository: widget.metricsRepository ?? _createOwnedMetricsRepository(),
       eventLog: _eventLog,
@@ -135,6 +151,11 @@ class _ReachyMiniAppState extends State<ReachyMiniApp> {
     return _ownedMediaHttpClient!;
   }
 
+  ReachyHttpClient _createOwnedNasHttpClient() {
+    _ownedNasHttpClient = ReachyHttpClient();
+    return _ownedNasHttpClient!;
+  }
+
   MetricsRepository _createOwnedMetricsRepository() {
     _ownedMetricsHttpClient = ReachyHttpClient();
     return HttpMetricsRepository(_ownedMetricsHttpClient!);
@@ -143,6 +164,11 @@ class _ReachyMiniAppState extends State<ReachyMiniApp> {
   ReachyHttpClient _createOwnedMachineLogHttpClient() {
     _ownedMachineLogHttpClient = ReachyHttpClient();
     return _ownedMachineLogHttpClient!;
+  }
+
+  ReachyHttpClient _createOwnedOperationHttpClient() {
+    _ownedOperationHttpClient = ReachyHttpClient();
+    return _ownedOperationHttpClient!;
   }
 
   @override
@@ -162,17 +188,23 @@ class _ReachyMiniAppState extends State<ReachyMiniApp> {
     _mediaController
       ..removeListener(_handleMediaChanged)
       ..dispose();
+    _nasController
+      ..removeListener(_handleNasChanged)
+      ..dispose();
     _trendsController
       ..removeListener(_handleTrendsChanged)
       ..dispose();
     _machineLogController
       ..removeListener(_handleMachineLogChanged)
       ..dispose();
+    _operationCoordinator.dispose();
     _ownedHttpClient?.close();
     _ownedCommandHttpClient?.close();
     _ownedMediaHttpClient?.close();
+    _ownedNasHttpClient?.close();
     _ownedMetricsHttpClient?.close();
     _ownedMachineLogHttpClient?.close();
+    _ownedOperationHttpClient?.close();
     super.dispose();
   }
 
@@ -201,6 +233,7 @@ class _ReachyMiniAppState extends State<ReachyMiniApp> {
             language: _language,
             liveState: _liveController.state,
             mediaController: _mediaController,
+            nasController: _nasController,
             trendsController: _trendsController,
             onCommand: _handleCommand,
             overviewState: _overviewController.state,
@@ -246,6 +279,9 @@ class _ReachyMiniAppState extends State<ReachyMiniApp> {
     if (_activeRoute == DesktopRouteId.trends && mounted) {
       _trendsController.start(_config);
     }
+    if (_activeRoute == DesktopRouteId.nas && mounted) {
+      unawaited(_nasController.refresh(_config));
+    }
   }
 
   void _handleRefresh(BuildContext context, AppCopy copy) {
@@ -271,6 +307,9 @@ class _ReachyMiniAppState extends State<ReachyMiniApp> {
     unawaited(_machineLogController.refresh());
     if (_activeRoute == DesktopRouteId.media) {
       unawaited(_mediaController.refresh(_config));
+    }
+    if (_activeRoute == DesktopRouteId.nas) {
+      unawaited(_nasController.refresh(_config));
     }
     if (_activeRoute == DesktopRouteId.trends) {
       unawaited(_trendsController.refresh());
@@ -301,6 +340,10 @@ class _ReachyMiniAppState extends State<ReachyMiniApp> {
     if (mounted) setState(() {});
   }
 
+  void _handleNasChanged() {
+    if (mounted) setState(() {});
+  }
+
   void _handleTrendsChanged() {
     if (mounted) setState(() {});
   }
@@ -317,6 +360,9 @@ class _ReachyMiniAppState extends State<ReachyMiniApp> {
       route,
       copyForLanguage(_language).media,
     );
+    if (route == DesktopRouteId.nas) {
+      unawaited(_nasController.refresh(_config));
+    }
   }
 
   Future<void> _handleCommand(

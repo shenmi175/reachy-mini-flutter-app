@@ -240,9 +240,17 @@ abstract interface class WebRtcVideoSurfaceHandle {
 
   Future<void> attachRemoteStream(Object stream, {String? trackId});
 
+  Future<bool> recoverRenderer();
+
   Future<void> clear();
 
   bool get hasVideo;
+
+  bool get rendererVisibleFrame;
+
+  int get rendererGeneration;
+
+  int get decodedFrames;
 
   String get statsLabel;
 

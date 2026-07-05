@@ -15,17 +15,18 @@ RuntimeMode inferRuntimeMode(MonitoringSnapshot? snapshot) {
     return RuntimeMode.daemonUnreachable;
   }
 
-  final snapshotMode = _modeFromAgentSnapshot(
-    snapshot.result('agent.snapshot')?.data,
-  );
-  if (snapshotMode != null) return snapshotMode;
-
   final daemonStatus = snapshot.result('daemon.status');
   if (daemonStatus != null) {
     if (daemonStatus.failed) return RuntimeMode.daemonUnreachable;
     final daemonMode = _modeFromRecord(_record(daemonStatus.data));
     if (daemonMode != null) return daemonMode;
+    return RuntimeMode.active;
   }
+
+  final snapshotMode = _modeFromAgentSnapshot(
+    snapshot.result('agent.snapshot')?.data,
+  );
+  if (snapshotMode != null) return snapshotMode;
 
   final media = _record(snapshot.result('daemon.media')?.data);
   if (_readBool(media, const ['released', 'media_released']) == true) {

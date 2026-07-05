@@ -62,6 +62,127 @@ void main() {
     expect(items.single.sizeLabel, '2.0 KB');
   });
 
+  test('normalizes media runtime and library archive metadata', () {
+    final media = normalizeMediaSnapshot({
+      'ready': true,
+      'runtime': {
+        'camera': {
+          'enabled': false,
+          'running': false,
+          'lastReason': 'user-stop',
+        },
+        'bluetoothAudio': {'enabled': true, 'running': true},
+      },
+    });
+    final items = normalizeMediaLibraryItems(
+      ApiResult<Object?>(
+        ok: true,
+        latencyMs: 5,
+        timestamp: DateTime(2026, 7, 5, 10),
+        data: const {
+          'data': {
+            'items': [
+              {
+                'id': 'recording-empty',
+                'name': 'empty.mp4',
+                'category': 'recording',
+                'relativePath': 'recordings/empty.mp4',
+                'sizeBytes': 0,
+                'mimeType': 'video/mp4',
+                'archived': false,
+                'thumbnailUrl':
+                    '/api/v2/media/library/files/recording-empty/thumbnail',
+              },
+              {
+                'id': 'capture-1',
+                'name': 'capture.jpg',
+                'category': 'capture',
+                'relativePath': 'captures/capture.jpg',
+                'sizeBytes': 4096,
+                'mimeType': 'image/jpeg',
+                'archived': true,
+              },
+            ],
+          },
+        },
+      ),
+    );
+
+    expect(media.available, isTrue);
+    expect(media.cameraRuntime.known, isTrue);
+    expect(media.cameraRuntime.enabled, isFalse);
+    expect(media.cameraRuntime.running, isFalse);
+    expect(media.bluetoothAudioRuntime.running, isTrue);
+    expect(items.first.sizeBytes, 0);
+    expect(items.first.sizeLabel, '0 B');
+    expect(items.first.thumbnailUrl, endsWith('/thumbnail'));
+    expect(items.first.isEmptyRecording, isTrue);
+    expect(items.first.canArchive, isFalse);
+    expect(items.last.sizeBytes, 4096);
+    expect(items.last.archived, isTrue);
+    expect(items.last.canArchive, isFalse);
+  });
+
+  test('normalizes media library automount error as not ready', () {
+    final timestamp = DateTime(2026, 6, 27, 10);
+    final status = normalizeMediaLibraryStatus(
+      ApiResult<Object?>(
+        ok: true,
+        latencyMs: 5,
+        timestamp: timestamp,
+        data: const {
+          'ok': true,
+          'data': {
+            'ok': false,
+            'mediaRoot': {
+              'path': '/mnt/reachy-media',
+              'ready': false,
+              'errors': [
+                {
+                  'code': 'media_root_automount_not_ready',
+                  'message': 'not mounted',
+                },
+              ],
+            },
+            'errors': [
+              {
+                'code': 'media_root_automount_not_ready',
+                'message': 'not mounted',
+              },
+            ],
+          },
+        },
+      ),
+    );
+
+    expect(status.ready, isFalse);
+    expect(status.rootPath, '/mnt/reachy-media');
+    expect(status.errors, contains('not mounted'));
+  });
+
+  test('normalizes failed stream quality without fallback estimates', () {
+    final timestamp = DateTime(2026, 6, 27, 10);
+    final quality = normalizeStreamQuality(
+      ApiResult<Object?>(
+        ok: true,
+        latencyMs: 5,
+        timestamp: timestamp,
+        data: const {
+          'ok': false,
+          'error': {
+            'code': 'stream_quality_metrics_incomplete',
+            'message': 'bitrate unavailable',
+          },
+        },
+      ),
+    );
+
+    expect(quality.available, isFalse);
+    expect(quality.bitrateKbps, isNull);
+    expect(quality.qualityScore, isNull);
+    expect(quality.detail, contains('bitrate unavailable'));
+  });
+
   test('normalizes audio routes and bluetooth devices', () {
     final routes = normalizeAudioRoutes({
       'routes': [
@@ -129,6 +250,8 @@ void main() {
     expect(mixer.available, isTrue);
     expect(mixer.running, isTrue);
     expect(mixer.bluetoothRunning, isTrue);
+    expect(mixer.bluetoothWaitingForAudio, isFalse);
+    expect(mixer.audiblePathReady, isTrue);
     expect(mixer.bluetoothSource, 'AA:BB:CC:DD:EE:FF');
     expect(mixer.speakerSink, 'reachymini_audio_sink');
     expect(mixer.ducking, isTrue);
@@ -139,6 +262,94 @@ void main() {
     expect(mixer.stutterRisk, isTrue);
     expect(mixer.stutterLevel, 'bad');
     expect(mixer.stutterReasons, contains('max gap 88ms'));
+  });
+
+  test('does not infer current stutter from stale daemon mixer counters', () {
+    final mixer = normalizeAudioMixer({
+      'audioMixer': {
+        'available': true,
+        'running': true,
+        'audiblePathReady': true,
+        'lastBufferGapMs': 59,
+        'maxBufferGapMs': 190,
+        'queueUnderrunCount': 31286,
+        'queueOverrunCount': 0,
+        'stutterRisk': false,
+        'stutterLevel': 'none',
+        'stutterReasons': <String>[],
+        'bluetooth': {
+          'kind': 'bluetooth',
+          'running': true,
+          'active': true,
+          'lastBufferGapMs': 59,
+          'maxBufferGapMs': 190,
+          'queueUnderrunCount': 31286,
+          'queueOverrunCount': 0,
+          'stutterRisk': false,
+          'stutterLevel': 'none',
+          'stutterReasons': <String>[],
+          'metadata': {'address': 'AA:BB:CC:DD:EE:FF'},
+        },
+      },
+    });
+
+    expect(mixer.bluetoothRunning, isTrue);
+    expect(mixer.audiblePathReady, isTrue);
+    expect(mixer.maxBufferGapMs, 190);
+    expect(mixer.queueUnderrunCount, 31286);
+    expect(mixer.stutterRisk, isFalse);
+    expect(mixer.stutterLevel, 'none');
+    expect(mixer.stutterReasons, isEmpty);
+  });
+
+  test('infers current stutter from last gap when daemon risk is absent', () {
+    final mixer = normalizeAudioMixer({
+      'audioMixer': {
+        'available': true,
+        'running': true,
+        'audiblePathReady': true,
+        'lastBufferGapMs': 128,
+        'maxBufferGapMs': 190,
+        'queueUnderrunCount': 25,
+        'queueOverrunCount': 0,
+        'bluetooth': {
+          'kind': 'bluetooth',
+          'running': true,
+          'active': true,
+          'lastBufferGapMs': 128,
+          'maxBufferGapMs': 190,
+          'metadata': {'address': 'AA:BB:CC:DD:EE:FF'},
+        },
+      },
+    });
+
+    expect(mixer.stutterRisk, isTrue);
+    expect(mixer.stutterReasons, contains('last gap 128ms'));
+  });
+
+  test('normalizes waiting bluetooth source as running but not audible', () {
+    final mixer = normalizeAudioMixer({
+      'audioMixer': {
+        'available': true,
+        'running': true,
+        'activeSources': 0,
+        'bluetoothWaitingForAudio': true,
+        'audiblePathReady': false,
+        'bluetooth': {
+          'kind': 'bluetooth',
+          'running': true,
+          'active': false,
+          'waitingForAudio': true,
+          'metadata': {'address': 'AA:BB:CC:DD:EE:FF'},
+        },
+      },
+    });
+
+    expect(mixer.bluetoothRunning, isTrue);
+    expect(mixer.bluetoothWaitingForAudio, isTrue);
+    expect(mixer.audiblePathReady, isFalse);
+    expect(mixer.bluetoothFailed, isFalse);
+    expect(mixer.detail, 'waiting for bluetooth audio');
   });
 
   test('does not treat stale inactive bluetooth source as running', () {
@@ -161,6 +372,8 @@ void main() {
 
     expect(mixer.running, isTrue);
     expect(mixer.bluetoothRunning, isFalse);
+    expect(mixer.bluetoothWaitingForAudio, isFalse);
+    expect(mixer.audiblePathReady, isFalse);
     expect(mixer.bluetoothFailed, isTrue);
     expect(mixer.activeSources, 0);
     expect(mixer.errors.first, contains('GstAlsaSrc'));

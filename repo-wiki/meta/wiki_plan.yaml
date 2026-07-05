@@ -1,0 +1,59 @@
+version: 1
+repo_wiki:
+  language: zh-CN
+  update_mode: manual
+  audience: AI coding agents and maintainers
+  notes:
+    - text: 文档优先帮助 AI 代理定位代码；少写叙事，多写路径、入口、依赖、测试和修改点。
+      author: repo-wiki-standalone-skill
+  documents:
+    - path: repo-wiki/00-overview.md
+      title: Project Overview
+      goal: 说明项目目的、技术栈、启动入口和新代理上手路径。
+    - path: repo-wiki/01-architecture.md
+      title: Architecture
+      goal: 描述模块边界、依赖方向和关键运行链路。
+    - path: repo-wiki/02-code-map.md
+      title: Code Map
+      goal: 提供目录地图、符号摘要和代码定位指南。
+    - path: repo-wiki/03-runtime-and-commands.md
+      title: Runtime and Commands
+      goal: 记录安装、启动、测试、构建、lint 和运行环境。
+    - path: repo-wiki/04-data-and-config.md
+      title: Data and Config
+      goal: 记录配置、环境变量、数据模型和外部服务。
+    - path: repo-wiki/05-api-and-entrypoints.md
+      title: API and Entrypoints
+      goal: 记录 HTTP/RPC/CLI/worker/job/event 入口。
+    - path: repo-wiki/06-business-flows.md
+      title: Business Flows
+      goal: 记录跨模块核心业务流程。
+    - path: repo-wiki/07-tests-and-quality.md
+      title: Tests and Quality
+      goal: 记录测试结构、质量命令和验证策略。
+    - path: repo-wiki/08-decisions.md
+      title: Decisions and Gotchas
+      goal: 记录架构决策、约束、坑点和人工知识。
+    - path: repo-wiki/09-change-log.md
+      title: Repo Wiki Change Log
+      goal: 记录每次手动更新。
+scope:
+  include:
+    - "**/*"
+  exclude:
+    - ".git/**"
+    - ".agents/**"
+    - ".claude/**"
+    - "standalone-skills/**"
+    - "repo-wiki/**"
+    - "node_modules/**"
+    - "dist/**"
+    - "build/**"
+    - ".next/**"
+    - ".venv/**"
+    - "venv/**"
+    - "coverage/**"
+    - "repo-wiki/meta/repo-scan.json"
+protected_blocks:
+  start: "<!-- human:keep start -->"
+  end: "<!-- human:keep end -->"

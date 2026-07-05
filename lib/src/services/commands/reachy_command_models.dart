@@ -24,6 +24,9 @@ enum ReachyCommandId {
   mediaBluetoothAudioStart('media.bluetooth_audio.start'),
   mediaBluetoothAudioStop('media.bluetooth_audio.stop'),
   mediaBluetoothAudioStatus('media.bluetooth_audio.status'),
+  mediaCameraRuntimeStart('media.camera_runtime.start'),
+  mediaCameraRuntimeStop('media.camera_runtime.stop'),
+  mediaCameraRuntimeStatus('media.camera_runtime.status'),
   mediaWebRtcPttStart('media.webrtc_ptt.start'),
   mediaWebRtcPttStop('media.webrtc_ptt.stop'),
   mediaClearIncomingAudio('media.clear_incoming_audio'),
@@ -339,6 +342,14 @@ ReachyCommandRequest buildClearAudioMixerCommand() {
 ReachyCommandRequest buildClearIncomingAudioCommand() {
   return const ReachyCommandRequest(
     commandId: ReachyCommandId.mediaClearIncomingAudio,
+  );
+}
+
+ReachyCommandRequest buildCameraRuntimeCommand({required bool active}) {
+  return ReachyCommandRequest(
+    commandId: active
+        ? ReachyCommandId.mediaCameraRuntimeStart
+        : ReachyCommandId.mediaCameraRuntimeStop,
   );
 }
 

@@ -140,10 +140,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('nav-media')));
     await tester.pumpAndSettle();
 
-    expect(find.text(copy.media.daemonMediaStatus), findsWidgets);
+    expect(find.text(copy.media.startCameraLive), findsWidgets);
     await tester.tap(find.text(copy.media.library));
     await tester.pumpAndSettle();
-    expect(find.text(copy.media.libraryEmpty), findsOneWidget);
+    expect(find.text('Media library root is not ready'), findsOneWidget);
 
     await tester.tap(find.text(copy.media.audio));
     await tester.pumpAndSettle();

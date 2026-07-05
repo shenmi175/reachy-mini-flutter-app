@@ -154,10 +154,228 @@ void main() {
     expect(controller.state.status, DaemonWebRtcSessionStatus.idle);
     expect(controller.state.audio.localMicEnabled, isFalse);
     expect(
-      commandClient.commands.last.id,
-      ReachyCommandId.mediaWebRtcPttStop.value,
+      commandClient.commands.map((command) => command.id),
+      containsAllInOrder([
+        ReachyCommandId.mediaCameraRuntimeStart.value,
+        ReachyCommandId.mediaWebRtcPttStop.value,
+        ReachyCommandId.mediaCameraRuntimeStop.value,
+      ]),
     );
   });
+
+  test('waits for daemon WebRTC producer after lazy camera start', () async {
+    final runtime = FakeWebRtcRuntime();
+    final transport = _RecordingWebSocketTransport();
+    final commandClient = _FakeCommandClient();
+    final controller = DaemonWebRtcSessionController(
+      runtime: runtime,
+      transport: transport,
+      commandClient: commandClient,
+      eventLog: EventLogController(),
+      onStateChanged: (_) {},
+      producerPollInterval: Duration.zero,
+    );
+
+    await controller.start(defaultAppConfig, copy);
+    await _flushAsync();
+    final connection = transport.connections.single;
+    connection.emit(jsonEncode({'type': 'welcome'}));
+    await _flushAsync();
+
+    connection.emit(jsonEncode({'type': 'list', 'producers': <Object?>[]}));
+    await _flushAsync();
+
+    expect(controller.state.status, DaemonWebRtcSessionStatus.signalling);
+    expect(
+      controller.state.detail,
+      contains('waiting for daemon video producer'),
+    );
+    expect(jsonDecode(connection.sent.last), {'type': 'list'});
+    expect(runtime.peers, isEmpty);
+
+    connection.emit(
+      jsonEncode({
+        'type': 'list',
+        'producers': [
+          {'id': 'producer-1'},
+        ],
+      }),
+    );
+    await _flushAsync();
+
+    expect(runtime.peers.single.recvOnlyVideoAdded, isTrue);
+    expect(jsonDecode(connection.sent.last), {
+      'type': 'startSession',
+      'peerId': 'producer-1',
+    });
+
+    await controller.stop(copy);
+  });
+
+  test('producer wait timeout releases daemon camera runtime', () async {
+    final runtime = FakeWebRtcRuntime();
+    final transport = _RecordingWebSocketTransport();
+    final commandClient = _FakeCommandClient();
+    final controller = DaemonWebRtcSessionController(
+      runtime: runtime,
+      transport: transport,
+      commandClient: commandClient,
+      eventLog: EventLogController(),
+      onStateChanged: (_) {},
+      producerWaitTimeout: Duration.zero,
+      producerPollInterval: Duration.zero,
+    );
+
+    await controller.start(defaultAppConfig, copy);
+    await _flushAsync();
+    final connection = transport.connections.single;
+    connection.emit(jsonEncode({'type': 'welcome'}));
+    await _flushAsync();
+    connection.emit(jsonEncode({'type': 'list', 'producers': <Object?>[]}));
+    await _flushAsync();
+
+    expect(controller.state.status, DaemonWebRtcSessionStatus.error);
+    expect(controller.state.detail, copy.webRtcNoProducer);
+    expect(connection.closed, isTrue);
+    expect(
+      commandClient.commands.map((command) => command.id),
+      containsAllInOrder([
+        ReachyCommandId.mediaCameraRuntimeStart.value,
+        ReachyCommandId.mediaWebRtcPttStop.value,
+        ReachyCommandId.mediaCameraRuntimeStop.value,
+      ]),
+    );
+  });
+
+  test('camera runtime failure blocks WebRTC socket connection', () async {
+    final runtime = FakeWebRtcRuntime();
+    final transport = _RecordingWebSocketTransport();
+    final commandClient = _FakeCommandClient()..ok = false;
+    final controller = DaemonWebRtcSessionController(
+      runtime: runtime,
+      transport: transport,
+      commandClient: commandClient,
+      eventLog: EventLogController(),
+      onStateChanged: (_) {},
+    );
+
+    await controller.start(defaultAppConfig, copy);
+    await _flushAsync();
+
+    expect(transport.connections, isEmpty);
+    expect(runtime.surfaces, isEmpty);
+    expect(controller.state.status, DaemonWebRtcSessionStatus.error);
+    expect(
+      commandClient.commands.map((command) => command.id),
+      containsAllInOrder([
+        ReachyCommandId.mediaBluetoothAudioStatus.value,
+        ReachyCommandId.mediaCameraRuntimeStart.value,
+      ]),
+    );
+  });
+
+  test(
+    'remote video track without visible renderer frame stays waiting',
+    () async {
+      final runtime = FakeWebRtcRuntime(visibleFrameOnAttach: false);
+      final transport = _RecordingWebSocketTransport();
+      final commandClient = _FakeCommandClient();
+      final controller = DaemonWebRtcSessionController(
+        runtime: runtime,
+        transport: transport,
+        commandClient: commandClient,
+        eventLog: EventLogController(),
+        onStateChanged: (_) {},
+      );
+
+      await controller.start(defaultAppConfig, copy);
+      await _flushAsync();
+      final connection = transport.connections.single;
+      connection.emit(jsonEncode({'type': 'welcome'}));
+      await _flushAsync();
+      connection.emit(
+        jsonEncode({
+          'type': 'list',
+          'producers': [
+            {'id': 'producer-1'},
+          ],
+        }),
+      );
+      await _flushAsync();
+      connection.emit(
+        jsonEncode({
+          'type': 'startSession',
+          'sessionId': 'session-1',
+          'offer': 'remote-offer',
+        }),
+      );
+      await _flushAsync();
+
+      runtime.peers.single.emitRemoteVideoTrack('remote-stream');
+      await _flushAsync();
+
+      expect(controller.state.status, DaemonWebRtcSessionStatus.session);
+      expect(controller.state.detail, contains('waiting'));
+      expect(runtime.surfaces.single.stream, 'remote-stream');
+
+      await controller.stop(copy);
+    },
+  );
+
+  test(
+    'decoded video frames trigger one renderer recovery before live state',
+    () async {
+      final runtime = FakeWebRtcRuntime(
+        visibleFrameOnAttach: false,
+        visibleFrameAfterRecovery: true,
+      );
+      final transport = _RecordingWebSocketTransport();
+      final commandClient = _FakeCommandClient();
+      final controller = DaemonWebRtcSessionController(
+        runtime: runtime,
+        transport: transport,
+        commandClient: commandClient,
+        eventLog: EventLogController(),
+        onStateChanged: (_) {},
+        statsInterval: const Duration(milliseconds: 10),
+        rendererRecoveryDelay: Duration.zero,
+      );
+
+      await controller.start(defaultAppConfig, copy);
+      await _flushAsync();
+      final connection = transport.connections.single;
+      connection.emit(jsonEncode({'type': 'welcome'}));
+      await _flushAsync();
+      connection.emit(
+        jsonEncode({
+          'type': 'list',
+          'producers': [
+            {'id': 'producer-1'},
+          ],
+        }),
+      );
+      await _flushAsync();
+      connection.emit(
+        jsonEncode({
+          'type': 'startSession',
+          'sessionId': 'session-1',
+          'offer': 'remote-offer',
+        }),
+      );
+      await _flushAsync();
+
+      runtime.peers.single.stats = 'bytes=4096 packets=8 frames=5';
+      runtime.peers.single.emitRemoteVideoTrack('remote-stream');
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+
+      expect(runtime.surfaces.single.recoverCount, 1);
+      expect(runtime.surfaces.single.rendererGeneration, 1);
+      expect(controller.state.status, DaemonWebRtcSessionStatus.live);
+      expect(controller.state.detail, copy.webRtcLive);
+
+      await controller.stop(copy);
+    },
+  );
 
   test('push-to-talk only enables local audio while active', () async {
     final runtime = FakeWebRtcRuntime();
@@ -301,7 +519,7 @@ void main() {
   });
 
   test(
-    'push-to-talk keeps running Bluetooth source and opens daemon gate',
+    'WebRTC suspends running Bluetooth source and restores it on stop',
     () async {
       final runtime = FakeWebRtcRuntime();
       final transport = _RecordingWebSocketTransport();
@@ -309,9 +527,19 @@ void main() {
         ..dataByCommand[ReachyCommandId.mediaBluetoothAudioStatus.value] = {
           'audioMixer': {
             'running': true,
-            'bluetooth': {'kind': 'bluetooth', 'running': true, 'active': true},
+            'bluetooth': {
+              'kind': 'bluetooth',
+              'running': true,
+              'active': true,
+              'metadata': {'address': '11:22:33:44:55:66'},
+            },
             'sources': [
-              {'kind': 'bluetooth', 'running': true, 'active': true},
+              {
+                'kind': 'bluetooth',
+                'running': true,
+                'active': true,
+                'metadata': {'address': '11:22:33:44:55:66'},
+              },
             ],
           },
         };
@@ -346,21 +574,37 @@ void main() {
       );
       await _flushAsync();
 
-      await controller.setPushToTalkActive(defaultAppConfig, true, copy);
-
-      final ids = commandClient.commands.map((command) => command.id).toList();
-      final statusIndex = ids.indexOf(
+      var ids = commandClient.commands.map((command) => command.id).toList();
+      final initialStatusIndex = ids.indexOf(
         ReachyCommandId.mediaBluetoothAudioStatus.value,
       );
-      final stopIndex = ids.indexOf(
+      final initialStopIndex = ids.indexOf(
         ReachyCommandId.mediaBluetoothAudioStop.value,
       );
+      final cameraStartIndex = ids.indexOf(
+        ReachyCommandId.mediaCameraRuntimeStart.value,
+      );
+      expect(initialStatusIndex, isNonNegative);
+      expect(initialStopIndex, greaterThan(initialStatusIndex));
+      expect(cameraStartIndex, greaterThan(initialStopIndex));
+
+      await controller.setPushToTalkActive(defaultAppConfig, true, copy);
+
+      ids = commandClient.commands.map((command) => command.id).toList();
       final pttIndex = ids.indexOf(ReachyCommandId.mediaWebRtcPttStart.value);
-      expect(statusIndex, isNonNegative);
-      expect(stopIndex, -1);
-      expect(pttIndex, greaterThan(statusIndex));
+      expect(pttIndex, greaterThan(cameraStartIndex));
 
       await controller.stop(copy);
+      ids = commandClient.commands.map((command) => command.id).toList();
+      final cameraStopIndex = ids.lastIndexOf(
+        ReachyCommandId.mediaCameraRuntimeStop.value,
+      );
+      final restoreIndex = ids.lastIndexOf(
+        ReachyCommandId.mediaBluetoothAudioStart.value,
+      );
+      expect(restoreIndex, greaterThan(cameraStopIndex));
+      final restoreCommand = commandClient.commands[restoreIndex];
+      expect(restoreCommand.params['address'], '11:22:33:44:55:66');
     },
   );
 
@@ -596,7 +840,7 @@ void main() {
   });
 
   test(
-    'Bluetooth preparation through media controller stops WebRTC session',
+    'Bluetooth preparation through media controller keeps WebRTC video session',
     () async {
       final runtime = FakeWebRtcRuntime();
       final transport = _RecordingWebSocketTransport();
@@ -618,8 +862,8 @@ void main() {
       await controller.prepareBluetoothAudioPlayback(defaultAppConfig, copy);
       await _flushAsync();
 
-      expect(connection.closed, isTrue);
-      expect(controller.state.webRtc.running, isFalse);
+      expect(connection.closed, isFalse);
+      expect(controller.state.webRtc.running, isTrue);
       expect(
         commandClient.commands.map((command) => command.id),
         contains(ReachyCommandId.mediaClearIncomingAudio.value),

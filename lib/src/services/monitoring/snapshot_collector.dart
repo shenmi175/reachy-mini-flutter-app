@@ -24,23 +24,66 @@ class HttpSnapshotCollector implements SnapshotCollector {
       PollBucket.agent => collectAgentSnapshot(config),
       PollBucket.daemon ||
       PollBucket.testbench ||
-      PollBucket.inventory => Future.value(
-        MonitoringSnapshot(timestamp: DateTime.now(), results: const {}),
-      ),
+      PollBucket.inventory => collectEndpointBucket(config, bucket),
     };
   }
 
+  Future<MonitoringSnapshot> collectEndpointBucket(
+    AppConfig config,
+    PollBucket bucket,
+  ) async {
+    final specs = readEndpointCatalog
+        .where((spec) => _collectsEndpoint(bucket, spec))
+        .toList(growable: false);
+    if (specs.isEmpty) {
+      return MonitoringSnapshot(timestamp: DateTime.now(), results: const {});
+    }
+    final entries = await Future.wait(
+      specs.map((spec) async {
+        final result = await httpClient.requestEndpoint(
+          config,
+          spec,
+          timeout: agentTimeout,
+        );
+        return MapEntry(spec.id, result);
+      }),
+    );
+    return MonitoringSnapshot(
+      timestamp: DateTime.now(),
+      results: Map<String, ApiResult<Object?>>.fromEntries(entries),
+    );
+  }
+
   Future<MonitoringSnapshot> collectAgentSnapshot(AppConfig config) async {
-    final spec = endpointById('agent.snapshot');
+    final healthSpec = endpointById('agent.health');
+    final healthResult = await httpClient.requestEndpoint(
+      config,
+      healthSpec,
+      timeout: agentTimeout,
+    );
+    if (!healthResult.ok) {
+      return MonitoringSnapshot(
+        timestamp: DateTime.now(),
+        results: {'agent.health': healthResult, 'agent.snapshot': healthResult},
+      );
+    }
+
+    final snapshotSpec = endpointById('agent.snapshot');
     final result = await httpClient.requestEndpoint(
       config,
-      spec,
+      snapshotSpec,
       timeout: agentTimeout,
     );
     if (!result.ok) {
       return MonitoringSnapshot(
         timestamp: DateTime.now(),
-        results: {'agent.health': result, 'agent.snapshot': result},
+        results: {
+          'agent.health': _resultWithData(
+            healthResult,
+            _unwrapEnvelope(healthResult.data),
+          ),
+          'agent.snapshot': result,
+        },
       );
     }
 
@@ -50,6 +93,10 @@ class HttpSnapshotCollector implements SnapshotCollector {
       timestamp: snapshot.timestamp,
       results: {
         ...snapshot.results,
+        'agent.health': _resultWithData(
+          healthResult,
+          _unwrapEnvelope(healthResult.data),
+        ),
         'agent.snapshot': _resultWithData(result, agentSnapshot),
       },
     );
@@ -68,4 +115,32 @@ class HttpSnapshotCollector implements SnapshotCollector {
       timestamp: result.timestamp,
     );
   }
+}
+
+bool _collectsEndpoint(PollBucket bucket, EndpointSpec spec) {
+  if (spec.risk != EndpointRisk.read || spec.method != HttpVerb.get) {
+    return false;
+  }
+  return switch (bucket) {
+    PollBucket.agent => false,
+    PollBucket.daemon =>
+      spec.source == EndpointSource.daemon && spec.poll == PollKind.core,
+    PollBucket.testbench =>
+      spec.source == EndpointSource.testbench && spec.poll == PollKind.core,
+    PollBucket.inventory =>
+      spec.poll == PollKind.inventory ||
+          (spec.poll == PollKind.manual && spec.risk == EndpointRisk.read),
+  };
+}
+
+Object? _unwrapEnvelope(Object? value) {
+  final record = _record(value);
+  if (record == null) return value;
+  return record['data'] ?? record['payload'] ?? value;
+}
+
+Map<String, Object?>? _record(Object? value) {
+  if (value is Map<String, Object?>) return value;
+  if (value is Map) return Map<String, Object?>.from(value);
+  return null;
 }

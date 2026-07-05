@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_copy.dart';
+import '../../app/connection_summary.dart';
 import '../../app/route_registry.dart';
 import '../../core/config/app_config.dart';
 import '../../core/logging/event_log.dart';
@@ -19,8 +20,10 @@ class OverviewPage extends StatelessWidget {
     required this.agentOnline,
     required this.commandState,
     required this.config,
+    required this.connectionSummary,
     required this.controlsLocked,
     required this.copy,
+    required this.daemonStartAvailable,
     required this.eventLog,
     required this.machineLog,
     required this.onCommand,
@@ -33,8 +36,10 @@ class OverviewPage extends StatelessWidget {
   final bool agentOnline;
   final CommandState commandState;
   final AppConfig config;
+  final ConnectionSummary connectionSummary;
   final bool controlsLocked;
   final AppCopy copy;
+  final bool daemonStartAvailable;
   final List<EventLogEntry> eventLog;
   final List<EventLogEntry> machineLog;
   final CommandIntentHandler onCommand;
@@ -48,7 +53,12 @@ class OverviewPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _OverviewStatusDeck(copy: copy, onNavigate: onNavigate, state: state),
+        _OverviewStatusDeck(
+          connectionSummary: connectionSummary,
+          copy: copy,
+          onNavigate: onNavigate,
+          state: state,
+        ),
         const SizedBox(height: 14),
         SafetyControlsPanel(
           agentOnline: agentOnline,
@@ -56,6 +66,7 @@ class OverviewPage extends StatelessWidget {
           config: config,
           controlsLocked: controlsLocked,
           copy: copy,
+          daemonStartAvailable: daemonStartAvailable,
           onCommand: onCommand,
           runtimeMode: runtimeMode,
           title: _localizedText(copy, '安全 / 快捷控制', 'Safety / quick controls'),
@@ -74,11 +85,13 @@ class OverviewPage extends StatelessWidget {
 
 class _OverviewStatusDeck extends StatelessWidget {
   const _OverviewStatusDeck({
+    required this.connectionSummary,
     required this.copy,
     required this.onNavigate,
     required this.state,
   });
 
+  final ConnectionSummary connectionSummary;
   final AppCopy copy;
   final ValueChanged<DesktopRouteId> onNavigate;
   final OverviewState state;
@@ -118,27 +131,27 @@ class _OverviewStatusDeck extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                  Expanded(
-                    child: _OverviewBusinessCard(
-                      icon: Icons.photo_camera_outlined,
-                      item: media,
-                      copy: copy,
-                      onPressed: () => onNavigate(DesktopRouteId.media),
-                      linkLabel: _localizedText(copy, '进入媒体', 'Open media'),
-                      rows: _mediaRows(copy, state.snapshot),
+                    Expanded(
+                      child: _OverviewBusinessCard(
+                        icon: Icons.photo_camera_outlined,
+                        item: media,
+                        copy: copy,
+                        onPressed: () => onNavigate(DesktopRouteId.media),
+                        linkLabel: _localizedText(copy, '进入媒体', 'Open media'),
+                        rows: _mediaRows(copy, state.snapshot),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: _OverviewBusinessCard(
-                      icon: Icons.shield_outlined,
-                      item: safety,
-                      copy: copy,
-                      onPressed: null,
-                      linkLabel: null,
-                      rows: _safetyRows(copy, state.snapshot),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: _OverviewBusinessCard(
+                        icon: Icons.shield_outlined,
+                        item: safety,
+                        copy: copy,
+                        onPressed: null,
+                        linkLabel: null,
+                        rows: _safetyRows(copy, state.snapshot),
+                      ),
                     ),
-                  ),
                   ],
                 ),
               );
@@ -148,6 +161,7 @@ class _OverviewStatusDeck extends StatelessWidget {
             children: [
               _OverviewHeroCard(
                 copy: copy,
+                connectionSummary: connectionSummary,
                 item: control,
                 onDetails: () => onNavigate(DesktopRouteId.diagnostics),
                 state: state,
@@ -162,17 +176,18 @@ class _OverviewStatusDeck extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-            Expanded(
-              flex: 2,
-              child: _OverviewHeroCard(
-                copy: copy,
-                item: control,
-                onDetails: () => onNavigate(DesktopRouteId.diagnostics),
-                state: state,
+              Expanded(
+                flex: 2,
+                child: _OverviewHeroCard(
+                  copy: copy,
+                  connectionSummary: connectionSummary,
+                  item: control,
+                  onDetails: () => onNavigate(DesktopRouteId.diagnostics),
+                  state: state,
+                ),
               ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(flex: 2, child: businessCards),
+              const SizedBox(width: 14),
+              Expanded(flex: 2, child: businessCards),
             ],
           ),
         );
@@ -184,12 +199,14 @@ class _OverviewStatusDeck extends StatelessWidget {
 class _OverviewHeroCard extends StatelessWidget {
   const _OverviewHeroCard({
     required this.copy,
+    required this.connectionSummary,
     required this.item,
     required this.onDetails,
     required this.state,
   });
 
   final AppCopy copy;
+  final ConnectionSummary connectionSummary;
   final OverviewSummaryItem item;
   final VoidCallback onDetails;
   final OverviewState state;
@@ -197,8 +214,9 @@ class _OverviewHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.consoleColors;
-    final tone = _statusTone(item.tone);
+    final tone = _statusToneForConnection(connectionSummary.overall);
     final toneColor = tone.color(colors);
+    final busy = connectionSummary.display.busy;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface.withValues(alpha: 0.96),
@@ -218,7 +236,7 @@ class _OverviewHeroCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _HeroStatusMark(tone: tone, busy: item.recovering),
+            _HeroStatusMark(tone: tone, busy: busy),
             const SizedBox(width: 26),
             Expanded(
               child: Column(
@@ -245,7 +263,7 @@ class _OverviewHeroCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    _localizedValue(copy, item),
+                    _localizedConnectionValue(copy, connectionSummary.overall),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.displaySmall?.copyWith(
@@ -254,11 +272,14 @@ class _OverviewHeroCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    _heroDetail(copy, item),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: colors.textMuted, height: 1.4),
+                  SizedBox(
+                    height: 42,
+                    child: Text(
+                      _connectionDetail(copy, connectionSummary, item),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: colors.textMuted, height: 1.4),
+                    ),
                   ),
                   const SizedBox(height: 22),
                   Wrap(
@@ -676,6 +697,34 @@ String _heroDetail(AppCopy copy, OverviewSummaryItem item) {
   return _summaryDetail(copy, item);
 }
 
+String _localizedConnectionValue(AppCopy copy, ConnectionOverallStatus status) {
+  return switch (status) {
+    ConnectionOverallStatus.online => _localizedText(copy, '就绪', 'Ready'),
+    ConnectionOverallStatus.degraded => copy.degraded,
+    ConnectionOverallStatus.offline => copy.offline,
+    ConnectionOverallStatus.probing => copy.probing,
+    ConnectionOverallStatus.recovering => copy.recovering,
+    ConnectionOverallStatus.fallback => copy.status.pollingFallback,
+  };
+}
+
+String _connectionDetail(
+  AppCopy copy,
+  ConnectionSummary summary,
+  OverviewSummaryItem fallback,
+) {
+  return switch (summary.overall) {
+    ConnectionOverallStatus.online => _heroDetail(copy, fallback),
+    ConnectionOverallStatus.degraded =>
+      'Core services online; non-critical data degraded.',
+    ConnectionOverallStatus.fallback =>
+      'Live channel degraded; polling remains active.',
+    ConnectionOverallStatus.recovering => 'Recovering core services.',
+    ConnectionOverallStatus.probing => 'Confirming Agent and daemon status.',
+    ConnectionOverallStatus.offline => copy.status.apiOffline,
+  };
+}
+
 List<_InfoRowData> _mediaRows(AppCopy copy, MonitoringSnapshot? snapshot) {
   final media = _resultRecord(snapshot, 'daemon.media');
   final mixer = _resultRecord(snapshot, 'daemon.audio_mixer');
@@ -899,6 +948,17 @@ StatusTone _statusTone(OverviewSummaryTone tone) {
     OverviewSummaryTone.bad => StatusTone.bad,
     OverviewSummaryTone.idle => StatusTone.idle,
     OverviewSummaryTone.info => StatusTone.info,
+  };
+}
+
+StatusTone _statusToneForConnection(ConnectionOverallStatus status) {
+  return switch (status) {
+    ConnectionOverallStatus.online => StatusTone.good,
+    ConnectionOverallStatus.degraded => StatusTone.warn,
+    ConnectionOverallStatus.offline => StatusTone.bad,
+    ConnectionOverallStatus.probing => StatusTone.info,
+    ConnectionOverallStatus.recovering => StatusTone.info,
+    ConnectionOverallStatus.fallback => StatusTone.warn,
   };
 }
 

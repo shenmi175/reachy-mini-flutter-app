@@ -20,6 +20,11 @@ class DaemonWebRtcSessionController {
     required this.eventLog,
     required this.onStateChanged,
     this.connectTimeout = const Duration(seconds: 10),
+    this.statsInterval = const Duration(seconds: 1),
+    this.producerWaitTimeout = const Duration(seconds: 8),
+    this.producerPollInterval = const Duration(milliseconds: 250),
+    this.rendererRecoveryDelay = const Duration(seconds: 3),
+    this.maxRendererRecoveryAttempts = 1,
   });
 
   final ReachyWebRtcRuntime runtime;
@@ -28,6 +33,11 @@ class DaemonWebRtcSessionController {
   final EventLogController eventLog;
   final void Function(DaemonWebRtcSessionState state) onStateChanged;
   final Duration connectTimeout;
+  final Duration statsInterval;
+  final Duration producerWaitTimeout;
+  final Duration producerPollInterval;
+  final Duration rendererRecoveryDelay;
+  final int maxRendererRecoveryAttempts;
 
   DaemonWebRtcSessionState _state = DaemonWebRtcSessionState.initial();
   AppWebSocketConnection? _socket;
@@ -42,8 +52,18 @@ class DaemonWebRtcSessionController {
   int _generation = 0;
   String? _sessionId;
   bool? _audioUpstreamNegotiated;
+  bool _remoteVideoTrackAttached = false;
+  bool _videoFrameWarningEmitted = false;
+  bool _rendererRecoveryInFlight = false;
+  int _rendererRecoveryAttempts = 0;
+  DateTime? _producerWaitStartedAt;
+  DateTime? _videoWaitStartedAt;
+  Object? _remoteVideoStream;
+  String? _remoteVideoTrackId;
   AppConfig? _activeConfig;
   MediaCopy? _lastCopy;
+  bool _suspendedBluetoothForWebRtc = false;
+  String? _suspendedBluetoothAddress;
 
   DaemonWebRtcSessionState get state => _state;
 
@@ -103,10 +123,18 @@ class DaemonWebRtcSessionController {
       return;
     }
 
-    await stop(copy, emitEvent: false);
+    await stop(copy, emitEvent: false, restoreBluetooth: false);
     _activeConfig = config;
     _lastCopy = copy;
     _audioUpstreamNegotiated = null;
+    _remoteVideoTrackAttached = false;
+    _videoFrameWarningEmitted = false;
+    _rendererRecoveryInFlight = false;
+    _rendererRecoveryAttempts = 0;
+    _producerWaitStartedAt = null;
+    _videoWaitStartedAt = null;
+    _remoteVideoStream = null;
+    _remoteVideoTrackId = null;
     final generation = ++_generation;
     final signalUri = agentWebSocketUri(config, AgentEndpoints.wsDaemonWebrtc);
     _setState(
@@ -124,6 +152,10 @@ class DaemonWebRtcSessionController {
     );
 
     try {
+      await _suspendBluetoothForWebRtcIfNeeded(config, copy);
+      if (!_isCurrent(generation)) return;
+      await _setCameraRuntime(config, true, copy);
+      if (!_isCurrent(generation)) return;
       _surface = await runtime.createVideoSurface();
       if (!_isCurrent(generation)) {
         await _surface?.dispose();
@@ -159,11 +191,13 @@ class DaemonWebRtcSessionController {
     String detail = '',
     bool emitEvent = true,
     bool sendEndSession = true,
+    bool restoreBluetooth = true,
   }) async {
     if (_disposed) return;
     final cleanupConfig = _activeConfig;
     if (cleanupConfig != null) {
       await _setPttGate(cleanupConfig, false, copy, throwOnError: false);
+      await _clearIncomingAudio(cleanupConfig, copy, throwOnError: false);
     }
     _generation += 1;
     final sessionId = _sessionId;
@@ -178,6 +212,14 @@ class DaemonWebRtcSessionController {
     _sessionId = null;
     _activeConfig = null;
     _audioUpstreamNegotiated = null;
+    _remoteVideoTrackAttached = false;
+    _videoFrameWarningEmitted = false;
+    _rendererRecoveryInFlight = false;
+    _rendererRecoveryAttempts = 0;
+    _producerWaitStartedAt = null;
+    _videoWaitStartedAt = null;
+    _remoteVideoStream = null;
+    _remoteVideoTrackId = null;
     _remoteReady = false;
     _pendingIce.clear();
     _statsTimer?.cancel();
@@ -212,6 +254,9 @@ class DaemonWebRtcSessionController {
     } catch (_) {
       // Ignore renderer cleanup errors during lifecycle stop.
     }
+    if (cleanupConfig != null) {
+      await _setCameraRuntime(cleanupConfig, false, copy, throwOnError: false);
+    }
     _setState(
       _state.copyWith(
         status: nextStatus,
@@ -228,6 +273,9 @@ class DaemonWebRtcSessionController {
     );
     if (emitEvent) {
       eventLog.info(copy.stopCameraLive, tags: const ['media', 'webrtc']);
+    }
+    if (restoreBluetooth && cleanupConfig != null) {
+      await _restoreBluetoothAfterWebRtc(cleanupConfig, copy);
     }
   }
 
@@ -452,6 +500,12 @@ class DaemonWebRtcSessionController {
     final cleanupCopy = _lastCopy;
     if (cleanupConfig != null && cleanupCopy != null) {
       await _setPttGate(cleanupConfig, false, cleanupCopy, throwOnError: false);
+      await _clearIncomingAudio(
+        cleanupConfig,
+        cleanupCopy,
+        throwOnError: false,
+      );
+      await _restoreBluetoothAfterWebRtc(cleanupConfig, cleanupCopy);
     }
     _disposed = true;
     _generation += 1;
@@ -469,6 +523,14 @@ class DaemonWebRtcSessionController {
     _surface = null;
     _activeConfig = null;
     _audioUpstreamNegotiated = null;
+    _remoteVideoTrackAttached = false;
+    _videoFrameWarningEmitted = false;
+    _rendererRecoveryInFlight = false;
+    _rendererRecoveryAttempts = 0;
+    _producerWaitStartedAt = null;
+    _videoWaitStartedAt = null;
+    _remoteVideoStream = null;
+    _remoteVideoTrackId = null;
     try {
       if (_sessionId != null && socket != null) {
         await socket.send(
@@ -510,13 +572,18 @@ class DaemonWebRtcSessionController {
             unawaited(_attachRemoteTrack(track, copy, generation)),
         onLive: () {
           if (!_isCurrent(generation)) return;
+          _videoWaitStartedAt ??= DateTime.now();
           _setState(
             _state.copyWith(
-              status: DaemonWebRtcSessionStatus.live,
-              detail: copy.webRtcLive,
+              status: _state.status == DaemonWebRtcSessionStatus.live
+                  ? DaemonWebRtcSessionStatus.live
+                  : DaemonWebRtcSessionStatus.session,
+              detail: _state.status == DaemonWebRtcSessionStatus.live
+                  ? copy.webRtcLive
+                  : 'WebRTC connected; waiting for video frames',
             ),
           );
-          _startStats(generation);
+          _startStats(generation, copy);
         },
         onDetail: (detail) {
           if (!_isCurrent(generation)) return;
@@ -612,9 +679,27 @@ class DaemonWebRtcSessionController {
             message.producers.isEmpty ? null : message.producers.first,
           );
           if (peerId.isEmpty) {
-            await _fail(copy, copy.webRtcNoProducer, generation);
+            final startedAt = _producerWaitStartedAt ?? DateTime.now();
+            _producerWaitStartedAt = startedAt;
+            final waited = DateTime.now().difference(startedAt);
+            if (waited >= producerWaitTimeout) {
+              await _fail(copy, copy.webRtcNoProducer, generation);
+              return;
+            }
+            _setState(
+              _state.copyWith(
+                status: DaemonWebRtcSessionStatus.signalling,
+                detail:
+                    '${copy.webRtcSignalling}; waiting for daemon video producer',
+              ),
+            );
+            await Future<void>.delayed(producerPollInterval);
+            if (_isCurrent(generation)) {
+              await _send({'type': 'list'});
+            }
             return;
           }
+          _producerWaitStartedAt = null;
           await _createPeer(copy, generation);
           await _send({'type': 'startSession', 'peerId': peerId});
           _setState(
@@ -749,22 +834,31 @@ class DaemonWebRtcSessionController {
       return;
     }
     if (track.kind != 'video') return;
+    _remoteVideoTrackAttached = true;
+    _videoWaitStartedAt ??= DateTime.now();
+    _remoteVideoStream = track.stream;
+    _remoteVideoTrackId = track.trackId;
     await _surface?.attachRemoteStream(track.stream, trackId: track.trackId);
     if (!_isCurrent(generation)) return;
+    final hasVideo = _surface?.rendererVisibleFrame == true;
     _setState(
       _state.copyWith(
-        status: DaemonWebRtcSessionStatus.live,
-        detail: copy.webRtcLive,
+        status: hasVideo
+            ? DaemonWebRtcSessionStatus.live
+            : DaemonWebRtcSessionStatus.session,
+        detail: hasVideo
+            ? copy.webRtcLive
+            : 'WebRTC video track attached; waiting for decoded frames',
         stats: _surface?.statsLabel ?? '',
       ),
     );
-    _startStats(generation);
+    _startStats(generation, copy);
   }
 
   Future<void> _handleSocketDone(MediaCopy copy, int generation) async {
     if (!_isCurrent(generation)) return;
     if (_state.status == DaemonWebRtcSessionStatus.live &&
-        _surface?.hasVideo == true) {
+        _surface?.rendererVisibleFrame == true) {
       _setState(
         _state.copyWith(
           status: DaemonWebRtcSessionStatus.closed,
@@ -825,6 +919,49 @@ class DaemonWebRtcSessionController {
     await socket.send(jsonEncode(payload));
   }
 
+  Future<ReachyCommandResult?> _setCameraRuntime(
+    AppConfig? config,
+    bool active,
+    MediaCopy copy, {
+    bool throwOnError = true,
+  }) async {
+    if (config == null) return null;
+    final result = await commandClient.execute(
+      config,
+      buildCameraRuntimeCommand(active: active),
+    );
+    if (result.ok) {
+      eventLog.info(
+        active
+            ? 'Daemon camera runtime enabled'
+            : 'Daemon camera runtime disabled',
+        tags: const ['media', 'webrtc', 'camera'],
+        details: {
+          'commandId': result.commandId,
+          'latencyMs': result.latencyMs,
+          'runtime': result.data,
+        },
+      );
+      return result;
+    }
+    final message =
+        result.error ?? result.message ?? 'camera runtime command failed';
+    eventLog.warn(
+      '${copy.webRtcError}: $message',
+      tags: const ['media', 'webrtc', 'camera'],
+      details: {
+        'commandId': result.commandId,
+        'status': result.status,
+        'latencyMs': result.latencyMs,
+        'raw': result.raw,
+      },
+    );
+    if (throwOnError) {
+      throw StateError(message);
+    }
+    return result;
+  }
+
   Future<ReachyCommandResult?> _setPttGate(
     AppConfig? config,
     bool active,
@@ -870,22 +1007,120 @@ class DaemonWebRtcSessionController {
     MediaCopy copy,
   ) async {
     if (config == null) return null;
+    return _suspendBluetoothForWebRtcIfNeeded(config, copy);
+  }
+
+  Future<ReachyCommandResult?> _suspendBluetoothForWebRtcIfNeeded(
+    AppConfig config,
+    MediaCopy copy,
+  ) async {
+    if (_suspendedBluetoothForWebRtc) return null;
     final status = await _readMixerStatus();
     final bluetooth = _bluetoothSource(status?.data);
+    final mixer = _mixerRecord(status?.data);
     final bluetoothRunning =
-        _boolValue(bluetooth?['running']) || _boolValue(bluetooth?['active']);
+        _boolValue(bluetooth?['running']) ||
+        _boolValue(bluetooth?['active']) ||
+        _boolValue(bluetooth?['waitingForAudio']) ||
+        _boolValue(mixer?['bluetoothWaitingForAudio']) ||
+        _boolValue(mixer?['bluetoothRecovering']) ||
+        _boolValue(mixer?['bluetoothReconnectPending']);
+    final address =
+        _bluetoothAddressFromSource(bluetooth) ??
+        _stringValue(mixer?['bluetoothTargetAddress']);
+    if (!bluetoothRunning) {
+      eventLog.info(
+        'WebRTC audio focus acquired; no Bluetooth audio source was running',
+        tags: const ['media', 'webrtc', 'audio', 'bluetooth', 'focus'],
+        details: {
+          'bluetoothRunning': false,
+          'bluetooth': _sourceSummary(bluetooth),
+          'mixer': _mixerSummary(status?.data),
+        },
+      );
+      return status;
+    }
+    final result = await commandClient.execute(
+      config,
+      buildBluetoothAudioSourceCommand(BluetoothAudioSourceAction.stop),
+    );
+    if (!result.ok) {
+      final message =
+          result.error ?? result.message ?? 'Bluetooth audio stop failed';
+      eventLog.error(
+        '${copy.webRtcAudioError}: failed to suspend Bluetooth audio source: $message',
+        tags: const ['media', 'webrtc', 'audio', 'bluetooth', 'focus'],
+        details: {
+          'commandId': result.commandId,
+          'status': result.status,
+          'latencyMs': result.latencyMs,
+          'bluetooth': _sourceSummary(bluetooth),
+          'mixer': _mixerSummary(status?.data),
+          'raw': result.raw,
+        },
+      );
+      throw StateError(message);
+    }
+    _suspendedBluetoothForWebRtc = true;
+    _suspendedBluetoothAddress = address;
     eventLog.info(
-      bluetoothRunning
-          ? 'WebRTC voice focus requested while Bluetooth source remains owned by daemon'
-          : 'WebRTC voice focus acquired; no Bluetooth audio source was running',
+      'WebRTC audio focus acquired; Bluetooth audio source suspended',
       tags: const ['media', 'webrtc', 'audio', 'bluetooth', 'focus'],
       details: {
-        'bluetoothRunning': bluetoothRunning,
+        'bluetoothRunning': true,
+        'restoreAddress': address,
         'bluetooth': _sourceSummary(bluetooth),
         'mixer': _mixerSummary(status?.data),
+        'stopResult': result.data,
       },
     );
-    return status;
+    return result;
+  }
+
+  Future<ReachyCommandResult?> _restoreBluetoothAfterWebRtc(
+    AppConfig config,
+    MediaCopy copy, {
+    bool throwOnError = false,
+  }) async {
+    if (!_suspendedBluetoothForWebRtc) return null;
+    final address = _suspendedBluetoothAddress;
+    _suspendedBluetoothForWebRtc = false;
+    _suspendedBluetoothAddress = null;
+    final result = await commandClient.execute(
+      config,
+      buildBluetoothAudioSourceCommand(
+        BluetoothAudioSourceAction.start,
+        address: address,
+      ),
+    );
+    if (result.ok) {
+      eventLog.info(
+        'Bluetooth audio source restored after WebRTC stop',
+        tags: const ['media', 'webrtc', 'audio', 'bluetooth', 'focus'],
+        details: {
+          'restoreAddress': address,
+          'commandId': result.commandId,
+          'latencyMs': result.latencyMs,
+          'mixer': _mixerSummary(result.data),
+        },
+      );
+      return result;
+    }
+    final message =
+        result.error ?? result.message ?? 'Bluetooth audio restore failed';
+    eventLog.warn(
+      '${copy.webRtcAudioError}: failed to restore Bluetooth audio source: $message',
+      tags: const ['media', 'webrtc', 'audio', 'bluetooth', 'focus'],
+      details: {
+        'restoreAddress': address,
+        'commandId': result.commandId,
+        'status': result.status,
+        'latencyMs': result.latencyMs,
+        'raw': result.raw,
+      },
+    );
+    if (throwOnError) throw StateError(message);
+    return result;
   }
 
   Future<void> _clearIncomingAudio(
@@ -916,17 +1151,93 @@ class DaemonWebRtcSessionController {
     }
   }
 
-  void _startStats(int generation) {
+  void _startStats(int generation, MediaCopy copy) {
     _statsTimer?.cancel();
-    _statsTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+    _statsTimer = Timer.periodic(statsInterval, (_) {
       final peer = _peer;
       if (!_isCurrent(generation) || peer == null) return;
       unawaited(() async {
         final stats = await peer.collectStats();
         if (!_isCurrent(generation)) return;
         final surfaceStats = _surface?.statsLabel ?? '';
+        final statFrames = _extractVideoFrames(stats);
+        final rtpBytes = _extractVideoBytes(stats);
+        final inboundVideoBytes = rtpBytes ?? 0;
+        final decodedFrames = statFrames ?? _surface?.decodedFrames ?? 0;
+        final hasVisibleVideo = _surface?.rendererVisibleFrame == true;
+        final waitingForVideo =
+            _remoteVideoTrackAttached ||
+            _state.status == DaemonWebRtcSessionStatus.session;
+        var nextStatus = _state.status;
+        var nextDetail = _state.detail;
+        if (hasVisibleVideo) {
+          nextStatus = DaemonWebRtcSessionStatus.live;
+          nextDetail = copy.webRtcLive;
+          _videoFrameWarningEmitted = false;
+        } else if (waitingForVideo) {
+          _videoWaitStartedAt ??= DateTime.now();
+          nextStatus = DaemonWebRtcSessionStatus.session;
+          nextDetail = inboundVideoBytes == 0
+              ? 'WebRTC connected; waiting for inbound video RTP'
+              : decodedFrames > 0
+              ? 'WebRTC decoded video frames; waiting for renderer'
+              : _remoteVideoTrackAttached
+              ? 'WebRTC video track attached; waiting for decoded frames'
+              : 'WebRTC connected; waiting for video track';
+          final waited = DateTime.now().difference(_videoWaitStartedAt!);
+          if (inboundVideoBytes > 0 &&
+              decodedFrames > 0 &&
+              waited >= rendererRecoveryDelay &&
+              _rendererRecoveryAttempts < maxRendererRecoveryAttempts &&
+              !_rendererRecoveryInFlight) {
+            unawaited(
+              _recoverRendererForDecodedVideo(
+                generation,
+                copy,
+                stats: stats,
+                surfaceStats: surfaceStats,
+                rtpBytes: inboundVideoBytes,
+                decodedFrames: decodedFrames,
+                waited: waited,
+              ),
+            );
+          }
+          if (waited >= const Duration(seconds: 8) &&
+              !_videoFrameWarningEmitted) {
+            _videoFrameWarningEmitted = true;
+            eventLog.warn(
+              inboundVideoBytes == 0
+                  ? 'WebRTC connected but no inbound video RTP'
+                  : decodedFrames > 0
+                  ? 'WebRTC decoded frames but renderer has no visible frame'
+                  : 'WebRTC connected but no decoded video frames',
+              tags: const ['media', 'webrtc', 'video'],
+              details: {
+                'sessionId': _sessionId,
+                'status': nextStatus.name,
+                'ice': _remoteReady ? 'connected' : 'waiting',
+                'stats': stats,
+                'surface': surfaceStats,
+                'rtpBytes': inboundVideoBytes,
+                'decodedFrames': decodedFrames,
+                'rendererVisibleFrame': hasVisibleVideo,
+                'rendererGeneration': _surface?.rendererGeneration,
+                'rendererRecoveryAttempts': _rendererRecoveryAttempts,
+                'remoteVideoTrackAttached': _remoteVideoTrackAttached,
+                'errorCode': inboundVideoBytes == 0
+                    ? 'webrtc_no_inbound_video_rtp'
+                    : decodedFrames > 0
+                    ? 'webrtc_no_renderer_visible_frame'
+                    : 'webrtc_no_decoded_video_frames',
+                'waitedMs': waited.inMilliseconds,
+              },
+            );
+          }
+        }
         _setState(
           _state.copyWith(
+            status: nextStatus,
+            detail: nextDetail,
             stats: [
               stats,
               surfaceStats,
@@ -935,6 +1246,81 @@ class DaemonWebRtcSessionController {
         );
       }());
     });
+  }
+
+  Future<void> _recoverRendererForDecodedVideo(
+    int generation,
+    MediaCopy copy, {
+    required String stats,
+    required String surfaceStats,
+    required int rtpBytes,
+    required int decodedFrames,
+    required Duration waited,
+  }) async {
+    final surface = _surface;
+    if (!_isCurrent(generation) ||
+        surface == null ||
+        _remoteVideoStream == null ||
+        _rendererRecoveryInFlight ||
+        _rendererRecoveryAttempts >= maxRendererRecoveryAttempts) {
+      return;
+    }
+    _rendererRecoveryInFlight = true;
+    _rendererRecoveryAttempts += 1;
+    final attempt = _rendererRecoveryAttempts;
+    final beforeGeneration = surface.rendererGeneration;
+    try {
+      final recovered = await surface.recoverRenderer();
+      if (!_isCurrent(generation)) return;
+      eventLog.warn(
+        recovered
+            ? 'WebRTC decoded frames reached Flutter; renderer rebound'
+            : 'WebRTC renderer recovery skipped because no remote stream is bound',
+        tags: const ['media', 'webrtc', 'video'],
+        details: {
+          'sessionId': _sessionId,
+          'attempt': attempt,
+          'beforeRendererGeneration': beforeGeneration,
+          'afterRendererGeneration': surface.rendererGeneration,
+          'rtpBytes': rtpBytes,
+          'decodedFrames': decodedFrames,
+          'waitedMs': waited.inMilliseconds,
+          'stats': stats,
+          'surface': surfaceStats,
+          'trackId': _remoteVideoTrackId,
+        },
+      );
+      _setState(
+        _state.copyWith(
+          surface: surface,
+          detail: recovered
+              ? 'WebRTC renderer rebound; waiting for visible frame'
+              : _state.detail,
+          stats: [
+            stats,
+            surface.statsLabel,
+          ].where((item) => item.trim().isNotEmpty).join('\n'),
+        ),
+      );
+    } catch (error) {
+      if (!_isCurrent(generation)) return;
+      eventLog.error(
+        'WebRTC renderer recovery failed: $error',
+        tags: const ['media', 'webrtc', 'video'],
+        details: {
+          'sessionId': _sessionId,
+          'attempt': attempt,
+          'rtpBytes': rtpBytes,
+          'decodedFrames': decodedFrames,
+          'waitedMs': waited.inMilliseconds,
+          'stats': stats,
+          'surface': surfaceStats,
+          'trackId': _remoteVideoTrackId,
+        },
+      );
+    } finally {
+      _rendererRecoveryInFlight = false;
+    }
   }
 
   void _schedulePttWatchdog(MediaCopy copy) {
@@ -1017,6 +1403,18 @@ class DaemonWebRtcSessionController {
 
 int? _extractAudioOutBytes(String stats) {
   final match = RegExp(r'audio-out=([0-9]+)').firstMatch(stats);
+  if (match == null) return null;
+  return int.tryParse(match.group(1) ?? '');
+}
+
+int? _extractVideoFrames(String stats) {
+  final match = RegExp(r'frames=([0-9]+)').firstMatch(stats);
+  if (match == null) return null;
+  return int.tryParse(match.group(1) ?? '');
+}
+
+int? _extractVideoBytes(String stats) {
+  final match = RegExp(r'bytes=([0-9]+)').firstMatch(stats);
   if (match == null) return null;
   return int.tryParse(match.group(1) ?? '');
 }
@@ -1129,6 +1527,28 @@ Map<String, Object?>? _sourceSummary(Object? value) {
     'ducked': source['ducked'],
     'dropReason': source['dropReason'],
   };
+}
+
+String? _bluetoothAddressFromSource(Map<String, Object?>? source) {
+  if (source == null) return null;
+  final metadata = _record(source['metadata']);
+  return _stringValue(metadata?['address']) ??
+      _stringValue(source['address']) ??
+      _addressFromBluealsaDevice(_stringValue(metadata?['device'])) ??
+      _addressFromBluealsaDevice(_stringValue(source['device'])) ??
+      _addressFromBluealsaDevice(_stringValue(source['source']));
+}
+
+String? _addressFromBluealsaDevice(String? value) {
+  if (value == null) return null;
+  final match = RegExp(r'DEV=([0-9A-Fa-f:]{17})').firstMatch(value);
+  return match?.group(1)?.toUpperCase();
+}
+
+String? _stringValue(Object? value) {
+  final text = value?.toString().trim();
+  if (text == null || text.isEmpty || text == '--') return null;
+  return text;
 }
 
 Map<String, Object?>? _record(Object? value) {

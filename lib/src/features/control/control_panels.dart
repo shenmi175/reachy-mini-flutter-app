@@ -24,6 +24,7 @@ class SafetyControlsPanel extends StatelessWidget {
     required this.config,
     required this.controlsLocked,
     required this.copy,
+    required this.daemonStartAvailable,
     required this.onCommand,
     required this.runtimeMode,
     this.title,
@@ -34,6 +35,7 @@ class SafetyControlsPanel extends StatelessWidget {
   final AppConfig config;
   final bool controlsLocked;
   final AppCopy copy;
+  final bool daemonStartAvailable;
   final CommandIntentHandler onCommand;
   final RuntimeMode runtimeMode;
   final String? title;
@@ -53,8 +55,7 @@ class SafetyControlsPanel extends StatelessWidget {
       copy,
       ReachyCommandId.motorsDisable,
     );
-    final showDaemonStart =
-        !controlsLocked && runtimeMode == RuntimeMode.daemonUnreachable;
+    final showDaemonStart = daemonStartAvailable;
     final showResume = runtimeMode == RuntimeMode.deepStandby;
     return AppPanel(
       child: Column(
@@ -220,7 +221,7 @@ class SafetyControlsPanel extends StatelessWidget {
     if (commandId == ReachyCommandId.stopAll) return true;
     if (commandState.busy) return false;
     if (commandId == ReachyCommandId.daemonStart) {
-      return runtimeMode == RuntimeMode.daemonUnreachable;
+      return daemonStartAvailable;
     }
     if (commandId == ReachyCommandId.daemonRestart) {
       return runtimeMode != RuntimeMode.deepStandby;
@@ -460,6 +461,9 @@ String _commandLabel(AppCopy copy, ReachyCommandId commandId) {
     ReachyCommandId.mediaBluetoothAudioStart => copy.media.startBluetoothAudio,
     ReachyCommandId.mediaBluetoothAudioStop => copy.media.stopBluetoothAudio,
     ReachyCommandId.mediaBluetoothAudioStatus => copy.media.daemonAudioMixer,
+    ReachyCommandId.mediaCameraRuntimeStart => copy.media.startCameraLive,
+    ReachyCommandId.mediaCameraRuntimeStop => copy.media.stopCameraLive,
+    ReachyCommandId.mediaCameraRuntimeStatus => copy.media.camera,
     ReachyCommandId.mediaWebRtcPttStart => copy.media.holdToTalk,
     ReachyCommandId.mediaWebRtcPttStop => copy.media.holdToTalk,
     ReachyCommandId.mediaClearIncomingAudio => copy.media.webRtcAudio,

@@ -7,12 +7,16 @@ class FakeWebRtcRuntime implements ReachyWebRtcRuntime {
     WebRtcRuntimeCapabilities? capabilities,
     this.probeDelay = Duration.zero,
     this.answerSdp = 'fake-answer',
+    this.visibleFrameOnAttach = true,
+    this.visibleFrameAfterRecovery = true,
   }) : capabilities =
            capabilities ?? WebRtcRuntimeCapabilities.available('fake ready');
 
   WebRtcRuntimeCapabilities capabilities;
   Duration probeDelay;
   String answerSdp;
+  bool visibleFrameOnAttach;
+  bool visibleFrameAfterRecovery;
   final peers = <FakeWebRtcPeerConnection>[];
   final surfaces = <FakeWebRtcVideoSurfaceHandle>[];
   int probeCount = 0;
@@ -37,7 +41,10 @@ class FakeWebRtcRuntime implements ReachyWebRtcRuntime {
 
   @override
   Future<WebRtcVideoSurfaceHandle> createVideoSurface() async {
-    final surface = FakeWebRtcVideoSurfaceHandle();
+    final surface = FakeWebRtcVideoSurfaceHandle(
+      visibleFrameOnAttach: visibleFrameOnAttach,
+      visibleFrameAfterRecovery: visibleFrameAfterRecovery,
+    );
     surfaces.add(surface);
     return surface;
   }
@@ -57,6 +64,7 @@ class FakeWebRtcPeerConnection implements WebRtcPeerConnection {
   bool remoteAudioMuted = false;
   bool closed = false;
   bool disposed = false;
+  String stats = 'fake-stats';
 
   void emitIce(WebRtcIceCandidate candidate) {
     callbacks.onIceCandidate?.call(candidate);
@@ -134,7 +142,7 @@ class FakeWebRtcPeerConnection implements WebRtcPeerConnection {
 
   @override
   Future<String> collectStats() async {
-    return 'fake-stats';
+    return stats;
   }
 
   @override
@@ -149,9 +157,21 @@ class FakeWebRtcPeerConnection implements WebRtcPeerConnection {
 }
 
 class FakeWebRtcVideoSurfaceHandle implements WebRtcVideoSurfaceHandle {
+  FakeWebRtcVideoSurfaceHandle({
+    this.visibleFrameOnAttach = true,
+    this.visibleFrameAfterRecovery = true,
+  });
+
+  final bool visibleFrameOnAttach;
+  final bool visibleFrameAfterRecovery;
   Object? stream;
+  String? trackId;
   bool cleared = false;
   bool disposed = false;
+  bool visibleFrame = false;
+  int frameCount = 0;
+  int recoverCount = 0;
+  int _rendererGeneration = 0;
 
   @override
   Widget buildView({required Widget placeholder}) {
@@ -161,20 +181,47 @@ class FakeWebRtcVideoSurfaceHandle implements WebRtcVideoSurfaceHandle {
   @override
   Future<void> attachRemoteStream(Object stream, {String? trackId}) async {
     this.stream = stream;
+    this.trackId = trackId;
     cleared = false;
+    visibleFrame = visibleFrameOnAttach;
+    frameCount = visibleFrame ? 1 : 0;
+  }
+
+  @override
+  Future<bool> recoverRenderer() async {
+    if (stream == null) return false;
+    recoverCount += 1;
+    _rendererGeneration += 1;
+    visibleFrame = visibleFrameAfterRecovery;
+    frameCount = visibleFrame ? 1 : 0;
+    return true;
   }
 
   @override
   Future<void> clear() async {
     stream = null;
+    trackId = null;
     cleared = true;
+    visibleFrame = false;
+    frameCount = 0;
   }
 
   @override
-  bool get hasVideo => stream != null;
+  bool get hasVideo => rendererVisibleFrame;
 
   @override
-  String get statsLabel => hasVideo ? 'fake-video=1' : 'fake-video=0';
+  bool get rendererVisibleFrame => stream != null && visibleFrame;
+
+  @override
+  int get rendererGeneration => _rendererGeneration;
+
+  @override
+  int get decodedFrames => frameCount;
+
+  @override
+  String get statsLabel => hasVideo
+      ? 'fake-video=1 visible=true rendererGeneration=$_rendererGeneration'
+      : 'fake-video=0 visible=false rendererGeneration=$_rendererGeneration';
 
   @override
   Future<void> dispose() async {

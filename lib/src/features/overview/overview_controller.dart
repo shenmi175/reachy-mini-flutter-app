@@ -283,7 +283,14 @@ class OverviewController extends ChangeNotifier {
     );
 
     try {
-      final next = await collector.collect(_config, PollBucket.agent);
+      var next = await collector.collect(_config, PollBucket.agent);
+      if (manual) {
+        final inventory = await collector.collect(
+          _config,
+          PollBucket.inventory,
+        );
+        next = next.merge(inventory);
+      }
       if (_disposed) return;
       _applyProbeSnapshot(next, manual: manual, fromLive: false);
     } catch (error) {
@@ -561,10 +568,10 @@ class OverviewController extends ChangeNotifier {
 
   bool _probeHasDaemonUnavailable(MonitoringSnapshot probe) {
     final daemon = probe.result('daemon.status');
-    if (daemon != null && _isUnhealthy('daemon.status', daemon)) return true;
+    if (daemon != null) return _isUnhealthy('daemon.status', daemon);
     final agentSnapshot = probe.result('agent.snapshot');
-    return agentSnapshot != null &&
-        _isUnhealthy('agent.snapshot', agentSnapshot);
+    if (agentSnapshot == null || agentSnapshot.failed) return false;
+    return _isUnhealthy('agent.snapshot', agentSnapshot);
   }
 
   bool _missingMeansTransientFailure(
@@ -620,7 +627,8 @@ class OverviewController extends ChangeNotifier {
     Set<String> confirmed,
     OverviewRecoveryMode recoveryMode,
   ) {
-    if (recovering.isNotEmpty || recoveryMode != OverviewRecoveryMode.none) {
+    if (recoveryMode != OverviewRecoveryMode.none ||
+        recovering.any(_isCriticalEndpoint)) {
       return OverviewPollingStatus.recovering;
     }
     if (displaySnapshot == null || displaySnapshot.results.isEmpty) {
@@ -632,14 +640,16 @@ class OverviewController extends ChangeNotifier {
       return OverviewPollingStatus.offline;
     }
     final failed = displaySnapshot.results.entries
-        .where((entry) => entry.value.failed && !_isOptionalEndpoint(entry.key))
+        .where((entry) => entry.value.failed)
         .map((entry) => entry.key)
         .toSet();
-    if (failed.isNotEmpty) return OverviewPollingStatus.offline;
+    if (failed.any(_isCriticalEndpoint)) return OverviewPollingStatus.offline;
     final optionalFailures = displaySnapshot.results.entries
-        .where((entry) => entry.value.failed && _isOptionalEndpoint(entry.key))
+        .where((entry) => entry.value.failed)
         .toList(growable: false);
-    if (optionalFailures.isNotEmpty || confirmed.isNotEmpty) {
+    if (optionalFailures.isNotEmpty ||
+        recovering.isNotEmpty ||
+        confirmed.isNotEmpty) {
       return OverviewPollingStatus.error;
     }
     return OverviewPollingStatus.ready;
@@ -679,9 +689,9 @@ class OverviewController extends ChangeNotifier {
     if (confirmed.any(_isCriticalEndpoint)) return false;
     if (mode == OverviewRecoveryMode.automaticReconnect) {
       return (successCounts['agent.health'] ?? 0) >= successRecoveryThreshold &&
-          (successCounts['agent.snapshot'] ?? 0) >= successRecoveryThreshold &&
           !recovering.contains('agent.health') &&
-          !recovering.contains('agent.snapshot');
+          (successCounts['daemon.status'] ?? 0) >= successRecoveryThreshold &&
+          !recovering.contains('daemon.status');
     }
     if (mode == OverviewRecoveryMode.agentRestart) {
       return (successCounts['agent.health'] ?? 0) >= successRecoveryThreshold &&
@@ -810,13 +820,13 @@ bool _isDaemonRelatedEndpoint(String endpointId) {
 
 bool _isCriticalEndpoint(String endpointId) {
   if (_isOptionalEndpoint(endpointId)) return false;
-  return endpointId == 'agent.health' ||
-      endpointId == 'agent.snapshot' ||
-      endpointId == 'daemon.status';
+  return endpointId == 'agent.health' || endpointId == 'daemon.status';
 }
 
 bool _isOptionalEndpoint(String endpointId) {
   return endpointId.startsWith('testbench.') ||
+      endpointId.startsWith('agent.live.') ||
+      endpointId == 'agent.snapshot' ||
       endpointId == 'daemon.audio_mixer';
 }
 

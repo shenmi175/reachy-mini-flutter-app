@@ -93,6 +93,14 @@ void main() {
       'id': 'media.clear_incoming_audio',
       'params': <String, Object?>{},
     });
+    expect(buildCameraRuntimeCommand(active: true).toJson(), {
+      'id': 'media.camera_runtime.start',
+      'params': <String, Object?>{},
+    });
+    expect(buildCameraRuntimeCommand(active: false).toJson(), {
+      'id': 'media.camera_runtime.stop',
+      'params': <String, Object?>{},
+    });
   });
 
   test('sleep policy defaults match source app defaults', () {

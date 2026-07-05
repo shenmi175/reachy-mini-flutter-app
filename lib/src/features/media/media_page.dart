@@ -4,10 +4,13 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_copy.dart';
 import '../../core/config/app_config.dart';
+import '../../core/logging/event_log.dart';
 import '../../features/control/command_controller.dart';
 import '../../features/control/control_panels.dart';
 import '../../features/overview/overview_controller.dart';
 import '../../services/commands/reachy_command_models.dart';
+import '../../services/endpoints/agent_catalog.dart';
+import '../../services/http/url_builder.dart';
 import '../../services/monitoring/monitoring_snapshot.dart';
 import '../../services/monitoring/runtime_mode.dart';
 import '../../services/webrtc/reachy_webrtc_runtime.dart';
@@ -24,6 +27,7 @@ class MediaPage extends StatelessWidget {
     required this.config,
     required this.controller,
     required this.copy,
+    required this.events,
     required this.onCommand,
     required this.overviewState,
     required this.runtimeMode,
@@ -34,6 +38,7 @@ class MediaPage extends StatelessWidget {
   final AppConfig config;
   final MediaController controller;
   final AppCopy copy;
+  final List<EventLogEntry> events;
   final CommandIntentHandler onCommand;
   final OverviewState overviewState;
   final RuntimeMode runtimeMode;
@@ -49,15 +54,22 @@ class MediaPage extends StatelessWidget {
             selected: state.tab,
             values: MediaTab.values,
             labelBuilder: (tab) => _tabLabel(copy, tab),
-            onChanged: (tab) => controller.setTab(tab, copy.media),
+            onChanged: (tab) {
+              controller.setTab(tab, copy.media);
+              if (tab == MediaTab.library) {
+                unawaited(controller.refresh(config));
+              }
+            },
           ),
         ),
         const SizedBox(height: 14),
         switch (state.tab) {
           MediaTab.camera => _CameraTab(
+            agentOnline: agentOnline,
             config: config,
             controller: controller,
             copy: copy,
+            events: events,
             snapshot: overviewState.snapshot,
             state: state,
           ),
@@ -93,16 +105,20 @@ class MediaPage extends StatelessWidget {
 
 class _CameraTab extends StatelessWidget {
   const _CameraTab({
+    required this.agentOnline,
     required this.config,
     required this.controller,
     required this.copy,
+    required this.events,
     required this.snapshot,
     required this.state,
   });
 
+  final bool agentOnline;
   final AppConfig config;
   final MediaController controller;
   final AppCopy copy;
+  final List<EventLogEntry> events;
   final MonitoringSnapshot? snapshot;
   final MediaState state;
 
@@ -111,24 +127,61 @@ class _CameraTab extends StatelessWidget {
     final media = normalizeMediaSnapshot(
       mediaSnapshotValue(snapshot, 'daemon.media'),
     );
-    final sources = normalizeCameraSources(
-      mediaSnapshotValue(snapshot, 'daemon.camera'),
+    final mediaRuntime = normalizeMediaRuntime(
+      mediaSnapshotValue(snapshot, 'daemon.media_runtime') ?? media.raw,
     );
+    final cameraRuntime = mediaRuntime.camera;
+    final cameraPayload = mediaSnapshotValue(snapshot, 'daemon.camera');
+    final sources = normalizeCameraSources(cameraPayload);
+    final primarySource = sources.isEmpty ? null : sources.first;
+    final cameraDiagnostic = primarySource == null
+        ? _cameraCatalogDiagnostic(cameraPayload)
+        : primarySource.diagnosticCode;
+    final sourceReady = primarySource?.ready == true;
+    final livePreviewAvailable = !_cameraHardUnavailable(
+      media,
+      primarySource,
+      cameraDiagnostic,
+    );
+    final cameraStatusReady =
+        primarySource != null && sourceReady && livePreviewAvailable;
+    final libraryStatus = normalizeMediaLibraryStatus(state.libraryStatus);
+    final mediaRootWritable =
+        state.libraryStatus == null || libraryStatus.ready;
+    final captureAvailable = livePreviewAvailable && mediaRootWritable;
+    final webRtc = state.webRtc;
+    final recordingBlockedReason = _recordingBlockedReason(
+      copy: copy,
+      agentOnline: agentOnline,
+      livePreviewAvailable: livePreviewAvailable,
+      mediaRootWritable: mediaRootWritable,
+      webRtc: webRtc,
+    );
+    final recordingAvailable = recordingBlockedReason == null;
     final mixer = normalizeAudioMixer(
       mediaSnapshotValue(snapshot, 'daemon.audio_mixer') ??
           mediaSnapshotValue(snapshot, 'audio.routes'),
     );
-    final webRtc = state.webRtc;
+    final quality = normalizeStreamQuality(state.streamQuality);
+    final recording = normalizeRecordingStatus(state.recordingStatus);
+    final sourceName = primarySource?.name ?? 'Daemon WebRTC';
+    final resolution = quality.width != null && quality.height != null
+        ? '${quality.width} x ${quality.height}'
+        : _cameraResolutionLabel(mediaSnapshotValue(snapshot, 'daemon.camera'));
     return Column(
       children: [
         _MetricGrid(
           children: [
             MetricCard(
-              icon: Icons.photo_camera_outlined,
+              icon: Icons.dns_outlined,
               label: copy.media.daemonMediaStatus,
-              value: media.state,
-              detail: media.detail,
-              tone: media.available ? StatusTone.good : StatusTone.warn,
+              value: _daemonCameraRuntimeLabel(copy, media, cameraRuntime),
+              detail: cameraRuntime.known ? cameraRuntime.detail : media.detail,
+              tone: cameraRuntime.running
+                  ? StatusTone.good
+                  : media.available
+                  ? StatusTone.idle
+                  : StatusTone.warn,
             ),
             MetricCard(
               icon: Icons.videocam_outlined,
@@ -140,77 +193,1246 @@ class _CameraTab extends StatelessWidget {
               tone: _webRtcTone(webRtc.status),
             ),
             MetricCard(
-              icon: Icons.memory_outlined,
-              label: copy.media.webRtcRuntimeStatus,
-              value: _runtimeStatusLabel(copy, webRtc.capabilities.status),
-              detail: webRtc.capabilities.detail.isEmpty
-                  ? copy.media.webRtcDeferred
-                  : webRtc.capabilities.detail,
-              tone: _runtimeTone(webRtc.capabilities.status),
-            ),
-            MetricCard(
-              icon: Icons.settings_input_component_outlined,
+              icon: Icons.photo_camera_outlined,
               label: copy.media.cameraSources,
               value: '${sources.length}',
-              detail: sources.isEmpty
-                  ? copy.media.noPayload
-                  : sources.map((source) => source.name).join(', '),
-              tone: sources.isEmpty ? StatusTone.idle : StatusTone.good,
+              detail: sourceReady
+                  ? sourceName
+                  : '$sourceName / $cameraDiagnostic',
+              tone: sources.isEmpty
+                  ? StatusTone.idle
+                  : sourceReady
+                  ? StatusTone.good
+                  : StatusTone.warn,
+            ),
+            MetricCard(
+              icon: Icons.fit_screen_outlined,
+              label: _localizedText(copy, '当前分辨率', 'Current resolution'),
+              value: resolution,
+              detail: quality.fps == null ? '--' : '${quality.fps} FPS',
+              tone: resolution == '--' ? StatusTone.idle : StatusTone.info,
             ),
           ],
         ),
+        if (state.errorMessage != null && state.errorMessage!.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          StatusPill(
+            icon: Icons.error_outline_rounded,
+            label: _localizedText(copy, '媒体操作失败', 'Media operation failed'),
+            value: _mediaOperationErrorLabel(copy, state.errorMessage!),
+            tone: StatusTone.bad,
+            expanded: true,
+          ),
+        ],
         const SizedBox(height: 14),
         LayoutBuilder(
           builder: (context, constraints) {
-            final wide = constraints.maxWidth >= 1080;
-            final children = [
-              _CameraPanel(
-                config: config,
-                controller: controller,
-                copy: copy,
-                mixer: mixer,
-                state: state,
-              ),
-              _CameraSourcesPanel(copy: copy, sources: sources),
-            ];
+            final wide = constraints.maxWidth >= 1120;
+            final preview = _CameraPreviewDashboard(
+              agentOnline: agentOnline,
+              captureAvailable: captureAvailable,
+              cameraDiagnostic: cameraDiagnostic,
+              config: config,
+              controller: controller,
+              copy: copy,
+              livePreviewAvailable: livePreviewAvailable,
+              quality: quality,
+              recording: recording,
+              recordingAvailable: recordingAvailable,
+              recordingBlockedReason: recordingBlockedReason,
+              state: state,
+            );
+            final controls = _CameraControlDashboard(
+              agentOnline: agentOnline,
+              captureAvailable: captureAvailable,
+              cameraDiagnostic: cameraDiagnostic,
+              config: config,
+              controller: controller,
+              copy: copy,
+              livePreviewAvailable: livePreviewAvailable,
+              mixer: mixer,
+              quality: quality,
+              recording: recording,
+              recordingAvailable: recordingAvailable,
+              recordingBlockedReason: recordingBlockedReason,
+              sourceReady: cameraStatusReady,
+              sourceName: sourceName,
+              state: state,
+            );
             if (!wide) {
               return Column(
-                children: [
-                  children[0],
-                  const SizedBox(height: 14),
-                  children[1],
-                ],
+                children: [preview, const SizedBox(height: 14), controls],
               );
             }
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(flex: 3, child: children[0]),
+                Expanded(flex: 11, child: preview),
                 const SizedBox(width: 14),
-                Expanded(flex: 2, child: children[1]),
+                Expanded(flex: 12, child: controls),
               ],
             );
           },
         ),
+        if (!recording.running &&
+            recording.path != '--' &&
+            recording.sizeBytes > 0) ...[
+          const SizedBox(height: 14),
+          StatusPill(
+            icon: Icons.movie_creation_outlined,
+            label: _localizedText(copy, '最近录制', 'Last recording'),
+            value:
+                '${_formatDurationMs(recording.durationMs)} · ${_formatMediaBytes(recording.sizeBytes)} · ${recording.videoCodec}/${recording.audioCodec}',
+            tone: recording.hasAudio ? StatusTone.good : StatusTone.warn,
+            expanded: true,
+          ),
+        ],
         const SizedBox(height: 14),
-        _RawGrid(
-          copy: copy,
-          rows: [
-            _RawPayload(
-              title: copy.media.daemonMediaStatus,
-              value: mediaSnapshotValue(snapshot, 'daemon.media'),
-            ),
-            _RawPayload(
-              title: copy.media.daemonCameraSpecs,
-              value: mediaSnapshotValue(snapshot, 'daemon.camera'),
-            ),
-          ],
-        ),
+        _RecentMediaEventsPanel(copy: copy, events: _recentMediaEvents(events)),
       ],
     );
   }
 }
 
+class _CameraPreviewDashboard extends StatelessWidget {
+  const _CameraPreviewDashboard({
+    required this.agentOnline,
+    required this.captureAvailable,
+    required this.cameraDiagnostic,
+    required this.config,
+    required this.controller,
+    required this.copy,
+    required this.livePreviewAvailable,
+    required this.quality,
+    required this.recording,
+    required this.recordingAvailable,
+    required this.recordingBlockedReason,
+    required this.state,
+  });
+
+  final bool agentOnline;
+  final bool captureAvailable;
+  final String cameraDiagnostic;
+  final AppConfig config;
+  final MediaController controller;
+  final AppCopy copy;
+  final bool livePreviewAvailable;
+  final MediaStreamQualitySummary quality;
+  final MediaRecordingSummary recording;
+  final bool recordingAvailable;
+  final String? recordingBlockedReason;
+  final MediaState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    final webRtc = state.webRtc;
+    final liveVideo =
+        webRtc.status == DaemonWebRtcSessionStatus.live &&
+        webRtc.surface?.rendererVisibleFrame == true;
+    final placeholder = EmptyState(
+      icon: Icons.videocam_off_outlined,
+      title: webRtc.status == DaemonWebRtcSessionStatus.error
+          ? copy.media.webRtcError
+          : copy.media.camera,
+      description: webRtc.status == DaemonWebRtcSessionStatus.error
+          ? webRtc.detail
+          : webRtc.capabilities.available
+          ? copy.media.webRtcDeferred
+          : copy.media.webRtcRuntimeUnavailable,
+    );
+    return AspectRatio(
+      aspectRatio: 16 / 9,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surfaceAlt,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: colors.border),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.18),
+              blurRadius: 22,
+              offset: const Offset(0, 12),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Center(
+                child:
+                    webRtc.surface?.buildView(placeholder: placeholder) ??
+                    placeholder,
+              ),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black.withValues(alpha: 0.18),
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: 0.34),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (webRtc.running && !liveVideo)
+                Center(
+                  child: _VideoWaitingOverlay(
+                    title: 'WAIT',
+                    detail: webRtc.detail.isEmpty
+                        ? 'WebRTC connected; waiting for video frames'
+                        : webRtc.detail,
+                  ),
+                ),
+              if (!webRtc.running && !livePreviewAvailable)
+                Center(
+                  child: _VideoWaitingOverlay(
+                    title: 'ERROR',
+                    detail: cameraDiagnostic,
+                  ),
+                ),
+              Positioned(
+                top: 14,
+                left: 14,
+                child: _OverlayBadge(
+                  icon: Icons.circle,
+                  label: liveVideo
+                      ? 'LIVE'
+                      : !livePreviewAvailable && !webRtc.running
+                      ? 'ERROR'
+                      : webRtc.running
+                      ? 'WAIT'
+                      : copy.status.ready,
+                  tone: liveVideo
+                      ? StatusTone.good
+                      : !livePreviewAvailable && !webRtc.running
+                      ? StatusTone.bad
+                      : webRtc.running
+                      ? StatusTone.warn
+                      : StatusTone.idle,
+                ),
+              ),
+              Positioned(
+                left: 14,
+                bottom: 14,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _OverlayBadge(
+                      label: quality.fps == null
+                          ? '-- FPS'
+                          : '${quality.fps} FPS',
+                      tone: quality.fps == null
+                          ? StatusTone.idle
+                          : StatusTone.info,
+                    ),
+                    _OverlayBadge(
+                      label: quality.codec == '--' ? 'H.264' : quality.codec,
+                      tone: StatusTone.info,
+                    ),
+                    if (recording.running)
+                      _OverlayBadge(
+                        icon: Icons.fiber_manual_record,
+                        label: _localizedText(copy, '录制中', 'REC'),
+                        tone: StatusTone.bad,
+                      ),
+                  ],
+                ),
+              ),
+              Positioned(
+                right: 14,
+                bottom: 14,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _OverlayIconButton(
+                      icon: state.capturing
+                          ? Icons.hourglass_top_rounded
+                          : Icons.photo_camera_outlined,
+                      tooltip: copy.media.captureStill,
+                      onPressed:
+                          !agentOnline || state.capturing || !captureAvailable
+                          ? null
+                          : () => unawaited(
+                              controller.captureStill(config, copy.media),
+                            ),
+                    ),
+                    _OverlayIconButton(
+                      icon: recording.running
+                          ? Icons.stop_circle_outlined
+                          : Icons.fiber_manual_record_outlined,
+                      tooltip: recording.running
+                          ? _localizedText(copy, '停止录制', 'Stop recording')
+                          : recordingBlockedReason ??
+                                _localizedText(copy, '开始录制', 'Start recording'),
+                      onPressed:
+                          !agentOnline ||
+                              state.recordingBusy ||
+                              (!recording.running && !recordingAvailable)
+                          ? null
+                          : () => unawaited(
+                              recording.running
+                                  ? controller.stopRecording(config, copy.media)
+                                  : controller.startRecording(
+                                      config,
+                                      copy.media,
+                                    ),
+                            ),
+                    ),
+                    _OverlayIconButton(
+                      icon: Icons.fullscreen_outlined,
+                      tooltip: _localizedText(copy, '全屏', 'Fullscreen'),
+                      onPressed: null,
+                    ),
+                    _OverlayIconButton(
+                      icon: quality.available
+                          ? Icons.signal_cellular_alt_outlined
+                          : Icons.signal_cellular_connected_no_internet_4_bar,
+                      tooltip: _localizedText(
+                        copy,
+                        '刷新质量指标',
+                        'Refresh quality',
+                      ),
+                      onPressed: state.qualityRefreshing
+                          ? null
+                          : () => unawaited(
+                              controller.refreshStreamQuality(config),
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CameraControlDashboard extends StatelessWidget {
+  const _CameraControlDashboard({
+    required this.agentOnline,
+    required this.captureAvailable,
+    required this.cameraDiagnostic,
+    required this.config,
+    required this.controller,
+    required this.copy,
+    required this.livePreviewAvailable,
+    required this.mixer,
+    required this.quality,
+    required this.recording,
+    required this.recordingAvailable,
+    required this.recordingBlockedReason,
+    required this.sourceReady,
+    required this.sourceName,
+    required this.state,
+  });
+
+  final bool agentOnline;
+  final bool captureAvailable;
+  final String cameraDiagnostic;
+  final AppConfig config;
+  final MediaController controller;
+  final AppCopy copy;
+  final bool livePreviewAvailable;
+  final AudioMixerSummary mixer;
+  final MediaStreamQualitySummary quality;
+  final MediaRecordingSummary recording;
+  final bool recordingAvailable;
+  final String? recordingBlockedReason;
+  final bool sourceReady;
+  final String sourceName;
+  final MediaState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final webRtc = state.webRtc;
+    final bluetoothPriority = _cameraBluetoothInterlockActive();
+    return AppPanel(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 620;
+          final controls = _CameraActionsColumn(
+            config: config,
+            controller: controller,
+            copy: copy,
+            agentOnline: agentOnline,
+            captureAvailable: captureAvailable,
+            livePreviewAvailable: livePreviewAvailable,
+            recording: recording,
+            recordingAvailable: recordingAvailable,
+            recordingBlockedReason: recordingBlockedReason,
+            state: state,
+            webRtc: webRtc,
+          );
+          final status = _StatusOverview(
+            cameraDetail: cameraDiagnostic,
+            cameraReady: sourceReady,
+            copy: copy,
+            mixer: mixer,
+            quality: quality,
+            qualityLoaded: state.streamQuality != null,
+            webRtc: webRtc,
+          );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SectionTitle(
+                icon: Icons.photo_camera_outlined,
+                title: _localizedText(copy, '摄像头控制', 'Camera control'),
+                subtitle: copy.media.manualTraffic,
+              ),
+              const SizedBox(height: 16),
+              _ReadOnlySourceSelector(
+                label: _localizedText(copy, '流媒体源', 'Stream source'),
+                value: livePreviewAvailable
+                    ? sourceName
+                    : '$sourceName / $cameraDiagnostic',
+                online: livePreviewAvailable,
+              ),
+              const SizedBox(height: 14),
+              if (wide)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 3, child: controls),
+                    const SizedBox(width: 14),
+                    Expanded(flex: 2, child: status),
+                  ],
+                )
+              else ...[
+                controls,
+                const SizedBox(height: 14),
+                status,
+              ],
+              const SizedBox(height: 14),
+              LayoutBuilder(
+                builder: (context, metricConstraints) {
+                  final metricWide = metricConstraints.maxWidth >= 520;
+                  final cards = [
+                    _QualityMiniCard(
+                      icon: Icons.speed_outlined,
+                      label: _localizedText(copy, '码率', 'Bitrate'),
+                      value: quality.bitrateKbps == null
+                          ? copy.unavailable
+                          : '${(quality.bitrateKbps! / 1000).toStringAsFixed(1)} Mbps',
+                      detail: quality.available
+                          ? copy.status.ready
+                          : quality.detail,
+                      tone: quality.available
+                          ? StatusTone.good
+                          : StatusTone.bad,
+                    ),
+                    _QualityMiniCard(
+                      icon: Icons.signal_cellular_alt_outlined,
+                      label: _localizedText(copy, '质量', 'Quality'),
+                      value: quality.qualityLabel == '--'
+                          ? copy.unavailable
+                          : quality.qualityLabel,
+                      detail: quality.available ? copy.online : quality.detail,
+                      tone: quality.available
+                          ? StatusTone.good
+                          : StatusTone.bad,
+                    ),
+                  ];
+                  if (!metricWide) {
+                    return Column(
+                      children: [
+                        for (final card in cards) ...[
+                          card,
+                          const SizedBox(height: 10),
+                        ],
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: cards[0]),
+                      const SizedBox(width: 12),
+                      Expanded(child: cards[1]),
+                    ],
+                  );
+                },
+              ),
+              if (bluetoothPriority) ...[
+                const SizedBox(height: 12),
+                StatusPill(
+                  icon: Icons.settings_input_antenna_outlined,
+                  label: 'WebRTC',
+                  value: _localizedText(
+                    copy,
+                    '蓝牙音乐优先，停止蓝牙音频后再启动实时画面',
+                    'Bluetooth music has priority; stop Bluetooth audio before live video',
+                  ),
+                  tone: StatusTone.warn,
+                  expanded: true,
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _CameraActionsColumn extends StatelessWidget {
+  const _CameraActionsColumn({
+    required this.agentOnline,
+    required this.captureAvailable,
+    required this.config,
+    required this.controller,
+    required this.copy,
+    required this.livePreviewAvailable,
+    required this.recording,
+    required this.recordingAvailable,
+    required this.recordingBlockedReason,
+    required this.state,
+    required this.webRtc,
+  });
+
+  final bool agentOnline;
+  final bool captureAvailable;
+  final AppConfig config;
+  final MediaController controller;
+  final AppCopy copy;
+  final bool livePreviewAvailable;
+  final MediaRecordingSummary recording;
+  final bool recordingAvailable;
+  final String? recordingBlockedReason;
+  final MediaState state;
+  final DaemonWebRtcSessionState webRtc;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            ActionButton(
+              icon: webRtc.running
+                  ? Icons.play_circle_fill_rounded
+                  : Icons.play_circle_outline_rounded,
+              label: copy.media.startCameraLive,
+              onPressed:
+                  !agentOnline ||
+                      webRtc.running ||
+                      !webRtc.capabilities.available ||
+                      !livePreviewAvailable
+                  ? null
+                  : () => unawaited(
+                      controller.startDaemonWebRtc(config, copy.media),
+                    ),
+            ),
+            ActionButton(
+              icon: Icons.stop_circle_outlined,
+              label: copy.media.stopCameraLive,
+              onPressed:
+                  !agentOnline ||
+                      webRtc.status == DaemonWebRtcSessionStatus.idle
+                  ? null
+                  : () => unawaited(controller.stopDaemonWebRtc(copy.media)),
+            ),
+            ActionButton(
+              icon: state.capturing
+                  ? Icons.hourglass_top_rounded
+                  : Icons.photo_camera_outlined,
+              label: copy.media.captureStill,
+              onPressed: !agentOnline || state.capturing || !captureAvailable
+                  ? null
+                  : () =>
+                        unawaited(controller.captureStill(config, copy.media)),
+            ),
+            ActionButton(
+              icon: state.recordingBusy
+                  ? Icons.hourglass_top_rounded
+                  : recording.running
+                  ? Icons.stop_circle_outlined
+                  : Icons.fiber_manual_record_outlined,
+              label: recording.running
+                  ? _localizedText(copy, 'Stop recording', 'Stop recording')
+                  : _localizedText(copy, 'Start recording', 'Start recording'),
+              onPressed:
+                  !agentOnline ||
+                      state.recordingBusy ||
+                      (!recording.running && !recordingAvailable)
+                  ? null
+                  : () => unawaited(
+                      recording.running
+                          ? controller.stopRecording(config, copy.media)
+                          : controller.startRecording(config, copy.media),
+                    ),
+            ),
+            ActionButton(
+              icon: state.qualityRefreshing
+                  ? Icons.hourglass_top_rounded
+                  : Icons.query_stats_outlined,
+              label: _localizedText(copy, 'Refresh quality', 'Refresh quality'),
+              onPressed: !agentOnline || state.qualityRefreshing
+                  ? null
+                  : () => unawaited(controller.refreshStreamQuality(config)),
+            ),
+          ],
+        ),
+        if (!recording.running && recordingBlockedReason != null) ...[
+          const SizedBox(height: 10),
+          StatusPill(
+            icon: Icons.info_outline_rounded,
+            label: _localizedText(copy, '录像', 'Recording'),
+            value: recordingBlockedReason!,
+            tone: StatusTone.warn,
+            expanded: true,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+String _daemonCameraRuntimeLabel(
+  AppCopy copy,
+  DaemonMediaStatus media,
+  MediaRuntimeGateSummary cameraRuntime,
+) {
+  if (cameraRuntime.running) {
+    return _localizedText(copy, '采集中', 'Capturing');
+  }
+  if (media.available) {
+    return _localizedText(copy, '待机', 'Stopped');
+  }
+  return media.state;
+}
+
+String? _recordingBlockedReason({
+  required AppCopy copy,
+  required bool agentOnline,
+  required bool livePreviewAvailable,
+  required bool mediaRootWritable,
+  required DaemonWebRtcSessionState webRtc,
+}) {
+  if (!agentOnline) {
+    return _localizedText(copy, 'Agent 离线', 'Agent offline');
+  }
+  if (!mediaRootWritable) {
+    return _localizedText(
+      copy,
+      '媒体存储不可写，无法录像',
+      'Media storage is not writable',
+    );
+  }
+  if (!livePreviewAvailable) {
+    return _localizedText(copy, '摄像头不可用，无法录像', 'Camera is unavailable');
+  }
+  final visibleLive =
+      webRtc.status == DaemonWebRtcSessionStatus.live &&
+      webRtc.surface?.rendererVisibleFrame == true;
+  if (!visibleLive) {
+    return _localizedText(
+      copy,
+      '先启动实时画面并等待画面出现，再开始录像',
+      'Start live video and wait for a visible frame before recording',
+    );
+  }
+  return null;
+}
+
+String _mediaOperationErrorLabel(AppCopy copy, String error) {
+  if (error.toLowerCase().contains('media_recording_empty_file')) {
+    return _localizedText(
+      copy,
+      'media_recording_empty_file: 录像文件为空，本次录制没有有效视频帧',
+      'media_recording_empty_file: Recording file is empty; no valid video frames were captured',
+    );
+  }
+  return error;
+}
+
+bool _cameraHardUnavailable(
+  DaemonMediaStatus media,
+  CameraSourceSummary? source,
+  String diagnostic,
+) {
+  if (media.released == true) return true;
+  if (!media.available && media.state.toLowerCase() == 'unavailable') {
+    return true;
+  }
+  final status = source?.status.toLowerCase().trim();
+  if (status == 'unavailable' || status == 'offline') return true;
+  final code = diagnostic.toLowerCase().trim();
+  return const {
+    'daemon_media_released',
+    'daemon_media_unavailable',
+  }.contains(code);
+}
+
+String _cameraCatalogDiagnostic(Object? value) {
+  final payload = unwrapEnvelope(value);
+  final record = _map(payload);
+  final raw = _map(record?['raw']);
+  final errorType = raw?['errorType']?.toString();
+  if (errorType != null && errorType.isNotEmpty) return errorType;
+  final error = raw?['error']?.toString();
+  if (error != null && error.isNotEmpty) return error;
+  final detail = record?['detail']?.toString();
+  if (detail != null && detail.isNotEmpty) return detail;
+  return 'daemon_camera_unavailable';
+}
+
+class _ReadOnlySourceSelector extends StatelessWidget {
+  const _ReadOnlySourceSelector({
+    required this.label,
+    required this.online,
+    required this.value,
+  });
+
+  final String label;
+  final bool online;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceAlt,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: colors.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            Icon(
+              Icons.circle,
+              color: (online ? StatusTone.good : StatusTone.idle).color(colors),
+              size: 13,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: colors.textDim,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors.text,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.expand_more_rounded, color: colors.textMuted, size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusOverview extends StatelessWidget {
+  const _StatusOverview({
+    required this.cameraDetail,
+    required this.cameraReady,
+    required this.copy,
+    required this.mixer,
+    required this.quality,
+    required this.qualityLoaded,
+    required this.webRtc,
+  });
+
+  final bool cameraReady;
+  final String cameraDetail;
+  final AppCopy copy;
+  final AudioMixerSummary mixer;
+  final MediaStreamQualitySummary quality;
+  final bool qualityLoaded;
+  final DaemonWebRtcSessionState webRtc;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    final liveVideo =
+        webRtc.status == DaemonWebRtcSessionStatus.live &&
+        webRtc.surface?.rendererVisibleFrame == true;
+    final qualityLabel = quality.available
+        ? _localizedText(
+            copy,
+            'Quality metrics complete',
+            'Quality metrics complete',
+          )
+        : !qualityLoaded
+        ? _localizedText(
+            copy,
+            'Quality metrics not loaded',
+            'Quality metrics not loaded',
+          )
+        : _localizedText(
+            copy,
+            'Quality metrics unavailable',
+            'Quality metrics unavailable',
+          );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceAlt,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: colors.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _localizedText(copy, 'Status overview', 'Status overview'),
+              style: TextStyle(color: colors.text, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 12),
+            _StatusCheckRow(
+              label: _localizedText(
+                copy,
+                'Camera available',
+                'Camera available',
+              ),
+              ok: cameraReady,
+              detail: cameraReady ? null : cameraDetail,
+            ),
+            _StatusCheckRow(
+              label: _localizedText(copy, '实时画面可见', 'Live video visible'),
+              ok: liveVideo,
+              warnWhenFalse: webRtc.running,
+              detail: liveVideo
+                  ? null
+                  : webRtc.running
+                  ? webRtc.detail
+                  : _localizedText(copy, '实时画面已停止', 'Live video stopped'),
+            ),
+            _StatusCheckRow(
+              label: _localizedText(
+                copy,
+                'Audio sync reported',
+                'Audio sync reported',
+              ),
+              ok: mixer.available,
+            ),
+            _StatusCheckRow(
+              label: qualityLabel,
+              ok: quality.available,
+              warnWhenFalse: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusCheckRow extends StatelessWidget {
+  const _StatusCheckRow({
+    required this.label,
+    required this.ok,
+    this.detail,
+    this.warnWhenFalse = false,
+  });
+
+  final String label;
+  final bool ok;
+  final String? detail;
+  final bool warnWhenFalse;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    final tone = ok
+        ? StatusTone.good
+        : warnWhenFalse
+        ? StatusTone.warn
+        : StatusTone.bad;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Icon(
+            ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
+            color: tone.color(colors),
+            size: 18,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(color: colors.textMuted, fontSize: 13),
+                ),
+                if (detail != null && detail!.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    detail!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: colors.textDim, fontSize: 11),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QualityMiniCard extends StatelessWidget {
+  const _QualityMiniCard({
+    required this.detail,
+    required this.icon,
+    required this.label,
+    required this.tone,
+    required this.value,
+  });
+
+  final String detail;
+  final IconData icon;
+  final String label;
+  final StatusTone tone;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceAlt,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: colors.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            Icon(icon, color: tone.color(colors), size: 24),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: colors.textDim,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors.text,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    detail,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: colors.textMuted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OverlayBadge extends StatelessWidget {
+  const _OverlayBadge({required this.label, required this.tone, this.icon});
+
+  final IconData? icon;
+  final String label;
+  final StatusTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.54),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, color: tone.color(colors), size: 12),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _VideoWaitingOverlay extends StatelessWidget {
+  const _VideoWaitingOverlay({required this.title, required this.detail});
+
+  final String title;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.58),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  color: colors.warn,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                detail,
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  height: 1.3,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OverlayIconButton extends StatelessWidget {
+  const _OverlayIconButton({
+    required this.icon,
+    required this.tooltip,
+    this.onPressed,
+  });
+
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: SizedBox.square(
+        dimension: 42,
+        child: FilledButton.tonal(
+          onPressed: onPressed,
+          style: FilledButton.styleFrom(
+            padding: EdgeInsets.zero,
+            backgroundColor: Colors.black.withValues(alpha: 0.48),
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: Colors.black.withValues(alpha: 0.28),
+            disabledForegroundColor: Colors.white54,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          child: Icon(icon, size: 20),
+        ),
+      ),
+    );
+  }
+}
+
+class _RecentMediaEventsPanel extends StatelessWidget {
+  const _RecentMediaEventsPanel({required this.copy, required this.events});
+
+  final AppCopy copy;
+  final List<EventLogEntry> events;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    return AppPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _SectionTitle(
+            icon: Icons.monitor_heart_outlined,
+            title: _localizedText(copy, 'Recent events', 'Recent events'),
+            subtitle: _localizedText(
+              copy,
+              'Media control and backend errors',
+              'Media control and backend errors',
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (events.isEmpty)
+            EmptyState(
+              icon: Icons.event_note_outlined,
+              title: copy.eventLogEmpty,
+              description: copy.media.noPayload,
+            )
+          else
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final wide = constraints.maxWidth >= 980;
+                final cards = [
+                  for (final event in events)
+                    _RecentEventCard(copy: copy, event: event),
+                ];
+                if (!wide) {
+                  return Column(
+                    children: [
+                      for (final card in cards) ...[
+                        card,
+                        const SizedBox(height: 10),
+                      ],
+                    ],
+                  );
+                }
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    for (final card in cards)
+                      SizedBox(
+                        width: (constraints.maxWidth - 36) / 4,
+                        child: card,
+                      ),
+                  ],
+                );
+              },
+            ),
+          if (events.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              _localizedText(
+                copy,
+                'Source: EventLogController',
+                'Source: EventLogController',
+              ),
+              style: TextStyle(color: colors.textDim, fontSize: 11),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _RecentEventCard extends StatelessWidget {
+  const _RecentEventCard({required this.copy, required this.event});
+
+  final AppCopy copy;
+  final EventLogEntry event;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    final tone = _eventTone(event.level);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceAlt,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: colors.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            Icon(_eventIcon(event), color: tone.color(colors), size: 24),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    event.message,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors.text,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _formatEventTime(event.timestamp),
+                    style: TextStyle(color: colors.textMuted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ignore: unused_element
 class _CameraPanel extends StatelessWidget {
   const _CameraPanel({
     required this.config,
@@ -230,7 +1452,7 @@ class _CameraPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.consoleColors;
     final webRtc = state.webRtc;
-    final bluetoothPriority = mixer.bluetoothRunning;
+    final bluetoothPriority = _cameraBluetoothInterlockActive();
     final placeholder = EmptyState(
       icon: Icons.videocam_off_outlined,
       title: webRtc.status == DaemonWebRtcSessionStatus.error
@@ -506,6 +1728,7 @@ class _VoiceControlPanel extends StatelessWidget {
   }
 }
 
+// ignore: unused_element
 class _CameraSourcesPanel extends StatelessWidget {
   const _CameraSourcesPanel({required this.copy, required this.sources});
 
@@ -571,6 +1794,13 @@ class _LibraryTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final status = normalizeMediaLibraryStatus(state.libraryStatus);
     final items = normalizeMediaLibraryItems(state.libraryFiles);
+    final notLoaded = state.libraryStatus == null && state.libraryFiles == null;
+    final hardError =
+        notLoaded ||
+        !status.ready &&
+            (status.errors.isNotEmpty ||
+                status.errorCode.isNotEmpty ||
+                state.libraryStatus != null);
     return Column(
       children: [
         _MetricGrid(
@@ -585,9 +1815,13 @@ class _LibraryTab extends StatelessWidget {
             MetricCard(
               icon: Icons.perm_media_outlined,
               label: copy.media.libraryFiles,
-              value: '${items.length}',
+              value: hardError ? copy.unavailable : '${items.length}',
               detail: status.rootPath,
-              tone: items.isEmpty ? StatusTone.idle : StatusTone.good,
+              tone: hardError
+                  ? StatusTone.bad
+                  : items.isEmpty
+                  ? StatusTone.idle
+                  : StatusTone.good,
             ),
             MetricCard(
               icon: Icons.download_for_offline_outlined,
@@ -598,6 +1832,20 @@ class _LibraryTab extends StatelessWidget {
             ),
           ],
         ),
+        if (state.errorMessage != null && state.errorMessage!.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          StatusPill(
+            icon: Icons.error_outline_rounded,
+            label: _localizedText(
+              copy,
+              '媒体库操作失败',
+              'Media library action failed',
+            ),
+            value: _mediaOperationErrorLabel(copy, state.errorMessage!),
+            tone: StatusTone.bad,
+            expanded: true,
+          ),
+        ],
         const SizedBox(height: 14),
         AppPanel(
           child: Column(
@@ -623,7 +1871,9 @@ class _LibraryTab extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               if (state.refreshing) const LinearProgressIndicator(),
-              if (items.isEmpty)
+              if (hardError)
+                _LibraryHardErrorPanel(copy: copy, status: status)
+              else if (items.isEmpty)
                 EmptyState(
                   icon: Icons.perm_media_outlined,
                   title: copy.media.libraryEmpty,
@@ -631,22 +1881,14 @@ class _LibraryTab extends StatelessWidget {
                 )
               else
                 for (final item in items) ...[
-                  _InfoRow(
-                    title: item.name,
-                    subtitle:
-                        [
-                              item.category,
-                              item.mediaType,
-                              item.sizeLabel,
-                              item.modifiedLabel,
-                            ]
-                            .where((part) => part != '--' && part.isNotEmpty)
-                            .join(' / '),
-                    trailing: StatusPill(
-                      label: _pathLabel(copy),
-                      value: item.relativePath,
-                      tone: StatusTone.info,
-                    ),
+                  _LibraryItemRow(
+                    config: config,
+                    controller: controller,
+                    copy: copy,
+                    item: item,
+                    busy: state.libraryActionBusyId == item.id
+                        ? state.libraryActionBusyLabel
+                        : null,
                   ),
                   const Divider(height: 18),
                 ],
@@ -668,6 +1910,354 @@ class _LibraryTab extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _LibraryItemRow extends StatelessWidget {
+  const _LibraryItemRow({
+    required this.config,
+    required this.controller,
+    required this.copy,
+    required this.item,
+    required this.busy,
+  });
+
+  final AppConfig config;
+  final MediaController controller;
+  final AppCopy copy;
+  final MediaLibraryItem item;
+  final String? busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final archiveBusy = busy == 'archive';
+    final deleteBusy = busy == 'delete';
+    final anyBusy = busy != null;
+    final thumbnailPath = item.thumbnailUrl.isNotEmpty
+        ? item.thumbnailUrl
+        : AgentEndpoints.mediaLibraryThumbnail(item.id);
+    final thumbnailUrl = agentHttpUri(config, thumbnailPath).toString();
+    final subtitle = [
+      item.category,
+      item.mediaType,
+      item.sizeLabel,
+      item.modifiedLabel,
+    ].where((part) => part != '--' && part.isNotEmpty).join(' / ');
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _LibraryThumbnail(item: item, url: thumbnailUrl),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                item.name,
+                style: TextStyle(
+                  color: context.consoleColors.text,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle.isEmpty ? '--' : subtitle,
+                style: TextStyle(
+                  color: context.consoleColors.textMuted,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  StatusPill(
+                    label: _pathLabel(copy),
+                    value: item.relativePath,
+                    tone: StatusTone.info,
+                  ),
+                  if (item.archived)
+                    StatusPill(
+                      icon: Icons.inventory_2_outlined,
+                      label: _localizedText(copy, '状态', 'Status'),
+                      value: _localizedText(copy, '已归档', 'Archived'),
+                      tone: StatusTone.idle,
+                    ),
+                  if (item.isEmptyRecording)
+                    StatusPill(
+                      icon: Icons.error_outline_rounded,
+                      label: _localizedText(copy, '录像', 'Recording'),
+                      value: _localizedText(copy, '空文件', 'Empty file'),
+                      tone: StatusTone.bad,
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ActionButton(
+              icon: archiveBusy
+                  ? Icons.hourglass_top_rounded
+                  : Icons.archive_outlined,
+              label: _localizedText(copy, '归档', 'Archive'),
+              onPressed: anyBusy || !item.canArchive
+                  ? null
+                  : () => unawaited(_confirmAndArchive(context)),
+            ),
+            ActionButton(
+              icon: deleteBusy
+                  ? Icons.hourglass_top_rounded
+                  : Icons.delete_outline_rounded,
+              label: _localizedText(copy, '删除', 'Delete'),
+              destructive: true,
+              onPressed: anyBusy
+                  ? null
+                  : () => unawaited(_confirmAndDelete(context)),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _confirmAndArchive(BuildContext context) async {
+    final confirmed = await _confirmLibraryAction(
+      context,
+      title: _localizedText(copy, '归档媒体文件', 'Archive media file'),
+      message: _localizedText(
+        copy,
+        '归档会移动文件位置，归档后列表会刷新。',
+        'Archiving moves the file and refreshes the library list.',
+      ),
+      item: item,
+      confirmLabel: _localizedText(copy, '归档', 'Archive'),
+      destructive: false,
+    );
+    if (confirmed && context.mounted) {
+      await controller.archiveLibraryItem(config, item);
+    }
+  }
+
+  Future<void> _confirmAndDelete(BuildContext context) async {
+    final confirmed = await _confirmLibraryAction(
+      context,
+      title: _localizedText(copy, '删除媒体文件', 'Delete media file'),
+      message: _localizedText(
+        copy,
+        '删除会从媒体库移除此文件，此操作不可撤销。',
+        'Deleting removes this file from the media library and cannot be undone.',
+      ),
+      item: item,
+      confirmLabel: _localizedText(copy, '删除', 'Delete'),
+      destructive: true,
+    );
+    if (confirmed && context.mounted) {
+      await controller.deleteLibraryItem(config, item);
+    }
+  }
+}
+
+class _LibraryThumbnail extends StatelessWidget {
+  const _LibraryThumbnail({required this.item, required this.url});
+
+  final MediaLibraryItem item;
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    return SizedBox(
+      width: 104,
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surfaceAlt,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: colors.border),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: _canRenderNetworkThumbnail(item)
+                ? Image.network(
+                    url,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return _LibraryThumbnailPlaceholder(item: item);
+                    },
+                  )
+                : _LibraryThumbnailPlaceholder(item: item),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LibraryThumbnailPlaceholder extends StatelessWidget {
+  const _LibraryThumbnailPlaceholder({required this.item});
+
+  final MediaLibraryItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    return Center(
+      child: Icon(
+        item.isVideo
+            ? Icons.movie_creation_outlined
+            : Icons.insert_drive_file_outlined,
+        color: colors.textMuted,
+        size: 28,
+      ),
+    );
+  }
+}
+
+Future<bool> _confirmLibraryAction(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required MediaLibraryItem item,
+  required String confirmLabel,
+  required bool destructive,
+}) async {
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: Text(title),
+        content: Text('$message\n\n${item.name}\n${item.relativePath}'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+          ),
+          FilledButton(
+            style: destructive
+                ? FilledButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.error,
+                    foregroundColor: Theme.of(context).colorScheme.onError,
+                  )
+                : null,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(confirmLabel),
+          ),
+        ],
+      );
+    },
+  );
+  return result == true;
+}
+
+bool _canRenderNetworkThumbnail(MediaLibraryItem item) {
+  final type = item.mediaType.toLowerCase();
+  final path = item.relativePath.toLowerCase();
+  return type.startsWith('image/') ||
+      path.endsWith('.jpg') ||
+      path.endsWith('.jpeg') ||
+      path.endsWith('.png') ||
+      path.endsWith('.gif') ||
+      path.endsWith('.webp');
+}
+
+class _LibraryHardErrorPanel extends StatelessWidget {
+  const _LibraryHardErrorPanel({required this.copy, required this.status});
+
+  final AppCopy copy;
+  final MediaLibraryStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    final code = status.errorCode.isNotEmpty
+        ? status.errorCode
+        : status.errors.isEmpty
+        ? 'media_library_unavailable'
+        : status.errors.first;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceAlt,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: StatusTone.bad.color(colors)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.error_outline_rounded,
+                  color: StatusTone.bad.color(colors),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _localizedText(
+                      copy,
+                      'Media library root is not ready',
+                      'Media library root is not ready',
+                    ),
+                    style: TextStyle(
+                      color: colors.text,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _InfoRow(
+              title: 'code',
+              subtitle: code,
+              trailing: StatusPill(
+                label: copy.media.libraryStatus,
+                value: copy.degraded,
+                tone: StatusTone.bad,
+              ),
+            ),
+            const Divider(height: 20),
+            _InfoRow(
+              title: _pathLabel(copy),
+              subtitle: status.rootPath,
+              trailing: StatusPill(
+                label: 'NAS',
+                value: copy.unavailable,
+                tone: StatusTone.bad,
+              ),
+            ),
+            if (status.errors.isNotEmpty) ...[
+              const Divider(height: 20),
+              Text(
+                status.errors.join('\n'),
+                style: TextStyle(color: colors.textMuted, height: 1.35),
+              ),
+            ],
+            const SizedBox(height: 12),
+            Text(
+              _localizedText(
+                copy,
+                'NAS mount is a later phase requirement. This page reports the backend error and does not show a fake empty list.',
+                'NAS mount is a later phase requirement. This page reports the backend error and does not show a fake empty list.',
+              ),
+              style: TextStyle(
+                color: colors.textDim,
+                fontSize: 12,
+                height: 1.35,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -715,6 +2305,7 @@ class _AudioTab extends StatelessWidget {
     final routes = normalizeAudioRoutes(audioRaw);
     final mixer = normalizeAudioMixer(mixerRaw);
     final bluetoothStatus = normalizeBluetoothStatus(bluetoothRaw);
+    final webRtc = controller.state.webRtc;
     final bluetoothAudioAddress = _selectedBluetoothAudioAddress(
       bluetoothStatus,
     );
@@ -725,6 +2316,7 @@ class _AudioTab extends StatelessWidget {
       runtimeMode: runtimeMode,
       mixer: mixer,
       bluetoothAudioAddress: bluetoothAudioAddress,
+      webRtcRunning: webRtc.running,
     );
     final bluetoothStopDisabledReason = _bluetoothAudioStopDisabledReason(
       copy,
@@ -784,7 +2376,7 @@ class _AudioTab extends StatelessWidget {
             MetricCard(
               icon: Icons.graphic_eq_outlined,
               label: copy.media.playback,
-              value: _readAudioSummary(audioRaw, copy),
+              value: _readAudioSummary(audioRaw, mixer, copy),
               detail: _readAudioBackend(audioRaw),
               tone: StatusTone.info,
             ),
@@ -1001,8 +2593,10 @@ class _AudioTab extends StatelessWidget {
                     icon: Icons.phone_android_outlined,
                     label: copy.media.bluetoothAudioSource,
                     value: mixer.bluetoothSource,
-                    tone: mixer.bluetoothRunning
+                    tone: mixer.audiblePathReady
                         ? StatusTone.good
+                        : mixer.bluetoothWaitingForAudio
+                        ? StatusTone.info
                         : StatusTone.idle,
                   ),
                   StatusPill(
@@ -1197,8 +2791,10 @@ class _BluetoothTab extends StatelessWidget {
                   ? StatusTone.bad
                   : mixer.stutterRisk
                   ? StatusTone.warn
-                  : mixer.bluetoothRunning
+                  : mixer.audiblePathReady
                   ? StatusTone.good
+                  : mixer.bluetoothWaitingForAudio
+                  ? StatusTone.info
                   : mixer.available
                   ? StatusTone.info
                   : StatusTone.warn,
@@ -1278,8 +2874,10 @@ class _BluetoothTab extends StatelessWidget {
                     icon: Icons.phone_android_outlined,
                     label: copy.media.bluetoothAudioSource,
                     value: mixer.bluetoothSource,
-                    tone: mixer.bluetoothRunning
+                    tone: mixer.audiblePathReady
                         ? StatusTone.good
+                        : mixer.bluetoothWaitingForAudio
+                        ? StatusTone.info
                         : StatusTone.idle,
                   ),
                   StatusPill(
@@ -1698,7 +3296,7 @@ class _MetricGrid extends StatelessWidget {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final columns = width >= 1180
-            ? 3
+            ? (children.length < 4 ? children.length : 4)
             : width >= 780
             ? 2
             : 1;
@@ -1897,6 +3495,97 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
+List<EventLogEntry> _recentMediaEvents(List<EventLogEntry> entries) {
+  return entries
+      .where((entry) {
+        final tags = entry.tags.map((tag) => tag.toLowerCase()).toSet();
+        final message = entry.message.toLowerCase();
+        return tags.contains('media') ||
+            message.contains('media') ||
+            message.contains('webrtc') ||
+            message.contains('capture') ||
+            message.contains('recording');
+      })
+      .take(4)
+      .toList(growable: false);
+}
+
+StatusTone _eventTone(EventLogLevel level) {
+  return switch (level) {
+    EventLogLevel.info => StatusTone.info,
+    EventLogLevel.warn => StatusTone.warn,
+    EventLogLevel.error => StatusTone.bad,
+  };
+}
+
+IconData _eventIcon(EventLogEntry event) {
+  final text = event.message.toLowerCase();
+  if (text.contains('capture')) return Icons.photo_camera_outlined;
+  if (text.contains('record')) return Icons.fiber_manual_record_outlined;
+  if (text.contains('quality')) return Icons.query_stats_outlined;
+  if (text.contains('webrtc')) return Icons.play_circle_outline_rounded;
+  return Icons.monitor_heart_outlined;
+}
+
+String _formatEventTime(DateTime timestamp) {
+  final hour = timestamp.hour.toString().padLeft(2, '0');
+  final minute = timestamp.minute.toString().padLeft(2, '0');
+  final second = timestamp.second.toString().padLeft(2, '0');
+  return '$hour:$minute:$second';
+}
+
+String _cameraResolutionLabel(Object? value) {
+  final payload = unwrapEnvelope(value);
+  final record = _map(payload);
+  final sources =
+      _listFromAny(record?['sources']) ??
+      _listFromAny(record?['cameras']) ??
+      _listFromAny(payload);
+  final first = sources == null || sources.isEmpty
+      ? record
+      : _map(sources.first);
+  final width = _intFromAny(first?['width']);
+  final height = _intFromAny(first?['height']);
+  if (width == null || height == null) return '--';
+  return '$width x $height';
+}
+
+Map<String, Object?>? _map(Object? value) {
+  if (value is Map<String, Object?>) return value;
+  if (value is Map) return Map<String, Object?>.from(value);
+  return null;
+}
+
+bool _boolValue(Object? value) {
+  if (value is bool) return value;
+  if (value is num) return value > 0;
+  if (value is String) {
+    final normalized = value.trim().toLowerCase();
+    return const {
+      'true',
+      'yes',
+      'ok',
+      'ready',
+      'running',
+      'active',
+      'on',
+    }.contains(normalized);
+  }
+  return false;
+}
+
+List<Object?>? _listFromAny(Object? value) {
+  if (value is List) return List<Object?>.from(value);
+  return null;
+}
+
+int? _intFromAny(Object? value) {
+  if (value is int) return value;
+  if (value is num) return value.round();
+  if (value is String) return int.tryParse(value);
+  return null;
+}
+
 String _tabLabel(AppCopy copy, MediaTab tab) {
   return switch (tab) {
     MediaTab.camera => copy.media.camera,
@@ -1912,6 +3601,10 @@ String _audioModeLabel(AppCopy copy, WebRtcAudioMode mode) {
     WebRtcAudioMode.pushToTalk => copy.media.pushToTalk,
     WebRtcAudioMode.headsetConversation => copy.media.headsetConversation,
   };
+}
+
+bool _cameraBluetoothInterlockActive() {
+  return false;
 }
 
 String _webRtcLabel(AppCopy copy, DaemonWebRtcStatus status) {
@@ -1936,6 +3629,7 @@ StatusTone _webRtcTone(DaemonWebRtcStatus status) {
   };
 }
 
+// ignore: unused_element
 String _runtimeStatusLabel(AppCopy copy, WebRtcRuntimeStatus status) {
   return switch (status) {
     WebRtcRuntimeStatus.unknown => copy.unknown,
@@ -1945,6 +3639,7 @@ String _runtimeStatusLabel(AppCopy copy, WebRtcRuntimeStatus status) {
   };
 }
 
+// ignore: unused_element
 StatusTone _runtimeTone(WebRtcRuntimeStatus status) {
   return switch (status) {
     WebRtcRuntimeStatus.available => StatusTone.good,
@@ -1954,12 +3649,33 @@ StatusTone _runtimeTone(WebRtcRuntimeStatus status) {
   };
 }
 
-String _readAudioSummary(Object? audioRaw, AppCopy copy) {
+String _readAudioSummary(
+  Object? audioRaw,
+  AudioMixerSummary mixer,
+  AppCopy copy,
+) {
+  if (mixer.audiblePathReady) return copy.online;
+  if (mixer.bluetoothRecovering) {
+    return _localizedText(copy, '蓝牙音频恢复中', 'Bluetooth audio recovering');
+  }
+  if (mixer.bluetoothWaitingForAudio) {
+    return _localizedText(copy, '等待手机音频', 'Waiting for phone audio');
+  }
   final payload = unwrapEnvelope(audioRaw);
   if (payload is Map) {
     final playback = payload['playback'];
-    if (playback is Map && playback['streamActive'] == true) {
+    final audiblePathReady = _boolValue(_map(payload)?['audiblePathReady']);
+    if (playback is Map &&
+        playback['streamActive'] == true &&
+        audiblePathReady) {
       return copy.online;
+    }
+    if (playback is Map && playback['streamActive'] == true) {
+      return _localizedText(
+        copy,
+        '手机在播，未接入扬声器',
+        'Phone streaming, speaker not attached',
+      );
     }
   }
   return copy.unknown;
@@ -1978,6 +3694,15 @@ String _readAudioBackend(Object? audioRaw) {
 }
 
 String _mixerDetail(AppCopy copy, AudioMixerSummary mixer) {
+  if (mixer.bluetoothRecovering) {
+    final reason = mixer.lastRecoveryReason.isEmpty
+        ? 'recovering'
+        : mixer.lastRecoveryReason;
+    return _localizedText(copy, '蓝牙音频恢复中: $reason', 'Recovering: $reason');
+  }
+  if (mixer.bluetoothWaitingForAudio) {
+    return _localizedText(copy, '绛夊緟鎵嬫満鎾斁闊抽', 'Waiting for phone audio');
+  }
   if (mixer.errors.isNotEmpty) return mixer.errors.first;
   if (mixer.stutterRisk) {
     final reason = mixer.stutterReasons.isEmpty
@@ -1990,6 +3715,9 @@ String _mixerDetail(AppCopy copy, AudioMixerSummary mixer) {
   }
   if (mixer.overloaded) return 'latency ${mixer.latencyMs}ms';
   if (mixer.ducking) return copy.media.ducking;
+  if (mixer.bluetoothWaitingForAudio) {
+    return _localizedText(copy, '等待手机播放音频', 'Waiting for phone audio');
+  }
   if (mixer.bluetoothRunning) return copy.media.bluetoothAudioSource;
   if (mixer.running || mixer.available) return copy.media.mixerReady;
   return copy.media.mixerUnavailable;
@@ -2005,6 +3733,8 @@ String _mixerRealtimeStats(AudioMixerSummary mixer) {
     if (mixer.bufferGapCount > 0) 'gaps ${mixer.bufferGapCount}',
     if (mixer.lastBufferGapMs > 0) 'last gap ${mixer.lastBufferGapMs}ms',
     if (mixer.maxBufferGapMs > 0) 'max gap ${mixer.maxBufferGapMs}ms',
+    if (mixer.lastBufferAgeMs != null) 'age ${mixer.lastBufferAgeMs}ms',
+    if (mixer.recoveryCount > 0) 'recovery ${mixer.recoveryCount}',
     'sources ${mixer.activeSources}',
     if (mixer.pttActive) 'PTT',
     if (mixer.overloaded) 'overloaded',
@@ -2012,6 +3742,10 @@ String _mixerRealtimeStats(AudioMixerSummary mixer) {
 }
 
 StatusTone _mixerStatsTone(AudioMixerSummary mixer) {
+  if (mixer.bluetoothRecovering) return StatusTone.warn;
+  if (mixer.bluetoothWaitingForAudio) {
+    return mixer.stutterRisk ? StatusTone.warn : StatusTone.info;
+  }
   if (mixer.errors.isNotEmpty || mixer.stutterLevel == 'bad') {
     return StatusTone.bad;
   }
@@ -2055,6 +3789,7 @@ String? _bluetoothAudioStartDisabledReason(
   required RuntimeMode runtimeMode,
   required AudioMixerSummary mixer,
   required String? bluetoothAudioAddress,
+  required bool webRtcRunning,
 }) {
   final base = _mediaCommandDisabledReason(
     copy,
@@ -2064,7 +3799,13 @@ String? _bluetoothAudioStartDisabledReason(
     runtimeMode: runtimeMode,
   );
   if (base != null) return base;
+  if (webRtcRunning) {
+    return _localizedText(copy, '实时画面占用音频焦点', 'Live video owns audio focus');
+  }
   if (mixer.bluetoothRunning) {
+    if (mixer.bluetoothWaitingForAudio) {
+      return null;
+    }
     if (mixer.stutterRisk ||
         !_mixerBluetoothSourceMatchesAddress(mixer, bluetoothAudioAddress)) {
       return null;
@@ -2072,6 +3813,7 @@ String? _bluetoothAudioStartDisabledReason(
     return _localizedText(copy, '蓝牙源已激活', 'Source already active');
   }
   if (mixer.bluetoothFailed) {
+    if (_isRecoverableBluetoothStartFailure(mixer)) return null;
     final detail = mixer.errors.isEmpty ? '' : ': ${mixer.errors.first}';
     return _localizedText(
       copy,
@@ -2080,6 +3822,16 @@ String? _bluetoothAudioStartDisabledReason(
     );
   }
   return null;
+}
+
+bool _isRecoverableBluetoothStartFailure(AudioMixerSummary mixer) {
+  return mixer.errors.any((error) {
+    final normalized = error.toLowerCase();
+    return normalized.contains('bluetooth_audio_no_first_buffer') ||
+        normalized.contains('no audio buffers received from bluealsa') ||
+        normalized.contains('device has been disconnected') ||
+        normalized.contains('gst-stream-error-quark');
+  });
 }
 
 String? _bluetoothAudioStopDisabledReason(
@@ -2224,6 +3976,26 @@ IconData _bluetoothActionIcon(BluetoothDeviceAction action) {
 
 String _pathLabel(AppCopy copy) {
   return copy.language == AppLanguage.zh ? '路径' : 'Path';
+}
+
+String _formatDurationMs(int value) {
+  final seconds = (value / 1000).round();
+  final minutes = seconds ~/ 60;
+  final remaining = seconds % 60;
+  if (minutes <= 0) return '${remaining}s';
+  return '${minutes}m ${remaining.toString().padLeft(2, '0')}s';
+}
+
+String _formatMediaBytes(int value) {
+  if (value <= 0) return '--';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  var size = value.toDouble();
+  var unit = 0;
+  while (size >= 1024 && unit < units.length - 1) {
+    size /= 1024;
+    unit += 1;
+  }
+  return '${size.toStringAsFixed(unit == 0 ? 0 : 1)} ${units[unit]}';
 }
 
 String _localizedText(AppCopy copy, String zh, String en) {

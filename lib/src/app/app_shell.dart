@@ -8,6 +8,8 @@ import '../features/diagnostics/diagnostics_controller.dart';
 import '../features/diagnostics/diagnostics_page.dart';
 import '../features/media/media_controller.dart';
 import '../features/media/media_page.dart';
+import '../features/nas/nas_controller.dart';
+import '../features/nas/nas_page.dart';
 import '../features/monitoring/live_monitoring_controller.dart';
 import '../features/monitoring/motors_page.dart';
 import '../features/monitoring/trends_controller.dart';
@@ -36,6 +38,7 @@ class AppShell extends StatelessWidget {
     required this.language,
     required this.liveState,
     required this.mediaController,
+    required this.nasController,
     required this.trendsController,
     required this.machineLog,
     required this.onCommand,
@@ -59,6 +62,7 @@ class AppShell extends StatelessWidget {
   final AppLanguage language;
   final LiveMonitoringState liveState;
   final MediaController mediaController;
+  final NasController nasController;
   final TrendsController trendsController;
   final List<EventLogEntry> machineLog;
   final CommandIntentHandler onCommand;
@@ -126,6 +130,7 @@ class AppShell extends StatelessWidget {
                         connectionSummary: connectionSummary,
                         liveState: liveState,
                         mediaController: mediaController,
+                        nasController: nasController,
                         trendsController: trendsController,
                         machineLog: machineLog,
                         onCommand: onCommand,
@@ -181,6 +186,7 @@ class AppShell extends StatelessWidget {
                               connectionSummary: connectionSummary,
                               liveState: liveState,
                               mediaController: mediaController,
+                              nasController: nasController,
                               trendsController: trendsController,
                               machineLog: machineLog,
                               onCommand: onCommand,
@@ -633,6 +639,7 @@ class _MainContent extends StatelessWidget {
     required this.eventLog,
     required this.liveState,
     required this.mediaController,
+    required this.nasController,
     required this.trendsController,
     required this.machineLog,
     required this.onCommand,
@@ -650,6 +657,7 @@ class _MainContent extends StatelessWidget {
   final List<EventLogEntry> eventLog;
   final LiveMonitoringState liveState;
   final MediaController mediaController;
+  final NasController nasController;
   final TrendsController trendsController;
   final List<EventLogEntry> machineLog;
   final CommandIntentHandler onCommand;
@@ -659,15 +667,21 @@ class _MainContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final agentOnline = connectionSummary.display.commandReady;
-    final controlsLocked = connectionSummary.display.controlsLocked;
+    final authority = connectionSummary.authority;
+    final agentOnline = authority.commandReady;
+    final agentApiOnline =
+        overviewState.snapshot?.result('agent.health')?.ok == true;
+    final controlsLocked = authority.controlsLocked;
+    final runtimeMode = authority.runtimeMode;
     final page = switch (activeDefinition.id) {
       DesktopRouteId.overview => OverviewPage(
         agentOnline: agentOnline,
         commandState: commandState,
         config: config,
+        connectionSummary: connectionSummary,
         controlsLocked: controlsLocked,
         copy: copy,
+        daemonStartAvailable: authority.daemonStartAvailable,
         eventLog: eventLog,
         machineLog: machineLog,
         onCommand: onCommand,
@@ -701,14 +715,21 @@ class _MainContent extends StatelessWidget {
         runtimeMode: runtimeMode,
       ),
       DesktopRouteId.media => MediaPage(
-        agentOnline: agentOnline && !controlsLocked,
+        agentOnline: agentApiOnline,
         commandState: commandState,
         config: config,
         controller: mediaController,
         copy: copy,
+        events: eventLog,
         onCommand: onCommand,
         overviewState: overviewState,
         runtimeMode: runtimeMode,
+      ),
+      DesktopRouteId.nas => NasPage(
+        config: config,
+        controller: nasController,
+        copy: copy,
+        events: eventLog,
       ),
       _ => RoutePlaceholderPage(copy: copy, route: activeDefinition),
     };

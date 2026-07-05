@@ -95,11 +95,11 @@ void main() {
     expect(summary.overall, ConnectionOverallStatus.recovering);
     expect(
       summary.source(ConnectionSourceId.agentApi).status,
-      ConnectionOverallStatus.recovering,
+      ConnectionOverallStatus.online,
     );
     expect(
       summary.source(ConnectionSourceId.liveStream).status,
-      ConnectionOverallStatus.recovering,
+      ConnectionOverallStatus.fallback,
     );
     expect(
       summary.source(ConnectionSourceId.runtime).status,
@@ -129,8 +129,92 @@ void main() {
     );
     expect(
       summary.source(ConnectionSourceId.runtime).status,
-      ConnectionOverallStatus.recovering,
+      ConnectionOverallStatus.online,
     );
+  });
+
+  test(
+    'keeps controls unlocked when health and daemon are online but snapshot degrades',
+    () {
+      final timestamp = DateTime(2026, 6, 27, 10);
+      final summary = buildConnectionSummary(
+        overviewState: OverviewState(
+          status: OverviewPollingStatus.error,
+          pollInFlight: false,
+          summaries: const [],
+          snapshot: MonitoringSnapshot(
+            timestamp: timestamp,
+            results: {
+              'agent.health': ApiResult<Object?>(
+                ok: true,
+                data: {'version': '0.1.0'},
+                latencyMs: 5,
+                timestamp: timestamp,
+              ),
+              'daemon.status': ApiResult<Object?>(
+                ok: true,
+                data: {'state': 'running'},
+                latencyMs: 5,
+                timestamp: timestamp,
+              ),
+              'agent.snapshot': ApiResult<Object?>(
+                ok: false,
+                error: 'request timed out after 5000ms',
+                latencyMs: 5000,
+                timestamp: timestamp,
+              ),
+            },
+          ),
+          confirmedFailedEndpointIds: {'agent.snapshot'},
+          errorMessage: 'confirmed failure: agent.snapshot',
+        ),
+        liveState: _live(LiveConnectionStatus.live),
+        runtimeMode: RuntimeMode.active,
+      );
+
+      expect(summary.authority.agentApi, ConnectionEndpointState.online);
+      expect(summary.authority.daemonApi, ConnectionEndpointState.online);
+      expect(summary.display.phase, ConnectionDisplayPhase.degraded);
+      expect(summary.display.controlsLocked, isFalse);
+      expect(summary.display.commandReady, isTrue);
+      expect(summary.authority.daemonStartAvailable, isFalse);
+    },
+  );
+
+  test('only shows daemon start when daemon is confirmed unreachable', () {
+    final timestamp = DateTime(2026, 6, 27, 10);
+    final summary = buildConnectionSummary(
+      overviewState: OverviewState(
+        status: OverviewPollingStatus.offline,
+        pollInFlight: false,
+        summaries: const [],
+        snapshot: MonitoringSnapshot(
+          timestamp: timestamp,
+          results: {
+            'agent.health': ApiResult<Object?>(
+              ok: true,
+              data: {'version': '0.1.0'},
+              latencyMs: 5,
+              timestamp: timestamp,
+            ),
+            'daemon.status': ApiResult<Object?>(
+              ok: false,
+              error: 'offline',
+              latencyMs: 5,
+              timestamp: timestamp,
+            ),
+          },
+        ),
+        confirmedFailedEndpointIds: {'daemon.status'},
+      ),
+      liveState: _live(LiveConnectionStatus.offline),
+      runtimeMode: RuntimeMode.daemonUnreachable,
+    );
+
+    expect(summary.authority.daemonApi, ConnectionEndpointState.unreachable);
+    expect(summary.display.controlsLocked, isFalse);
+    expect(summary.display.commandReady, isTrue);
+    expect(summary.authority.daemonStartAvailable, isTrue);
   });
 }
 
@@ -154,6 +238,13 @@ OverviewState _overview(
           latencyMs: 5,
           timestamp: timestamp,
         ),
+        if (status != OverviewPollingStatus.offline)
+          'daemon.status': ApiResult<Object?>(
+            ok: true,
+            data: {'state': 'running'},
+            latencyMs: 5,
+            timestamp: timestamp,
+          ),
       },
     ),
     errorMessage: status == OverviewPollingStatus.error

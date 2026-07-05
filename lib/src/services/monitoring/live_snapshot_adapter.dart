@@ -18,9 +18,10 @@ MonitoringSnapshot _snapshotForLiveEvent(LiveEventEnvelope envelope) {
   if (type.contains('error')) {
     final message = _errorMessage(envelope.payload) ?? 'live stream error';
     final result = failedSnapshotResult(message, timestamp: timestamp);
+    final topic = envelope.topic?.value ?? 'stream';
     return MonitoringSnapshot(
       timestamp: timestamp,
-      results: {'agent.health': result, 'agent.snapshot': result},
+      results: {'agent.live.$topic.error': result},
     );
   }
 

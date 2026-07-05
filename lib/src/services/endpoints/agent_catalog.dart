@@ -11,6 +11,17 @@ abstract final class AgentEndpoints {
   static const cameras = '/api/v2/cameras';
   static const mediaLibraryStatus = '/api/v2/media/library/status';
   static const mediaLibraryFiles = '/api/v2/media/library/files?limit=100';
+  static const mediaCameraCapture = '/api/v2/media/camera/captures';
+  static const mediaRecordingsStart = '/api/v2/media/recordings/start';
+  static const mediaRecordingsStop = '/api/v2/media/recordings/stop';
+  static const mediaRecordingsStatus = '/api/v2/media/recordings/status';
+  static const mediaStreamQuality = '/api/v2/media/stream-quality';
+  static const nasConfig = '/api/v2/nas/config';
+  static const nasStatus = '/api/v2/nas/status';
+  static const nasDiscover = '/api/v2/nas/discover';
+  static const nasMount = '/api/v2/nas/mount';
+  static const nasUnmount = '/api/v2/nas/unmount';
+  static const nasTest = '/api/v2/nas/test';
   static const moves = '/api/v2/moves';
   static const bluetoothStatus = '/api/v2/bluetooth/status';
   static const bluetoothDevices = '/api/v2/bluetooth/devices';
@@ -18,6 +29,22 @@ abstract final class AgentEndpoints {
   static const audioDiagnostics = '/api/v2/audio/diagnostics';
   static const wsLive = '/ws/v2/live';
   static const wsDaemonWebrtc = '/ws/v2/daemon-webrtc';
+
+  static String operationStatus(String operationId) {
+    return '/api/v2/operations/${Uri.encodeComponent(operationId)}';
+  }
+
+  static String mediaLibraryThumbnail(String fileId) {
+    return '/api/v2/media/library/files/${Uri.encodeComponent(fileId)}/thumbnail';
+  }
+
+  static String mediaLibraryArchive(String fileId) {
+    return '/api/v2/media/library/files/${Uri.encodeComponent(fileId)}/archive';
+  }
+
+  static String mediaLibraryDelete(String fileId) {
+    return '/api/v2/media/library/files/${Uri.encodeComponent(fileId)}';
+  }
 }
 
 const agentReadEndpoints = <EndpointSpec>[
@@ -81,6 +108,138 @@ const agentReadEndpoints = <EndpointSpec>[
     group: 'Media',
     risk: EndpointRisk.read,
     poll: PollKind.inventory,
+    optional: true,
+  ),
+  EndpointSpec(
+    id: 'agent.media_camera_capture',
+    source: EndpointSource.agent,
+    method: HttpVerb.post,
+    path: AgentEndpoints.mediaCameraCapture,
+    label: 'Media camera capture',
+    group: 'Media',
+    risk: EndpointRisk.control,
+    poll: PollKind.manual,
+    optional: true,
+  ),
+  EndpointSpec(
+    id: 'agent.media_recordings_start',
+    source: EndpointSource.agent,
+    method: HttpVerb.post,
+    path: AgentEndpoints.mediaRecordingsStart,
+    label: 'Media recording start',
+    group: 'Media',
+    risk: EndpointRisk.control,
+    poll: PollKind.manual,
+    optional: true,
+  ),
+  EndpointSpec(
+    id: 'agent.media_recordings_stop',
+    source: EndpointSource.agent,
+    method: HttpVerb.post,
+    path: AgentEndpoints.mediaRecordingsStop,
+    label: 'Media recording stop',
+    group: 'Media',
+    risk: EndpointRisk.control,
+    poll: PollKind.manual,
+    optional: true,
+  ),
+  EndpointSpec(
+    id: 'agent.media_recordings_status',
+    source: EndpointSource.agent,
+    method: HttpVerb.get,
+    path: AgentEndpoints.mediaRecordingsStatus,
+    label: 'Media recording status',
+    group: 'Media',
+    risk: EndpointRisk.read,
+    poll: PollKind.manual,
+    optional: true,
+  ),
+  EndpointSpec(
+    id: 'agent.media_stream_quality',
+    source: EndpointSource.agent,
+    method: HttpVerb.get,
+    path: AgentEndpoints.mediaStreamQuality,
+    label: 'Media stream quality',
+    group: 'Media',
+    risk: EndpointRisk.read,
+    poll: PollKind.manual,
+    optional: true,
+  ),
+  EndpointSpec(
+    id: 'agent.nas_config',
+    source: EndpointSource.agent,
+    method: HttpVerb.get,
+    path: AgentEndpoints.nasConfig,
+    label: 'NAS config',
+    group: 'NAS',
+    risk: EndpointRisk.read,
+    poll: PollKind.inventory,
+    optional: true,
+  ),
+  EndpointSpec(
+    id: 'agent.nas_config_update',
+    source: EndpointSource.agent,
+    method: HttpVerb.put,
+    path: AgentEndpoints.nasConfig,
+    label: 'NAS config update',
+    group: 'NAS',
+    risk: EndpointRisk.control,
+    poll: PollKind.manual,
+    optional: true,
+  ),
+  EndpointSpec(
+    id: 'agent.nas_status',
+    source: EndpointSource.agent,
+    method: HttpVerb.get,
+    path: AgentEndpoints.nasStatus,
+    label: 'NAS status',
+    group: 'NAS',
+    risk: EndpointRisk.read,
+    poll: PollKind.inventory,
+    optional: true,
+  ),
+  EndpointSpec(
+    id: 'agent.nas_discover',
+    source: EndpointSource.agent,
+    method: HttpVerb.post,
+    path: AgentEndpoints.nasDiscover,
+    label: 'NAS discovery',
+    group: 'NAS',
+    risk: EndpointRisk.control,
+    poll: PollKind.manual,
+    optional: true,
+  ),
+  EndpointSpec(
+    id: 'agent.nas_mount',
+    source: EndpointSource.agent,
+    method: HttpVerb.post,
+    path: AgentEndpoints.nasMount,
+    label: 'NAS mount',
+    group: 'NAS',
+    risk: EndpointRisk.control,
+    poll: PollKind.manual,
+    optional: true,
+  ),
+  EndpointSpec(
+    id: 'agent.nas_unmount',
+    source: EndpointSource.agent,
+    method: HttpVerb.post,
+    path: AgentEndpoints.nasUnmount,
+    label: 'NAS unmount',
+    group: 'NAS',
+    risk: EndpointRisk.control,
+    poll: PollKind.manual,
+    optional: true,
+  ),
+  EndpointSpec(
+    id: 'agent.nas_test',
+    source: EndpointSource.agent,
+    method: HttpVerb.post,
+    path: AgentEndpoints.nasTest,
+    label: 'NAS read/write test',
+    group: 'NAS',
+    risk: EndpointRisk.control,
+    poll: PollKind.manual,
     optional: true,
   ),
   EndpointSpec(

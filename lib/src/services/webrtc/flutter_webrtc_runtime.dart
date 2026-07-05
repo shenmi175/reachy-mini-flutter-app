@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
 
@@ -80,21 +82,7 @@ class _FlutterWebRtcPeerConnection implements WebRtcPeerConnection {
       );
     };
     _peer.onTrack = (event) {
-      final track = event.track;
-      final kind = track.kind ?? '';
-      if (kind == 'audio') {
-        _remoteAudioTracks.add(track);
-        track.enabled = !_remoteAudioMuted;
-      }
-      if (kind != 'video' && kind != 'audio') return;
-      if (event.streams.isEmpty) return;
-      _callbacks.onRemoteTrack?.call(
-        WebRtcRemoteTrack(
-          kind: kind,
-          stream: event.streams.first,
-          trackId: track.id ?? '',
-        ),
-      );
+      unawaited(_handleRemoteTrack(event));
     };
     _peer.onIceConnectionState = (state) {
       final label = _enumTail(state.name);
@@ -131,7 +119,42 @@ class _FlutterWebRtcPeerConnection implements WebRtcPeerConnection {
   final List<rtc.MediaStreamTrack> _localAudioTracks = <rtc.MediaStreamTrack>[];
   final List<rtc.MediaStreamTrack> _remoteAudioTracks =
       <rtc.MediaStreamTrack>[];
+  final List<rtc.MediaStream> _syntheticRemoteStreams = <rtc.MediaStream>[];
   bool _remoteAudioMuted = false;
+
+  Future<void> _handleRemoteTrack(rtc.RTCTrackEvent event) async {
+    try {
+      final track = event.track;
+      final kind = track.kind ?? '';
+      if (kind == 'audio') {
+        _remoteAudioTracks.add(track);
+        track.enabled = !_remoteAudioMuted;
+      }
+      if (kind != 'video' && kind != 'audio') return;
+      final stream = event.streams.isNotEmpty
+          ? event.streams.first
+          : await _createSyntheticRemoteStream(track);
+      _callbacks.onDetail?.call(
+        'track=$kind streams=${event.streams.length} id=${track.id ?? ''}',
+      );
+      _callbacks.onRemoteTrack?.call(
+        WebRtcRemoteTrack(kind: kind, stream: stream, trackId: track.id ?? ''),
+      );
+    } catch (error) {
+      _callbacks.onError?.call('track attach failed: $error');
+    }
+  }
+
+  Future<rtc.MediaStream> _createSyntheticRemoteStream(
+    rtc.MediaStreamTrack track,
+  ) async {
+    final stream = await rtc.createLocalMediaStream(
+      'reachy-remote-${track.id ?? DateTime.now().microsecondsSinceEpoch}',
+    );
+    await stream.addTrack(track);
+    _syntheticRemoteStreams.add(stream);
+    return stream;
+  }
 
   @override
   Future<void> addRecvOnlyVideo() {
@@ -300,6 +323,7 @@ class _FlutterWebRtcPeerConnection implements WebRtcPeerConnection {
 
   Future<void> _disposeLocalAudio() async {
     await _clearLocalAudioTrack();
+    await _disposeSyntheticRemoteStreams();
   }
 
   Future<void> _clearLocalAudioTrack() async {
@@ -324,16 +348,35 @@ class _FlutterWebRtcPeerConnection implements WebRtcPeerConnection {
       // Ignore media stream disposal errors during shutdown.
     }
   }
+
+  Future<void> _disposeSyntheticRemoteStreams() async {
+    final streams = List<rtc.MediaStream>.from(_syntheticRemoteStreams);
+    _syntheticRemoteStreams.clear();
+    for (final stream in streams) {
+      try {
+        await stream.dispose();
+      } catch (_) {
+        // Ignore synthetic stream cleanup errors during WebRTC shutdown.
+      }
+    }
+  }
 }
 
 class _FlutterWebRtcVideoSurfaceHandle implements WebRtcVideoSurfaceHandle {
   _FlutterWebRtcVideoSurfaceHandle(this._renderer);
 
-  final rtc.RTCVideoRenderer _renderer;
+  rtc.RTCVideoRenderer _renderer;
+  rtc.MediaStream? _remoteStream;
+  String? _remoteTrackId;
+  int _rendererGeneration = 0;
 
   @override
   Widget buildView({required Widget placeholder}) {
-    return rtc.RTCVideoView(_renderer, placeholderBuilder: (_) => placeholder);
+    return rtc.RTCVideoView(
+      _renderer,
+      key: ValueKey('reachy-webrtc-video-$_rendererGeneration'),
+      placeholderBuilder: (_) => placeholder,
+    );
   }
 
   @override
@@ -343,23 +386,66 @@ class _FlutterWebRtcVideoSurfaceHandle implements WebRtcVideoSurfaceHandle {
         'Expected MediaStream, received ${stream.runtimeType}',
       );
     }
-    await _renderer.setSrcObject(stream: stream, trackId: trackId);
+    _remoteStream = stream;
+    _remoteTrackId = trackId;
+    await _setRendererSource(_renderer, stream, trackId: trackId);
+  }
+
+  @override
+  Future<bool> recoverRenderer() async {
+    final stream = _remoteStream;
+    if (stream == null) return false;
+    final previous = _renderer;
+    final replacement = rtc.RTCVideoRenderer();
+    await replacement.initialize();
+    try {
+      await _setRendererSource(replacement, stream, trackId: _remoteTrackId);
+      _renderer = replacement;
+      _rendererGeneration += 1;
+    } catch (_) {
+      await replacement.dispose();
+      rethrow;
+    }
+    try {
+      previous.srcObject = null;
+    } catch (_) {
+      // Best-effort cleanup of the stale renderer.
+    }
+    try {
+      await previous.dispose();
+    } catch (_) {
+      // The replacement renderer is now authoritative.
+    }
+    return true;
   }
 
   @override
   Future<void> clear() async {
+    _remoteStream = null;
+    _remoteTrackId = null;
     _renderer.srcObject = null;
   }
 
   @override
-  bool get hasVideo =>
-      _renderer.renderVideo ||
-      _renderer.videoWidth > 0 ||
+  bool get hasVideo => rendererVisibleFrame;
+
+  @override
+  bool get rendererVisibleFrame =>
+      _renderer.renderVideo &&
+      _renderer.videoWidth > 0 &&
       _renderer.videoHeight > 0;
 
   @override
+  int get rendererGeneration => _rendererGeneration;
+
+  @override
+  int get decodedFrames => rendererVisibleFrame ? 1 : 0;
+
+  @override
   String get statsLabel =>
-      'video=${_renderer.videoWidth}x${_renderer.videoHeight}';
+      'video=${_renderer.videoWidth}x${_renderer.videoHeight} '
+      'render=${_renderer.renderVideo} visible=$rendererVisibleFrame '
+      'rendererGeneration=$_rendererGeneration';
 
   @override
   Future<void> dispose() async {
@@ -369,6 +455,23 @@ class _FlutterWebRtcVideoSurfaceHandle implements WebRtcVideoSurfaceHandle {
       // Ignore renderer state during app shutdown.
     }
     await _renderer.dispose();
+  }
+
+  Future<void> _setRendererSource(
+    rtc.RTCVideoRenderer renderer,
+    rtc.MediaStream stream, {
+    String? trackId,
+  }) async {
+    try {
+      if (trackId != null && trackId.isNotEmpty) {
+        await renderer.setSrcObject(stream: stream, trackId: trackId);
+      } else {
+        await renderer.setSrcObject(stream: stream);
+      }
+    } catch (_) {
+      if (trackId == null || trackId.isEmpty) rethrow;
+      await renderer.setSrcObject(stream: stream);
+    }
   }
 }
 
