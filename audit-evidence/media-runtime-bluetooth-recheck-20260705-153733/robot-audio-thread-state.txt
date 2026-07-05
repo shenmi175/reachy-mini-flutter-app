@@ -1,0 +1,87 @@
+﻿ssh_exit=2
+script=E:\develop\reachy_mini_flutter\audit-evidence\media-runtime-bluetooth-recheck-20260705-153733\remote-audio-thread-state.sh
+=== proc asound status ===
+---/proc/asound/card0/pcm0c/sub0/status---
+closed
+---/proc/asound/card0/pcm0p/sub0/status---
+state: RUNNING
+owner_pid   : 87666
+trigger_time: 57855.620183106
+tstamp      : 58929.167357049
+delay       : -17174496
+avail       : 17178816
+avail_max   : 17178816
+-----
+hw_ptr      : 17174720
+appl_ptr    : 0
+---/proc/asound/card1/pcm0p/sub0/status---
+closed
+---/proc/asound/card2/pcm0p/sub0/status---
+closed
+=== proc asound hw_params ===
+---/proc/asound/card0/pcm0c/sub0/hw_params---
+closed
+---/proc/asound/card0/pcm0p/sub0/hw_params---
+access: MMAP_INTERLEAVED
+format: S16_LE
+subformat: STD
+channels: 2
+rate: 16000 (16000/1)
+period_size: 1024
+buffer_size: 4096
+---/proc/asound/card1/pcm0p/sub0/hw_params---
+closed
+---/proc/asound/card2/pcm0p/sub0/hw_params---
+closed
+=== daemon top threads ===
+daemon_pid=87666
+top - 08:48:14 up 16:22,  3 users,  load average: 0.45, 0.86, 1.22
+Threads:  40 total,   1 running,  39 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  9.5 us,  4.8 sy,  0.0 ni, 85.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   3796.7 total,   2426.1 free,    695.4 used,    813.3 buff/cache     
+MiB Swap:   2048.0 total,   2048.0 free,      0.0 used.   3101.2 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  88562 pollen    20   0 1072556 266640  93616 R  18.2   6.9 140:18.97 python
+  87666 pollen    20   0 1072556 266032  93616 S   0.0   6.8   4:24.20 python
+  87669 pollen    20   0 1072556 266080  93616 S   0.0   6.8   0:00.07 python
+  87670 pollen    20   0 1072556 266108  93616 S   0.0   6.8   0:00.07 python
+  87671 pollen    20   0 1072556 266148  93616 S   0.0   6.8   0:00.07 python
+  87674 pollen    20   0 1072556 266188  93616 S   0.0   6.8   0:00.07 python
+  87675 pollen    20   0 1072556 266228  93616 S   0.0   6.8   0:00.07 python
+  87676 pollen    20   0 1072556 266252  93616 S   0.0   6.8   0:00.07 python
+  88480 pollen    20   0 1072556 266292  93616 S   0.0   6.8   0:00.13 python
+  88482 pollen    20   0 1072556 266328  93616 S   0.0   6.9   0:00.00 python-+
+  88483 pollen    20   0 1072556 266360  93616 S   0.0   6.9   0:00.00 python-+
+  88555 pollen    20   0 1072556 266396  93616 S   0.0   6.9   0:00.00 libusb_+
+  88556 pollen    20   0 1072556 266436  93616 S   0.0   6.9  14:41.88 python
+  88557 pollen    20   0 1072556 266472  93616 S   0.0   6.9   2:33.66 tokio-r+
+  88558 pollen    20   0 1072556 266500  93616 S   0.0   6.9   0:00.00 tokio-r+
+  88559 pollen    20   0 1072556 266540  93616 S   0.0   6.9   0:00.00 tokio-r+
+  88560 pollen    20   0 1072556 266576  93616 S   0.0   6.9   0:00.00 tokio-r+
+  88561 pollen    20   0 1072556 266604  93616 S   0.0   6.9   0:09.06 python
+  88565 pollen    20   0 1072556 266676  93616 S   0.0   6.9   0:00.00 python
+  88567 pollen    20   0 1072556 266716  93616 S   0.0   6.9   0:02.57 python
+  91773 pollen    20   0 1072556 266744  93616 S   0.0   6.9   0:00.02 pool-sp+
+  91778 pollen    20   0 1072556 266784  93616 S   0.0   6.9   0:01.46 tokio-r+
+  95650 pollen    20   0 1072556 266820  93616 S   0.0   6.9   0:00.00 gmain
+  95652 pollen    20   0 1072556 266852  93616 S   0.0   6.9   0:00.00 dconf w+
+  95653 pollen    20   0 1072556 266888  93616 S   0.0   6.9   0:00.00 gdbus
+  95672 pollen    20   0 1072556 266924  93616 S   0.0   6.9   0:00.00 GstSyst+
+ 194114 pollen    20   0 1072556 266964  93616 S   0.0   6.9   0:02.54 audio_m+
+ 194492 pollen    20   0 1072556 266992  93616 S   0.0   6.9   0:01.75 audio_m+
+ 194493 pollen    20   0 1072556 267028  93616 S   0.0   6.9   0:05.92 robot_a+
+ 194495 pollen    20   0 1072556 267064  93616 S   0.0   6.9   0:06.85 bluetoo+
+ 194496 pollen    20   0 1072556 267096  93616 S   0.0   6.9   0:01.17 bluetoo+
+ 194497 pollen    20   0 1072556 267132  93616 S   0.0   6.9   0:01.37 audiosr+
+ 194499 pollen    20   0 1072556 267168  93616 S   0.0   6.9   0:03.15 pcm-io
+ 194541 pollen    20   0 1072556 267204  93616 S   0.0   6.9   0:02.26 audiosi+
+ 200776 pollen    20   0 1072556 267232  93616 S   0.0   6.9   0:00.01 python
+ 200871 pollen    20   0 1072556 267272  93616 S   0.0   6.9   0:00.00 python
+ 200872 pollen    20   0 1072556 267308  93616 S   0.0   6.9   0:00.00 python
+ 200885 pollen    20   0 1072556 267344  93616 S   0.0   6.9   0:00.00 python
+ 200886 pollen    20   0 1072556 267372  93616 S   0.0   6.9   0:00.00 python
+ 200887 pollen    20   0 1072556 267412  93616 S   0.0   6.9   0:00.00 python
+=== bluealsa top threads ===
+bluealsa_pid=786
+bash: line 14: syntax error: unexpected end of file

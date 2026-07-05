@@ -1,0 +1,447 @@
+﻿---daemon-journal
+Jul 05 12:00:19 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60532 - "GET /api/apps/list-available/installed HTTP/1.1" 200
+Jul 05 12:00:19 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:19 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60678 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:19 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60688 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:19 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60704 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:19 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60708 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:00:20 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:20 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60714 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:20 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60714 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:21 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60716 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:21 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:21 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60722 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:22 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:22 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60734 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:22 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60734 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:23 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60750 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:23 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:23 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60752 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:24 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:24 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60760 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:24 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60760 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:24 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60772 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:00:25 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:25 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60776 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:26 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54374 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:26 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:27 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54388 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:27 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54388 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:27 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:27 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54402 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:28 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54414 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:28 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:29 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54422 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:29 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54422 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:29 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:29 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54424 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:30 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54438 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:00:30 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54448 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:30 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:31 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54462 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:31 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54462 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:31 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:31 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54478 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:32 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54488 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:32 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:33 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54496 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:33 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54496 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:33 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:33 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54512 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:34 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:34 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54514 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:35 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54528 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:00:35 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:35 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54540 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:35 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54540 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:35 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60032 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:36 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:36 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60044 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:37 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:37 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60046 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:38 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60052 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:38 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:39 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60068 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:39 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60068 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:39 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:40 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60084 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:40 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60090 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:40 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60094 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:00:40 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:41 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60096 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:41 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60096 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:41 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:42 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60108 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:42 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60124 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:43 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:43 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60138 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:43 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60138 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:44 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:44 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60144 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:44 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60158 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:45 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:45 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60170 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:45 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60170 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:45 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:60180 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:00:46 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:46 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40836 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:46 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40848 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:47 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:47 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40864 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:47 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40864 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40870 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40886 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40906 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40960 - "GET /api/volume/current HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40966 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40898 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40910 - "GET /api/state/full?with_control_mode=true&with_head_pose=true&with_body_yaw=true&with_antenna_positions=true HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40918 - "GET /api/apps/current-app-status HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40902 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40932 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40944 - "GET /api/motors/status HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40958 - "GET /api/daemon/robot-app-lock-status HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40992 - "GET /api/camera/specs HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41016 - "GET /api/media/stream-quality HTTP/1.1" 503
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40994 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40980 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41000 - "GET /api/media/recordings/status HTTP/1.1" 200
+Jul 05 12:00:49 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:40886 - "GET /api/apps/list-available/installed HTTP/1.1" 200
+Jul 05 12:00:49 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41022 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:49 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41034 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:49 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:49 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41042 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:50 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41052 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:50 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41052 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:50 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:50 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41056 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:00:51 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41070 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:51 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41084 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:51 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:52 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41092 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:52 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41092 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:52 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:53 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41094 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:53 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:53 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41108 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:54 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41120 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:54 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41120 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:54 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:55 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41134 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:55 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:55 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41150 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:55 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:41160 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:00:56 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:56 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45888 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:56 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45888 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:57 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:57 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45904 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:57 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45916 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:00:58 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:58 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45926 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:00:58 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45926 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:00:59 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:00:59 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45940 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:00 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45946 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:00 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 192.168.1.106:60525 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:01:00 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45958 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:00 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45958 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:00 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45960 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:01:02 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45964 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:02 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45974 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:03 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45982 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:03 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45982 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:04 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:45996 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:04 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:46008 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:05 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:46010 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:05 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:46010 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:06 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54622 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:01:06 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54632 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:06 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54636 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:07 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54646 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:07 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54646 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:08 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54660 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:08 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54674 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:09 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54688 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:09 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54688 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:10 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54704 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:10 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54720 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:11 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54722 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:01:11 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54736 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:11 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54736 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:12 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54738 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:12 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54744 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:14 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54756 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:14 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54756 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:15 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54762 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:15 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:54766 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:16 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56132 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:16 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56132 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:16 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56144 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:01:17 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56156 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:17 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56158 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56172 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56186 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56186 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56236 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56202 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56284 - "GET /api/volume/current HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56288 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56214 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56228 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56250 - "GET /api/state/full?with_control_mode=true&with_head_pose=true&with_body_yaw=true&with_antenna_positions=true HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56254 - "GET /api/apps/current-app-status HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56264 - "GET /api/motors/status HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56260 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56270 - "GET /api/daemon/robot-app-lock-status HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56302 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56316 - "GET /api/camera/specs HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56328 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56336 - "GET /api/media/recordings/status HTTP/1.1" 200
+Jul 05 12:01:18 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56344 - "GET /api/media/stream-quality HTTP/1.1" 503
+Jul 05 12:01:19 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56202 - "GET /api/apps/list-available/installed HTTP/1.1" 200
+Jul 05 12:01:19 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56346 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:01:19 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56348 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:19 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56360 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:20 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56372 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:20 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56372 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:21 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56382 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:01:21 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56390 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:21 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56394 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:22 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56406 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:22 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56406 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:23 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56408 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:23 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56424 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:24 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56430 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:24 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56430 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:25 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56618 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:25 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56622 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:26 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56630 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:01:27 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56636 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:27 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56636 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:28 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56638 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:28 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56646 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:29 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56652 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:29 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56652 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:30 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56668 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:30 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56676 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:31 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56682 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:31 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56682 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:31 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56696 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:01:32 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56702 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:32 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56716 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:33 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56722 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:33 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56722 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:34 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56732 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:34 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56738 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:35 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56746 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:35 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:56746 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:36 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55500 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:01:36 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55508 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:37 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55518 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:38 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55528 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:38 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55528 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:39 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55542 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:39 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55550 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:40 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55562 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:40 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55562 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:41 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55572 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:41 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55580 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:41 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55596 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:01:42 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55606 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:42 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55606 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:43 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55614 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:43 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55620 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:44 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55630 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:44 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55630 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:45 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55644 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:45 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:55658 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:46 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38382 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:46 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38382 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:46 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38394 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:01:47 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38404 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:47 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38408 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38410 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38420 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38448 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38434 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38516 - "GET /api/volume/current HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38528 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38446 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38464 - "GET /api/state/full?with_control_mode=true&with_head_pose=true&with_body_yaw=true&with_antenna_positions=true HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38480 - "GET /api/apps/current-app-status HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38498 - "GET /api/motors/status HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38494 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38508 - "GET /api/daemon/robot-app-lock-status HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38544 - "GET /api/camera/specs HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38546 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38542 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38548 - "GET /api/media/recordings/status HTTP/1.1" 200
+Jul 05 12:01:48 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38556 - "GET /api/media/stream-quality HTTP/1.1" 503
+Jul 05 12:01:49 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38420 - "GET /api/apps/list-available/installed HTTP/1.1" 200
+Jul 05 12:01:49 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38568 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 12:01:49 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38578 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:49 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38578 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:49 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38592 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:50 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38604 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:51 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38608 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:51 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38608 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:51 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38622 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 12:01:52 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38630 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:52 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38638 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:53 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38644 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:53 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38644 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:54 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38648 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:54 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38652 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:55 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38656 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:55 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:38656 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 12:01:56 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:49166 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 12:01:56 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:49176 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 12:01:56 reachy-mini launcher.sh[240726]: uvicorn.access - INFO - 127.0.0.1:49192 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+---bluealsa-journal
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/io.c:242: Dropping PCM frames: PCM overrun
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:453: Closing PCM: 17
+Jul 05 11:50:33 reachy-mini bluealsa[786]: ../src/ba-transport.c:203: PCM clients check keep-alive: 0 ms
+Jul 05 11:59:34 reachy-mini bluealsa[786]: ../src/dbus.c:47: Called: org.bluealsa.PCM1.GetCodecs() on /org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source
+Jul 05 11:59:34 reachy-mini bluealsa[786]: ../src/dbus.c:47: Called: org.bluealsa.PCM1.Open() on /org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source
+Jul 05 11:59:34 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:480: PCM resume: 17
+---fuser
+                     USER        PID ACCESS COMMAND
+/dev/snd/controlC0:  pollen    209633 F.... wireplumber
+/dev/snd/pcmC0D0p:   pollen    240726 F.... python
+/dev/snd/seq:        pollen    209632 F.... pipewire
+    PID %CPU %MEM COMMAND         COMMAND
+ 242302  100  0.0 ps              ps -eo pid,pcpu,pmem,comm,args --sort=-pcpu
+ 240726 14.5  4.6 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+ 241300 12.6  2.2 python          /opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app
+ 242281 11.7  0.2 sshd-session    sshd-session: pollen [priv]
+   1488  2.1  0.2 apps.plugin     /usr/libexec/netdata/plugins.d/apps.plugin 1
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 241057  0.6  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 239941  0.6  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+ 231909  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 227941  0.4  0.0 kworker/u17:6-e [kworker/u17:6-events_unbound]
+ 236357  0.4  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+    786  0.2  0.2 bluealsa        /usr/bin/bluealsa -S -p a2dp-source -p a2dp-sink
+ 238509  0.1  0.0 kworker/u21:1-b [kworker/u21:1-brcmf_wq/mmc1:0001:1]
+ 240262  0.1  0.0 kworker/u21:0-h [kworker/u21:0-hci0]
+    752  0.1  0.1 bluetoothd      /usr/libexec/bluetooth/bluetoothd
+    322  0.1  0.4 systemd-journal /usr/lib/systemd/systemd-journald
+ 232221  0.1  0.0 kworker/u21:2-h [kworker/u21:2-hci0]
+     88  0.1  0.0 vchiq-slot/0    [vchiq-slot/0]

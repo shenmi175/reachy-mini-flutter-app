@@ -1,0 +1,2 @@
+﻿Sun  5 Jul 06:25:34 BST 2026
+  mpris-proxy.service loaded active running Bluetooth mpris proxy

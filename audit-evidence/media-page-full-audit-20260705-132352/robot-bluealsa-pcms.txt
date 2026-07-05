@@ -1,0 +1,8 @@
+﻿Sun  5 Jul 06:25:32 BST 2026
+/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source
+Service: org.bluealsa
+Version: v4.3.1
+Adapters: hci0
+Profiles:
+  A2DP-source : SBC
+  A2DP-sink   : SBC

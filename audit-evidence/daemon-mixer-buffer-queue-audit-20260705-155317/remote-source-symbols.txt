@@ -1,0 +1,86 @@
+﻿ssh_exit=2
+script=E:\develop\reachy_mini_flutter\audit-evidence\daemon-mixer-buffer-queue-audit-20260705-155317\remote-source-symbols.sh
+=== date ===
+2026-07-05T08:54:06+01:00
+=== daemon package files matching media/audio/gst/mixer/runtime ===
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/main.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/audio_config.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/daemon.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/daemon.py
+=== focused symbol hits ===
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/daemon.py:160:    def media_runtime_status(self) -> dict[str, Any]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/daemon.py:169:        status = self._media_server.media_runtime_status()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/daemon.py:174:    async def set_media_runtime(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/daemon.py:186:        status = self._media_server.set_media_runtime(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/daemon.py:221:            # ``transport`` reflects how a remote client physically
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/daemon.py:227:            transport = "wifi" if self.wireless_version else "usb"
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/daemon.py:233:                transport=transport,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/daemon.py:624:        success from the transport teardown + reconnect.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:681:    # reconnecting; a correct PIN clears it.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:694:        # Both deliberately persist across disconnects so reconnecting does
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:704:        self._journal_buffer = ""
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:714:        """Start journalctl -f and buffer output for poll-based reading."""
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:718:            self._journal_buffer = ""
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:742:        """GLib callback — accumulate journalctl output into the buffer."""
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:748:                    self._journal_buffer += text
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:749:                    logger.info(f"Journal buffered: {len(text)} bytes, total: {len(self._journal_buffer)}")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:750:                    # Cap buffer to ~32KB to avoid unbounded growth
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:751:                    if len(self._journal_buffer) > 32768:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:752:                        self._journal_buffer = self._journal_buffer[-32768:]
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:766:        """Return buffered journal data and clear the buffer."""
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:769:        chunk = self._journal_buffer[:480]  # Stay within BLE limits
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:770:        self._journal_buffer = self._journal_buffer[480:]
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:787:            self._journal_buffer = ""
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:913:        # job". Clients infer success by reconnecting and re-running
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:1072:            # disconnect signal can't clobber a client that just reconnected.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py:1082:        re-asserts advertising so the robot is immediately reconnectable
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/move.py:262:    """WebSocket endpoint to stream raw packet to the serialport and return any response buffer.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/volume_control_macos.py:146:        device_name = ctypes.create_string_buffer(property_data_size.value)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:59:    runtime = daemon.media_runtime_status()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:65:        "cameraRunning": bool(runtime.get("cameraRunning")),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:66:        "bluetoothAudioRunning": bool(runtime.get("bluetoothAudioRunning")),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:71:async def media_runtime_status(daemon: Daemon = Depends(get_daemon)) -> dict[str, Any]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:73:    return daemon.media_runtime_status()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:98:    bluetoothAudio: bool | None = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:113:async def update_media_runtime(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:119:        return await daemon.set_media_runtime(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:121:            bluetooth_audio=body.bluetoothAudio,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:173:    """Drop audio received from WebRTC clients that is queued for the speaker.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:175:    Used for barge-in so the robot stops speaking already-buffered audio.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:249:async def audio_mixer_status(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:256:    return backend.audio_mixer_status()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:284:async def clear_audio_mixer(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:287:    """Clear daemon audio mixer queues without stopping WebRTC video."""
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:291:    return backend.clear_audio_mixer()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/hf_auth.py:105:    """Force the central signaling relay to reconnect — see ``notify_force_reconnect``.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/hf_auth.py:109:        reconnect was kicked off.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/hf_auth.py:112:        reconnect happened. The mobile app's auto-heal loop must NOT
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/hf_auth.py:122:        from reachy_mini.media.central_signaling_relay import notify_force_reconnect
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/hf_auth.py:124:        kicked_off = await notify_force_reconnect()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/hf_auth.py:132:        logger.warning("[refresh-relay] notify_force_reconnect failed: %s", e)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:231:        # Recording lock to guard buffer swaps and appends
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:308:        # using the same drop-oldest queues the state publishers use.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:336:        # `systemctl restart` that tears the transport down, so the
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:785:        # Swap buffer under lock so writers cannot touch the published list
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:917:        """Flush incoming WebRTC audio queued for the speaker (barge-in).
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:925:    def audio_mixer_status(self) -> dict[str, Any]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:929:        return self._media_server.audio_mixer_status()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:943:    def clear_audio_mixer(self) -> dict[str, Any]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:944:        """Clear daemon audio mixer queues without stopping video."""
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:947:        return self._media_server.clear_audio_mixer()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:1130:        """Process a command from any transport (WebRTC data channel, WebSocket, ...).
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:1135:            peer_id: Optional caller identity for transports that multiplex
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:1139:                Non-multiplexed transports (HTTP/WebSocket) leave it as
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:1411:            # Ack BEFORE triggering the restart: the WebRTC transport
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:1432:            # transport down. The callback runs cheap pre-checks (wireless
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:1437:            # reconnect that never comes.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:1539:            # Out-of-order on an ordered SCTP transport means a client
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:1838:    # journalctl log streaming over the typed transport (subscribe_logs)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:1849:                    error="subscribe_logs requires a peer-aware transport"
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:1855:        # blindly call `subscribeLogs` on every reconnect.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:1887:        pull-model path) so all three transports surface the same lines.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:2095:    # all transports). Used by the async play_uploaded_move handler to
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend/abstract.py:2108:        and on every WS client queue. Older clients that don't
+=== agent daemon client/command symbols ===
+bash: line 15: syntax error: unexpected end of file

@@ -1,0 +1,67 @@
+﻿Sun  5 Jul 06:25:33 BST 2026
+Device C8:68:DE:49:E8:08 (public)
+	Name: Mate 60 RS | ULTIMATE DESIGN
+	Alias: Mate 60 RS | ULTIMATE DESIGN
+	Class: 0x005a020c (5898764)
+	Icon: phone
+	Paired: yes
+	Bonded: yes
+	Trusted: yes
+	Blocked: no
+	Connected: yes
+	LegacyPairing: no
+	UUID: Unknown                   (0000046a-0000-1000-8000-00805f9b34fb)
+	UUID: OBEX Object Push          (00001105-0000-1000-8000-00805f9b34fb)
+	UUID: Audio Source              (0000110a-0000-1000-8000-00805f9b34fb)
+	UUID: A/V Remote Control Target (0000110c-0000-1000-8000-00805f9b34fb)
+	UUID: Advanced Audio Distribu.. (0000110d-0000-1000-8000-00805f9b34fb)
+	UUID: Headset AG                (00001112-0000-1000-8000-00805f9b34fb)
+	UUID: PANU                      (00001115-0000-1000-8000-00805f9b34fb)
+	UUID: NAP                       (00001116-0000-1000-8000-00805f9b34fb)
+	UUID: Handsfree Audio Gateway   (0000111f-0000-1000-8000-00805f9b34fb)
+	UUID: Phonebook Access Server   (0000112f-0000-1000-8000-00805f9b34fb)
+	UUID: Message Access Server     (00001132-0000-1000-8000-00805f9b34fb)
+	UUID: PnP Information           (00001200-0000-1000-8000-00805f9b34fb)
+	UUID: Generic Access Profile    (00001800-0000-1000-8000-00805f9b34fb)
+	UUID: Generic Attribute Profile (00001801-0000-1000-8000-00805f9b34fb)
+	UUID: HUAWEI Technologies Co... (0000fe35-0000-1000-8000-00805f9b34fb)
+	UUID: Vendor specific           (11c8b310-80e4-4276-afc0-f81590b2177f)
+	UUID: Vendor specific           (8ce255c0-200a-11e0-ac64-0800200c9a66)
+	UUID: Vendor specific           (9664aa26-d76c-43ad-9775-d310f253a408)
+	Modalias: bluetooth:v010Fp107Ed1436
+Controller 88:A2:9E:8C:F9:CA (public)
+	Manufacturer: 0x0131 (305)
+	Version: 0x09 (9)
+	Name: reachy-mini
+	Alias: reachy-mini
+	Class: 0x004c0414 (4981780)
+	Powered: yes
+	PowerState: on
+	Discoverable: yes
+	DiscoverableTimeout: 0x00000000 (0)
+	Pairable: no
+	UUID: A/V Remote Control        (0000110e-0000-1000-8000-00805f9b34fb)
+	UUID: Audio Source              (0000110a-0000-1000-8000-00805f9b34fb)
+	UUID: PnP Information           (00001200-0000-1000-8000-00805f9b34fb)
+	UUID: SIM Access                (0000112d-0000-1000-8000-00805f9b34fb)
+	UUID: Audio Sink                (0000110b-0000-1000-8000-00805f9b34fb)
+	UUID: A/V Remote Control Target (0000110c-0000-1000-8000-00805f9b34fb)
+	UUID: Generic Access Profile    (00001800-0000-1000-8000-00805f9b34fb)
+	UUID: Generic Attribute Profile (00001801-0000-1000-8000-00805f9b34fb)
+	UUID: Vendor specific           (12345678-1234-5678-1234-56789abcdef0)
+	UUID: Device Information        (0000180a-0000-1000-8000-00805f9b34fb)
+	UUID: Vendor specific           (12345678-1234-5678-1234-56789abcdef3)
+	Modalias: usb:v1D6Bp0246d0552
+	Discovering: no
+	Roles: central
+	Roles: peripheral
+Advertising Features:
+	ActiveInstances: 0x01 (1)
+	SupportedInstances: 0x04 (4)
+	SupportedIncludes: tx-power
+	SupportedIncludes: appearance
+	SupportedIncludes: local-name
+	SupportedCapabilities.MaxAdvLen: 0x1f (31)
+	SupportedCapabilities.MaxScnRspLen: 0x1f (31)
+Device C4:3D:1A:92:B7:73 WINDOWS
+Device C8:68:DE:49:E8:08 Mate 60 RS | ULTIMATE DESIGN

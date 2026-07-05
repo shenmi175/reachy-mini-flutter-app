@@ -1,0 +1,5 @@
+﻿ssh_exit=0
+cmd=(journalctl --user -u bluealsa --since "15 minutes ago" --no-pager -o short-iso 2>&1 || true); echo ---system-bluetooth---; journalctl -u bluetooth --since "15 minutes ago" --no-pager -o short-iso 2>&1 | tail -300
+Failed to parse timestamp: 15
+---system-bluetooth---
+Failed to parse timestamp: 15

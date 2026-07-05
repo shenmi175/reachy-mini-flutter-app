@@ -1,0 +1,8 @@
+﻿ssh_exit=0
+cmd=journalctl --system --since=-15min --no-pager -o short-iso 2>&1 | grep -Ei "bluetooth|bluealsa|hci|a2dp|audio|alsa" | tail -300 || true
+bash: line 1: hci: command not found
+bash: line 1: audio: command not found
+bash: line 1: a2dp: command not found
+bash: line 1: alsa: command not found
+bluealsa: [199819] E: main.c:592: It is required to enabled at least one BT profile
+Try 'bluealsa --help' for more information.

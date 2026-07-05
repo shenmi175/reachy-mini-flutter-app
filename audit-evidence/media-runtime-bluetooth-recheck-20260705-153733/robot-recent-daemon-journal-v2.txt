@@ -1,0 +1,10 @@
+﻿ssh_exit=0
+cmd=journalctl --user --since=-15min --no-pager -o short-iso 2>&1 | grep -Ei "reachy|daemon|media|bluetooth|bluealsa|audio|gst|webrtc" | tail -300 || true
+bash: line 1: daemon: command not found
+bash: line 1: media: command not found
+bash: line 1: bluetooth: command not found
+bash: line 1: audio: command not found
+bash: line 1: webrtc: command not found
+bash: line 1: gst: command not found
+bluealsa: [199801] E: main.c:592: It is required to enabled at least one BT profile
+Try 'bluealsa --help' for more information.

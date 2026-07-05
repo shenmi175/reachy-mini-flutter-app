@@ -1,0 +1,11 @@
+﻿
+
+ProcessName     : reachy_mini_flutter
+Id              : 39072
+CPU             : 129.28125
+StartTime       : 2026/7/5 15:33:44
+MainWindowTitle : Reachy Mini Control
+
+
+
+

@@ -1,0 +1,40 @@
+﻿{
+    "count":  120,
+    "states":  [
+                   "RUNNING:120"
+               ],
+    "ownerPids":  [
+                      "228091"
+                  ],
+    "applPtrUnique":  [
+                          0
+                      ],
+    "applPtrMin":  0,
+    "applPtrMax":  0,
+    "hwPtrMin":  55194720,
+    "hwPtrMax":  56162496,
+    "delayMin":  -56162272,
+    "delayMax":  -55194512,
+    "availMin":  55198816,
+    "availMax":  56166592,
+    "first":  {
+                  "ts":  "1783248100.558",
+                  "state":  "RUNNING",
+                  "owner_pid":  "228091",
+                  "delay":  -55194512,
+                  "avail":  55198816,
+                  "avail_max":  55198816,
+                  "hw_ptr":  55194720,
+                  "appl_ptr":  0
+              },
+    "last":  {
+                 "ts":  "1783248161.044",
+                 "state":  "RUNNING",
+                 "owner_pid":  "228091",
+                 "delay":  -56162272,
+                 "avail":  56166592,
+                 "avail_max":  56166592,
+                 "hw_ptr":  56162496,
+                 "appl_ptr":  0
+             }
+}

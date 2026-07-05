@@ -1,0 +1,14 @@
+﻿ssh_exit=0
+cmd=pid=$(pgrep -f "reachy.*daemon|reachy-mini-daemon" | head -1); echo daemon_pid=$pid; if [ -n "$pid" ]; then ps -L -p "$pid" -o pid,tid,psr,pcpu,stat,comm,wchan:24,args --sort=-pcpu | head -80; fi
+bash: line 1: reachy-mini-daemon: command not found
+daemon_pid=
+error: process ID list syntax error
+System.Management.Automation.RemoteException
+Usage:
+ ps [options]
+System.Management.Automation.RemoteException
+ Try 'ps --help <simple|list|output|threads|misc|all>'
+  or 'ps --help <s|l|o|t|m|a>'
+ for additional help text.
+System.Management.Automation.RemoteException
+For more details see ps(1).

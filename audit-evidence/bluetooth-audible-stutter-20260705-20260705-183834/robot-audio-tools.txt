@@ -1,0 +1,4 @@
+﻿/usr/bin/gst-launch-1.0
+/usr/bin/speaker-test
+/usr/bin/aplay
+/usr/bin/bluealsa-cli

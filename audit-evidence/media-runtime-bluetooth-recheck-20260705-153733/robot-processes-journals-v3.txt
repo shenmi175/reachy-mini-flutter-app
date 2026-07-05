@@ -1,0 +1,25 @@
+﻿ssh_exit=127
+script=E:\develop\reachy_mini_flutter\audit-evidence\media-runtime-bluetooth-recheck-20260705-153733\remote-journal-process-diagnostics.sh
+=== date ===
+2026-07-05T08:42:41+01:00
+=== reachy/bluealsa processes ===
+avahi        751       1  0 Jul04 ?        00:00:26 avahi-daemon: running [reachy-mini.local]
+pollen     87655       1  0 Jul04 ?        00:00:00 /bin/bash /venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/wireless/launcher.sh
+pollen     87666   87655 26 Jul04 ?        03:08:15 python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+pollen     88727       1  5 Jul04 ?        00:36:08 /opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app
+root         786       1  0 Jul04 ?        00:00:55 /usr/bin/bluealsa -S -p a2dp-source -p a2dp-sink
+pollen       944       1  0 Jul04 ?        00:00:09 /usr/bin/python3 /bluetooth/bluetooth_service.py
+=== user units ===
+  mpris-proxy.service              loaded    active   running Bluetooth mpris proxy
+=== system units ===
+● gpio-shutdown-daemon.service                                loaded    failed   failed  Reachy Mini GPIO Shutdown Daemon
+  reachy-control-agent.service                                loaded    active   running Reachy Mini Control Agent
+  reachy-mini-bluetooth.service                               loaded    active   running Reachy Mini Bluetooth GATT Service
+  reachy-mini-daemon.service                                  loaded    active   running Reachy Mini AP Launcher Service
+  bluealsa.service                                            loaded    active   running BlueALSA service
+  bluetooth.service                                           loaded    active   running Bluetooth service
+  reachy-mini-bluetooth.service                               loaded    active   running Reachy Mini Bluetooth GATT Service
+=== user journal filtered ===
+=== system journal filtered ===
+tail: option used in invalid context -- 3
+bash: line 20: $'\r': command not found

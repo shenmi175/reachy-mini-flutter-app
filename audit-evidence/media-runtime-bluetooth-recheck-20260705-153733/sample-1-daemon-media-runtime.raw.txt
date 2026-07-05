@@ -1,0 +1,2 @@
+﻿timestamp=2026-07-05T15:41:14.0875888+08:00
+{"ok":true,"runtime":{"camera":{"enabled":false,"running":false,"lastReason":"agent_command","changedAt":1783236858874},"bluetoothAudio":{"enabled":true,"running":true,"lastReason":"bluetooth_buffer","changedAt":1783237274755}},"cameraRunning":false,"bluetoothAudioRunning":true,"timestamp":1783237274757,"available":true,"released":false}

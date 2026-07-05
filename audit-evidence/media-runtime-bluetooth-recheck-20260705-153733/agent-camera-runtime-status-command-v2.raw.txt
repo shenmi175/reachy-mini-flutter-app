@@ -1,0 +1,3 @@
+﻿curl_exit=0
+body={"id":"media.camera_runtime.status","params":{}}
+{"ok":true,"data":{"commandId":"media.camera_runtime.status","message":"ok","data":{"ok":true,"runtime":{"camera":{"enabled":false,"running":false,"lastReason":"agent_command","changedAt":1783236858874},"bluetoothAudio":{"enabled":true,"running":true,"lastReason":"bluetooth_buffer","changedAt":1783237212156}},"cameraRunning":false,"bluetoothAudioRunning":true,"timestamp":1783237212204,"available":true,"released":false},"requestId":"9cdf525099954413b68fd2a87ee396ea"},"meta":{"ts":1783237212208,"module":"commands","source":"control-agent","version":"0.3.1"}}

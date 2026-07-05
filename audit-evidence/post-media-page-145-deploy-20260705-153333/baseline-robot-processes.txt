@@ -1,0 +1,27 @@
+﻿Sun  5 Jul 08:34:32 BST 2026
+ 08:34:32 up 16:08,  2 users,  load average: 2.07, 2.49, 1.70
+    PID %CPU %MEM COMMAND         COMMAND
+ 196735  100  0.0 ps              ps -eo pid,pcpu,pmem,comm,args --sort=-pcpu
+ 196731 33.3  0.0 bluetoothctl    bluetoothctl show
+  87666 26.1  6.6 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+ 196721 14.2  0.2 sshd-session    sshd-session: pollen [priv]
+  88727  4.7  2.5 python          /opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app
+   1488  2.2  0.2 apps.plugin     /usr/libexec/netdata/plugins.d/apps.plugin 1
+    972  1.5  2.1 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.3  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 195650  0.9  0.0 kworker/u21:0-b [kworker/u21:0-brcmf_wq/mmc1:0001:1]
+ 174686  0.3  0.0 kworker/u21:1-h [kworker/u21:1-hci0]
+ 124177  0.2  0.0 kworker/u21:2-h [kworker/u21:2-hci0]
+ 120904  0.2  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 172534  0.1  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+ 185849  0.1  0.0 kworker/u17:4-e [kworker/u17:4-events_unbound]
+    752  0.1  0.1 bluetoothd      /usr/libexec/bluetooth/bluetoothd
+ 194719  0.1  0.0 kworker/0:3-eve [kworker/0:3-events]
+ 148272  0.1  0.0 kworker/u17:3-i [kworker/u17:3-iou_exit]
+     88  0.1  0.0 vchiq-slot/0    [vchiq-slot/0]
+    757  0.1  0.1 polkitd         /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+     18  0.0  0.0 rcu_preempt     [rcu_preempt]
+ 188522  0.0  0.0 kworker/0:1-mm_ [kworker/0:1-mm_percpu_wq]
+    322  0.0  0.4 systemd-journal /usr/lib/systemd/systemd-journald
+    786  0.0  0.2 bluealsa        /usr/bin/bluealsa -S -p a2dp-source -p a2dp-sink
+ 191849  0.0  0.0 kworker/0:2-eve [kworker/0:2-events_freezable]

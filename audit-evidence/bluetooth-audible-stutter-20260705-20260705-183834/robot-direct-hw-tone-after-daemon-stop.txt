@@ -1,0 +1,262 @@
+﻿START 1783248543.487
+---fuser-after-stop
+                     USER        PID ACCESS COMMAND
+/dev/snd/controlC0:  pollen    209633 F.... wireplumber
+/dev/snd/seq:        pollen    209632 F.... pipewire
+---tone-start
+1783248635.772
+closed
+---
+1783248636.032
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3408
+avail       : 0
+avail_max   : 3040
+-----
+hw_ptr      : 2880
+appl_ptr    : 6080
+---
+1783248636.289
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3296
+avail       : 80
+avail_max   : 160
+-----
+hw_ptr      : 6960
+appl_ptr    : 10080
+---
+1783248636.546
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3344
+avail       : 80
+avail_max   : 160
+-----
+hw_ptr      : 11120
+appl_ptr    : 14240
+---
+1783248636.803
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3392
+avail       : 0
+avail_max   : 160
+-----
+hw_ptr      : 15200
+appl_ptr    : 18400
+---
+1783248637.060
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3296
+avail       : 80
+avail_max   : 160
+-----
+hw_ptr      : 19280
+appl_ptr    : 22400
+---
+1783248637.316
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3344
+avail       : 80
+avail_max   : 160
+-----
+hw_ptr      : 23440
+appl_ptr    : 26560
+---
+1783248637.573
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3392
+avail       : 0
+avail_max   : 160
+-----
+hw_ptr      : 27520
+appl_ptr    : 30720
+---
+1783248637.830
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3296
+avail       : 80
+avail_max   : 160
+-----
+hw_ptr      : 31600
+appl_ptr    : 34720
+---
+1783248638.087
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3344
+avail       : 80
+avail_max   : 160
+-----
+hw_ptr      : 35760
+appl_ptr    : 38880
+---
+1783248638.343
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3392
+avail       : 0
+avail_max   : 160
+-----
+hw_ptr      : 39840
+appl_ptr    : 43040
+---
+1783248638.600
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3296
+avail       : 80
+avail_max   : 160
+-----
+hw_ptr      : 43920
+appl_ptr    : 47040
+---
+1783248638.857
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3344
+avail       : 80
+avail_max   : 160
+-----
+hw_ptr      : 48080
+appl_ptr    : 51200
+---
+1783248639.113
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3392
+avail       : 0
+avail_max   : 160
+-----
+hw_ptr      : 52160
+appl_ptr    : 55360
+---
+1783248639.370
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3280
+avail       : 80
+avail_max   : 160
+-----
+hw_ptr      : 56240
+appl_ptr    : 59360
+---
+1783248639.627
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3328
+avail       : 80
+avail_max   : 160
+-----
+hw_ptr      : 60400
+appl_ptr    : 63520
+---
+1783248639.885
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3376
+avail       : 0
+avail_max   : 160
+-----
+hw_ptr      : 64480
+appl_ptr    : 67680
+---
+1783248640.141
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3424
+avail       : 0
+avail_max   : 160
+-----
+hw_ptr      : 68640
+appl_ptr    : 71840
+---
+1783248640.398
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3328
+avail       : 80
+avail_max   : 160
+-----
+hw_ptr      : 72720
+appl_ptr    : 75840
+---
+1783248640.655
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3360
+avail       : 0
+avail_max   : 160
+-----
+hw_ptr      : 76800
+appl_ptr    : 80000
+---
+1783248640.914
+state: RUNNING
+owner_pid   : 239339
+trigger_time: 69870.797317198
+tstamp      : 0.000000000
+delay       : 3360
+avail       : 0
+avail_max   : 160
+-----
+hw_ptr      : 80960
+appl_ptr    : 84160
+---
+1783248641.174
+closed
+---
+1783248641.432
+closed
+---
+1783248641.688
+closed
+---
+TONE_EXIT 0
+---tone-log
+---restart-daemon
+{"type":"daemon_status","robot_name":"reachy_mini","state":"running","wireless_version":true,"desktop_app_daemon":false,"simulation_enabled":false,"mockup_sim_enabled":false,"no_media":false,"media_released":false,"camera_specs_name":"wireless","backend_status":{"ready":false,"motor_control_mode":"disabled","last_alive":null,"control_loop_stats":{"mean_control_loop_frequency":49.563902663588784,"max_control_loop_interval":0.022188901901245117,"nb_error":0,"motor_controller":"ControlLoopStats(period=~19.67ms, read_dt=~1.83 ms, write_dt=~0.47 ms)"},"error":null},"error":null,"wlan_ip":"192.168.1.108","version":"1.8.4","hardware_id":"cf3869c442348893"}

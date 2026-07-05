@@ -1,0 +1,61 @@
+﻿ssh_exit=1
+script=E:\develop\reachy_mini_flutter\audit-evidence\daemon-mixer-buffer-queue-audit-20260705-155317\remote-media-source-symbols.sh
+=== reachy_mini top packages ===
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/apps
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/apps/__pycache__
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/apps/sources
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/apps/templates
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/assets
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/assets/config
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/assets/firmware
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/assets/models
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/backend
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/__pycache__
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/descriptions
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/descriptions/reachy_mini
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/io
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/io/__pycache__
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/kinematics
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/kinematics/__pycache__
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/__pycache__
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/motion
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/motion/__pycache__
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/__pycache__
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/tools
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/tools/camera_calibration
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/tools/__pycache__
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/utils
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/utils/hardware_config
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/utils/__pycache__
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/utils/wireless_version
+=== media package files ===
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/audio_config.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/bluetooth/bluetooth_service.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/io/ws_server.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_control_utils.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_doa.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_gstreamer.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_utils.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_base.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_constants.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_utils.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/device_detection.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_utils.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/__init__.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_manager.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_runtime_gate.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_utils.py
+=== mixer/media symbol hits ===
+head: invalid trailing option -- 
+Try 'head --help' for more information.

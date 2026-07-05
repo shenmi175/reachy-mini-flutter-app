@@ -1,0 +1,6 @@
+﻿ssh_exit=0
+cmd=date -Is; uname -a; hostname; whoami
+2026-07-05T08:39:41+01:00
+Linux reachy-mini 6.12.62+rpt-rpi-v8 #1 SMP PREEMPT Debian 1:6.12.62-1+rpt1 (2025-12-18) aarch64 GNU/Linux
+reachy-mini
+pollen

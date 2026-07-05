@@ -1,9 +1,0 @@
-﻿Invoke-RestMethod : 无法连接到远程服务器
-At line:2 char:642
-+ ... eys){ try { Invoke-RestMethod -Uri ($base+$endpoints[$name]) -Timeout ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidOperation: (System.Net.HttpWebRequest:HttpWebRequest) [Invoke-RestMethod], WebExc 
-   eption
-    + FullyQualifiedErrorId : WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeRestMethodCommand
- 
-

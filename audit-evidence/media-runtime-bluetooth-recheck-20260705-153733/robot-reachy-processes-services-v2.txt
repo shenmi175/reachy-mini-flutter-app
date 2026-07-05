@@ -1,0 +1,12 @@
+﻿ssh_exit=0
+cmd=date -Is; ps -ef | grep -E "reachy|bluealsa|bluetooth_service" | grep -v grep; echo ---user-units---; systemctl --user --no-pager --all --type=service | grep -Ei "reachy|blue|audio" || true; echo ---system-units---; systemctl --system --no-pager --all --type=service | grep -Ei "reachy|blue|audio" || true
+2026-07-05T08:42:18+01:00
+bash: line 1: bluetooth_service: command not found
+bluealsa: [199774] E: main.c:592: It is required to enabled at least one BT profile
+Try 'bluealsa --help' for more information.
+---user-units---
+bash: line 1: blue: command not found
+bash: line 1: audio: command not found
+---system-units---
+bash: line 1: audio: command not found
+bash: line 1: blue: command not found

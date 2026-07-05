@@ -1,0 +1,90 @@
+Window: "Reachy Mini Control", App: reachy_mini_flutter.exe.
+	0 窗口 Reachy Mini Control Secondary Actions: Raise
+		1 窗格
+			2 组
+				3 组
+					4 组
+						5 组
+							6 文本 R
+							7 文本 Reachy Mini
+							8 文本 Windows 控制台
+							9 按钮 隐藏菜单
+							10 文本 媒体
+							11 文本 控制 · 摄像头、媒体库、音频和蓝牙
+							12 文本 连接状态 · 部分在线
+							13 按钮 刷新
+							14 按钮 EN. 切换语言
+							15 按钮 切换到亮色主题
+							16 组
+								17 组
+									18 组 监控
+										19 文本 总览
+										20 文本 趋势
+										21 文本 诊断
+									22 组 控制
+										23 文本 电机
+										24 文本 动作
+										25 文本 媒体
+									26 组 资源
+										27 文本 文件
+										28 文本 应用
+										29 文本 NAS
+									30 文本 系统 设置
+							31 组
+								32 按钮 摄像头
+								33 按钮 媒体库
+								34 按钮 音频
+								35 按钮 蓝牙
+								36 文本 媒体库状态
+								37 文本 媒体文件
+								38 文本 在线
+								39 文本 9
+								40 文本 /mnt/reachy-media
+								41 文本 /mnt/reachy-media
+								42 文本 第 8 阶段
+								43 文本 不可用
+								44 文本 下载/导出需要桌面文件边界，已延后到第 8 阶段。
+								45 文本 媒体库
+								46 文本 下载/导出需要桌面文件边界，已延后到第 8 阶段。
+								47 按钮 刷新媒体
+								48 文本 reachy-capture-20260704-133731.jpg
+								49 文本 capture / image/jpeg / 2026-07-04T13:37:31.550181
+								50 文本 路径 · captures/2026-07-04/reachy-capture-20260704-133731.jpg
+								51 文本 reachy-recording-20260704-192625.mp4
+								52 文本 recording / video/mp4 / 2026-07-04T12:26:37.298960
+								53 文本 路径 · recordings/2026-07-04/reachy-recording-20260704-192625.mp4
+								54 文本 reachy-capture-20260704-122635.jpg
+								55 文本 capture / image/jpeg / 2026-07-04T12:26:35.591000
+								56 文本 路径 · captures/2026-07-04/reachy-capture-20260704-122635.jpg
+								57 文本 reachy-recording-20260704-110931.mp4
+								58 文本 recording / video/mp4 / 2026-07-04T11:09:36.831632
+								59 文本 路径 · recordings/2026-07-04/reachy-recording-20260704-110931.mp4
+								60 文本 reachy-recording-20260704-103525.mp4
+								61 文本 recording / video/mp4 / 2026-07-04T10:35:31.315889
+								62 文本 路径 · recordings/2026-07-04/reachy-recording-20260704-103525.mp4
+								63 文本 reachy-recording-20260704-102936.mp4
+								64 文本 recording / video/mp4 / 2026-07-04T10:29:42.018905
+								65 文本 路径 · recordings/2026-07-04/reachy-recording-20260704-102936.mp4
+								66 文本 reachy-recording-20260704-155824.mp4
+								67 文本 recording / video/mp4 / 2026-07-04T08:58:24.660530
+								68 文本 路径 · recordings/2026-07-04/reachy-recording-20260704-155824.mp4
+								69 文本 reachy-recording-20260704-155718.mp4
+								70 文本 recording / video/mp4 / 2026-07-04T08:57:18.433933
+								71 文本 路径 · recordings/2026-07-04/reachy-recording-20260704-155718.mp4
+								72 文本 reachy-capture-20260704-085528.jpg
+								73 文本 capture / image/jpeg / 2026-07-04T08:55:28.536267
+								74 文本 路径 · captures/2026-07-04/reachy-capture-20260704-085528.jpg
+								75 文本 媒体库状态
+								76 文本 媒体文件
+								77 文本 原始载荷
+								78 文本 原始载荷
+								79 文本
+								80 文本
+		81 标题栏
+			82 菜单栏 系统 ID: MenuBar
+				83 菜单项目 系统
+			84 按钮 最小化
+			85 按钮 最大化
+			86 按钮 关闭
+
+The focused UI element is 0 窗口 Reachy Mini Control Secondary Actions: Raise.

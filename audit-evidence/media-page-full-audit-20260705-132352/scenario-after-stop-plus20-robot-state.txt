@@ -1,0 +1,66 @@
+﻿Sun  5 Jul 06:36:57 BST 2026
+    PID     TID %CPU %MEM COMMAND         COMMAND
+  87666   87666 25.5  6.4 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+ 126996  126996 14.8  0.2 sshd-session    sshd-session: pollen [priv]
+  88727   88727  3.0  2.4 python          /opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app
+   1488    1488  2.2  0.2 apps.plugin     /usr/libexec/netdata/plugins.d/apps.plugin 1
+    972     972  1.5  2.4 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754     754  0.9  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 123654  123654  0.5  0.0 kworker/u17:4-e [kworker/u17:4-events_unbound]
+ 120971  120971  0.3  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 121011  121011  0.3  0.0 kworker/u17:6-e [kworker/u17:6-events_unbound]
+ 124435  124435  0.3  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 120904  120904  0.2  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 118395  118395  0.2  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+ 111616  111616  0.2  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 120888  120888  0.2  0.0 kworker/u21:0-h [kworker/u21:0-hci0]
+ 124177  124177  0.1  0.0 kworker/u21:2-h [kworker/u21:2-hci0]
+ 114038  114038  0.1  0.0 kworker/u21:1-h [kworker/u21:1-hci0]
+     88      88  0.1  0.0 vchiq-slot/0    [vchiq-slot/0]
+    752     752  0.1  0.1 bluetoothd      /usr/libexec/bluetooth/bluetoothd
+     18      18  0.0  0.0 rcu_preempt     [rcu_preempt]
+    786     786  0.0  0.2 bluealsa        /usr/bin/bluealsa -S -p a2dp-source -p a2dp-sink
+    322     322  0.0  0.5 systemd-journal /usr/lib/systemd/systemd-journald
+    757     757  0.0  0.1 polkitd         /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+      1       1  0.0  0.3 systemd         /sbin/init
+ 120878  120878  0.0  0.0 kworker/0:0-eve [kworker/0:0-events]
+    751     751  0.0  0.0 avahi-daemon    avahi-daemon: running [reachy-mini.local]
+    772     772  0.0  0.5 NetworkManager  /usr/sbin/NetworkManager --no-daemon
+    648     648  0.0  0.0 brcmf_wdog/mmc1 [brcmf_wdog/mmc1:0001:1]
+    944     944  0.0  0.8 python3         /usr/bin/python3 /bluetooth/bluetooth_service.py
+ 123285  123285  0.0  0.0 kworker/1:3-mm_ [kworker/1:3-mm_percpu_wq]
+     89      89  0.0  0.0 vchiq-recy/0    [vchiq-recy/0]
+   1005    1005  0.0  0.1 spawn-plugins   spawn-plugins                                   
+     17      17  0.0  0.0 ksoftirqd/0     [ksoftirqd/0]
+ 118519  118519  0.0  0.0 kworker/2:2-mm_ [kworker/2:2-mm_percpu_wq]
+ 123301  123301  0.0  0.0 kworker/0:2-eve [kworker/0:2-events]
+ 120960  120960  0.0  0.0 kworker/3:1-mm_ [kworker/3:1-mm_percpu_wq]
+ 120909  120909  0.0  0.0 kworker/1:0-mm_ [kworker/1:0-mm_percpu_wq]
+ 120922  120922  0.0  0.0 kworker/3:2-eve [kworker/3:2-events_power_efficient]
+   1609    1609  0.0  0.0 mpris-proxy     /usr/bin/mpris-proxy
+ 121908  121908  0.0  0.0 kworker/2:1-mm_ [kworker/2:1-mm_percpu_wq]
+     25      25  0.0  0.0 ksoftirqd/1     [ksoftirqd/1]
+     35      35  0.0  0.0 ksoftirqd/3     [ksoftirqd/3]
+     30      30  0.0  0.0 ksoftirqd/2     [ksoftirqd/2]
+   1589    1589  0.0  0.3 systemd         /usr/lib/systemd/systemd --user
+    761     761  0.0  0.2 systemd-logind  /usr/lib/systemd/systemd-logind
+     49      49  0.0  0.0 kcompactd0      [kcompactd0]
+ 121095  121095  0.0  0.0 kworker/u18:0-i [kworker/u18:0-iou_exit]
+ 121021  121021  0.0  0.0 kworker/u19:0-i [kworker/u19:0-iou_exit]
+ 121014  121014  0.0  0.0 kworker/u20:2-k [kworker/u20:2-kvfree_rcu_reclaim]
+     50      50  0.0  0.0 kcompactd1      [kcompactd1]
+   1616    1616  0.0  0.0 dbus-daemon     /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+    762     762  0.0  0.3 udisksd         /usr/libexec/udisks2/udisksd
+ 121787  121787  0.0  0.0 kworker/u19:2-i [kworker/u19:2-iou_exit]
+ 103762  103762  0.0  0.0 kworker/u18:4-i [kworker/u18:4-iou_exit]
+    958     958  0.0  0.1 sshd            sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+    385     385  0.0  0.2 systemd-udevd   /usr/lib/systemd/systemd-udevd
+    187     187  0.0  0.0 jbd2/mmcblk0p2- [jbd2/mmcblk0p2-8]
+ 101581  101581  0.0  0.0 kworker/u19:3-i [kworker/u19:3-iou_exit]
+    776     776  0.0  0.2 wpa_supplicant  /usr/sbin/wpa_supplicant -u -s -O DIR=/run/wpa_supplicant GROUP=netdev
+ 111819  111819  0.0  0.0 kworker/u20:0-i [kworker/u20:0-iou_exit]
+--- daemon threads
+    PID     TID %CPU %MEM COMMAND         COMMAND
+  87666   87666 25.5  6.4 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+--- bluealsa
+/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source

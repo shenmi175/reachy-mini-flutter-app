@@ -1,0 +1,38 @@
+﻿{
+    "ok":  true,
+    "data":  {
+                 "ok":  true,
+                 "mode":  "direct-nas",
+                 "mediaRoot":  {
+                                   "path":  "/mnt/reachy-media",
+                                   "exists":  true,
+                                   "isDirectory":  true,
+                                   "readable":  true,
+                                   "writable":  true,
+                                   "ready":  true,
+                                   "errors":  [
+
+                                              ]
+                               },
+                 "nasRoot":  {
+                                 "path":  "/mnt/reachy-media",
+                                 "exists":  true,
+                                 "isDirectory":  true,
+                                 "readable":  true,
+                                 "writable":  true,
+                                 "ready":  true,
+                                 "errors":  [
+
+                                            ]
+                             },
+                 "errors":  [
+
+                            ]
+             },
+    "meta":  {
+                 "ts":  1783236873404,
+                 "module":  "media",
+                 "source":  "control-agent",
+                 "version":  "0.3.1"
+             }
+}

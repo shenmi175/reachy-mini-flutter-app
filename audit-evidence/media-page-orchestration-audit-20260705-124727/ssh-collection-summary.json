@@ -1,0 +1,38 @@
+﻿[
+    {
+        "name":  "robot-baseline-processes",
+        "exit":  0,
+        "file":  "E:\\develop\\reachy_mini_flutter\\audit-evidence\\media-page-orchestration-audit-20260705-124727\\robot-baseline-processes.txt",
+        "err":  "E:\\develop\\reachy_mini_flutter\\audit-evidence\\media-page-orchestration-audit-20260705-124727\\robot-baseline-processes.stderr.txt"
+    },
+    {
+        "name":  "robot-media-threads",
+        "exit":  0,
+        "file":  "E:\\develop\\reachy_mini_flutter\\audit-evidence\\media-page-orchestration-audit-20260705-124727\\robot-media-threads.txt",
+        "err":  "E:\\develop\\reachy_mini_flutter\\audit-evidence\\media-page-orchestration-audit-20260705-124727\\robot-media-threads.stderr.txt"
+    },
+    {
+        "name":  "robot-services",
+        "exit":  0,
+        "file":  "E:\\develop\\reachy_mini_flutter\\audit-evidence\\media-page-orchestration-audit-20260705-124727\\robot-services.txt",
+        "err":  "E:\\develop\\reachy_mini_flutter\\audit-evidence\\media-page-orchestration-audit-20260705-124727\\robot-services.stderr.txt"
+    },
+    {
+        "name":  "robot-bluealsa-pcms",
+        "exit":  0,
+        "file":  "E:\\develop\\reachy_mini_flutter\\audit-evidence\\media-page-orchestration-audit-20260705-124727\\robot-bluealsa-pcms.txt",
+        "err":  "E:\\develop\\reachy_mini_flutter\\audit-evidence\\media-page-orchestration-audit-20260705-124727\\robot-bluealsa-pcms.stderr.txt"
+    },
+    {
+        "name":  "robot-daemon-journal",
+        "exit":  0,
+        "file":  "E:\\develop\\reachy_mini_flutter\\audit-evidence\\media-page-orchestration-audit-20260705-124727\\robot-daemon-journal.txt",
+        "err":  "E:\\develop\\reachy_mini_flutter\\audit-evidence\\media-page-orchestration-audit-20260705-124727\\robot-daemon-journal.stderr.txt"
+    },
+    {
+        "name":  "robot-agent-journal",
+        "exit":  0,
+        "file":  "E:\\develop\\reachy_mini_flutter\\audit-evidence\\media-page-orchestration-audit-20260705-124727\\robot-agent-journal.txt",
+        "err":  "E:\\develop\\reachy_mini_flutter\\audit-evidence\\media-page-orchestration-audit-20260705-124727\\robot-agent-journal.stderr.txt"
+    }
+]

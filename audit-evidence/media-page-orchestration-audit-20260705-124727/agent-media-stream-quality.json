@@ -1,0 +1,17 @@
+﻿{
+    "ok":  false,
+    "error":  {
+                  "code":  "stream_quality_metrics_incomplete",
+                  "message":  "Daemon does not expose bitrate, packet loss, dropped frames, or quality score yet.",
+                  "detail":  {
+                                 "code":  "stream_quality_metrics_incomplete",
+                                 "message":  "Daemon does not expose bitrate, packet loss, dropped frames, or quality score yet."
+                             }
+              },
+    "meta":  {
+                 "ts":  1783226870036,
+                 "module":  "media",
+                 "source":  "control-agent",
+                 "version":  "0.3.1"
+             }
+}

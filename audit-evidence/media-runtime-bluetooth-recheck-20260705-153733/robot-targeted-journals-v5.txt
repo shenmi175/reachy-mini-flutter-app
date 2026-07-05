@@ -1,0 +1,587 @@
+﻿ssh_exit=127
+script=E:\develop\reachy_mini_flutter\audit-evidence\media-runtime-bluetooth-recheck-20260705-153733\remote-targeted-journals-lf.sh
+=== bluealsa last 20min ===
+2026-07-05T08:29:55+01:00 reachy-mini bluealsa[786]: bluez.c:1290: Signal: org.freedesktop.DBus.ObjectManager.InterfacesAdded(/org/bluez/hci0/dev_C8_68_DE_49_E8_08/sep2, ...)
+2026-07-05T08:29:55+01:00 reachy-mini bluealsa[786]: bluez.c:1362: Adding new Stream End-Point: C8:68:DE:49:E8:08: SRC: AAC
+2026-07-05T08:29:55+01:00 reachy-mini bluealsa[786]: bluez.c:1290: Signal: org.freedesktop.DBus.ObjectManager.InterfacesAdded(/org/bluez/hci0/dev_C8_68_DE_49_E8_08/sep3, ...)
+2026-07-05T08:29:55+01:00 reachy-mini bluealsa[786]: bluez.c:1362: Adding new Stream End-Point: C8:68:DE:49:E8:08: SRC: LDAC
+2026-07-05T08:29:55+01:00 reachy-mini bluealsa[786]: bluez.c:1290: Signal: org.freedesktop.DBus.ObjectManager.InterfacesAdded(/org/bluez/hci0/dev_C8_68_DE_49_E8_08/sep4, ...)
+2026-07-05T08:29:55+01:00 reachy-mini bluealsa[786]: bluez.c:1362: Adding new Stream End-Point: C8:68:DE:49:E8:08: SRC: LHDC-LL
+2026-07-05T08:29:55+01:00 reachy-mini bluealsa[786]: bluez.c:1290: Signal: org.freedesktop.DBus.ObjectManager.InterfacesAdded(/org/bluez/hci0/dev_C8_68_DE_49_E8_08/sep1, ...)
+2026-07-05T08:29:55+01:00 reachy-mini bluealsa[786]: bluez.c:1362: Adding new Stream End-Point: C8:68:DE:49:E8:08: SRC: SBC
+2026-07-05T08:29:55+01:00 reachy-mini bluealsa[786]: bluez.c:1290: Signal: org.freedesktop.DBus.ObjectManager.InterfacesAdded(/org/bluez/hci0/dev_C8_68_DE_49_E8_08/fd3, ...)
+2026-07-05T08:29:55+01:00 reachy-mini bluealsa[786]: ../src/dbus.c:47: Called: org.bluez.MediaEndpoint1.SetConfiguration() on /org/bluez/hci0/A2DP/SBC/sink/2
+2026-07-05T08:29:55+01:00 reachy-mini bluealsa[786]: ../src/a2dp-sbc.c:536: SBC: Selected bit-pool range: [2, 53]
+2026-07-05T08:29:55+01:00 reachy-mini bluealsa[786]: ../src/storage.c:123: Loading storage: /var/lib/bluealsa/C8:68:DE:49:E8:08
+2026-07-05T08:29:55+01:00 reachy-mini bluealsa[786]: bluez.c:572: A2DP Sink (SBC) configured for device C8:68:DE:49:E8:08
+2026-07-05T08:29:55+01:00 reachy-mini bluealsa[786]: bluez.c:575: A2DP selected configuration blob [len=4]: 21150235
+2026-07-05T08:29:55+01:00 reachy-mini bluealsa[786]: bluez.c:577: PCM configuration: channels: 2, sampling: 44100
+2026-07-05T08:29:58+01:00 reachy-mini bluealsa[786]: bluez.c:1290: Signal: org.freedesktop.DBus.ObjectManager.InterfacesAdded(/org/bluez/hci0/dev_C8_68_DE_49_E8_08/player0, ...)
+2026-07-05T08:29:58+01:00 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+2026-07-05T08:29:58+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:319: New A2DP transport: 15
+2026-07-05T08:29:58+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:320: A2DP socket MTU: 15: R:1021 W:1024
+2026-07-05T08:29:58+01:00 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+2026-07-05T08:29:58+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:1075: Starting transport: A2DP Sink (SBC)
+2026-07-05T08:29:58+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:294: Created BT socket duplicate: [15]: 16
+2026-07-05T08:29:58+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:373: Created new IO thread [ba-a2dp-sbc]: A2DP Sink (SBC)
+2026-07-05T08:29:58+01:00 reachy-mini bluealsa[786]: ../src/a2dp-sbc.c:331: PCM IO loop: START: a2dp_sbc_dec_thread: A2DP Sink (SBC)
+2026-07-05T08:30:02+01:00 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+2026-07-05T08:30:02+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:307: Closing BT socket duplicate [15]: 16
+2026-07-05T08:30:02+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:381: Closing A2DP transport: 15
+2026-07-05T08:30:02+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:257: Exiting IO thread [ba-a2dp-sbc]: A2DP Sink (SBC)
+2026-07-05T08:30:20+01:00 reachy-mini bluealsa[786]: ../src/dbus.c:47: Called: org.bluealsa.PCM1.GetCodecs() on /org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source
+2026-07-05T08:30:20+01:00 reachy-mini bluealsa[786]: ../src/dbus.c:47: Called: org.bluealsa.PCM1.Open() on /org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source
+2026-07-05T08:30:20+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:480: PCM resume: 16
+2026-07-05T08:30:24+01:00 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+2026-07-05T08:30:24+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:319: New A2DP transport: 15
+2026-07-05T08:30:24+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:320: A2DP socket MTU: 15: R:1021 W:1024
+2026-07-05T08:30:24+01:00 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+2026-07-05T08:30:24+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:1075: Starting transport: A2DP Sink (SBC)
+2026-07-05T08:30:24+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:294: Created BT socket duplicate: [15]: 18
+2026-07-05T08:30:24+01:00 reachy-mini bluealsa[786]: ../src/a2dp-sbc.c:331: PCM IO loop: START: a2dp_sbc_dec_thread: A2DP Sink (SBC)
+2026-07-05T08:30:24+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:373: Created new IO thread [ba-a2dp-sbc]: A2DP Sink (SBC)
+2026-07-05T08:30:24+01:00 reachy-mini bluealsa[786]: ../src/codec-sbc.c:278: SBC setup: 44100 Hz JointStereo allocation=Loudness blocks=16 sub-bands=8 bit-pool=53 => 327993 bps
+2026-07-05T08:32:43+01:00 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+2026-07-05T08:32:43+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:307: Closing BT socket duplicate [15]: 18
+2026-07-05T08:32:43+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:381: Closing A2DP transport: 15
+2026-07-05T08:32:43+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:257: Exiting IO thread [ba-a2dp-sbc]: A2DP Sink (SBC)
+2026-07-05T08:34:54+01:00 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+2026-07-05T08:34:54+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:319: New A2DP transport: 15
+2026-07-05T08:34:54+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:320: A2DP socket MTU: 15: R:1021 W:1024
+2026-07-05T08:34:54+01:00 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+2026-07-05T08:34:54+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:1075: Starting transport: A2DP Sink (SBC)
+2026-07-05T08:34:54+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:294: Created BT socket duplicate: [15]: 18
+2026-07-05T08:34:54+01:00 reachy-mini bluealsa[786]: ../src/a2dp-sbc.c:331: PCM IO loop: START: a2dp_sbc_dec_thread: A2DP Sink (SBC)
+2026-07-05T08:34:54+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:373: Created new IO thread [ba-a2dp-sbc]: A2DP Sink (SBC)
+2026-07-05T08:34:54+01:00 reachy-mini bluealsa[786]: ../src/codec-sbc.c:278: SBC setup: 44100 Hz JointStereo allocation=Loudness blocks=16 sub-bands=8 bit-pool=53 => 327993 bps
+2026-07-05T08:37:15+01:00 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+2026-07-05T08:37:15+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:307: Closing BT socket duplicate [15]: 18
+2026-07-05T08:37:15+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:381: Closing A2DP transport: 15
+2026-07-05T08:37:15+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:257: Exiting IO thread [ba-a2dp-sbc]: A2DP Sink (SBC)
+2026-07-05T08:37:26+01:00 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+2026-07-05T08:37:26+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:319: New A2DP transport: 15
+2026-07-05T08:37:26+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:320: A2DP socket MTU: 15: R:1021 W:1024
+2026-07-05T08:37:26+01:00 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+2026-07-05T08:37:26+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:1075: Starting transport: A2DP Sink (SBC)
+2026-07-05T08:37:26+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:294: Created BT socket duplicate: [15]: 18
+2026-07-05T08:37:26+01:00 reachy-mini bluealsa[786]: ../src/a2dp-sbc.c:331: PCM IO loop: START: a2dp_sbc_dec_thread: A2DP Sink (SBC)
+2026-07-05T08:37:26+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:373: Created new IO thread [ba-a2dp-sbc]: A2DP Sink (SBC)
+2026-07-05T08:37:26+01:00 reachy-mini bluealsa[786]: ../src/codec-sbc.c:278: SBC setup: 44100 Hz JointStereo allocation=Loudness blocks=16 sub-bands=8 bit-pool=53 => 327993 bps
+2026-07-05T08:42:40+01:00 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+2026-07-05T08:42:40+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:307: Closing BT socket duplicate [15]: 18
+2026-07-05T08:42:40+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:381: Closing A2DP transport: 15
+2026-07-05T08:42:40+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:257: Exiting IO thread [ba-a2dp-sbc]: A2DP Sink (SBC)
+2026-07-05T08:42:40+01:00 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+2026-07-05T08:42:40+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:319: New A2DP transport: 15
+2026-07-05T08:42:40+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:320: A2DP socket MTU: 15: R:1021 W:1024
+2026-07-05T08:42:40+01:00 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+2026-07-05T08:42:40+01:00 reachy-mini bluealsa[786]: ../src/ba-transport.c:1075: Starting transport: A2DP Sink (SBC)
+2026-07-05T08:42:40+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:294: Created BT socket duplicate: [15]: 18
+2026-07-05T08:42:40+01:00 reachy-mini bluealsa[786]: ../src/a2dp-sbc.c:331: PCM IO loop: START: a2dp_sbc_dec_thread: A2DP Sink (SBC)
+2026-07-05T08:42:40+01:00 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:373: Created new IO thread [ba-a2dp-sbc]: A2DP Sink (SBC)
+2026-07-05T08:42:40+01:00 reachy-mini bluealsa[786]: ../src/codec-sbc.c:278: SBC setup: 44100 Hz JointStereo allocation=Loudness blocks=16 sub-bands=8 bit-pool=53 => 327993 bps
+=== bluetooth last 20min ===
+2026-07-05T08:29:58+01:00 reachy-mini bluetoothd[752]: /org/bluez/hci0/dev_C8_68_DE_49_E8_08/fd3: fd(28) ready
+=== reachy daemon last 5min ===
+2026-07-05T08:41:14+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 192.168.1.106:51641 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-07-05T08:41:14+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 192.168.1.106:51642 - "GET /api/media/runtime HTTP/1.1" 200
+2026-07-05T08:41:15+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:55912 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:15+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:55912 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:16+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46306 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:16+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46310 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46358 - "GET /api/move/running HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46324 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46334 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46412 - "GET /api/volume/current HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46420 - "GET /api/volume/microphone/current HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46346 - "GET /api/media/status HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46382 - "GET /api/apps/current-app-status HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46390 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46392 - "GET /api/motors/status HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46368 - "GET /api/state/full?with_control_mode=true&with_head_pose=true&with_body_yaw=true&with_antenna_positions=true HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46404 - "GET /api/daemon/robot-app-lock-status HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46436 - "GET /api/camera/specs HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46422 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46456 - "GET /api/media/recordings/status HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46444 - "GET /api/media/status HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46470 - "GET /api/media/stream-quality HTTP/1.1" 503
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46324 - "GET /api/apps/list-available/installed HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46476 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46484 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46484 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:18+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46494 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:19+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46500 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:19+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46500 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:20+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46516 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:21+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46526 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:21+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46526 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:23+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46528 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:24+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46544 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:24+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46544 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:25+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:46558 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:25+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 192.168.1.106:55327 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-07-05T08:41:25+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 192.168.1.106:55328 - "GET /api/media/runtime HTTP/1.1" 200
+2026-07-05T08:41:26+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45516 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:26+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45516 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:27+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45526 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:28+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45534 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:28+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45534 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:29+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45544 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:30+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45560 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:30+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45560 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:31+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45576 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:32+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45578 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:32+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45578 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:33+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45588 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:34+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45598 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:34+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45598 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:35+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 192.168.1.106:59944 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-07-05T08:41:35+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 192.168.1.106:59945 - "GET /api/media/runtime HTTP/1.1" 200
+2026-07-05T08:41:35+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45608 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:36+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:55940 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:36+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:55940 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:37+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:55942 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:39+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:55944 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:39+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:55944 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:40+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:55960 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:41+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:55970 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:41+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:55970 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:42+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:55972 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:43+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:55986 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:43+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:55986 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:44+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56002 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:45+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56016 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:45+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56016 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:46+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41710 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:46+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41726 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:46+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41734 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:46+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41766 - "GET /api/move/running HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41738 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41752 - "GET /api/media/status HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41836 - "GET /api/volume/current HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41838 - "GET /api/volume/microphone/current HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41782 - "GET /api/state/full?with_control_mode=true&with_head_pose=true&with_body_yaw=true&with_antenna_positions=true HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41794 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41786 - "GET /api/apps/current-app-status HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41804 - "GET /api/motors/status HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41820 - "GET /api/daemon/robot-app-lock-status HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41844 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41856 - "GET /api/media/status HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41848 - "GET /api/camera/specs HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41860 - "GET /api/media/recordings/status HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41872 - "GET /api/media/stream-quality HTTP/1.1" 503
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41734 - "GET /api/apps/list-available/installed HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41884 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41898 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41898 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:48+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41910 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:49+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41918 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:49+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41918 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:51+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41924 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:52+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41936 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:52+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41936 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:53+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41950 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:54+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41964 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:54+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41964 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:55+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:41974 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:56+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56372 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:56+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56372 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:57+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56386 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:58+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56394 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:41:58+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56394 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:41:59+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56404 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:00+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56414 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:00+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56414 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:01+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56426 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:02+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56442 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:02+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56442 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:03+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56456 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:05+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56468 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:05+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56468 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:06+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56102 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:07+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56108 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:07+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56108 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:08+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56116 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:09+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56118 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:09+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56118 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:10+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56130 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:11+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56142 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:11+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56142 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:12+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56150 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:13+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56152 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:13+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56152 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:14+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56164 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:15+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56560 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:15+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56560 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:16+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56564 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56594 - "GET /api/move/running HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56570 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56650 - "GET /api/volume/current HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56666 - "GET /api/volume/microphone/current HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56586 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56588 - "GET /api/media/status HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56620 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56630 - "GET /api/motors/status HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56644 - "GET /api/daemon/robot-app-lock-status HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56608 - "GET /api/apps/current-app-status HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56604 - "GET /api/state/full?with_control_mode=true&with_head_pose=true&with_body_yaw=true&with_antenna_positions=true HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56680 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56714 - "GET /api/media/status HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56726 - "GET /api/media/recordings/status HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56692 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56704 - "GET /api/camera/specs HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56740 - "GET /api/media/stream-quality HTTP/1.1" 503
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56570 - "GET /api/apps/list-available/installed HTTP/1.1" 200
+2026-07-05T08:42:17+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56752 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-07-05T08:42:18+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56754 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:18+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56754 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:19+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56756 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:20+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56766 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:20+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56766 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:21+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56772 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:22+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56786 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:22+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56786 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:23+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56792 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:24+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56808 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:24+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56808 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:25+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:56822 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:26+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:43504 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:26+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:43504 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:27+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:43506 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:28+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:43520 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:28+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:43520 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:29+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:43536 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:31+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:43550 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:31+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:43550 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:32+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:43566 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:33+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:43574 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:33+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:43574 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:34+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:43588 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:35+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:43596 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:35+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:43596 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:36+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45636 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:37+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45642 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:37+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45642 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:38+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45658 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:39+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45668 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:39+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45668 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:40+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45678 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:41+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45692 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:41+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45692 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:42+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45696 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:44+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45712 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:44+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45712 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:45+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:45728 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:46+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34378 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:46+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34378 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:46+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34394 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:46+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34426 - "GET /api/move/running HTTP/1.1" 200
+2026-07-05T08:42:46+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34400 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34410 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34482 - "GET /api/volume/current HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34490 - "GET /api/volume/microphone/current HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34416 - "GET /api/media/status HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34436 - "GET /api/state/full?with_control_mode=true&with_head_pose=true&with_body_yaw=true&with_antenna_positions=true HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34444 - "GET /api/apps/current-app-status HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34456 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34470 - "GET /api/motors/status HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34478 - "GET /api/daemon/robot-app-lock-status HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34512 - "GET /api/camera/specs HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34496 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34520 - "GET /api/media/status HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34528 - "GET /api/media/recordings/status HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34532 - "GET /api/media/stream-quality HTTP/1.1" 503
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34400 - "GET /api/apps/list-available/installed HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34538 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+2026-07-05T08:42:47+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34548 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:48+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34560 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:48+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34560 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:49+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34568 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:50+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34584 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:50+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34584 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:51+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34600 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:52+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34612 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:52+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34612 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:53+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34618 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:54+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34628 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:54+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:34628 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:55+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:35894 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:57+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:35906 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:57+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:35906 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:42:58+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:35922 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:59+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:35936 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:42:59+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:35936 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:43:00+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:35944 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:43:01+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:35954 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:43:01+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:35954 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:43:02+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:35960 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:43:03+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:35970 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:43:03+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:35970 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:43:04+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:35984 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:43:05+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:35994 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:43:05+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:35994 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:43:06+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:36056 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:43:07+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:36070 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:43:07+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:36070 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:43:09+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:36072 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:43:10+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:36078 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:43:10+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:36078 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:43:11+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:36080 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:43:12+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:36094 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:43:12+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:36094 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:43:13+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:36102 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:43:14+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:36116 - "GET /api/state/full HTTP/1.1" 200
+2026-07-05T08:43:14+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:36116 - "GET /api/daemon/status HTTP/1.1" 200
+2026-07-05T08:43:15+01:00 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:36120 - "GET /api/state/full HTTP/1.1" 200
+=== control agent last 5min ===
+2026-07-05T08:38:44+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:38:44+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:38:46+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:38:46+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51657 - "GET /api/v2/health HTTP/1.1" 200 OK
+2026-07-05T08:38:47+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51657 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-07-05T08:38:48+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:38:48+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:38:50+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:38:51+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:38:52+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:38:54+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:38:54+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:38:56+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:38:56+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:38:58+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:38:59+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:00+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:02+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:03+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:05+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:05+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:07+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+bash: line 10: $'\r': command not found
+2026-07-05T08:39:08+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:09+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:11+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:11+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:13+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:13+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:63758 - "GET /api/v2/health HTTP/1.1" 200 OK
+2026-07-05T08:39:13+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:63303 - "GET /api/v2/modules HTTP/1.1" 200 OK
+2026-07-05T08:39:14+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:63337 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-07-05T08:39:15+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:15+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:64508 - "GET /api/v2/audio/diagnostics HTTP/1.1" 200 OK
+2026-07-05T08:39:15+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:15+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:64509 - "GET /api/v2/bluetooth/status HTTP/1.1" 200 OK
+2026-07-05T08:39:15+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:64510 - "GET /api/v2/audio/routes HTTP/1.1" 200 OK
+2026-07-05T08:39:17+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:64511 - "GET /openapi.json HTTP/1.1" 200 OK
+2026-07-05T08:39:17+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51117 - "POST /api/v2/commands HTTP/1.1" 422 Unprocessable Content
+2026-07-05T08:39:17+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:64512 - "GET /api/v2/health HTTP/1.1" 200 OK
+2026-07-05T08:39:17+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51118 - "POST /api/v2/commands HTTP/1.1" 422 Unprocessable Content
+2026-07-05T08:39:17+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:18+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:64512 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-07-05T08:39:18+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:19+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:21+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:21+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:24+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:24+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:26+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:27+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:28+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:30+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:30+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:32+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:33+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:34+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:36+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:36+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:38+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:38+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:40+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:41+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:42+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:44+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:45+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:46+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:62091 - "GET /api/v2/health HTTP/1.1" 200 OK
+2026-07-05T08:39:47+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:47+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:62091 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-07-05T08:39:48+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:49+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:51+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:51+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:53+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:53+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:55+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:56+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:39:57+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:59+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:39:59+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:01+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:02+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:03+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:05+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:05+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:07+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:08+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:10+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:11+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:12+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:12+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:50243 - "POST /api/v2/commands HTTP/1.1" 200 OK
+2026-07-05T08:40:12+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:50244 - "POST /api/v2/commands HTTP/1.1" 200 OK
+2026-07-05T08:40:14+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:14+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:16+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:16+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:57834 - "GET /api/v2/health HTTP/1.1" 200 OK
+2026-07-05T08:40:17+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:57834 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-07-05T08:40:17+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:18+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:20+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:20+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:22+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:23+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:24+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:26+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:26+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:28+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:29+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:30+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:32+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:32+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:35+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:35+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:37+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:38+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:39+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:41+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:41+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:43+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:44+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:45+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:46+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:62472 - "GET /api/v2/health HTTP/1.1" 200 OK
+2026-07-05T08:40:47+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:47+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:47+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:62472 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-07-05T08:40:49+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:50+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:51+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:53+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:53+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:55+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:56+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:40:57+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:40:59+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:00+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:02+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:02+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:04+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:05+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:06+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:08+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:08+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:10+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:10+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:12+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:13+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:14+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:16+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:16+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51644 - "GET /api/v2/health HTTP/1.1" 200 OK
+2026-07-05T08:41:17+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:17+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51644 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-07-05T08:41:19+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:19+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:21+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:22+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:23+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:25+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:25+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:27+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:28+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:29+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:30+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:31+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:33+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:33+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:35+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:36+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:37+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:39+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:40+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:42+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:42+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:44+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:45+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:46+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:46+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:49788 - "GET /api/v2/health HTTP/1.1" 200 OK
+2026-07-05T08:41:47+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:49788 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-07-05T08:41:48+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:48+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:50+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:51+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:52+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:54+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:54+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:56+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:57+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:41:58+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:41:59+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:00+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:02+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:02+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:05+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:05+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:07+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:08+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:09+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:11+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:11+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:13+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:14+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:15+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:16+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:58399 - "GET /api/v2/health HTTP/1.1" 200 OK
+2026-07-05T08:42:17+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:17+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:58399 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-07-05T08:42:18+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:19+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:20+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:21+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:23+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:23+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:26+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:26+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:28+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:29+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:30+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:32+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:32+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:35+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:36+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:37+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:39+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:39+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:41+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:42+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:43+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:45+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:45+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:46+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:61855 - "GET /api/v2/health HTTP/1.1" 200 OK
+2026-07-05T08:42:47+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:61855 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+2026-07-05T08:42:47+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:48+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:49+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:51+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:52+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:54+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:54+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:56+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:56+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:42:58+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:42:59+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:43:00+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:43:02+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:43:02+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:43:04+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:43:05+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:43:06+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:43:08+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:43:08+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:43:11+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK
+2026-07-05T08:43:11+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:43:13+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:53186 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+2026-07-05T08:43:14+01:00 reachy-mini python[88727]: INFO:     192.168.1.106:51795 - "GET /api/v2/metrics/recent?view=processes&range=live&step=auto HTTP/1.1" 200 OK

@@ -1,9 +1,0 @@
-﻿{
-    "label":  "stop_all_panel_button_click",
-    "clicked":  {
-                    "x":  1168,
-                    "y":  879
-                },
-    "screenshot":  "E:\\develop\\reachy_mini_flutter\\audit-evidence\\overview-content-controls-20260629-214346\\13-stop-all-after-panel-button-click-screen.png",
-    "timestamp":  "2026-06-29T21:54:22.7294099+08:00"
-}

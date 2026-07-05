@@ -1,0 +1,22 @@
+﻿Sun  5 Jul 06:25:33 BST 2026
+Filesystem                           Size  Used Avail Use% Mounted on
+192.168.1.105:/volume3/reachy-media  787G  9.0M  787G   1% /mnt/reachy-media
+total 40
+drwxrwxrwx 8 root   root 4096 Jul  5 05:52 .
+drwxr-xr-x 3 root   root 4096 May 23 08:04 ..
+drwxrwxrwx 3 pollen uucp 4096 Jul  4 08:55 captures
+drwxrwxrwx 4 pollen uucp 4096 Jul  5 05:39 recordings
+drwxrwxrwx 2 root   root 4096 May 22 14:34 #recycle
+drwxrwxrwx 2 pollen uucp 4096 May 23 08:04 thumbnails
+drwxrwxrwx 2 pollen uucp 4096 May 23 08:04 tmp
+drwxrwxrwx 2 pollen uucp 4096 May 23 08:04 videos
+2026-07-04 13:37:31.5501811390 172728 /mnt/reachy-media/captures/2026-07-04/reachy-capture-20260704-133731.jpg
+2026-07-04 12:26:37.2989601810 2687640 /mnt/reachy-media/recordings/2026-07-04/reachy-recording-20260704-192625.mp4
+2026-07-04 12:26:35.5909997620 172530 /mnt/reachy-media/captures/2026-07-04/reachy-capture-20260704-122635.jpg
+2026-07-04 11:09:36.8316318220 1449137 /mnt/reachy-media/recordings/2026-07-04/reachy-recording-20260704-110931.mp4
+2026-07-04 10:35:31.3158890690 1413387 /mnt/reachy-media/recordings/2026-07-04/reachy-recording-20260704-103525.mp4
+2026-07-04 10:29:42.0189045730 1350607 /mnt/reachy-media/recordings/2026-07-04/reachy-recording-20260704-102936.mp4
+2026-07-04 08:58:24.6605294960 0 /mnt/reachy-media/recordings/2026-07-04/reachy-recording-20260704-155824.mp4
+2026-07-04 08:57:18.4339330370 0 /mnt/reachy-media/recordings/2026-07-04/reachy-recording-20260704-155718.mp4
+2026-07-04 08:55:28.5362668080 206560 /mnt/reachy-media/captures/2026-07-04/reachy-capture-20260704-085528.jpg
+2026-05-22 14:34:55.8205962320 73 /mnt/reachy-media/#recycle/desktop.ini

@@ -1,0 +1,43 @@
+﻿ssh_exit=2
+script=E:\develop\reachy_mini_flutter\audit-evidence\media-runtime-bluetooth-recheck-20260705-153733\remote-installed-code-grep-narrow.sh
+=== daemon python files under media/app ===
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/main.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/move.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/camera.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/volume_control_linux.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/apps.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/daemon.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/volume_control_windows.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/audio_config.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/logs.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/wifi_config.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/__init__.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/state.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/cache.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/kinematics.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/sdk_ws.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/volume_control_macos.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/volume.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/motors.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/hf_auth.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/update.py
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/volume_control.py
+=== daemon symbols narrow ===
+bash: line 8: syntax error: unexpected end of file
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:59:    runtime = daemon.media_runtime_status()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:65:        "cameraRunning": bool(runtime.get("cameraRunning")),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:66:        "bluetoothAudioRunning": bool(runtime.get("bluetoothAudioRunning")),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:71:async def media_runtime_status(daemon: Daemon = Depends(get_daemon)) -> dict[str, Any]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:73:    return daemon.media_runtime_status()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:98:    bluetoothAudio: bool | None = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:113:async def update_media_runtime(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:119:        return await daemon.set_media_runtime(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:121:            bluetooth_audio=body.bluetoothAudio,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:248:@router.get("/audio-mixer/status")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:259:@router.post("/audio-mixer/bluetooth/start")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:272:@router.post("/audio-mixer/bluetooth/stop")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:283:@router.post("/audio-mixer/clear")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:294:@router.post("/audio-mixer/webrtc/ptt/start")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py:305:@router.post("/audio-mixer/webrtc/ptt/stop")
+=== agent symbols narrow ===

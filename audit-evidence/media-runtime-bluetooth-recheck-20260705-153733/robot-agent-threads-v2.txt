@@ -1,0 +1,5 @@
+﻿ssh_exit=0
+cmd=pid=$(pgrep -f reachy_control_agent.app | head -1); echo agent_pid=$pid; if [ -n "$pid" ]; then ps -L -p "$pid" -o pid,tid,psr,pcpu,stat,comm,wchan:24,args --sort=-pcpu | head -100; fi
+agent_pid=88727
+    PID     TID PSR %CPU STAT COMMAND         WCHAN                    COMMAND
+  88727   88727   0  4.9 Rsl  python          -                        /opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app

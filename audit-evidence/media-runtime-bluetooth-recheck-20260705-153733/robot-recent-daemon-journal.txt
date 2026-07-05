@@ -1,0 +1,3 @@
+﻿ssh_exit=0
+cmd=journalctl --user -u reachy-mini-daemon --since "15 minutes ago" --no-pager -o short-iso 2>&1 | tail -300
+Failed to parse timestamp: 15

@@ -1,0 +1,185 @@
+﻿ssh_exit=1
+script=E:\develop\reachy_mini_flutter\audit-evidence\daemon-mixer-buffer-queue-audit-20260705-155317\remote-runtime-conflict-check.sh
+=== date ===
+2026-07-05T08:57:40+01:00
+=== output users: fuser /dev/snd ===
+                     USER        PID ACCESS COMMAND
+/dev/snd/pcmC0D0p:   pollen    87666 F...m python
+/dev/snd/timer:      pollen    87666 f.... python
+=== proc asound status ===
+---/proc/asound/card0/pcm0c/sub0/status---
+closed
+---/proc/asound/card0/pcm0p/sub0/status---
+state: RUNNING
+owner_pid   : 87666
+trigger_time: 57855.620183106
+tstamp      : 59495.455616904
+delay       : -26234816
+avail       : 26239168
+avail_max   : 26239168
+-----
+hw_ptr      : 26235072
+appl_ptr    : 0
+---/proc/asound/card1/pcm0p/sub0/status---
+closed
+---/proc/asound/card2/pcm0p/sub0/status---
+closed
+=== proc asound hw_params ===
+---/proc/asound/card0/pcm0c/sub0/hw_params---
+closed
+---/proc/asound/card0/pcm0p/sub0/hw_params---
+access: MMAP_INTERLEAVED
+format: S16_LE
+subformat: STD
+channels: 2
+rate: 16000 (16000/1)
+period_size: 1024
+buffer_size: 4096
+---/proc/asound/card1/pcm0p/sub0/hw_params---
+closed
+---/proc/asound/card2/pcm0p/sub0/hw_params---
+closed
+=== possible conflicting audio processes ===
+  87666   87655 26.1  6.6 SLl  python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+  88727       1  5.1  2.5 Ssl  python          /opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app
+    786       1  0.1  0.2 Ssl  bluealsa        /usr/bin/bluealsa -S -p a2dp-source -p a2dp-sink
+    751       1  0.0  0.0 Ss   avahi-daemon    avahi-daemon: running [reachy-mini.local]
+    944       1  0.0  0.8 Ss   python3         /usr/bin/python3 /bluetooth/bluetooth_service.py
+  87655       1  0.0  0.0 Ss   launcher.sh     /bin/bash /venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/wireless/launcher.sh
+ 200675  200674  0.0  0.0 S    grep            grep -RIn --exclude=*.pyc --exclude-dir=__pycache__ media_runtime\|audiblePathReady\|queue_underrun\|bluetooth_buffer\|/api/media/runtime\|audio-mixer /venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon
+ 202486  202474  0.0  0.0 S    grep            grep -Ei bluealsa|aplay|pipewire|pulseaudio|wireplumber|gst-launch|python|reachy|flutter|audio
+=== service state ===
+● reachy-mini-daemon.service - Reachy Mini AP Launcher Service
+     Loaded: loaded (/etc/systemd/system/reachy-mini-daemon.service; enabled; preset: enabled)
+    Drop-In: /etc/systemd/system/reachy-mini-daemon.service.d
+             └─proxy.conf
+     Active: active (running) since Sat 2026-07-04 20:43:57 BST; 12h ago
+ Invocation: 8d81c60c101249b2aead644ad236a3c7
+   Main PID: 87655 (launcher.sh)
+      Tasks: 40 (limit: 3920)
+        CPU: 3h 14min 58.569s
+     CGroup: /system.slice/reachy-mini-daemon.service
+             ├─87655 /bin/bash /venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/wireless/launcher.sh
+             └─87666 python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+
+Jul 05 08:57:36 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:50754 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 08:57:37 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:50758 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 08:57:38 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:50766 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 08:57:38 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:50780 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 08:57:39 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:50784 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 08:57:39 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:50784 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 08:57:39 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 192.168.1.106:49337 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 08:57:39 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 192.168.1.106:49338 - "GET /api/media/runtime HTTP/1.1" 200
+Jul 05 08:57:39 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:50794 - "GET /api/media/audio-mixer/status HTTP/1.1" 200
+Jul 05 08:57:40 reachy-mini launcher.sh[87666]: uvicorn.access - INFO - 127.0.0.1:50798 - "GET /api/state/full HTTP/1.1" 200
+
+● reachy-control-agent.service - Reachy Mini Control Agent
+     Loaded: loaded (/etc/systemd/system/reachy-control-agent.service; enabled; preset: enabled)
+    Drop-In: /etc/systemd/system/reachy-control-agent.service.d
+             └─wheel.conf
+     Active: active (running) since Sat 2026-07-04 20:46:14 BST; 12h ago
+ Invocation: 198a1842ea5844488f7873e0abdf8c95
+   Main PID: 88727 (python)
+      Tasks: 9 (limit: 3920)
+        CPU: 58min 56.372s
+     CGroup: /system.slice/reachy-control-agent.service
+             └─88727 /opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app
+
+Jul 05 08:57:26 reachy-mini python[88727]: INFO:     192.168.1.106:54493 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jul 05 08:57:28 reachy-mini python[88727]: INFO:     192.168.1.106:54493 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jul 05 08:57:30 reachy-mini python[88727]: INFO:     192.168.1.106:54493 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jul 05 08:57:33 reachy-mini python[88727]: INFO:     192.168.1.106:54493 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jul 05 08:57:35 reachy-mini python[88727]: INFO:     192.168.1.106:54493 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jul 05 08:57:35 reachy-mini python[88727]: INFO:     192.168.1.106:49334 - "GET /api/v2/health HTTP/1.1" 200 OK
+Jul 05 08:57:36 reachy-mini python[88727]: INFO:     192.168.1.106:49334 - "GET /api/v2/snapshot HTTP/1.1" 200 OK
+Jul 05 08:57:37 reachy-mini python[88727]: INFO:     192.168.1.106:54493 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jul 05 08:57:39 reachy-mini python[88727]: INFO:     192.168.1.106:54493 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+Jul 05 08:57:40 reachy-mini python[88727]: INFO:     192.168.1.106:49339 - "GET /api/v2/audio/diagnostics HTTP/1.1" 200 OK
+
+● bluealsa.service - BlueALSA service
+     Loaded: loaded (/usr/lib/systemd/system/bluealsa.service; enabled; preset: enabled)
+     Active: active (running) since Sat 2026-07-04 16:24:14 BST; 16h ago
+ Invocation: 3a2581844bb846d49ff4cc0f53080fc6
+       Docs: man:bluealsa(8)
+   Main PID: 786 (bluealsa)
+      Tasks: 6 (limit: 3920)
+        CPU: 1min 6.711s
+     CGroup: /system.slice/bluealsa.service
+             └─786 /usr/bin/bluealsa -S -p a2dp-source -p a2dp-sink
+
+Jul 05 08:46:41 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:257: Exiting IO thread [ba-a2dp-sbc]: A2DP Sink (SBC)
+Jul 05 08:46:49 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+Jul 05 08:46:49 reachy-mini bluealsa[786]: ../src/ba-transport.c:319: New A2DP transport: 15
+Jul 05 08:46:49 reachy-mini bluealsa[786]: ../src/ba-transport.c:320: A2DP socket MTU: 15: R:1021 W:1024
+Jul 05 08:46:49 reachy-mini bluealsa[786]: bluez.c:1480: Signal: org.freedesktop.DBus.Properties.PropertiesChanged(): org.bluez.MediaTransport1: State
+Jul 05 08:46:49 reachy-mini bluealsa[786]: ../src/ba-transport.c:1075: Starting transport: A2DP Sink (SBC)
+Jul 05 08:46:49 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:294: Created BT socket duplicate: [15]: 18
+Jul 05 08:46:49 reachy-mini bluealsa[786]: ../src/a2dp-sbc.c:331: PCM IO loop: START: a2dp_sbc_dec_thread: A2DP Sink (SBC)
+Jul 05 08:46:49 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:373: Created new IO thread [ba-a2dp-sbc]: A2DP Sink (SBC)
+Jul 05 08:46:49 reachy-mini bluealsa[786]: ../src/codec-sbc.c:278: SBC setup: 44100 Hz JointStereo allocation=Loudness blocks=16 sub-bands=8 bit-pool=53 => 327993 bps
+
+● bluetooth.service - Bluetooth service
+     Loaded: loaded (/usr/lib/systemd/system/bluetooth.service; enabled; preset: enabled)
+     Active: active (running) since Sat 2026-07-04 16:24:13 BST; 16h ago
+ Invocation: c4996dfe62f44286bb9bd25c8f13c844
+       Docs: man:bluetoothd(8)
+   Main PID: 752 (bluetoothd)
+     Status: "Running"
+      Tasks: 1 (limit: 3920)
+        CPU: 1min 38.432s
+     CGroup: /system.slice/bluetooth.service
+             └─752 /usr/libexec/bluetooth/bluetoothd
+
+Jul 04 16:24:14 reachy-mini bluetoothd[752]: Endpoint registered: sender=:1.11 path=/org/bluez/hci0/A2DP/SBC/sink/2
+Jul 04 16:24:14 reachy-mini bluetoothd[752]: Endpoint registered: sender=:1.11 path=/org/bluez/hci0/A2DP/SBC/source/2
+Jul 04 16:24:14 reachy-mini bluetoothd[752]: Endpoint registered: sender=:1.11 path=/org/bluez/hci0/A2DP/SBC/sink/1
+Jul 04 17:35:05 reachy-mini bluetoothd[752]: Endpoint registered: sender=:1.11 path=/org/bluez/hci0/A2DP/SBC/sink/3
+Jul 04 17:35:10 reachy-mini bluetoothd[752]: /org/bluez/hci0/dev_C8_68_DE_49_E8_08/fd0: fd(28) ready
+Jul 04 18:51:14 reachy-mini bluetoothd[752]: No matching connection for device
+Jul 04 19:19:38 reachy-mini bluetoothd[752]: /org/bluez/hci0/dev_C8_68_DE_49_E8_08/sep1/fd1: fd(28) ready
+Jul 04 19:54:13 reachy-mini bluetoothd[752]: Failed to disconnect device: Disconnected (0x0e)
+Jul 05 06:21:33 reachy-mini bluetoothd[752]: /org/bluez/hci0/dev_C8_68_DE_49_E8_08/fd2: fd(28) ready
+Jul 05 08:29:58 reachy-mini bluetoothd[752]: /org/bluez/hci0/dev_C8_68_DE_49_E8_08/fd3: fd(28) ready
+=== bluealsa pcms ===
+/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source
+Service: org.bluealsa
+Version: v4.3.1
+Adapters: hci0
+Profiles:
+  A2DP-source : SBC
+  A2DP-sink   : SBC
+=== bluetooth phone info ===
+Device C8:68:DE:49:E8:08 (public)
+	Name: Mate 60 RS | ULTIMATE DESIGN
+	Alias: Mate 60 RS | ULTIMATE DESIGN
+	Class: 0x005a020c (5898764)
+	Icon: phone
+	Paired: yes
+	Bonded: yes
+	Trusted: yes
+	Blocked: no
+	Connected: yes
+	LegacyPairing: no
+	UUID: Unknown                   (0000046a-0000-1000-8000-00805f9b34fb)
+	UUID: OBEX Object Push          (00001105-0000-1000-8000-00805f9b34fb)
+	UUID: Audio Source              (0000110a-0000-1000-8000-00805f9b34fb)
+	UUID: A/V Remote Control Target (0000110c-0000-1000-8000-00805f9b34fb)
+	UUID: Advanced Audio Distribu.. (0000110d-0000-1000-8000-00805f9b34fb)
+	UUID: Headset AG                (00001112-0000-1000-8000-00805f9b34fb)
+	UUID: PANU                      (00001115-0000-1000-8000-00805f9b34fb)
+	UUID: NAP                       (00001116-0000-1000-8000-00805f9b34fb)
+	UUID: Handsfree Audio Gateway   (0000111f-0000-1000-8000-00805f9b34fb)
+	UUID: Phonebook Access Server   (0000112f-0000-1000-8000-00805f9b34fb)
+	UUID: Message Access Server     (00001132-0000-1000-8000-00805f9b34fb)
+	UUID: PnP Information           (00001200-0000-1000-8000-00805f9b34fb)
+	UUID: Generic Access Profile    (00001800-0000-1000-8000-00805f9b34fb)
+	UUID: Generic Attribute Profile (00001801-0000-1000-8000-00805f9b34fb)
+	UUID: HUAWEI Technologies Co... (0000fe35-0000-1000-8000-00805f9b34fb)
+	UUID: Vendor specific           (11c8b310-80e4-4276-afc0-f81590b2177f)
+	UUID: Vendor specific           (8ce255c0-200a-11e0-ac64-0800200c9a66)
+	UUID: Vendor specific           (9664aa26-d76c-43ad-9775-d310f253a408)
+	Modalias: bluetooth:v010Fp107Ed1436
+=== recent bluealsa logs ===
+-- No entries --
+=== recent daemon mixer-ish logs ===
+tail: invalid number of lines: ‘220\r’

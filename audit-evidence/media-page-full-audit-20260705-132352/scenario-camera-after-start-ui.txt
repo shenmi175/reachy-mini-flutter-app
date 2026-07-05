@@ -1,0 +1,99 @@
+Window: "Reachy Mini Control", App: reachy_mini_flutter.exe.
+	0 窗口 Reachy Mini Control Secondary Actions: Raise
+		1 窗格
+			2 组
+				3 组
+					4 组
+						5 组
+							6 文本 R
+							7 文本 Reachy Mini
+							8 文本 Windows 控制台
+							9 按钮 隐藏菜单
+							10 文本 媒体
+							11 文本 控制 · 摄像头、媒体库、音频和蓝牙
+							12 文本 连接状态 · 部分在线
+							13 按钮 刷新
+							14 按钮 EN. 切换语言
+							15 按钮 切换到亮色主题
+							16 组
+								17 组
+									18 组 监控
+										19 文本 总览
+										20 文本 趋势
+										21 文本 诊断
+									22 组 控制
+										23 文本 电机
+										24 文本 动作
+										25 文本 媒体
+									26 组 资源
+										27 文本 文件
+										28 文本 应用
+										29 文本 NAS
+									30 文本 系统 设置
+							31 组
+								32 按钮 摄像头
+								33 按钮 媒体库
+								34 按钮 音频
+								35 按钮 蓝牙
+								36 文本 DAEMON 媒体状态
+								37 文本 WEBRTC
+								38 文本 运行中
+								39 文本 实时
+								40 文本 {available: true, released: false, no_media: false, runtime: {camera: {enabled: true, running: true, lastReason: agen...
+								41 文本 WebRTC 实时视频已启动
+								42 文本 摄像头源
+								43 文本 当前分辨率
+								44 文本 1
+								45 文本 1280 x 720
+								46 文本 Daemon WebRTC
+								47 文本 --
+								48 文本 LIVE
+								49 文本 摄像头控制
+								50 文本 视频流量只会在手动点击“启动实时画面”后建立。
+								51 文本 流媒体源
+								52 文本 Daemon WebRTC
+								53 按钮 启动实时画面
+								54 按钮 停止实时画面
+								55 按钮 截图
+								56 按钮 Start recording
+								57 按钮 Refresh quality
+								58 文本 -- FPS
+								59 文本 H.264
+								60 组 截图
+									61 按钮
+								62 组 开始录制
+									63 按钮
+								64 组 全屏
+									65 按钮
+								66 组 刷新质量指标
+									67 按钮
+								68 文本 Status overview
+								69 文本 Camera available
+								70 文本 WebRTC connected
+								71 文本 Audio sync reported
+								72 文本 Quality metrics unavailable
+								73 文本 码率
+								74 文本 质量
+								75 文本 不可用
+								76 文本 不可用
+								77 文本 Daemon camera runtime is disabled.
+								78 文本 Daemon camera runtime is disabled.
+								79 文本 Recent events
+								80 文本 Media control and backend errors
+								81 文本 WebRTC answer has no upstream audio sender; PTT will be blocked
+								82 文本 13:29:32
+								83 文本 WebRTC answer created
+								84 文本 Daemon camera runtime enabled
+								85 文本 启动实时画面: ws://192.168.1.108:8044/ws/v2/daemon-webrtc
+								86 文本 13:29:32
+								87 文本 13:29:29
+								88 文本 13:29:28
+								89 文本 Source: EventLogController
+		90 标题栏
+			91 菜单栏 系统 ID: MenuBar
+				92 菜单项目 系统
+			93 按钮 最小化
+			94 按钮 最大化
+			95 按钮 关闭
+
+The focused UI element is 0 窗口 Reachy Mini Control Secondary Actions: Raise.

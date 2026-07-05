@@ -1,0 +1,4 @@
+﻿curl_exit=0
+url=http://192.168.1.108:8000/api/media/audio-sync/status
+method=GET
+{"detail":"Not Found"}

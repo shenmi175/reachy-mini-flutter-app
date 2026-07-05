@@ -1,0 +1,171 @@
+﻿2026-07-05T11:44:24,579715553+01:00
+---services
+active
+active
+active
+inactive
+---fuser
+                     USER        PID ACCESS COMMAND
+/dev/snd/controlC0:  pollen    209633 F.... wireplumber
+/dev/snd/pcmC0D0p:   pollen    228091 F...m python
+/dev/snd/seq:        pollen    209632 F.... pipewire
+/dev/snd/timer:      pollen    228091 f.... python
+---status
+state: RUNNING
+owner_pid   : 228091
+trigger_time: 65886.017226628
+tstamp      : 69499.561812769
+delay       : -57819608
+avail       : 57823984
+avail_max   : 57823984
+-----
+hw_ptr      : 57819888
+appl_ptr    : 0
+---hw_params
+access: MMAP_INTERLEAVED
+format: S16_LE
+subformat: STD
+channels: 2
+rate: 16000 (16000/1)
+period_size: 1024
+buffer_size: 4096
+---sw_params
+tstamp_mode: ENABLE
+period_step: 1
+avail_min: 1024
+start_threshold: 1
+stop_threshold: 4611686018427387904
+silence_threshold: 0
+silence_size: 4611686018427387904
+boundary: 4611686018427387904
+---stream0
+Pollen Robotics Reachy Mini Audio at usb-fe9c0000.xhci-1.1, high speed : USB Audio
+
+Playback:
+  Status: Running
+    Interface = 1
+    Altset = 1
+    Packet Size = 32
+    Momentary freq = 16000 Hz (0x2.0000)
+  Interface 1
+    Altset 1
+    Format: S16_LE
+    Channels: 2
+    Endpoint: 0x01 (1 OUT) (SYNC)
+    Rates: 16000
+    Data packet interval: 500 us
+    Bits: 16
+    Channel map: FL FR
+
+Capture:
+  Status: Stop
+  Interface 2
+    Altset 1
+    Format: S16_LE
+    Channels: 2
+    Endpoint: 0x81 (1 IN) (SYNC)
+    Rates: 16000
+    Data packet interval: 500 us
+    Bits: 16
+    Channel map: FL FR
+---bluealsa-pcms
+/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source
+---bt-info
+Device C8:68:DE:49:E8:08 (public)
+	Name: Mate 60 RS | ULTIMATE DESIGN
+	Alias: Mate 60 RS | ULTIMATE DESIGN
+	Class: 0x005a020c (5898764)
+	Icon: phone
+	Paired: yes
+	Bonded: yes
+	Trusted: yes
+	Blocked: no
+	Connected: yes
+	LegacyPairing: no
+	UUID: Unknown                   (0000046a-0000-1000-8000-00805f9b34fb)
+	UUID: OBEX Object Push          (00001105-0000-1000-8000-00805f9b34fb)
+	UUID: Audio Source              (0000110a-0000-1000-8000-00805f9b34fb)
+	UUID: A/V Remote Control Target (0000110c-0000-1000-8000-00805f9b34fb)
+	UUID: Advanced Audio Distribu.. (0000110d-0000-1000-8000-00805f9b34fb)
+	UUID: Headset AG                (00001112-0000-1000-8000-00805f9b34fb)
+	UUID: PANU                      (00001115-0000-1000-8000-00805f9b34fb)
+	UUID: NAP                       (00001116-0000-1000-8000-00805f9b34fb)
+	UUID: Handsfree Audio Gateway   (0000111f-0000-1000-8000-00805f9b34fb)
+	UUID: Phonebook Access Server   (0000112f-0000-1000-8000-00805f9b34fb)
+	UUID: Message Access Server     (00001132-0000-1000-8000-00805f9b34fb)
+	UUID: PnP Information           (00001200-0000-1000-8000-00805f9b34fb)
+	UUID: Generic Access Profile    (00001800-0000-1000-8000-00805f9b34fb)
+	UUID: Generic Attribute Profile (00001801-0000-1000-8000-00805f9b34fb)
+	UUID: HUAWEI Technologies Co... (0000fe35-0000-1000-8000-00805f9b34fb)
+	UUID: Vendor specific           (11c8b310-80e4-4276-afc0-f81590b2177f)
+	UUID: Vendor specific           (8ce255c0-200a-11e0-ac64-0800200c9a66)
+	UUID: Vendor specific           (9664aa26-d76c-43ad-9775-d310f253a408)
+	Modalias: bluetooth:v010Fp107Ed1436
+---threads
+ 228091  228543   3 15.1 SLl  python          futex_wait_queue
+ 228091  228537   0  1.7 SLl  python          futex_wait_queue
+ 228091  228091   2  1.6 SLl  python          do_epoll_wait
+ 228091  228849   3  0.9 SLl  bluetooth_queue futex_wait_queue
+ 228091  228847   1  0.4 SLl  robot_audio_mix futex_wait_queue
+ 228091  229023   3  0.3 SLl  pcm-io          pipe_read
+ 228091  228538   3  0.3 SLl  tokio-runtime-w do_epoll_wait
+ 228091  229022   3  0.2 SLl  audiosrc-ringbu do_sys_poll
+ 228091  228850   3  0.2 SLl  bluetooth_audio futex_wait_queue
+ 228091  228845   2  0.2 SLl  audio_mixer_spe futex_wait_queue
+ 228091  228853   2  0.1 SLl  audiosink-ringb do_sys_poll
+ 228091  228846   3  0.1 SLl  audio_mixer_out futex_wait_queue
+    PID     TID PSR %CPU STAT COMMAND         WCHAN
+ 228091  238303   2  0.0 SLl  python          futex_wait_queue
+ 228091  238302   2  0.0 SLl  python          futex_wait_queue
+ 228091  238301   1  0.0 SLl  python          futex_wait_queue
+ 228091  238288   2  0.0 SLl  python          futex_wait_queue
+ 228091  238236   0  0.0 SLl  python          futex_wait_queue
+ 228091  229003   3  0.0 SLl  tokio-runtime-w do_epoll_wait
+ 228091  228844   1  0.0 SLl  pool-spawner    futex_wait_queue
+ 228091  228546   1  0.0 SLl  python          do_epoll_wait
+ 228091  228544   0  0.0 SLl  python          do_epoll_wait
+ 228091  228542   3  0.0 SLl  python          hrtimer_nanosleep
+ 228091  228541   2  0.0 SLl  tokio-runtime-w futex_wait_queue
+ 228091  228540   0  0.0 SLl  tokio-runtime-w futex_wait_queue
+ 228091  228539   2  0.0 SLl  tokio-runtime-w futex_wait_queue
+ 228091  228536   2  0.0 SLl  libusb_event    do_sys_poll
+ 228091  228494   3  0.0 SLl  python-ust      futex_wait_queue
+ 228091  228493   0  0.0 SLl  python-ust      futex_wait_queue
+ 228091  228492   1  0.0 SLl  python          do_sys_poll
+ 228091  228100   0  0.0 SLl  python          futex_wait_queue
+ 228091  228099   2  0.0 SLl  python          futex_wait_queue
+ 228091  228098   1  0.0 SLl  python          futex_wait_queue
+ 228091  228097   0  0.0 SLl  python          futex_wait_queue
+ 228091  228096   1  0.0 SLl  python          futex_wait_queue
+ 228091  228095   2  0.0 SLl  python          futex_wait_queue
+---processes
+    PID %CPU %MEM COMMAND         COMMAND
+ 228091 21.1  5.1 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+ 234918 10.5  2.3 python          /opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app
+ 238314  5.4  0.2 sshd-session    sshd-session: pollen [priv]
+ 238323  4.5  0.0 bash            bash -lc date -Ins; echo ---services; systemctl is-active reachy-mini-daemon.service reachy-control-agent.service bluealsa.service bluealsa-aplay.service 2>&1 || true; echo ---fuser; fuser -v /dev/snd/* 2>&1 || true; echo ---status; cat /proc/asound/card0/pcm0p/sub0/status 2>/dev/null || true; echo ---hw_params; cat /proc/asound/card0/pcm0p/sub0/hw_params 2>/dev/null || true; echo ---sw_params; cat /proc/asound/card0/pcm0p/sub0/sw_params 2>/dev/null || true; echo ---stream0; cat /proc/asound/card0/stream0 2>/dev/null || true; echo ---bluealsa-pcms; bluealsa-cli list-pcms 2>&1 || true; echo ---bt-info; bluetoothctl info C8:68:DE:49:E8:08 2>&1 || true; echo ---threads; p=$(pgrep -f reachy_mini.daemon.app.main | head -1); ps -L -p $p -o pid,tid,psr,pcpu,stat,comm,wchan:30 | sort -k4 -nr | head -80; echo ---processes; ps -eo pid,pcpu,pmem,comm,args --sort=-pcpu | head -30
+   1488  2.1  0.2 apps.plugin     /usr/libexec/netdata/plugins.d/apps.plugin 1
+    972  1.4  2.1 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 214487  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 231909  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 236357  0.5  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 227941  0.4  0.0 kworker/u17:6-e [kworker/u17:6-events_unbound]
+ 232965  0.2  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+    786  0.2  0.2 bluealsa        /usr/bin/bluealsa -S -p a2dp-source -p a2dp-sink
+ 230813  0.1  0.0 kworker/u21:0-b [kworker/u21:0-brcmf_wq/mmc1:0001:1]
+    752  0.1  0.1 bluetoothd      /usr/libexec/bluetooth/bluetoothd
+ 232221  0.1  0.0 kworker/u21:2-h [kworker/u21:2-hci0]
+    322  0.1  0.4 systemd-journal /usr/lib/systemd/systemd-journald
+     88  0.1  0.0 vchiq-slot/0    [vchiq-slot/0]
+    757  0.1  0.2 polkitd         /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+     18  0.0  0.0 rcu_preempt     [rcu_preempt]
+      1  0.0  0.3 systemd         /sbin/init
+ 237196  0.0  0.0 kworker/0:1-eve [kworker/0:1-events]
+    751  0.0  0.0 avahi-daemon    avahi-daemon: running [reachy-mini.local]
+    772  0.0  0.5 NetworkManager  /usr/sbin/NetworkManager --no-daemon
+ 233118  0.0  0.0 kworker/0:0-eve [kworker/0:0-events]
+ 235172  0.0  0.0 kworker/0:2-eve [kworker/0:2-events]
+    648  0.0  0.0 brcmf_wdog/mmc1 [brcmf_wdog/mmc1:0001:1]
+ 209633  0.0  0.7 wireplumber     wireplumber
+   1609  0.0  0.0 mpris-proxy     /usr/bin/mpris-proxy

@@ -1,0 +1,52 @@
+﻿ssh_exit=0
+cmd=ps -eo pid,ppid,pcpu,pmem,stat,comm,args --sort=-pcpu | head -50
+    PID    PPID %CPU %MEM STAT COMMAND         COMMAND
+ 198660  198659  100  0.0 R    ps              ps -eo pid,ppid,pcpu,pmem,stat,comm,args --sort=-pcpu
+  87666   87655 26.1  6.6 SLl  python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+ 198650     958 14.2  0.2 Ss   sshd-session    sshd-session: pollen [priv]
+  88727       1  4.9  2.5 Ssl  python          /opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app
+   1488    1005  2.2  0.2 Sl   apps.plugin     /usr/libexec/netdata/plugins.d/apps.plugin 1
+    972       1  1.5  2.6 Ssl  netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754       1  1.3  0.1 Ss   dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 195650       2  0.4  0.0 I<   kworker/u21:0-h [kworker/u21:0-hci0]
+ 174686       2  0.3  0.0 I<   kworker/u21:1-h [kworker/u21:1-hci0]
+ 198234       2  0.2  0.0 I    kworker/u17:6-e [kworker/u17:6-events_unbound]
+ 120904       2  0.2  0.0 I    kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 185849       2  0.2  0.0 I    kworker/u17:4-e [kworker/u17:4-events_unbound]
+ 192992       2  0.1  0.0 I    kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 172534       2  0.1  0.0 I    kworker/u17:1-e [kworker/u17:1-events_unbound]
+    752       1  0.1  0.1 Ss   bluetoothd      /usr/libexec/bluetooth/bluetoothd
+ 148272       2  0.1  0.0 I    kworker/u17:3-e [kworker/u17:3-events_unbound]
+     88       2  0.1  0.0 S<   vchiq-slot/0    [vchiq-slot/0]
+ 194719       2  0.1  0.0 I    kworker/0:3-eve [kworker/0:3-events]
+    757       1  0.1  0.1 Ssl  polkitd         /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+     18       2  0.0  0.0 I    rcu_preempt     [rcu_preempt]
+    322       1  0.0  0.4 Ss   systemd-journal /usr/lib/systemd/systemd-journald
+    786       1  0.0  0.2 Ssl  bluealsa        /usr/bin/bluealsa -S -p a2dp-source -p a2dp-sink
+ 191849       2  0.0  0.0 I    kworker/0:2-eve [kworker/0:2-events_power_efficient]
+      1       0  0.0  0.3 Ss   systemd         /sbin/init
+    751       1  0.0  0.0 Ss   avahi-daemon    avahi-daemon: running [reachy-mini.local]
+ 194761       2  0.0  0.0 I    kworker/1:0-eve [kworker/1:0-events]
+ 191107       2  0.0  0.0 I    kworker/3:2-mm_ [kworker/3:2-mm_percpu_wq]
+    772       1  0.0  0.5 Ssl  NetworkManager  /usr/sbin/NetworkManager --no-daemon
+    648       2  0.0  0.0 S    brcmf_wdog/mmc1 [brcmf_wdog/mmc1:0001:1]
+ 196958       2  0.0  0.0 I    kworker/3:0-eve [kworker/3:0-events]
+    944       1  0.0  0.8 Ss   python3         /usr/bin/python3 /bluetooth/bluetooth_service.py
+ 195941       2  0.0  0.0 I    kworker/2:0-mm_ [kworker/2:0-mm_percpu_wq]
+     89       2  0.0  0.0 S<   vchiq-recy/0    [vchiq-recy/0]
+     17       2  0.0  0.0 S    ksoftirqd/0     [ksoftirqd/0]
+ 186884       2  0.0  0.0 I    kworker/0:0-eve [kworker/0:0-events]
+   1005     972  0.0  0.1 S    spawn-plugins   spawn-plugins                                   
+   1609    1589  0.0  0.0 Ss   mpris-proxy     /usr/bin/mpris-proxy
+ 191792       2  0.0  0.0 I    kworker/1:1-mm_ [kworker/1:1-mm_percpu_wq]
+     25       2  0.0  0.0 S    ksoftirqd/1     [ksoftirqd/1]
+     35       2  0.0  0.0 S    ksoftirqd/3     [ksoftirqd/3]
+     30       2  0.0  0.0 S    ksoftirqd/2     [ksoftirqd/2]
+ 121787       2  0.0  0.0 I    kworker/u19:2-e [kworker/u19:2-events_unbound]
+ 139307       2  0.0  0.0 I    kworker/u20:0-i [kworker/u20:0-iou_exit]
+ 121014       2  0.0  0.0 I    kworker/u20:2-i [kworker/u20:2-iou_exit]
+   1589       1  0.0  0.3 Ss   systemd         /usr/lib/systemd/systemd --user
+   1616    1589  0.0  0.0 Ss   dbus-daemon     /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+    761       1  0.0  0.2 Ss   systemd-logind  /usr/lib/systemd/systemd-logind
+ 178333       2  0.0  0.0 I    kworker/u20:1-i [kworker/u20:1-iou_exit]
+ 171686       2  0.0  0.0 I    kworker/u19:0-i [kworker/u19:0-iou_exit]

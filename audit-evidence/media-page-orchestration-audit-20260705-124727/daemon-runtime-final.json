@@ -1,0 +1,22 @@
+﻿{
+    "ok":  true,
+    "runtime":  {
+                    "camera":  {
+                                   "enabled":  false,
+                                   "running":  false,
+                                   "lastReason":  "audit_cleanup_camera_left_running_after_recording",
+                                   "changedAt":  1783226977006
+                               },
+                    "bluetoothAudio":  {
+                                           "enabled":  false,
+                                           "running":  false,
+                                           "lastReason":  "audit_cleanup_camera_left_running_after_recording",
+                                           "changedAt":  1783226977006
+                                       }
+                },
+    "cameraRunning":  false,
+    "bluetoothAudioRunning":  false,
+    "timestamp":  1783227371492,
+    "available":  true,
+    "released":  false
+}

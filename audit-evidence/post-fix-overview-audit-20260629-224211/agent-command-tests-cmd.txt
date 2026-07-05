@@ -1,6 +1,0 @@
-.Command failed: request_id=cb5795e6160c4763a1c1fad3676059c3 id=deep_standby latency_ms=0 detail={'ok': None, 'message': None, 'error': None, 'audioMixer': None, 'daemon': None, 'statusCode': None}
-........
-----------------------------------------------------------------------
-Ran 9 tests in 0.228s
-
-OK

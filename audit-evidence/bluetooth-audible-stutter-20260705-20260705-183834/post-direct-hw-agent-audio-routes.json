@@ -1,0 +1,380 @@
+﻿{
+    "ok":  true,
+    "data":  {
+                 "routes":  [
+                                {
+                                    "id":  "bluealsa-reachy-speaker",
+                                    "name":  "Daemon audio mixer Bluetooth source",
+                                    "kind":  "daemon-audio-mixer",
+                                    "default":  true,
+                                    "available":  true,
+                                    "isReachySpeaker":  true,
+                                    "outputPcm":  "plughw:CARD=Audio,DEV=0"
+                                }
+                            ],
+                 "backend":  {
+                                 "mode":  "bluealsa",
+                                 "strategy":  "strict-daemon-mixer",
+                                 "tools":  {
+                                               "bluetoothctl":  true,
+                                               "bluealsa":  true,
+                                               "bluealsaCli":  true,
+                                               "systemctl":  true
+                                           },
+                                 "reachySpeaker":  {
+                                                       "alsaDevice":  "reachymini_audio_sink",
+                                                       "hardware":  "Reachy Mini Audio",
+                                                       "alsaDevicePresent":  true
+                                                   },
+                                 "errors":  [
+
+                                            ],
+                                 "repairActions":  [
+                                                       {
+                                                           "id":  "restart_user_audio",
+                                                           "label":  "Ensure Bluetooth audio services",
+                                                           "description":  "Reload systemd, restart BlueALSA discovery, disable legacy direct playback and mask unused user PipeWire services so daemon GstMediaServer owns the speaker.",
+                                                           "kind":  "controlled",
+                                                           "controlled":  true,
+                                                           "path":  "/api/v2/commands",
+                                                           "method":  "POST",
+                                                           "commandId":  "audio.repair_restart_user_audio"
+                                                       }
+                                                   ]
+                             },
+                 "defaultRouteId":  "bluealsa-reachy-speaker",
+                 "reachySpeakerRouteId":  "bluealsa-reachy-speaker",
+                 "playback":  {
+                                  "backend":  "bluealsa",
+                                  "serviceActive":  true,
+                                  "serviceEnabled":  true,
+                                  "playerActive":  false,
+                                  "playerEnabled":  false,
+                                  "playerRetired":  true,
+                                  "outputPcm":  "plughw:CARD=Audio,DEV=0",
+                                  "activePcms":  [
+                                                     {
+                                                         "id":  "/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source",
+                                                         "profile":  "a2dp",
+                                                         "direction":  "source",
+                                                         "address":  "C8:68:DE:49:E8:08"
+                                                     }
+                                                 ],
+                                  "streamActive":  true,
+                                  "errors":  [
+
+                                             ],
+                                  "commands":  [
+                                                   {
+                                                       "argv":  [
+                                                                    "systemctl",
+                                                                    "is-active",
+                                                                    "bluealsa.service"
+                                                                ],
+                                                       "returncode":  0,
+                                                       "stdout":  "active\n",
+                                                       "stderr":  "",
+                                                       "timedOut":  false
+                                                   },
+                                                   {
+                                                       "argv":  [
+                                                                    "systemctl",
+                                                                    "is-enabled",
+                                                                    "bluealsa.service"
+                                                                ],
+                                                       "returncode":  0,
+                                                       "stdout":  "enabled\n",
+                                                       "stderr":  "",
+                                                       "timedOut":  false
+                                                   },
+                                                   {
+                                                       "argv":  [
+                                                                    "bluealsa-cli",
+                                                                    "list-pcms"
+                                                                ],
+                                                       "returncode":  0,
+                                                       "stdout":  "/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source\n",
+                                                       "stderr":  "",
+                                                       "timedOut":  false
+                                                   }
+                                               ]
+                              },
+                 "mixer":  {
+                               "available":  true,
+                               "running":  true,
+                               "runtime":  {
+                                               "enabled":  true,
+                                               "running":  true,
+                                               "lastReason":  "bluetooth_buffer",
+                                               "changedAt":  1783249317366
+                                           },
+                               "speakerSink":  "plughw:0,0",
+                               "sources":  [
+                                               {
+                                                   "id":  "bluetooth",
+                                                   "kind":  "bluetooth",
+                                                   "label":  "Bluetooth A2DP",
+                                                   "running":  true,
+                                                   "active":  true,
+                                                   "waitingForAudio":  false,
+                                                   "latencyMs":  75,
+                                                   "queueLevel":  75,
+                                                   "droppedBuffers":  0,
+                                                   "lastBufferGapMs":  74,
+                                                   "maxBufferGapMs":  158,
+                                                   "bufferGapCount":  0,
+                                                   "queueUnderrunCount":  2191,
+                                                   "queueOverrunCount":  0,
+                                                   "stutterRisk":  false,
+                                                   "stutterLevel":  "none",
+                                                   "stutterReasons":  [
+
+                                                                      ],
+                                                   "lastEvent":  {
+                                                                     "type":  "queue_underrun",
+                                                                     "sourceId":  "bluetooth",
+                                                                     "level":  "info",
+                                                                     "detail":  {
+                                                                                    "queueLevelMs":  75
+                                                                                },
+                                                                     "timestamp":  1783249317366
+                                                                 },
+                                                   "eventCounts":  {
+                                                                       "queue_underrun":  2191,
+                                                                       "queue_running":  2190,
+                                                                       "queue_pushing":  2190
+                                                                   },
+                                                   "sourcePriority":  "background",
+                                                   "startedAt":  1783249174249,
+                                                   "waitingStartedAt":  null,
+                                                   "firstBufferAt":  1783249174302,
+                                                   "lastActivityAt":  1783249317366,
+                                                   "lastBufferAt":  1783249317366,
+                                                   "lastBufferAgeMs":  18,
+                                                   "ageMs":  143134,
+                                                   "idleMs":  18,
+                                                   "waitingMs":  null,
+                                                   "metadata":  {
+                                                                    "address":  "C8:68:DE:49:E8:08",
+                                                                    "device":  "bluealsa:DEV=C8:68:DE:49:E8:08,PROFILE=a2dp"
+                                                                },
+                                                   "ducked":  false,
+                                                   "dropReason":  null,
+                                                   "muteReason":  null,
+                                                   "bufferCount":  2860,
+                                                   "warmupMuted":  false,
+                                                   "warmupStartedAt":  1783249174249,
+                                                   "warmupEndedAt":  1783249174954,
+                                                   "warmupTargetBuffers":  12,
+                                                   "warmupMaxBufferGapMs":  150,
+                                                   "warmupBufferGapCount":  0,
+                                                   "warmupEventCounts":  {
+                                                                             "queue_underrun":  12,
+                                                                             "queue_running":  12,
+                                                                             "queue_pushing":  12
+                                                                         },
+                                                   "warmupLastEvent":  {
+                                                                           "type":  "queue_pushing",
+                                                                           "sourceId":  "bluetooth",
+                                                                           "level":  "info",
+                                                                           "detail":  {
+                                                                                          "queueLevelMs":  155
+                                                                                      },
+                                                                           "timestamp":  1783249174954
+                                                                       },
+                                                   "warmupLastBufferGapMs":  94,
+                                                   "recovering":  false,
+                                                   "recoveryCount":  0,
+                                                   "lastRecoveryReason":  null,
+                                                   "lastRecoveryAt":  null
+                                               }
+                                           ],
+                               "latencyMs":  75,
+                               "queueLevel":  75,
+                               "droppedBuffers":  0,
+                               "bufferGapCount":  0,
+                               "lastBufferGapMs":  74,
+                               "maxBufferGapMs":  158,
+                               "queueUnderrunCount":  2191,
+                               "queueOverrunCount":  0,
+                               "stutterRisk":  false,
+                               "stutterLevel":  "none",
+                               "stutterReasons":  [
+
+                                                  ],
+                               "activeSources":  1,
+                               "overloaded":  false,
+                               "sourcePriority":  {
+                                                      "bluetooth":  "background"
+                                                  },
+                               "ptt":  {
+                                           "active":  false,
+                                           "startedAt":  null
+                                       },
+                               "incomingAudioPeers":  0,
+                               "incomingAudioPeerIds":  [
+
+                                                        ],
+                               "sourceIds":  [
+                                                 "bluetooth"
+                                             ],
+                               "bluetooth":  {
+                                                 "id":  "bluetooth",
+                                                 "kind":  "bluetooth",
+                                                 "label":  "Bluetooth A2DP",
+                                                 "running":  true,
+                                                 "active":  true,
+                                                 "waitingForAudio":  false,
+                                                 "latencyMs":  75,
+                                                 "queueLevel":  75,
+                                                 "droppedBuffers":  0,
+                                                 "lastBufferGapMs":  74,
+                                                 "maxBufferGapMs":  158,
+                                                 "bufferGapCount":  0,
+                                                 "queueUnderrunCount":  2191,
+                                                 "queueOverrunCount":  0,
+                                                 "stutterRisk":  false,
+                                                 "stutterLevel":  "none",
+                                                 "stutterReasons":  [
+
+                                                                    ],
+                                                 "lastEvent":  {
+                                                                   "type":  "queue_underrun",
+                                                                   "sourceId":  "bluetooth",
+                                                                   "level":  "info",
+                                                                   "detail":  {
+                                                                                  "queueLevelMs":  75
+                                                                              },
+                                                                   "timestamp":  1783249317366
+                                                               },
+                                                 "eventCounts":  {
+                                                                     "queue_underrun":  2191,
+                                                                     "queue_running":  2190,
+                                                                     "queue_pushing":  2190
+                                                                 },
+                                                 "sourcePriority":  "background",
+                                                 "startedAt":  1783249174249,
+                                                 "waitingStartedAt":  null,
+                                                 "firstBufferAt":  1783249174302,
+                                                 "lastActivityAt":  1783249317366,
+                                                 "lastBufferAt":  1783249317366,
+                                                 "lastBufferAgeMs":  18,
+                                                 "ageMs":  143134,
+                                                 "idleMs":  18,
+                                                 "waitingMs":  null,
+                                                 "metadata":  {
+                                                                  "address":  "C8:68:DE:49:E8:08",
+                                                                  "device":  "bluealsa:DEV=C8:68:DE:49:E8:08,PROFILE=a2dp"
+                                                              },
+                                                 "ducked":  false,
+                                                 "dropReason":  null,
+                                                 "muteReason":  null,
+                                                 "bufferCount":  2860,
+                                                 "warmupMuted":  false,
+                                                 "warmupStartedAt":  1783249174249,
+                                                 "warmupEndedAt":  1783249174954,
+                                                 "warmupTargetBuffers":  12,
+                                                 "warmupMaxBufferGapMs":  150,
+                                                 "warmupBufferGapCount":  0,
+                                                 "warmupEventCounts":  {
+                                                                           "queue_underrun":  12,
+                                                                           "queue_running":  12,
+                                                                           "queue_pushing":  12
+                                                                       },
+                                                 "warmupLastEvent":  {
+                                                                         "type":  "queue_pushing",
+                                                                         "sourceId":  "bluetooth",
+                                                                         "level":  "info",
+                                                                         "detail":  {
+                                                                                        "queueLevelMs":  155
+                                                                                    },
+                                                                         "timestamp":  1783249174954
+                                                                     },
+                                                 "warmupLastBufferGapMs":  94,
+                                                 "recovering":  false,
+                                                 "recoveryCount":  0,
+                                                 "lastRecoveryReason":  null,
+                                                 "lastRecoveryAt":  null
+                                             },
+                               "bluetoothWaitingForAudio":  false,
+                               "bluetoothWaitingForDevice":  false,
+                               "bluetoothWarmingUp":  false,
+                               "bluetoothDesired":  true,
+                               "bluetoothReconnectPending":  false,
+                               "bluetoothReconnectAttempt":  0,
+                               "bluetoothRecovering":  false,
+                               "bluetoothRecoveryCount":  0,
+                               "bluetoothLastRecoveryReason":  null,
+                               "bluetoothLastRecoveryAt":  null,
+                               "bluetoothTargetAddress":  "C8:68:DE:49:E8:08",
+                               "audiblePathReady":  true,
+                               "webrtc":  [
+
+                                          ],
+                               "daemonSound":  null,
+                               "ducking":  false,
+                               "lastError":  null,
+                               "lastErrorCode":  null,
+                               "lastFailedSource":  null,
+                               "lastEvent":  {
+                                                 "type":  "queue_underrun",
+                                                 "sourceId":  "bluetooth",
+                                                 "level":  "info",
+                                                 "detail":  {
+                                                                "queueLevelMs":  75
+                                                            },
+                                                 "timestamp":  1783249317366
+                                             },
+                               "eventCounts":  {
+                                                   "queue_underrun":  2191,
+                                                   "queue_running":  2190,
+                                                   "queue_pushing":  2190
+                                               },
+                               "historicalEventCounts":  {
+                                                             "queue_underrun":  2203,
+                                                             "queue_running":  2202,
+                                                             "queue_pushing":  2202
+                                                         },
+                               "timestamp":  1783249317397
+                           },
+                 "activeStream":  {
+                                      "id":  "/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source",
+                                      "profile":  "a2dp",
+                                      "direction":  "source",
+                                      "address":  "C8:68:DE:49:E8:08"
+                                  },
+                 "audiblePathReady":  true,
+                 "errors":  [
+
+                            ],
+                 "repairActions":  [
+                                       {
+                                           "id":  "restart_user_audio",
+                                           "label":  "Ensure Bluetooth audio services",
+                                           "description":  "Reload systemd, restart BlueALSA discovery, disable legacy direct playback and mask unused user PipeWire services so daemon GstMediaServer owns the speaker.",
+                                           "kind":  "controlled",
+                                           "controlled":  true,
+                                           "path":  "/api/v2/commands",
+                                           "method":  "POST",
+                                           "commandId":  "audio.repair_restart_user_audio"
+                                       }
+                                   ],
+                 "timestamp":  1783249317429,
+                 "ok":  true,
+                 "outputUsers":  [
+                                     {
+                                         "pid":  240726,
+                                         "path":  "/dev/snd/pcmC0D0p",
+                                         "command":  "python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start",
+                                         "ownerKind":  "daemon-media"
+                                     }
+                                 ],
+                 "outputBusy":  false
+             },
+    "meta":  {
+                 "ts":  1783249317430,
+                 "module":  "audio",
+                 "source":  "control-agent",
+                 "version":  "0.3.1"
+             }
+}

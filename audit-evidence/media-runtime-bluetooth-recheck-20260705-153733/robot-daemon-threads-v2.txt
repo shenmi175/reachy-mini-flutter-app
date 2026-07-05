@@ -1,0 +1,5 @@
+﻿ssh_exit=0
+cmd=pid=$(pgrep -f reachy_mini.daemon.app.main | head -1); echo daemon_pid=$pid; if [ -n "$pid" ]; then ps -L -p "$pid" -o pid,tid,psr,pcpu,stat,comm,wchan:24,args --sort=-pcpu | head -100; fi
+daemon_pid=87666
+    PID     TID PSR %CPU STAT COMMAND         WCHAN                    COMMAND
+  87666   87666   0 26.1 SLl  python          do_epoll_wait            python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start

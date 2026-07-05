@@ -1,0 +1,12 @@
+﻿ssh_exit=0
+cmd=dmesg -T 2>/dev/null | egrep -i "blue|bt|hci|alsa|snd|audio|usb|uvc|video|camera|v4l2" | tail -200 || true
+bash: line 1: bt: command not found
+bash: line 1: hci: command not found
+bash: line 1: snd: command not found
+bash: line 1: alsa: command not found
+bash: line 1: audio: command not found
+bash: line 1: usb: command not found
+bash: line 1: uvc: command not found
+bash: line 1: camera: command not found
+bash: line 1: video: command not found
+bash: line 1: v4l2: command not found

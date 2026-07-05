@@ -1,0 +1,912 @@
+﻿ssh_exit=1
+script=E:\develop\reachy_mini_flutter\audit-evidence\daemon-mixer-buffer-queue-audit-20260705-155317\remote-media-symbols-v2.sh
+=== mixer/media symbol hits ===
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:10:    webrtcsrc pad → queue → videoconvert → videoscale → videorate → appsink(BGR)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:14:    webrtcsrc pad → audioconvert → audioresample → appsink(F32LE)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:18:    appsrc(F32LE) → audioconvert → audioresample → opusenc → rtpopuspay → webrtcbin
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:112:        self._appsink_audio = Gst.ElementFactory.make("appsink")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:116:        self._appsink_audio.set_property("caps", caps)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:117:        self._appsink_audio.set_property("drop", True)  # avoid overflow
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:118:        self._appsink_audio.set_property("max-buffers", 500)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:119:        self._pipeline_record.add(self._appsink_audio)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:131:        self._appsink_video = Gst.ElementFactory.make("appsink")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:132:        self._appsink_video.set_property("drop", True)  # avoid overflow
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:133:        self._appsink_video.set_property("max-buffers", 1)  # keep last image only
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:134:        self._pipeline_record.add(self._appsink_video)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:136:        # Set resolution after appsink is created so caps can be properly configured
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:146:        self._appsrc = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:166:        self._appsink_video.set_property("caps", caps_video)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:205:        internal appsrc for video that emits a non-fatal
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:221:    def _dump_latency(self) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:222:        query = Gst.Query.new_latency()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:224:        self.logger.debug(f"Pipeline latency {query.parse_latency()}")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:256:            webrtcbin.set_property("latency", 10)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:261:            queue = Gst.ElementFactory.make("queue")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:266:            self._pipeline_record.add(queue)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:270:            pad.link(queue.get_static_pad("sink"))
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:272:            queue.link(videoconvert)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:275:            videorate.link(self._appsink_video)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:277:            queue.sync_state_with_parent()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:281:            self._appsink_video.sync_state_with_parent()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:291:            audioresample.link(self._appsink_audio)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:293:            self._appsink_audio.sync_state_with_parent()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:297:            # Send path: appsrc → encode → webrtcbin for bidirectional audio
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:300:        GLib.timeout_add_seconds(5, self._dump_latency)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:306:        # elements (e.g. appsrc not-negotiated when a sendrecv
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:312:            # A live element (audiomixer/audiotestsrc) is added to the send
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:313:            # chain after the pipeline is already PLAYING; redistribute latency.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:314:            pipeline.recalculate_latency()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:322:                and src.get_factory().get_name() == "appsrc"
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:343:        data = get_sample(self._appsink_video, self.logger)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:346:        return np.frombuffer(data, dtype=np.uint8).reshape(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:367:            appsrc ─────────┐
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:368:                            ├→ audiomixer → capsfilter → opusenc → rtpopuspay → webrtcbin
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:371:        A silent ``audiotestsrc`` keeps the ``audiomixer`` producing a
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:411:        appsrc = Gst.ElementFactory.make("appsrc", "send_appsrc")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:412:        appsrc.set_property("format", Gst.Format.TIME)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:413:        appsrc.set_property("is-live", True)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:414:        # We stamp the cue-start buffer ourselves; don't let appsrc timestamp.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:415:        appsrc.set_property("do-timestamp", False)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:420:        appsrc.set_property("caps", caps)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:423:        appsrc_queue = Gst.ElementFactory.make("queue", "send_queue")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:424:        appsrc_queue.set_property("max-size-time", 0)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:425:        appsrc_queue.set_property("max-size-buffers", 0)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:426:        appsrc_queue.set_property("max-size-bytes", 10_000_000)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:436:        silence_queue = Gst.ElementFactory.make("queue", "send_silence_queue")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:438:        audiomixer = Gst.ElementFactory.make("audiomixer", "send_mixer")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:460:            appsrc,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:461:            appsrc_queue,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:465:            silence_queue,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:466:            audiomixer,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:482:        appsrc.link(appsrc_queue)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:483:        appsrc_queue.link(audioconvert)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:485:        audioresample.link(audiomixer)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:486:        silence.link(silence_queue)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:487:        silence_queue.link(audiomixer)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:488:        audiomixer.link(mixer_caps)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:502:        self._appsrc = appsrc
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:504:        self._pipeline_record.recalculate_latency()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:513:        self._appsrc_pts = -1
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:525:        """Drop queued playback audio during barge-in.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:529:        already received and queued for the robot's speaker (where the
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:530:        bulk of buffered audio actually sits).
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:533:        #     Send flush events on self._appsrc directly — do NOT pause or
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:535:        if self._appsrc is not None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:536:            self._appsrc.send_event(Gst.Event.new_flush_start())
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:537:            self._appsrc.send_event(Gst.Event.new_flush_stop(reset_time=False))
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:538:            self._appsrc_pts = -1  # re-anchor PTS on next push
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/webrtc_client_gstreamer.py:539:            self.logger.info("Cleared player queue (WebRTC send chain flushed)")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_gstreamer.py:3:This project keeps robot audio under one owner: the daemon ``GstMediaServer``
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_gstreamer.py:20:            "GStreamerAudio local audio is retired. Use the daemon GstMediaServer "
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_manager.py:12:    ``GstMediaServer`` (``media_server.py``).  Clients pick one of three strategies:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/__init__.py:8:    ``media_server.py`` (``GstMediaServer``).  Client-side code selects a backend through
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/__init__.py:50:    - media_server.py: GstMediaServer (daemon-side media hub: camera, IPC, WebRTC, audio)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_base.py:89:        Updates the appsink caps and rescales the intrinsic matrix.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:18:    >>> from reachy_mini.media.media_server import GstMediaServer
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:20:    >>> server = GstMediaServer(log_level="INFO")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:54:from reachy_mini.media.media_runtime_gate import MediaRuntimeGate
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:94:    Held under :attr:`GstMediaServer._peer_states_lock` because
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:123:class GstMediaServer:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:140:    # Sample rate the wobbler appsink demands; the per-branch audioresample
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:144:    # Receive-side jitter buffer depth (ms) for the consumer `webrtcbin`,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:145:    # i.e. the phone->robot voice leg. Default webrtcbin latency (200ms)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:146:    # underruns on a jittery Wi-Fi link and the speaker stutters. We trade
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:147:    # a little latency for a steady buffer, capped at 300ms because
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:148:    # end-to-end latency is the metric we watch closest.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:159:    # Name of the appsrc feeding the incoming-audio playback pipeline; used
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:261:        self._audio_mixer_pipeline: Optional[Gst.Pipeline] = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:262:        self._audio_mixer: Optional[Gst.Element] = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:263:        self._audio_mixer_sources: Dict[str, Dict[str, Any]] = {}
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:264:        self._audio_mixer_drop_counts: Dict[str, int] = {}
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:265:        self._audio_mixer_drop_last_logged: Dict[str, int] = {}
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:266:        self._audio_mixer_gap_counts: Dict[str, int] = {}
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:267:        self._audio_mixer_last_gap_ms: Dict[str, int] = {}
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:268:        self._audio_mixer_max_gap_ms: Dict[str, int] = {}
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:269:        self._audio_mixer_last_events: Dict[str, Dict[str, Any]] = {}
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:270:        self._audio_mixer_event_counts: Dict[str, Dict[str, int]] = {}
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:271:        self._audio_mixer_last_event: Optional[Dict[str, Any]] = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:272:        self._audio_mixer_total_event_counts: Dict[str, int] = {}
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:273:        self._audio_mixer_lock = Lock()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:274:        self._audio_mixer_last_error: Optional[str] = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:275:        self._audio_mixer_last_error_code: Optional[str] = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:276:        self._audio_mixer_last_failed_source: Optional[str] = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:279:        self._bluetooth_audio_reconnect_source_id: Optional[int] = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:280:        self._bluetooth_audio_reconnect_attempt = 0
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:281:        self._capture_appsink: Optional[GstApp.AppSink] = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:298:        self._capture_appsink = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:314:        self._logger.debug("Cleaning up GstMediaServer")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:316:        self._stop_audio_mixer_pipeline()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:326:    def _dump_latency(self) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:329:        query = Gst.Query.new_latency()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:331:        self._logger.info(f"Pipeline latency {query.parse_latency()}")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:401:        GLib.timeout_add_seconds(5, self._dump_latency)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:405:        # Deepen this consumer's receive jitter buffer before media flows
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:408:        # still being negotiated, for the internal jitterbuffer to pick it
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:410:        webrtcbin.set_property("latency", self.RX_JITTER_LATENCY_MS)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:435:        causes it to create an internal appsrc that emits a non-fatal
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:507:        Instead we use a pad probe to intercept RTP buffers and forward them
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:508:        to a completely separate playback pipeline via appsrc.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:533:            "appsrc": None,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:539:        # Pad probe: intercept every RTP buffer. PTT is an explicit daemon-side
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:541:        def _buffer_probe(pad: Gst.Pad, info: Gst.PadProbeInfo, _: None) -> int:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:542:            buf = info.get_buffer()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:546:                self._increment_audio_mixer_drop(source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:548:            appsrc = self._incoming_audio.get(peer_id, {}).get("appsrc")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:549:            if appsrc is None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:550:                self._increment_audio_mixer_drop(source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:552:            flow = appsrc.push_buffer(buf.copy())
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:554:                self._note_audio_mixer_activity(source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:556:                self._increment_audio_mixer_drop(source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:559:        probe_id = pad.add_probe(Gst.PadProbeType.BUFFER, _buffer_probe, None)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:594:            self._remove_audio_mixer_source(str(source_id))
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:609:            sorted(self._audio_mixer_sources.keys()),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:621:                info["appsrc"] = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:623:                    self._remove_audio_mixer_source(str(source_id))
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:625:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:628:                self._reset_audio_mixer_source_gap_baseline_locked("bluetooth")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:629:        status = self.audio_mixer_status()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:636:            status.get("droppedBuffers"),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:648:        existing = info.get("appsrc")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:659:        appsrc = Gst.ElementFactory.make("appsrc", f"{self.INCOMING_AUDIO_SRC_NAME}_{peer_id}")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:662:        if appsrc is None or rtpopusdepay is None or opusdec is None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:666:        appsrc.set_property("format", Gst.Format.TIME)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:667:        appsrc.set_property("is-live", True)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:668:        appsrc.set_property("caps", caps)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:669:        appsrc.set_property("do-timestamp", False)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:670:        if appsrc.find_property("block") is not None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:671:            appsrc.set_property("block", False)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:672:        self._set_property_if_present(appsrc, "max-buffers", self.WEBRTC_APP_SRC_MAX_BUFFERS)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:673:        self._set_property_if_present(appsrc, "max-time", self.WEBRTC_APP_SRC_MAX_TIME_NS)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:674:        self._set_property_if_present(appsrc, "leaky-type", 2)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:679:        ok = self._add_audio_mixer_source(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:682:            [appsrc, rtpopusdepay, opusdec],
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:688:            info["appsrc"] = appsrc
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:696:        """Flush queued/rendering audio in the daemon-native audio mixer.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:699:        and queued for the robot's speaker so the robot stops speaking promptly.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:702:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:703:            for info in self._audio_mixer_sources.values():
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:706:                appsrc = info.get("appsrc")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:707:                if appsrc is None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:709:                appsrc.send_event(Gst.Event.new_flush_start())
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:710:                appsrc.send_event(Gst.Event.new_flush_stop(reset_time=False))
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:716:    def audio_mixer_status(self) -> Dict[str, Any]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:718:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:720:                self._audio_mixer_source_status(source_id, info)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:721:                for source_id, info in sorted(self._audio_mixer_sources.items())
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:723:            running = self._audio_mixer_pipeline is not None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:724:            latency_ms = max(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:725:                [int(source.get("latencyMs") or 0) for source in sources] or [0]
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:729:                [int(source.get("maxBufferGapMs") or 0) for source in sources] or [0]
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:732:                [int(source.get("lastBufferGapMs") or 0) for source in sources] or [0]
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:734:            buffer_gap_count = sum(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:735:                int(source.get("bufferGapCount") or 0) for source in sources
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:737:            queue_underrun_count = sum(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:738:                int(source.get("queueUnderrunCount") or 0) for source in sources
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:740:            queue_overrun_count = sum(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:741:                int(source.get("queueOverrunCount") or 0) for source in sources
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:744:                source for source in sources if bool(source.get("stutterRisk"))
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:756:            overloaded = latency_ms > 500 or any(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:757:                int(source.get("queueLevel") or 0) > 500 for source in sources
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:759:            available = self._audio_mixer_available()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:776:                    "running": False,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:778:                    "waitingForAudio": True,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:780:                    "audiblePathReady": False,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:784:                    "lastBufferAt": None,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:785:                    "firstBufferAt": None,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:788:                        "device": self._bluealsa_device_string(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:792:                    "reconnectPending": (
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:793:                        self._bluetooth_audio_reconnect_source_id is not None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:795:                    "reconnectAttempt": self._bluetooth_audio_reconnect_attempt,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:796:                    "lastEvent": self._audio_mixer_last_event,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:797:                    "eventCounts": dict(self._audio_mixer_total_event_counts),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:801:                and bluetooth_source.get("waitingForAudio")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:804:                running
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:812:                "running": running,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:813:                "runtime": self._runtime_gate.snapshot().get("bluetoothAudio"),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:816:                "latencyMs": latency_ms,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:817:                "queueLevel": latency_ms,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:818:                "droppedBuffers": sum(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:819:                    int(source.get("droppedBuffers") or 0) for source in sources
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:821:                "bufferGapCount": buffer_gap_count,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:822:                "lastBufferGapMs": last_gap_ms,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:823:                "maxBufferGapMs": max_gap_ms,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:824:                "queueUnderrunCount": queue_underrun_count,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:825:                "queueOverrunCount": queue_overrun_count,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:826:                "stutterRisk": bool(stutter_risk_sources),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:844:                    self._bluetooth_audio_reconnect_source_id is not None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:846:                "bluetoothReconnectAttempt": self._bluetooth_audio_reconnect_attempt,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:848:                "audiblePathReady": bluetooth_audible,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:857:                "lastError": self._audio_mixer_last_error,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:858:                "lastErrorCode": self._audio_mixer_last_error_code,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:859:                "lastFailedSource": self._audio_mixer_last_failed_source,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:860:                "lastEvent": self._audio_mixer_last_event,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:861:                "eventCounts": dict(self._audio_mixer_total_event_counts),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:865:    def start_bluetooth_audio(self, address: Optional[str] = None) -> Dict[str, Any]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:868:        device = self._bluealsa_device_string(address)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:875:            "bluetoothAudio",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:881:            return self._audio_mixer_error(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:886:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:889:            self._cancel_bluetooth_audio_reconnect_locked()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:890:        self._remove_audio_mixer_source(source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:891:        self._clear_audio_mixer_error()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:899:            "buffer-time",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:904:            "latency-time",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:908:        ok = self._add_audio_mixer_source(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:916:        if ok and self._wait_for_audio_mixer_source_active(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:920:            self._mark_audio_mixer_source_waiting(source_id, False)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:921:            self._runtime_gate.set_running("bluetoothAudio", True, "bluetooth_active")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:922:        elif ok and self._audio_mixer_source_exists(source_id):
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:923:            self._mark_audio_mixer_source_waiting(source_id, True)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:924:            self._runtime_gate.set_running("bluetoothAudio", True, "bluetooth_waiting_for_audio")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:926:                "Daemon Bluetooth audio source armed; waiting for BlueALSA buffers"
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:929:            with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:930:                failed_source = self._audio_mixer_last_failed_source == source_id
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:931:                has_error = self._audio_mixer_last_error is not None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:933:                self._set_audio_mixer_error(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:934:                    "bluetooth: audio source disappeared before first buffer",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:939:        status = self.audio_mixer_status()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:945:            "audio_mixer_element_unavailable",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:949:            self._schedule_bluetooth_audio_reconnect("start_failed")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:950:            status = self.audio_mixer_status()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:953:            "Daemon Bluetooth audio source %s: active=%s waiting=%s audible=%s latency_ms=%s queue_ms=%s drops=%s error=%s",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:956:            bluetooth_status.get("waitingForAudio") if isinstance(bluetooth_status, dict) else None,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:957:            status.get("audiblePathReady"),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:958:            status.get("latencyMs"),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:959:            status.get("queueLevel"),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:960:            status.get("droppedBuffers"),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:978:            "waitingForAudio": waiting_for_audio,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:979:            "audiblePathReady": bool(status.get("audiblePathReady")),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:983:    def stop_bluetooth_audio(self) -> Dict[str, Any]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:985:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:988:            self._cancel_bluetooth_audio_reconnect_locked()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:989:        removed = self._remove_audio_mixer_source("bluetooth")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:991:            "bluetoothAudio",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:995:        self._runtime_gate.set_running(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:996:            "bluetoothAudio",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1004:            "audioMixer": self.audio_mixer_status(),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1007:    def clear_audio_mixer(self) -> Dict[str, Any]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1009:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1012:            self._cancel_bluetooth_audio_reconnect_locked()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1014:            "bluetoothAudio",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1016:            "audio_mixer_clear",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1018:        self._runtime_gate.set_running(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1019:            "bluetoothAudio",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1021:            "audio_mixer_clear",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1024:        self._remove_audio_mixer_source("bluetooth")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1026:        self._clear_audio_mixer_error()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1027:        self._clear_audio_mixer_events()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1028:        status = self.audio_mixer_status()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1032:            status.get("droppedBuffers"),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1036:    def _ensure_audio_mixer_pipeline_locked(self) -> bool:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1037:        if self._audio_mixer_pipeline is not None and self._audio_mixer is not None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1040:        pipeline = Gst.Pipeline.new("reachymini_audio_mixer")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1041:        mixer = Gst.ElementFactory.make("audiomixer", "robot_audio_mixer")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1042:        queue_out = Gst.ElementFactory.make("queue", "audio_mixer_output_queue")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1043:        tee = Gst.ElementFactory.make("tee", "audio_mixer_output_tee")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1044:        queue_speaker = Gst.ElementFactory.make("queue", "audio_mixer_speaker_queue")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1045:        ac_speaker = Gst.ElementFactory.make("audioconvert", "audio_mixer_speaker_convert")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1046:        ar_speaker = Gst.ElementFactory.make("audioresample", "audio_mixer_speaker_resample")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1047:        caps_speaker = Gst.ElementFactory.make("capsfilter", "audio_mixer_speaker_caps")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1048:        audiosink = self._build_audiosink_element()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1049:        queue_wobbler = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1052:        appsink_wobbler = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1054:            queue_wobbler = Gst.ElementFactory.make("queue", "audio_mixer_wobbler_queue")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1055:            ac_wobbler = Gst.ElementFactory.make("audioconvert", "audio_mixer_wobbler_convert")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1056:            ar_wobbler = Gst.ElementFactory.make("audioresample", "audio_mixer_wobbler_resample")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1057:            appsink_wobbler = self._make_wobbler_appsink()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1061:            queue_out,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1063:            queue_speaker,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1067:            audiosink,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1070:            elements.extend([queue_wobbler, ac_wobbler, ar_wobbler, appsink_wobbler])
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1073:            self._audio_mixer_last_error = "audio_mixer_element_unavailable"
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1077:        assert audiosink is not None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1078:        audiosink.set_property("sync", True)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1084:        assert queue_out is not None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1086:        for realtime_queue in (queue_out, queue_speaker, queue_wobbler):
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1087:            if realtime_queue is not None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1088:                self._configure_realtime_queue(realtime_queue)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1089:        mixer.link(queue_out)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1090:        queue_out.link(tee)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1092:        assert queue_speaker is not None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1096:        caps_speaker.set_property("caps", self._audio_mixer_caps())
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1097:        tee.link(queue_speaker)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1098:        queue_speaker.link(ac_speaker)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1101:        caps_speaker.link(audiosink)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1104:            assert queue_wobbler is not None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1107:            assert appsink_wobbler is not None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1108:            tee.link(queue_wobbler)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1109:            queue_wobbler.link(ac_wobbler)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1111:            ar_wobbler.link(appsink_wobbler)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1114:        bus.add_watch(GLib.PRIORITY_DEFAULT, self._on_audio_mixer_bus_message, pipeline)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1117:        self._audio_mixer_pipeline = pipeline
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1118:        self._audio_mixer = mixer
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1119:        self._audio_mixer_last_error = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1123:    def _add_audio_mixer_source(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1133:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1134:            if not self._ensure_audio_mixer_pipeline_locked():
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1136:            self._remove_audio_mixer_source_locked(source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1137:            assert self._audio_mixer_pipeline is not None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1138:            assert self._audio_mixer is not None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1140:            queue = Gst.ElementFactory.make("queue", f"{source_id.replace(':', '_')}_queue")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1149:                queue,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1156:                self._set_audio_mixer_error_locked(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1162:            assert queue is not None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1164:            self._configure_audio_mixer_queue(queue, priority)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1165:            self._connect_queue_diagnostics(source_id, queue)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1166:            capsfilter.set_property("caps", self._audio_mixer_caps())
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1169:                self._audio_mixer_pipeline.add(element)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1179:                        self._on_audio_mixer_dynamic_pad_added,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1185:                    self._set_audio_mixer_error_locked(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1190:                    self._remove_elements_from_audio_mixer_locked(source_elements)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1193:            if not volume.link(self._audio_mixer):
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1194:                self._set_audio_mixer_error_locked(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1199:                self._remove_elements_from_audio_mixer_locked(source_elements)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1205:            probe_pad = queue.get_static_pad("src")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1210:                    self._on_audio_mixer_source_buffer,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1214:            self._audio_mixer_sources[source_id] = {
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1219:                "appsrc": upstream_elements[0] if upstream_elements and upstream_elements[0].get_factory() and upstream_elements[0].get_factory().get_name() == "appsrc" else None,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1220:                "queue": queue,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1228:                "lastBufferAt": None,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1229:                "firstBufferAt": None,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1230:                "waitingForAudio": kind == "bluetooth",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1237:    def _wait_for_audio_mixer_source_active(self, source_id: str, timeout_s: float) -> bool:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1240:            if self._audio_mixer_source_active(source_id):
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1242:            with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1243:                if self._audio_mixer_last_failed_source == source_id:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1245:                if source_id not in self._audio_mixer_sources:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1248:        return self._audio_mixer_source_active(source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1250:    def _schedule_bluetooth_audio_reconnect(self, reason: str) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1251:        if not self._runtime_gate.enabled("bluetoothAudio"):
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1253:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1256:            if "bluetooth" in self._audio_mixer_sources:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1258:            if self._bluetooth_audio_reconnect_source_id is not None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1260:            self._bluetooth_audio_reconnect_attempt += 1
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1261:            attempt = self._bluetooth_audio_reconnect_attempt
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1263:            self._bluetooth_audio_reconnect_source_id = -1
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1265:            "Scheduling Bluetooth audio reconnect: reason=%s attempt=%s address=%s delay_s=%s",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1273:            self._retry_bluetooth_audio_reconnect,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1275:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1276:            if self._bluetooth_audio_reconnect_source_id == -1:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1277:                self._bluetooth_audio_reconnect_source_id = source_id
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1284:    def _retry_bluetooth_audio_reconnect(self) -> bool:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1285:        if not self._runtime_gate.enabled("bluetoothAudio"):
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1287:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1288:            self._bluetooth_audio_reconnect_source_id = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1291:            if "bluetooth" in self._audio_mixer_sources:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1294:            attempt = self._bluetooth_audio_reconnect_attempt
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1296:            "Retrying Bluetooth audio source reconnect: attempt=%s address=%s",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1300:        result = self.start_bluetooth_audio(address)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1309:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1312:                and "bluetooth" not in self._audio_mixer_sources
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1315:            self._schedule_bluetooth_audio_reconnect("retry_failed")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1318:    def _cancel_bluetooth_audio_reconnect_locked(self) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1319:        source_id = self._bluetooth_audio_reconnect_source_id
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1320:        self._bluetooth_audio_reconnect_source_id = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1328:    def _audio_mixer_source_exists(self, source_id: str) -> bool:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1329:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1330:            return source_id in self._audio_mixer_sources
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1332:    def _mark_audio_mixer_source_waiting(self, source_id: str, waiting: bool) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1333:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1334:            source = self._audio_mixer_sources.get(source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1337:            source["waitingForAudio"] = waiting
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1343:    def _audio_mixer_source_active(self, source_id: str) -> bool:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1345:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1346:            source = self._audio_mixer_sources.get(source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1356:    def _configure_realtime_queue(self, queue: Gst.Element) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1357:        self._set_property_if_present(queue, "max-size-buffers", self.REALTIME_QUEUE_MAX_BUFFERS)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1358:        self._set_property_if_present(queue, "max-size-time", self.REALTIME_QUEUE_MAX_TIME_NS)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1359:        self._set_property_if_present(queue, "max-size-bytes", 0)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1360:        # 2 = downstream; drop oldest buffers instead of preserving stale audio.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1361:        self._set_property_if_present(queue, "leaky", 2)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1363:    def _configure_background_queue(self, queue: Gst.Element) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1364:        self._set_property_if_present(queue, "max-size-buffers", self.BACKGROUND_QUEUE_MAX_BUFFERS)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1365:        self._set_property_if_present(queue, "max-size-time", self.BACKGROUND_QUEUE_MAX_TIME_NS)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1366:        self._set_property_if_present(queue, "max-size-bytes", 0)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1367:        # 0 = no leak. Bluetooth music should buffer instead of dropping old audio.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1368:        self._set_property_if_present(queue, "leaky", 0)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1370:    def _configure_audio_mixer_queue(self, queue: Gst.Element, priority: str) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1372:            self._configure_background_queue(queue)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1374:        self._configure_realtime_queue(queue)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1376:    def _connect_queue_diagnostics(self, source_id: str, queue: Gst.Element) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1377:        for signal_name in ("overrun", "underrun", "running", "pushing"):
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1379:                queue.connect(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1381:                    self._on_audio_mixer_queue_event,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1383:                    f"queue_{signal_name}",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1388:    def _on_audio_mixer_queue_event(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1390:        queue: Gst.Element,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1394:        self._record_audio_mixer_event(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1397:            detail={"queueLevelMs": self._queue_level_ms(queue)},
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1400:    def _record_audio_mixer_event(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1410:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1411:            counters = self._audio_mixer_event_counts.setdefault(source_id, {})
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1413:            total_count = self._audio_mixer_total_event_counts.get(event_name, 0) + 1
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1414:            self._audio_mixer_total_event_counts[event_name] = total_count
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1422:            self._audio_mixer_last_events[source_id] = event
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1423:            self._audio_mixer_last_event = event
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1425:    def _audio_mixer_caps(self) -> Gst.Caps:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1434:    def _increment_audio_mixer_drop(self, source_id: str) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1437:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1438:            count = self._audio_mixer_drop_counts.get(source_id, 0) + 1
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1439:            self._audio_mixer_drop_counts[source_id] = count
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1440:            last_logged = self._audio_mixer_drop_last_logged.get(source_id, 0)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1445:                self._audio_mixer_drop_last_logged[source_id] = count
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1448:                "Audio mixer dropped buffers: source=%s drops=%d ptt=%s",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1455:    def _queue_level_ms(queue: Any) -> int:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1456:        if queue is None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1459:        if queue.find_property(prop) is not None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1461:                return int(queue.get_property(prop) / 1_000_000)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1466:    def _audio_mixer_source_stutter_status(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1474:        buffer_gap_count: int,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1478:                "queueUnderrunCount": int(event_counts.get("queue_underrun") or 0),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1479:                "queueOverrunCount": int(event_counts.get("queue_overrun") or 0),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1480:                "stutterRisk": False,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1485:        queue_underrun_count = int(event_counts.get("queue_underrun") or 0)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1486:        queue_overrun_count = int(event_counts.get("queue_overrun") or 0)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1496:        if buffer_gap_count > 0:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1497:            reasons.append(f"buffer gaps {buffer_gap_count}")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1499:        if queue_overrun_count > 0:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1500:            reasons.append(f"queue overruns {queue_overrun_count}")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1502:        if queue_underrun_count >= self.AUDIO_QUEUE_UNDERRUN_RISK_COUNT:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1503:            reasons.append(f"queue underruns {queue_underrun_count}")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1508:            "queueUnderrunCount": queue_underrun_count,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1509:            "queueOverrunCount": queue_overrun_count,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1510:            "stutterRisk": bool(reasons),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1523:    def _audio_mixer_available(self) -> bool:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1525:            "audiomixer",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1526:            "queue",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1537:    def _remove_audio_mixer_source(self, source_id: str) -> bool:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1538:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1539:            return self._remove_audio_mixer_source_locked(source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1541:    def _remove_audio_mixer_source_locked(self, source_id: str) -> bool:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1542:        info = self._audio_mixer_sources.pop(source_id, None)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1546:            self._runtime_gate.set_running(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1547:                "bluetoothAudio",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1551:        self._audio_mixer_drop_counts.pop(source_id, None)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1552:        self._audio_mixer_drop_last_logged.pop(source_id, None)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1553:        self._audio_mixer_gap_counts.pop(source_id, None)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1554:        self._audio_mixer_last_gap_ms.pop(source_id, None)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1555:        self._audio_mixer_max_gap_ms.pop(source_id, None)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1556:        self._audio_mixer_last_events.pop(source_id, None)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1557:        self._audio_mixer_event_counts.pop(source_id, None)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1565:        self._remove_elements_from_audio_mixer_locked(info.get("elements") or [])
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1570:    def _remove_elements_from_audio_mixer_locked(self, elements: list[Gst.Element]) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1571:        if self._audio_mixer_pipeline is None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1576:                self._audio_mixer_pipeline.remove(element)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1580:    def _stop_audio_mixer_pipeline(self) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1581:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1582:            self._audio_mixer_sources.clear()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1583:            self._audio_mixer_drop_counts.clear()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1584:            self._audio_mixer_drop_last_logged.clear()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1585:            self._audio_mixer_gap_counts.clear()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1586:            self._audio_mixer_last_gap_ms.clear()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1587:            self._audio_mixer_max_gap_ms.clear()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1588:            self._audio_mixer_last_events.clear()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1589:            self._audio_mixer_event_counts.clear()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1590:            self._audio_mixer_last_event = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1591:            self._audio_mixer_total_event_counts.clear()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1592:            self._audio_mixer_last_error = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1593:            self._audio_mixer_last_error_code = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1594:            self._audio_mixer_last_failed_source = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1597:            self._bluetooth_audio_reconnect_attempt = 0
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1598:            self._cancel_bluetooth_audio_reconnect_locked()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1600:                "bluetoothAudio",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1602:                "audio_mixer_pipeline_stop",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1604:            self._runtime_gate.set_running(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1605:                "bluetoothAudio",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1607:                "audio_mixer_pipeline_stop",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1609:            if self._audio_mixer_pipeline is not None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1610:                self._audio_mixer_pipeline.set_state(Gst.State.NULL)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1611:            self._audio_mixer_pipeline = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1612:            self._audio_mixer = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1614:    def _on_audio_mixer_bus_message(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1619:            source_id = self._audio_mixer_source_id_for_object(msg.src)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1620:            self._record_audio_mixer_event(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1626:            self._set_audio_mixer_error(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1634:                self._audio_mixer_last_error_code,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1638:            reconnect_bluetooth = False
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1640:                with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1641:                    reconnect_bluetooth = self._bluetooth_audio_desired
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1643:                self._remove_audio_mixer_source(source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1644:            if reconnect_bluetooth:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1645:                self._schedule_bluetooth_audio_reconnect("gstreamer_error")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1649:            source_id = self._audio_mixer_source_id_for_object(msg.src)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1650:            self._record_audio_mixer_event(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1664:            source_id = self._audio_mixer_source_id_for_object(msg.src)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1671:            self._record_audio_mixer_event(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1689:    def _audio_mixer_source_id_for_object(self, obj: Any) -> Optional[str]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1690:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1691:            return self._audio_mixer_source_id_for_object_locked(obj)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1693:    def _audio_mixer_source_id_for_object_locked(self, obj: Any) -> Optional[str]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1698:            for source_id, info in self._audio_mixer_sources.items():
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1709:            if current is None or current is self._audio_mixer_pipeline:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1717:    def _note_audio_mixer_activity(self, source_id: str) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1718:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1719:            info = self._audio_mixer_sources.get(source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1725:    def _on_audio_mixer_source_buffer(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1734:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1735:            source = self._audio_mixer_sources.get(source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1737:                last = source.get("lastBufferAt")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1740:                    self._audio_mixer_last_gap_ms[source_id] = gap_ms
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1741:                    previous_max = self._audio_mixer_max_gap_ms.get(source_id, 0)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1743:                        self._audio_mixer_max_gap_ms[source_id] = gap_ms
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1746:                        self._audio_mixer_gap_counts[source_id] = (
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1747:                            self._audio_mixer_gap_counts.get(source_id, 0) + 1
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1749:                source["lastBufferAt"] = now
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1752:                    source["waitingForAudio"] = False
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1754:                    self._bluetooth_audio_reconnect_attempt = 0
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1755:                    self._cancel_bluetooth_audio_reconnect_locked()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1756:                    if source.get("firstBufferAt") is None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1757:                        source["firstBufferAt"] = now
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1758:                    self._runtime_gate.set_running(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1759:                        "bluetoothAudio",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1761:                        "bluetooth_buffer",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1764:            self._record_audio_mixer_event(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1766:                "buffer_gap",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1773:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1778:        bluetooth = self._audio_mixer_sources.get("bluetooth")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1799:        bluetooth = self._audio_mixer_sources.get("bluetooth")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1802:    def _reset_audio_mixer_source_gap_baseline_locked(self, source_id: str) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1803:        source = self._audio_mixer_sources.get(source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1806:        source["lastBufferAt"] = time.time()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1807:        self._audio_mixer_last_gap_ms[source_id] = 0
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1809:    def _audio_mixer_source_status(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1813:        queue_level_ms = self._queue_level_ms(info.get("queue"))
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1814:        dropped = self._audio_mixer_drop_counts.get(source_id, 0)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1815:        event_counts = dict(self._audio_mixer_event_counts.get(source_id, {}))
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1816:        last_gap_ms = self._audio_mixer_last_gap_ms.get(source_id, 0)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1817:        max_gap_ms = self._audio_mixer_max_gap_ms.get(source_id, 0)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1818:        buffer_gap_count = self._audio_mixer_gap_counts.get(source_id, 0)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1819:        stutter_status = self._audio_mixer_source_stutter_status(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1825:            buffer_gap_count=buffer_gap_count,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1840:        first_buffer = info.get("firstBufferAt")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1842:            bool(info.get("waitingForAudio")) or info.get("kind") == "bluetooth"
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1853:            "running": True,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1855:            "waitingForAudio": waiting_for_audio,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1856:            "latencyMs": queue_level_ms,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1857:            "queueLevel": queue_level_ms,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1858:            "droppedBuffers": dropped,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1859:            "lastBufferGapMs": last_gap_ms,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1860:            "maxBufferGapMs": max_gap_ms,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1861:            "bufferGapCount": buffer_gap_count,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1862:            "queueUnderrunCount": stutter_status["queueUnderrunCount"],
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1863:            "queueOverrunCount": stutter_status["queueOverrunCount"],
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1864:            "stutterRisk": stutter_status["stutterRisk"],
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1867:            "lastEvent": self._audio_mixer_last_events.get(source_id),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1874:            "firstBufferAt": int(float(first_buffer) * 1000)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1875:            if isinstance(first_buffer, float)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1893:    def _audio_mixer_error(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1900:        self._set_audio_mixer_error(message, code=code, source_id=source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1902:        return {"ok": False, "message": message, "audioMixer": self.audio_mixer_status()}
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1904:    def _set_audio_mixer_error(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1911:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1912:            self._set_audio_mixer_error_locked(message, code=code, source_id=source_id)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1914:    def _set_audio_mixer_error_locked(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1921:        self._audio_mixer_last_error = message
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1922:        self._audio_mixer_last_error_code = code or "audio_mixer_error"
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1923:        self._audio_mixer_last_failed_source = source_id
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1925:    def _clear_audio_mixer_error(self) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1926:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1927:            self._audio_mixer_last_error = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1928:            self._audio_mixer_last_error_code = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1929:            self._audio_mixer_last_failed_source = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1931:    def _clear_audio_mixer_events(self) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1932:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1933:            self._audio_mixer_last_event = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1934:            self._audio_mixer_total_event_counts.clear()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1946:    def _bluealsa_device_string(self, address: Optional[str]) -> str:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1949:            return f"bluealsa:DEV={normalized},PROFILE=a2dp"
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1950:        return "bluealsa:PROFILE=a2dp"
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:1994:            # TODO: Optimize later by feeding frames directly via appsrc
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2033:        # skip the FD-backed buffer re-allocation that unixfdsink requires.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2060:        queue_webrtc = Gst.ElementFactory.make("queue", "queue_webrtc")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2061:        pipeline.add(queue_webrtc)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2062:        tee.link(queue_webrtc)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2066:            self._build_rpi_encoder_branch(queue_webrtc, pipeline, webrtcsink)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2069:            queue_webrtc.link(webrtcsink)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2072:        """Build a low-latency JPEG appsink branch for snapshots."""
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2073:        queue = Gst.ElementFactory.make("queue", "snapshot_queue")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2076:        appsink = Gst.ElementFactory.make("appsink", "snapshot_appsink")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2077:        if not all([queue, videoconvert, jpegenc, appsink]):
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2079:            self._capture_appsink = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2082:        queue.set_property("leaky", 2)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2083:        queue.set_property("max-size-buffers", 1)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2084:        queue.set_property("max-size-time", 0)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2085:        queue.set_property("max-size-bytes", 0)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2087:        appsink.set_property("emit-signals", False)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2088:        appsink.set_property("sync", False)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2089:        appsink.set_property("max-buffers", 1)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2090:        appsink.set_property("drop", True)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2092:        for element in [queue, videoconvert, jpegenc, appsink]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2094:        tee.link(queue)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2095:        queue.link(videoconvert)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2097:        jpegenc.link(appsink)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2098:        self._capture_appsink = appsink
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2103:        if self._capture_appsink is None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2105:        sample = self._capture_appsink.try_pull_sample(500_000_000)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2110:        buf = sample.get_buffer()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2112:            raise RuntimeError("camera_capture_empty_buffer")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2133:            raise RuntimeError("media_recording_already_running")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2135:            raise RuntimeError("media_runtime_camera_disabled")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2142:            "queue name=recording_queue leaky=2 max-size-time=1000000000 "
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2143:            "! videoconvert ! x264enc tune=zerolatency speed-preset=ultrafast "
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2174:            raise RuntimeError("media_recording_not_running")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2192:            "running": False,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2206:            "running": self._recording_bin is not None,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2207:            "cameraRunning": self._runtime_gate.running("camera"),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2222:        if not self._runtime_gate.running("camera") or self._pipeline_sender is None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2227:                "runtime": self.media_runtime_status().get("runtime"),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2229:                    "code": "media_runtime_camera_disabled",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2234:        if self._capture_appsink is None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2276:        queue = Gst.ElementFactory.make("queue")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2281:        elements = [udpsrc, queue, rtpvrawdepay, videoconvert, videorate]
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2343:        queue = Gst.ElementFactory.make("queue")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2347:        elements = [camsrc, capsfilter, queue, jpegdec, videoconvert]
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2372:        queue = Gst.ElementFactory.make("queue")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2376:        elements = [camsrc, capsfilter, queue, jpegdec, videoconvert]
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2402:        queue = Gst.ElementFactory.make("queue")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2405:        elements = [camsrc, capsfilter, queue, videoconvert]
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2418:        On RPi (libcamerasrc) the camera produces dmabuf-backed buffers, so
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2422:        buffers.  ``unixfdsink`` requires FD-backed (memfd) buffers and
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2426:        allocate system-memory buffers instead — causing ``unixfdsink`` to
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2427:        reject them with *"Expecting buffers with FD memories"*.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2437:           output buffers backed by ``memfd``.  A format change (e.g.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2438:           I420 → BGR) is required to prevent ``videoconvert`` from running
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2440:           system-memory buffer unchanged).
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2446:        queue_ipc = Gst.ElementFactory.make("queue", "queue_ipc")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2447:        pipeline.add(queue_ipc)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2448:        tee.link(queue_ipc)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2472:        # On RPi, libcamerasrc produces dmabuf FD-backed buffers natively,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2477:            queue_ipc.link(ipc_sink)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2498:            queue_ipc.link(identity)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2505:        queue_webrtc: Gst.Element,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2535:        queue_webrtc.link(v4l2h264enc)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2562:        queue = Gst.ElementFactory.make("queue", "queue_audiosrc")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2564:        pipeline.add(queue)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2566:        audiosrc.link(queue)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2569:        queue.link(webrtcsink)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2600:        """Start the daemon-owned camera/WebRTC graph if it is not running."""
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2605:                and self._runtime_gate.running("camera")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2607:                return self.media_runtime_status()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2621:                self._capture_appsink = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2627:                self._runtime_gate.set_running("camera", False, "camera_start_failed")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2629:            self._runtime_gate.set_running("camera", True, reason)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2630:            GLib.timeout_add_seconds(5, self._dump_latency)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2631:            return self.media_runtime_status()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2656:            self._capture_appsink = None
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2657:            self._runtime_gate.set_running("camera", False, reason)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2658:            return self.media_runtime_status()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2664:        self._stop_audio_mixer_pipeline()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2676:    def media_runtime_status(self) -> Dict[str, Any]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2680:        bluetooth = dict(runtime.get("bluetoothAudio") or {})
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2681:        camera["running"] = self._pipeline_sender is not None and bool(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2682:            camera.get("running")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2684:        bluetooth["running"] = self._audio_mixer_source_exists("bluetooth")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2686:        runtime["bluetoothAudio"] = bluetooth
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2690:            "cameraRunning": bool(camera.get("running")),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2691:            "bluetoothAudioRunning": bool(bluetooth.get("running")),
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2695:    def set_media_runtime(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2700:        reason: str = "media_runtime_update",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2709:                "bluetoothAudio",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2717:        return self.media_runtime_status()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2720:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2723:            self._cancel_bluetooth_audio_reconnect_locked()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2724:        self._remove_audio_mixer_source("bluetooth")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2725:        self._runtime_gate.set_enabled("bluetoothAudio", False, reason)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2726:        self._runtime_gate.set_running("bluetoothAudio", False, reason)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2782:        if not self._add_audio_mixer_source(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2802:        self._remove_audio_mixer_source("sound")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2804:    def _on_audio_mixer_dynamic_pad_added(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2808:        queue: Gst.Element,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2818:        sink_pad = queue.get_static_pad("sink")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2839:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2840:            info = self._audio_mixer_sources.get("sound")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2847:    def _build_audiosink_element(self) -> Optional[Gst.Element]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2855:            self._set_audio_mixer_error_locked(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2861:        audiosink = Gst.ElementFactory.make("alsasink")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2862:        if audiosink is None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2863:            self._set_audio_mixer_error_locked("alsasink_unavailable", code="alsasink_unavailable")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2866:        audiosink.set_property("device", "reachymini_audio_sink")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2868:        return audiosink
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2870:    def _make_wobbler_appsink(self) -> Gst.Element:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2871:        """Create a sync=True appsink that feeds audio to the head wobbler.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2873:        new-sample fires at the buffer's PTS on the pipeline clock —
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2874:        the same instant the audiosink renders that audio.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2876:        appsink = Gst.ElementFactory.make("appsink")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2882:        appsink.set_property("caps", caps)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2883:        appsink.set_property("drop", True)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2884:        appsink.set_property("max-buffers", 5)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2885:        appsink.set_property("sync", True)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2886:        appsink.set_property("emit-signals", True)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2887:        appsink.connect("new-sample", self._on_wobbler_sample)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2888:        return appsink
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2890:    def _on_wobbler_sample(self, appsink: Gst.Element) -> Gst.FlowReturn:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2891:        """GStreamer callback: forward audio buffer to the head wobbler.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2893:        The appsink is sync=True so the callback fires at the buffer's
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2896:        sample = appsink.pull_sample()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2899:        with self._audio_mixer_lock:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2902:                for info in self._audio_mixer_sources.values()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2906:        buf = sample.get_buffer()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:2908:        pcm = np.frombuffer(data, dtype=np.float32)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py:3275:    server = GstMediaServer(log_level="DEBUG")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:11:to BGR before the appsink, so the reader works regardless of what
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:85:    pipeline is simply ``source → queue → appsink`` with no extra
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:130:        # Create appsink for frame output
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:131:        self._appsink_video: GstApp = Gst.ElementFactory.make("appsink")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:133:        self._appsink_video.set_property("drop", True)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:134:        self._appsink_video.set_property("max-buffers", 1)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:135:        self.pipeline.add(self._appsink_video)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:154:        self._appsink_video.set_property("caps", caps_video)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:162:        Pipeline: ``source → queue → v4l2convert/videoconvert → appsink``
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:187:        queue = Gst.ElementFactory.make("queue")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:188:        if queue is None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:189:            raise RuntimeError("Failed to create GStreamer queue element")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:206:        self.pipeline.add(queue)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:209:        camsrc.link(queue)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:210:        queue.link(convert)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:211:        convert.link(self._appsink_video)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:236:    def _dump_latency(self) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:237:        query = Gst.Query.new_latency()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:239:        self.logger.info(f"Pipeline latency {query.parse_latency()}")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:246:        GLib.timeout_add_seconds(5, self._dump_latency)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:252:                if self._appsink_video.emit("try-pull-sample", 100_000_000) is not None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:265:        data = get_sample(self._appsink_video, self.logger)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/camera_gstreamer.py:268:        return np.frombuffer(data, dtype=np.uint8).reshape(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/device_detection.py:475:    This is the high-level entry point that both ``GstMediaServer`` and
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_utils.py:32:    - ``LATENCY``: call ``pipeline.recalculate_latency()`` and return
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_utils.py:51:        pipeline.recalculate_latency()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_utils.py:52:        logger.debug("Recalculate latency")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_utils.py:56:def get_sample(appsink: GstApp.AppSink, logger: logging.Logger) -> Optional[bytes]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_utils.py:60:        appsink: The GStreamer AppSink element to pull from.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_utils.py:64:        Raw bytes of the buffer, or ``None`` if no sample was available.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_utils.py:67:    sample = appsink.try_pull_sample(20_000_000)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_utils.py:72:        buf = sample.get_buffer()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_utils.py:74:            logger.warning("Buffer is None")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_utils.py:81:             or -1 if there's an error running the detection command.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_utils.py:180:        - Proper buffer and sample rate settings for optimal performance
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_utils.py:210:        buffer_size 1024
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_utils.py:227:        buffer_size 1024
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_utils.py:248:        appsrc → audioconvert → audioresample → wavenc → filesink
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_utils.py:297:    appsrc = Gst.ElementFactory.make("appsrc")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_utils.py:303:    if not all([appsrc, audioconvert, audioresample, wavenc, filesink]):
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_utils.py:306:    appsrc.set_property("caps", caps)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_utils.py:310:    for element in [appsrc, audioconvert, audioresample, wavenc, filesink]:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_utils.py:313:    appsrc.link(audioconvert)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_utils.py:320:    buf = Gst.Buffer.new_wrapped(data.tobytes())
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_utils.py:321:    appsrc.emit("push-buffer", buf)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_utils.py:322:    appsrc.emit("end-of-stream")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:77:        appsrc: GstApp = Gst.ElementFactory.make("appsrc", "src")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:79:        queue = Gst.ElementFactory.make("queue", "queue")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:85:            [appsrc, capsfilter_input, queue, rtpvrawpay, capsfilter_rtp, udpsink]
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:89:        # Configure appsrc
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:90:        appsrc.set_property("emit-signals", False)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:91:        appsrc.set_property("is-live", True)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:92:        appsrc.set_property("do-timestamp", True)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:93:        appsrc.set_property("format", Gst.Format.TIME)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:101:        # Configure queue
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:102:        queue.set_property("max-size-buffers", 2)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:103:        queue.set_property("leaky", 2)  # downstream leak (drop old buffers)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:118:        self.pipeline.add(appsrc)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:120:        self.pipeline.add(queue)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:126:        if not appsrc.link(capsfilter_input):
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:127:            raise RuntimeError("Failed to link appsrc to capsfilter_input")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:128:        if not capsfilter_input.link(queue):
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:129:            raise RuntimeError("Failed to link capsfilter_input to queue")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:130:        if not queue.link(rtpvrawpay):
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:131:            raise RuntimeError("Failed to link queue to rtpvrawpay")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:137:        # Store appsrc reference for sending frames
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:138:        self.appsrc = appsrc
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:185:        buf = Gst.Buffer.new_wrapped(frame.tobytes())
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:187:        ret = self.appsrc.push_buffer(buf)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:189:            self._logger.warning(f"Failed to push buffer: {ret}")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_udp_camera.py:197:            self.appsrc.emit("end-of-stream")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:5:``get_input/output_channels()``, ``set_max_output_buffers()``,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:45:            If the gap between the next expected PTS and the appsrc's
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:46:            current running-time exceeds this value, we treat it as a
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:47:            new utterance and re-anchor to running-time.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:60:        # Next expected PTS for the playback / send appsrc; -1 means
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:61:        # "no previous buffer, anchor to running-time on next push".
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:62:        self._appsrc_pts: int = -1
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:64:    def _push_appsrc_buffer(
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:67:        """Stamp and push one F32LE chunk into ``self._appsrc``.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:69:        Gap-aware: the first buffer after a start/flush (``_appsrc_pts < 0``)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:71:        flag and a PTS anchored to the current running-time, so an
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:72:        ``audiomixer`` downstream can align it on the current timeline.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:73:        Follow-up buffers leave PTS/DTS as ``CLOCK_TIME_NONE`` so the
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:76:        Returns the ``Gst.FlowReturn`` from ``push_buffer``, or ``None``
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:77:        if ``self._appsrc`` is not initialized.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:79:        appsrc = getattr(self, "_appsrc", None)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:80:        if appsrc is None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:82:        running_time = appsrc.get_current_running_time()
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:85:            self._appsrc_pts < 0 or running_time > self._appsrc_pts + self.GAP_RESET_NS
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:87:        buf = Gst.Buffer.new_wrapped(data.tobytes())
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:89:            buf.set_flags(Gst.BufferFlags.DISCONT)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:90:            buf.pts = running_time
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:91:            buf.dts = running_time
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:92:            self._appsrc_pts = running_time + duration_ns
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:94:            self._appsrc_pts += duration_ns
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:95:        return appsrc.push_buffer(buf)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:116:        appsink = getattr(self, "_appsink_audio", None)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:117:        if appsink is None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:119:        sample = get_sample(appsink, self.logger)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:122:        return np.frombuffer(sample, dtype=np.float32).reshape(-1, 2)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:140:    def set_max_output_buffers(self, max_buffers: int) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:141:        """Limit the number of queued playback buffers.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:144:            max_buffers: Maximum number of buffers to queue.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:147:        appsrc = getattr(self, "_appsrc", None)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:148:        if appsrc is not None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:149:            appsrc.set_property("max-buffers", max_buffers)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:150:            appsrc.set_property("leaky-type", 2)  # drop old buffers
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:229:        """Push audio data to the output appsrc.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:235:        ret = self._push_appsrc_buffer(data)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:241:            self.logger.warning(f"push_buffer dropped: {ret}")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:243:    def clear_output_buffer(self) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:246:            "clear_output_buffer() is deprecated; use clear_player().",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:250:        self.logger.warning("clear_output_buffer() is deprecated; use clear_player().")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py:254:        """Drop any queued playback audio immediately (barge-in)."""
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:8:- Refreshes the HF token on reconnection attempts
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:38:    RECONNECTING = "reconnecting"
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:45:# stay running for backward compatibility during the transition.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:53:MAX_RECONNECT_INTERVAL = 60.0  # seconds - cap for the reconnect backoff
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:74:    2  # consecutive missing-from-list polls before we self-trigger a force_reconnect
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:98:    - Automatically reconnects on connection failures
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:99:    - Refreshes the HF token on each reconnection attempt
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:100:    - Can be notified of token changes for immediate reconnection
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:109:        transport: str = "wifi",
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:120:            transport: How a client physically reaches this daemon,
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:121:                advertised as ``meta.transport`` and forwarded verbatim
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:141:        self.transport = transport
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:145:        self._running = False
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:157:        #   1. `_reconnect()` scheduled by `force_reconnect()` /
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:160:        #      (which the same `_reconnect()` set);
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:163:        #      `force_reconnect()` and wins the FIRST_COMPLETED race.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:170:        # Event to signal token update (triggers immediate reconnection)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:190:        # `welcome` message every reconnect; falls back to
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:245:        if self._running:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:246:            logger.debug("[Central Relay] start() called but already running")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:250:        self._running = True
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:277:        if self._thread_loop is None or not self._thread_loop.is_running():
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:279:                "[Central Relay] Eviction requested but relay loop not running; nothing to do"
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:358:        self._running = False
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:361:        if self._thread_loop and self._thread_loop.is_running():
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:380:        """Update the HF token and trigger reconnection if needed.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:386:        - Trigger immediate reconnection attempt
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:399:        await self._reconnect_now(new_token, reason="HF token updated, reconnecting...")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:401:    async def force_reconnect(self) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:402:        """Drop the current connection and reconnect with the stored token.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:405:        equality check - it always tears down the SSE and reconnects.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:411:        await self._reconnect_now(self.hf_token, reason="Forced relay reconnect")
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:421:        Thread-safe entry point intended for callers running on the
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:422:        GStreamer / GLib thread (e.g. ``GstMediaServer``'s negotiation
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:449:        if self._thread_loop is None or not self._thread_loop.is_running():
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:451:                "[Central Relay] notify_peer_session_failed: relay loop not running, "
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:537:    async def _reconnect_now(self, token: Optional[str], reason: str) -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:538:        """Shared core of token-change and force-reconnect paths.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:542:        again. Safe to call from any thread - if we have a running
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:553:        if self._thread_loop and self._thread_loop.is_running():
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:555:            async def _reconnect() -> None:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:559:            asyncio.run_coroutine_threadsafe(_reconnect(), self._thread_loop)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:629:    def _reconnect_delay(self) -> float:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:630:        """Return the next reconnect wait using capped exponential backoff.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:634:        a small additive jitter to de-synchronize reconnects across a fleet.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:638:        token refresh reconnects immediately regardless of the backoff.
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:654:            while self._running:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:661:                    # 1. `stop()` flipped `self._running` to False. This is the
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:664:                    #    `force_reconnect` / `update_token`) cancelled a task
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:670:                    #    reconnect - killing the thread here means every
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:675:                    # `self._running` is our authoritative signal for (1). If
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:676:                    # it's still True, treat the cancellation as a reconnect
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:678:                    if not self._running:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:685:                        "(likely from force_reconnect / token update); restarting loop"
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:708:                if self._running and not had_exception and self._state == RelayState.ERROR:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:713:                if self._running and had_exception:
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:715:                    # (e.g., when token update triggered reconnection)
+/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/central_signaling_relay.py:720:                            timeout=self._reconnect_delay(),
+=== key file sizes ===
+  3284 /venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_server.py
+    75 /venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/media_runtime_gate.py
+    23 /venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_gstreamer.py
+   260 /venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/audio_base.py
+   127 /venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/media/gstreamer_utils.py
+   437 /venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/routers/media.py
+  4206 total
+wc: '/venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/daemon.py'$'\r': No such file or directory

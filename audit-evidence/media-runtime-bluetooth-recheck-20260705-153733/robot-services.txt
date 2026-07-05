@@ -1,0 +1,27 @@
+﻿ssh_exit=0
+cmd=systemctl --user --no-pager --full status reachy-mini-daemon reachy-control-agent bluealsa 2>&1 || true; systemctl --system --no-pager --full status bluetooth 2>&1 || true
+Unit reachy-mini-daemon.service could not be found.
+Unit reachy-control-agent.service could not be found.
+Unit bluealsa.service could not be found.
+● bluetooth.service - Bluetooth service
+     Loaded: loaded (/usr/lib/systemd/system/bluetooth.service; enabled; preset: enabled)
+     Active: active (running) since Sat 2026-07-04 16:24:13 BST; 16h ago
+ Invocation: c4996dfe62f44286bb9bd25c8f13c844
+       Docs: man:bluetoothd(8)
+   Main PID: 752 (bluetoothd)
+     Status: "Running"
+      Tasks: 1 (limit: 3920)
+        CPU: 1min 37.556s
+     CGroup: /system.slice/bluetooth.service
+             └─752 /usr/libexec/bluetooth/bluetoothd
+
+Jul 04 16:24:14 reachy-mini bluetoothd[752]: Endpoint registered: sender=:1.11 path=/org/bluez/hci0/A2DP/SBC/sink/2
+Jul 04 16:24:14 reachy-mini bluetoothd[752]: Endpoint registered: sender=:1.11 path=/org/bluez/hci0/A2DP/SBC/source/2
+Jul 04 16:24:14 reachy-mini bluetoothd[752]: Endpoint registered: sender=:1.11 path=/org/bluez/hci0/A2DP/SBC/sink/1
+Jul 04 17:35:05 reachy-mini bluetoothd[752]: Endpoint registered: sender=:1.11 path=/org/bluez/hci0/A2DP/SBC/sink/3
+Jul 04 17:35:10 reachy-mini bluetoothd[752]: /org/bluez/hci0/dev_C8_68_DE_49_E8_08/fd0: fd(28) ready
+Jul 04 18:51:14 reachy-mini bluetoothd[752]: No matching connection for device
+Jul 04 19:19:38 reachy-mini bluetoothd[752]: /org/bluez/hci0/dev_C8_68_DE_49_E8_08/sep1/fd1: fd(28) ready
+Jul 04 19:54:13 reachy-mini bluetoothd[752]: Failed to disconnect device: Disconnected (0x0e)
+Jul 05 06:21:33 reachy-mini bluetoothd[752]: /org/bluez/hci0/dev_C8_68_DE_49_E8_08/fd2: fd(28) ready
+Jul 05 08:29:58 reachy-mini bluetoothd[752]: /org/bluez/hci0/dev_C8_68_DE_49_E8_08/fd3: fd(28) ready

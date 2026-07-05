@@ -1,0 +1,22 @@
+﻿{
+    "sampleCount":  59,
+    "errorCount":  0,
+    "audibleFalseSamples":  0,
+    "stutterRiskSamples":  0,
+    "activeFalseSamples":  0,
+    "droppedStart":  0,
+    "droppedEnd":  0,
+    "overrunStart":  0,
+    "overrunEnd":  0,
+    "bufferGapStart":  0,
+    "bufferGapEnd":  0,
+    "recoveryStart":  0,
+    "recoveryEnd":  0,
+    "bufferCountStart":  64468,
+    "bufferCountEnd":  65650,
+    "queueLevelMin":  40,
+    "queueLevelMax":  99,
+    "queueLevelAvg":  77.5,
+    "lastGapMaxObserved":  99,
+    "lastAgeMaxObserved":  111
+}

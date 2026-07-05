@@ -1,0 +1,104 @@
+Window: "Reachy Mini Control", App: reachy_mini_flutter.exe.
+	0 窗口 Reachy Mini Control Secondary Actions: Raise
+		1 窗格
+			2 组
+				3 组
+					4 组
+						5 组
+							6 文本 R
+							7 文本 Reachy Mini
+							8 文本 Windows 控制台
+							9 按钮 隐藏菜单
+							10 文本 总览
+							11 文本 监控 · 总览、状态卡、安全快捷控制
+							12 文本 连接状态 · 部分在线
+							13 按钮 刷新
+							14 按钮 EN. 切换语言
+							15 按钮 切换到亮色主题
+							16 组
+								17 组
+									18 组 监控
+										19 文本 总览
+										20 文本 趋势
+										21 文本 诊断
+									22 组 控制
+										23 文本 电机
+										24 文本 动作
+										25 文本 媒体
+									26 组 资源
+										27 文本 文件
+										28 文本 应用
+										29 文本 NAS
+									30 文本 系统 设置
+							31 组
+								32 文本 系统状态
+								33 按钮 查看详情
+								34 文本 媒体
+								35 文本 安全
+								36 文本 部分在线
+								37 文本 不可用
+								38 文本 无活动动作
+								39 文本 Core services online; non-critical data degraded.
+								40 文本 已释放
+								41 文本 可用
+								42 文本 false
+								43 文本 true
+								44 文本 daemon 动作
+								45 文本 安全等级
+								46 文本 0
+								47 文本 安全
+								48 文本 活动音源
+								49 文本 0
+								50 文本 Agent · 9
+								51 文本 Daemon · 运行中
+								52 文本 媒体服务
+								53 文本 正常
+								54 文本 运行时间 · -
+								55 按钮 进入媒体
+								56 文本 安全 / 快捷控制
+								57 文本 第 5 阶段命令路径：Control Agent /api/v2/commands。
+								58 文本 LAN/VPN · 仅限 LAN/VPN。不要公开 8000、8042、8044 或 8443 端口。
+								59 按钮 停止全部
+								60 按钮 重启 daemon
+								61 按钮 重启 Agent
+								62 按钮 深度待机
+								63 按钮 启用电机
+								64 按钮 禁用电机
+								65 文本 命令 · 就绪
+								66 文本 事件日志
+								67 文本 应用日志
+								68 按钮 查看更多
+								69 文本 机器日志
+								70 按钮 查看更多
+								71 文本 13:27
+								72 文本 WARN · flutter · runtime
+								73 文本 Agent snapshot recovering: testbench.connection
+								74 文本 05:27
+								75 文本 INFO · control-agent · journal
+								76 文本 uvicorn.access - INFO - 127.0.0.1:59128 - "GET /api/daemon/status HTTP/1.1" 200
+								77 文本 13:27
+								78 文本 INFO · live
+								79 文本 Live WebSocket connected; waiting for telemetry frame
+								80 文本 05:27
+								81 文本 INFO · control-agent · journal
+								82 文本 uvicorn.access - INFO - 127.0.0.1:59128 - "GET /api/state/full HTTP/1.1" 200
+								83 文本 13:27
+								84 文本 INFO · config
+								85 文本 配置已加载
+								86 文本 05:27
+								87 文本 INFO · control-agent · journal
+								88 文本 uvicorn.access - INFO - 127.0.0.1:59122 - "GET /api/media/status HTTP/1.1" 200
+								89 文本 05:27
+								90 文本 INFO · control-agent · journal
+								91 文本 uvicorn.access - INFO - 127.0.0.1:59114 - "GET /api/state/full HTTP/1.1" 200
+								92 文本 05:27
+								93 文本 INFO · control-agent · journal
+								94 文本 INFO: 192.168.1.106:64889 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK
+		95 标题栏
+			96 菜单栏 系统 ID: MenuBar
+				97 菜单项目 系统
+			98 按钮 最小化
+			99 按钮 最大化
+			100 按钮 关闭
+
+The focused UI element is 0 窗口 Reachy Mini Control Secondary Actions: Raise.

@@ -1,0 +1,50 @@
+﻿{
+    "evidenceDir":  "E:\\develop\\reachy_mini_flutter\\audit-evidence\\bluetooth-longplay-regression-20260705-20260705-194745",
+    "alsaCount":  360,
+    "alsaStates":  [
+                       "RUNNING:360"
+                   ],
+    "alsaOwnerPids":  [
+                          "240726"
+                      ],
+    "applPtrStart":  46794400,
+    "applPtrEnd":  49711200,
+    "hwPtrStart":  46786760,
+    "hwPtrEnd":  49703912,
+    "delayStart":  7856,
+    "delayEnd":  7472,
+    "delayMin":  7456,
+    "delayMax":  8264,
+    "negativeDelaySamples":  0,
+    "lowDelayUnder1000Samples":  0,
+    "availMin":  0,
+    "availMax":  800,
+    "mixerCount":  174,
+    "speakerSink":  [
+                        "plughw:0,0"
+                    ],
+    "audibleFalseSamples":  0,
+    "activeFalseSamples":  0,
+    "stutterRiskSamples":  0,
+    "queueLevelStart":  98,
+    "queueLevelEnd":  91,
+    "queueLevelMin":  11,
+    "queueLevelMax":  121,
+    "queueLevelAvg":  67.6,
+    "lowQueueUnder20Samples":  1,
+    "lowQueueUnder50Samples":  54,
+    "lastGapMaxObserved":  98,
+    "lastAgeMaxObserved":  113,
+    "bufferGapStart":  0,
+    "bufferGapEnd":  0,
+    "droppedStart":  0,
+    "droppedEnd":  0,
+    "overrunStart":  0,
+    "overrunEnd":  0,
+    "underrunStart":  44912,
+    "underrunEnd":  47641,
+    "recoveryStart":  0,
+    "recoveryEnd":  0,
+    "bufferCountStart":  58475,
+    "bufferCountEnd":  62059
+}

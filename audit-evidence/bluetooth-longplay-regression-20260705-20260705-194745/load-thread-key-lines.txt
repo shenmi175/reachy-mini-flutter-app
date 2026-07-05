@@ -1,0 +1,300 @@
+﻿---sample 0 1783252098.496
+ 240726  241397   2  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   1  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   3  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   1  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   2  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   2  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 248921  100  0.0 ps              ps -eo pid,pcpu,pmem,comm,args --sort=-pcpu
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+ 248902  6.6  0.0 bash            bash -lc i=0; while [ $i -lt 36 ]; do echo ---sample $i $(date +%s.%3N); p=$(pgrep -f reachy_mini.daemon.app.main | head -1); ps -L -p $p -o pid,tid,psr,pcpu,pmem,stat,comm,wchan:24 | sort -k4 -nr | head -18; ps -eo pid,pcpu,pmem,comm,args --sort=-pcpu | head -12; i=$(($i+1)); sleep 5; done
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+---sample 1 1783252103.636
+ 240726  241397   2  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   1  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   3  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   2  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   1  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   1  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 248470  0.5  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+---sample 2 1783252108.750
+ 240726  241397   3  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   3  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   1  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   3  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   3  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   3  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 248470  0.5  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 239941  0.3  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+---sample 3 1783252113.871
+ 240726  241397   1  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   1  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   1  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   1  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   1  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   2  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 248470  0.5  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 239941  0.3  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+---sample 4 1783252118.981
+ 240726  241397   2  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   2  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   1  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   3  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   2  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   2  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 249196  200  0.0 ps              ps -eo pid,pcpu,pmem,comm,args --sort=-pcpu
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 248470  0.5  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 239941  0.3  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+---sample 5 1783252124.117
+ 240726  241397   1  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   1  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   1  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   1  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   3  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   2  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 249255  100  0.0 ps              ps -eo pid,pcpu,pmem,comm,args --sort=-pcpu
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 248470  0.5  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 239941  0.3  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+---sample 6 1783252129.276
+ 240726  241397   3  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   1  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   3  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   3  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   1  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   3  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 249355  200  0.0 ps              ps -eo pid,pcpu,pmem,comm,args --sort=-pcpu
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 248470  0.4  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 239941  0.3  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+---sample 7 1783252134.426
+ 240726  241397   3  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   3  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   1  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   2  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   3  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   1  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 248470  0.4  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 239941  0.3  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+---sample 8 1783252139.587
+ 240726  241397   2  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   2  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   2  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   1  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   2  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   2  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 248470  0.4  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 239941  0.3  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+---sample 9 1783252144.736
+ 240726  241397   1  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   2  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   1  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   1  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   1  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   3  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 248470  0.4  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 239941  0.3  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+---sample 10 1783252149.893
+ 240726  241397   3  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   3  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   2  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   3  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   2  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   2  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 248470  0.4  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 239941  0.3  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+---sample 11 1783252155.040
+ 240726  241397   0  1.0  4.7 Rl   bluetooth_queue futex_wait_queue
+ 240726  241398   2  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   1  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   0  0.1  4.7 Sl   bluetooth_audio -
+ 240726  241394   3  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   3  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 249633  100  0.0 ps              ps -eo pid,pcpu,pmem,comm,args --sort=-pcpu
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 248470  0.4  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 239941  0.3  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+---sample 12 1783252160.198
+ 240726  241397   1  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   2  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   2  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   2  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   2  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   2  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 249727  200  0.0 ps              ps -eo pid,pcpu,pmem,comm,args --sort=-pcpu
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 248470  0.4  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 239941  0.3  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+---sample 13 1783252165.337
+ 240726  241397   0  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   1  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   2  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   1  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   2  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   2  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 248470  0.4  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 239941  0.3  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+---sample 14 1783252170.502
+ 240726  241397   3  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   3  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   2  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   2  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   2  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   2  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 249841  100  0.0 ps              ps -eo pid,pcpu,pmem,comm,args --sort=-pcpu
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 248470  0.4  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 239941  0.3  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+---sample 15 1783252175.650
+ 240726  241397   2  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   1  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   2  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   1  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   0  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   1  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 248470  0.4  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 239941  0.3  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+---sample 16 1783252180.801
+ 240726  241397   1  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   2  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   0  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   3  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   1  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   2  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND
+ 249952  100  0.0 ps              ps -eo pid,pcpu,pmem,comm,args --sort=-pcpu
+ 240726 21.0  4.7 python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+    972  1.4  2.2 netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.2  0.1 dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 245956  0.9  0.0 kworker/u17:3-e [kworker/u17:3-events_unbound]
+ 245440  0.5  0.0 kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 241057  0.5  0.0 kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 248470  0.4  0.0 kworker/u17:5-e [kworker/u17:5-events_unbound]
+ 239941  0.3  0.0 kworker/u17:1-e [kworker/u17:1-events_unbound]
+---sample 17 1783252185.945
+ 240726  241397   1  1.0  4.7 Sl   bluetooth_queue futex_wait_queue
+ 240726  241398   1  0.2  4.7 Sl   audiosrc-ringbu do_sys_poll
+ 240726  241400   1  0.1  4.7 Sl   audiosink-ringb do_sys_poll
+ 240726  241396   1  0.1  4.7 Sl   bluetooth_audio futex_wait_queue
+ 240726  241394   1  0.1  4.7 Sl   audio_mixer_out futex_wait_queue
+ 240726  241392   3  0.1  4.7 Sl   audio_mixer_spe futex_wait_queue
+    PID     TID PSR %CPU %MEM STAT COMMAND         WCHAN
+    PID %CPU %MEM COMMAND         COMMAND

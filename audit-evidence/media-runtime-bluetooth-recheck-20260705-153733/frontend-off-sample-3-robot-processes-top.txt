@@ -1,0 +1,21 @@
+﻿timestamp=2026-07-05T15:44:19.6993772+08:00
+    PID %CPU %MEM STAT COMMAND         COMMAND
+  87666 26.1  6.7 SLl  python          python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+ 200465 10.7  0.2 Ss   sshd-session    sshd-session: pollen [priv]
+  88727  5.0  2.5 Ssl  python          /opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app
+   1488  2.2  0.2 Sl   apps.plugin     /usr/libexec/netdata/plugins.d/apps.plugin 1
+    972  1.5  2.7 Ssl  netdata         /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    754  1.3  0.1 Ss   dbus-daemon     /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 198234  0.4  0.0 I    kworker/u17:6-e [kworker/u17:6-events_unbound]
+ 174686  0.3  0.0 I<   kworker/u21:1-h [kworker/u21:1-hci0]
+ 195650  0.3  0.0 I<   kworker/u21:0-h [kworker/u21:0-hci0]
+ 120904  0.2  0.0 R    kworker/u17:0-e [kworker/u17:0-events_unbound]
+ 185849  0.2  0.0 I    kworker/u17:4-e [kworker/u17:4-events_unbound]
+ 172534  0.2  0.0 I    kworker/u17:1-e [kworker/u17:1-events_unbound]
+ 192992  0.1  0.0 I    kworker/u17:2-e [kworker/u17:2-events_unbound]
+ 148272  0.1  0.0 I    kworker/u17:3-e [kworker/u17:3-events_unbound]
+    752  0.1  0.1 Ss   bluetoothd      /usr/libexec/bluetooth/bluetoothd
+     88  0.1  0.0 S<   vchiq-slot/0    [vchiq-slot/0]
+ 194719  0.1  0.0 I    kworker/0:3-eve [kworker/0:3-events]
+    757  0.1  0.1 Ssl  polkitd         /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+     18  0.0  0.0 I    rcu_preempt     [rcu_preempt]

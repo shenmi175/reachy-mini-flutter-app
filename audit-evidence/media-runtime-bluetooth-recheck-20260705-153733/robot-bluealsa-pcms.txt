@@ -1,0 +1,10 @@
+﻿ssh_exit=0
+cmd=bluealsa-cli list-pcms 2>&1 || true; echo ---; bluealsa-cli status 2>&1 || true
+/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source
+---
+Service: org.bluealsa
+Version: v4.3.1
+Adapters: hci0
+Profiles:
+  A2DP-source : SBC
+  A2DP-sink   : SBC

@@ -1,0 +1,21 @@
+﻿{
+    "available":  true,
+    "released":  false,
+    "no_media":  false,
+    "runtime":  {
+                    "camera":  {
+                                   "enabled":  true,
+                                   "running":  true,
+                                   "lastReason":  "recording_start",
+                                   "changedAt":  1783226342712
+                               },
+                    "bluetoothAudio":  {
+                                           "enabled":  false,
+                                           "running":  false,
+                                           "lastReason":  "default_off",
+                                           "changedAt":  1783194367221
+                                       }
+                },
+    "cameraRunning":  true,
+    "bluetoothAudioRunning":  false
+}

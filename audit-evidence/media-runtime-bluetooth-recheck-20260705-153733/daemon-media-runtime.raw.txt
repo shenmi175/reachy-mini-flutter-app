@@ -1,0 +1,4 @@
+﻿curl_exit=0
+url=http://192.168.1.108:8000/api/media/runtime
+method=GET
+{"ok":true,"runtime":{"camera":{"enabled":false,"running":false,"lastReason":"agent_command","changedAt":1783236858874},"bluetoothAudio":{"enabled":true,"running":true,"lastReason":"bluetooth_buffer","changedAt":1783237157626}},"cameraRunning":false,"bluetoothAudioRunning":true,"timestamp":1783237157641,"available":true,"released":false}

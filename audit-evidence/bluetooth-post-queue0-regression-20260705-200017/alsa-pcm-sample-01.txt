@@ -1,0 +1,660 @@
+===== 1783252838972 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 8248
+avail       : 0
+avail_max   : 7200
+-----
+hw_ptr      : 1184000
+appl_ptr    : 1192000
+===== 1783252840791 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7576
+avail       : 624
+avail_max   : 800
+-----
+hw_ptr      : 1211824
+appl_ptr    : 1219200
+===== 1783252842181 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 8088
+avail       : 184
+avail_max   : 800
+-----
+hw_ptr      : 1233784
+appl_ptr    : 1241600
+===== 1783252843545 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7664
+avail       : 536
+avail_max   : 800
+-----
+hw_ptr      : 1255736
+appl_ptr    : 1263200
+===== 1783252844931 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 8160
+avail       : 96
+avail_max   : 800
+-----
+hw_ptr      : 1277696
+appl_ptr    : 1285600
+===== 1783252846288 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7816
+avail       : 448
+avail_max   : 800
+-----
+hw_ptr      : 1299648
+appl_ptr    : 1307200
+===== 1783252848012 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7984
+avail       : 272
+avail_max   : 800
+-----
+hw_ptr      : 1326672
+appl_ptr    : 1334400
+===== 1783252849350 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7608
+avail       : 624
+avail_max   : 800
+-----
+hw_ptr      : 1348624
+appl_ptr    : 1356000
+===== 1783252850731 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7488
+avail       : 712
+avail_max   : 800
+-----
+hw_ptr      : 1370312
+appl_ptr    : 1377600
+===== 1783252852092 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7872
+avail       : 360
+avail_max   : 800
+-----
+hw_ptr      : 1392360
+appl_ptr    : 1400000
+===== 1783252853474 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7680
+avail       : 536
+avail_max   : 800
+-----
+hw_ptr      : 1414136
+appl_ptr    : 1421600
+===== 1783252855187 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7712
+avail       : 536
+avail_max   : 800
+-----
+hw_ptr      : 1442136
+appl_ptr    : 1449600
+===== 1783252856570 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7696
+avail       : 536
+avail_max   : 800
+-----
+hw_ptr      : 1463736
+appl_ptr    : 1471200
+===== 1783252857926 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7768
+avail       : 448
+avail_max   : 800
+-----
+hw_ptr      : 1485248
+appl_ptr    : 1492800
+===== 1783252859273 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7856
+avail       : 360
+avail_max   : 800
+-----
+hw_ptr      : 1506760
+appl_ptr    : 1514400
+===== 1783252860609 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 8128
+avail       : 96
+avail_max   : 800
+-----
+hw_ptr      : 1528896
+appl_ptr    : 1536800
+===== 1783252862324 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7576
+avail       : 624
+avail_max   : 800
+-----
+hw_ptr      : 1558224
+appl_ptr    : 1565600
+===== 1783252863846 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7520
+avail       : 712
+avail_max   : 800
+-----
+hw_ptr      : 1580712
+appl_ptr    : 1588000
+===== 1783252865241 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7520
+avail       : 712
+avail_max   : 800
+-----
+hw_ptr      : 1602312
+appl_ptr    : 1609600
+===== 1783252866581 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7608
+avail       : 624
+avail_max   : 800
+-----
+hw_ptr      : 1626224
+appl_ptr    : 1633600
+===== 1783252868093 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7576
+avail       : 624
+avail_max   : 800
+-----
+hw_ptr      : 1648624
+appl_ptr    : 1656000
+===== 1783252869861 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7872
+avail       : 360
+avail_max   : 800
+-----
+hw_ptr      : 1676360
+appl_ptr    : 1684000
+===== 1783252871219 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7472
+avail       : 712
+avail_max   : 800
+-----
+hw_ptr      : 1698312
+appl_ptr    : 1705600
+===== 1783252872586 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 8144
+avail       : 96
+avail_max   : 800
+-----
+hw_ptr      : 1720096
+appl_ptr    : 1728000
+===== 1783252873957 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7920
+avail       : 272
+avail_max   : 800
+-----
+hw_ptr      : 1742672
+appl_ptr    : 1750400
+===== 1783252875369 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7984
+avail       : 272
+avail_max   : 800
+-----
+hw_ptr      : 1765072
+appl_ptr    : 1772800
+===== 1783252877091 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7592
+avail       : 624
+avail_max   : 800
+-----
+hw_ptr      : 1791824
+appl_ptr    : 1799200
+===== 1783252878431 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7576
+avail       : 624
+avail_max   : 800
+-----
+hw_ptr      : 1813424
+appl_ptr    : 1820800
+===== 1783252879776 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 8200
+avail       : 0
+avail_max   : 800
+-----
+hw_ptr      : 1835200
+appl_ptr    : 1843200
+===== 1783252881138 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 8112
+avail       : 96
+avail_max   : 800
+-----
+hw_ptr      : 1856896
+appl_ptr    : 1864800
+===== 1783252882506 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7728
+avail       : 536
+avail_max   : 800
+-----
+hw_ptr      : 1878936
+appl_ptr    : 1886400
+===== 1783252884218 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7736
+avail       : 448
+avail_max   : 800
+-----
+hw_ptr      : 1906048
+appl_ptr    : 1913600
+===== 1783252885585 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7696
+avail       : 536
+avail_max   : 800
+-----
+hw_ptr      : 1929336
+appl_ptr    : 1936800
+===== 1783252887014 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7856
+avail       : 360
+avail_max   : 800
+-----
+hw_ptr      : 1950760
+appl_ptr    : 1958400
+===== 1783252888367 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7592
+avail       : 624
+avail_max   : 800
+-----
+hw_ptr      : 1972624
+appl_ptr    : 1980000
+===== 1783252889729 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7784
+avail       : 448
+avail_max   : 800
+-----
+hw_ptr      : 1994848
+appl_ptr    : 2002400
+===== 1783252891467 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 8128
+avail       : 96
+avail_max   : 800
+-----
+hw_ptr      : 2023296
+appl_ptr    : 2031200
+===== 1783252892902 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7920
+avail       : 272
+avail_max   : 800
+-----
+hw_ptr      : 2045072
+appl_ptr    : 2052800
+===== 1783252894256 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7712
+avail       : 536
+avail_max   : 800
+-----
+hw_ptr      : 2066936
+appl_ptr    : 2074400
+===== 1783252895626 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 8216
+avail       : 0
+avail_max   : 800
+-----
+hw_ptr      : 2088800
+appl_ptr    : 2096800
+===== 1783252896997 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7888
+avail       : 360
+avail_max   : 800
+-----
+hw_ptr      : 2111560
+appl_ptr    : 2119200
+===== 1783252898766 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7472
+avail       : 712
+avail_max   : 800
+-----
+hw_ptr      : 2139112
+appl_ptr    : 2146400
+===== 1783252900148 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7504
+avail       : 712
+avail_max   : 800
+-----
+hw_ptr      : 2161512
+appl_ptr    : 2168800
+===== 1783252901539 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7936
+avail       : 272
+avail_max   : 800
+-----
+hw_ptr      : 2183472
+appl_ptr    : 2191200
+===== 1783252902905 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7784
+avail       : 448
+avail_max   : 800
+-----
+hw_ptr      : 2205248
+appl_ptr    : 2212800
+===== 1783252904276 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7608
+avail       : 624
+avail_max   : 800
+-----
+hw_ptr      : 2227024
+appl_ptr    : 2234400
+===== 1783252905975 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 8096
+avail       : 96
+avail_max   : 800
+-----
+hw_ptr      : 2254496
+appl_ptr    : 2262400
+===== 1783252907361 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 8128
+avail       : 96
+avail_max   : 800
+-----
+hw_ptr      : 2276896
+appl_ptr    : 2284800
+===== 1783252908746 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7640
+avail       : 624
+avail_max   : 800
+-----
+hw_ptr      : 2299024
+appl_ptr    : 2306400
+===== 1783252910125 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7488
+avail       : 712
+avail_max   : 800
+-----
+hw_ptr      : 2320712
+appl_ptr    : 2328000
+===== 1783252911513 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7472
+avail       : 712
+avail_max   : 800
+-----
+hw_ptr      : 2343112
+appl_ptr    : 2350400
+===== 1783252913229 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7856
+avail       : 360
+avail_max   : 800
+-----
+hw_ptr      : 2369960
+appl_ptr    : 2377600
+===== 1783252914549 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7696
+avail       : 536
+avail_max   : 800
+-----
+hw_ptr      : 2391736
+appl_ptr    : 2399200
+===== 1783252915918 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7752
+avail       : 448
+avail_max   : 800
+-----
+hw_ptr      : 2413248
+appl_ptr    : 2420800
+===== 1783252917266 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7768
+avail       : 448
+avail_max   : 800
+-----
+hw_ptr      : 2435648
+appl_ptr    : 2443200
+===== 1783252918658 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 8088
+avail       : 184
+avail_max   : 800
+-----
+hw_ptr      : 2457784
+appl_ptr    : 2465600
+===== 1783252920371 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 8248
+avail       : 0
+avail_max   : 800
+-----
+hw_ptr      : 2484800
+appl_ptr    : 2492800
+===== 1783252921730 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7624
+avail       : 624
+avail_max   : 800
+-----
+hw_ptr      : 2506224
+appl_ptr    : 2513600
+===== 1783252923070 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 7504
+avail       : 712
+avail_max   : 800
+-----
+hw_ptr      : 2527912
+appl_ptr    : 2535200
+===== 1783252924434 =====
+state: RUNNING
+owner_pid   : 252058
+trigger_time: 74000.105939482
+tstamp      : 0.000000000
+delay       : 8008
+avail       : 184
+avail_max   : 800
+-----
+hw_ptr      : 2549784
+appl_ptr    : 2557600

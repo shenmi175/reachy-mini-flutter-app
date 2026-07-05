@@ -1,0 +1,1 @@
+﻿screenshot=E:\develop\reachy_mini_flutter\audit-evidence\post-media-page-145-deploy-20260705-153333\ui-baseline.png bounds=133,-33,1440,977 title=Reachy Mini Control

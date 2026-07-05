@@ -1,0 +1,5 @@
+﻿{
+    "dir":  "E:\\develop\\reachy_mini_flutter\\audit-evidence\\bluetooth-longplay-regression-20260705-20260705-194745",
+    "startedAt":  "2026-07-05T19:47:45.7546277+08:00",
+    "note":  "User reports audible Bluetooth stutter returns after initially normal playback and gets more frequent over time."
+}

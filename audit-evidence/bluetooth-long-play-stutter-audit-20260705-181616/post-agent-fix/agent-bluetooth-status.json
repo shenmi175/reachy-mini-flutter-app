@@ -1,0 +1,118 @@
+﻿{
+    "ok":  true,
+    "data":  {
+                 "available":  true,
+                 "controller":  {
+                                    "available":  true,
+                                    "powered":  true,
+                                    "discoverable":  true,
+                                    "pairable":  false,
+                                    "address":  "88:A2:9E:8C:F9:CA",
+                                    "label":  "(public)",
+                                    "name":  "reachy-mini",
+                                    "alias":  "reachy-mini",
+                                    "errors":  [
+
+                                               ]
+                                },
+                 "backend":  {
+                                 "mode":  "bluealsa",
+                                 "strategy":  "strict-daemon-mixer",
+                                 "tools":  {
+                                               "bluetoothctl":  true,
+                                               "bluealsa":  true,
+                                               "bluealsaCli":  true,
+                                               "systemctl":  true
+                                           },
+                                 "reachySpeaker":  {
+                                                       "alsaDevice":  "reachymini_audio_sink",
+                                                       "hardware":  "Reachy Mini Audio",
+                                                       "alsaDevicePresent":  true
+                                                   },
+                                 "errors":  [
+
+                                            ],
+                                 "repairActions":  [
+                                                       {
+                                                           "id":  "restart_user_audio",
+                                                           "label":  "Ensure Bluetooth audio services",
+                                                           "description":  "Reload systemd, restart BlueALSA discovery, disable legacy direct playback and mask unused user PipeWire services so daemon GstMediaServer owns the speaker.",
+                                                           "kind":  "controlled",
+                                                           "controlled":  true,
+                                                           "path":  "/api/v2/commands",
+                                                           "method":  "POST",
+                                                           "commandId":  "audio.repair_restart_user_audio"
+                                                       }
+                                                   ]
+                             },
+                 "pairing":  {
+                                 "active":  false,
+                                 "secondsRemaining":  0,
+                                 "timeoutSeconds":  0,
+                                 "agentActive":  false
+                             },
+                 "connectedDevices":  [
+                                          {
+                                              "address":  "C8:68:DE:49:E8:08",
+                                              "name":  "Mate 60 RS | ULTIMATE DESIGN",
+                                              "alias":  "Mate 60 RS | ULTIMATE DESIGN",
+                                              "paired":  true,
+                                              "trusted":  true,
+                                              "connected":  true,
+                                              "blocked":  false,
+                                              "supportsA2dp":  true,
+                                              "capabilities":  [
+                                                                   "A2DP",
+                                                                   "A2DP Source",
+                                                                   "AVRCP"
+                                                               ],
+                                              "uuids":  [
+                                                            "0000046a-0000-1000-8000-00805f9b34fb",
+                                                            "00001105-0000-1000-8000-00805f9b34fb",
+                                                            "0000110a-0000-1000-8000-00805f9b34fb",
+                                                            "0000110c-0000-1000-8000-00805f9b34fb",
+                                                            "0000110d-0000-1000-8000-00805f9b34fb",
+                                                            "00001112-0000-1000-8000-00805f9b34fb",
+                                                            "00001115-0000-1000-8000-00805f9b34fb",
+                                                            "00001116-0000-1000-8000-00805f9b34fb",
+                                                            "0000111f-0000-1000-8000-00805f9b34fb",
+                                                            "0000112f-0000-1000-8000-00805f9b34fb",
+                                                            "00001132-0000-1000-8000-00805f9b34fb",
+                                                            "00001200-0000-1000-8000-00805f9b34fb",
+                                                            "00001800-0000-1000-8000-00805f9b34fb",
+                                                            "00001801-0000-1000-8000-00805f9b34fb",
+                                                            "0000fe35-0000-1000-8000-00805f9b34fb",
+                                                            "11c8b310-80e4-4276-afc0-f81590b2177f",
+                                                            "8ce255c0-200a-11e0-ac64-0800200c9a66",
+                                                            "9664aa26-d76c-43ad-9775-d310f253a408"
+                                                        ],
+                                              "icon":  "phone"
+                                          }
+                                      ],
+                 "devices":  [
+
+                             ],
+                 "errors":  [
+
+                            ],
+                 "repairActions":  [
+                                       {
+                                           "id":  "restart_user_audio",
+                                           "label":  "Ensure Bluetooth audio services",
+                                           "description":  "Reload systemd, restart BlueALSA discovery, disable legacy direct playback and mask unused user PipeWire services so daemon GstMediaServer owns the speaker.",
+                                           "kind":  "controlled",
+                                           "controlled":  true,
+                                           "path":  "/api/v2/commands",
+                                           "method":  "POST",
+                                           "commandId":  "audio.repair_restart_user_audio"
+                                       }
+                                   ],
+                 "timestamp":  1783247080675
+             },
+    "meta":  {
+                 "ts":  1783247080675,
+                 "module":  "bluetooth",
+                 "source":  "control-agent",
+                 "version":  "0.3.1"
+             }
+}

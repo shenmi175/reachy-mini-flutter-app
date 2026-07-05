@@ -1,0 +1,63 @@
+﻿[
+    {
+        "name":  "agent-health",
+        "ok":  true,
+        "url":  "http://192.168.1.108:8044/api/v2/health"
+    },
+    {
+        "name":  "agent-snapshot",
+        "ok":  true,
+        "url":  "http://192.168.1.108:8044/api/v2/snapshot"
+    },
+    {
+        "name":  "agent-cameras",
+        "ok":  true,
+        "url":  "http://192.168.1.108:8044/api/v2/cameras"
+    },
+    {
+        "name":  "agent-media-library-status",
+        "ok":  true,
+        "url":  "http://192.168.1.108:8044/api/v2/media/library/status"
+    },
+    {
+        "name":  "agent-media-library-files",
+        "ok":  true,
+        "url":  "http://192.168.1.108:8044/api/v2/media/library/files"
+    },
+    {
+        "name":  "agent-media-recordings-status",
+        "ok":  true,
+        "url":  "http://192.168.1.108:8044/api/v2/media/recordings/status"
+    },
+    {
+        "name":  "agent-media-stream-quality",
+        "ok":  true,
+        "url":  "http://192.168.1.108:8044/api/v2/media/stream-quality"
+    },
+    {
+        "name":  "daemon-media-runtime",
+        "ok":  true,
+        "url":  "http://192.168.1.108:8000/api/media/runtime"
+    },
+    {
+        "name":  "daemon-media-status",
+        "ok":  true,
+        "url":  "http://192.168.1.108:8000/api/media/status"
+    },
+    {
+        "name":  "daemon-recordings-status",
+        "ok":  true,
+        "url":  "http://192.168.1.108:8000/api/media/recordings/status"
+    },
+    {
+        "name":  "daemon-stream-quality",
+        "ok":  false,
+        "status":  503,
+        "url":  "http://192.168.1.108:8000/api/media/stream-quality"
+    },
+    {
+        "name":  "daemon-audio-mixer-status",
+        "ok":  true,
+        "url":  "http://192.168.1.108:8000/api/media/audio-mixer/status"
+    }
+]

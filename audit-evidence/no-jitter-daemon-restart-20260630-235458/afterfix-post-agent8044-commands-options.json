@@ -1,8 +1,0 @@
-﻿Invoke-RestMethod : {"detail":"Method Not Allowed"}
-At line:2 char:410
-+ ... eys){ try { Invoke-RestMethod -Uri ($base+$endpoints[$name]) -Timeout ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidOperation: (System.Net.HttpWebRequest:HttpWebRequest) [Invoke-RestMethod], WebExc 
-   eption
-    + FullyQualifiedErrorId : WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeRestMethodCommand
-

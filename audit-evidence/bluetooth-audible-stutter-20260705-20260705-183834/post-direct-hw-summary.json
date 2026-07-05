@@ -1,0 +1,39 @@
+﻿{
+    "alsaCount":  120,
+    "alsaStates":  [
+                       "RUNNING:120"
+                   ],
+    "alsaOwnerPids":  [
+                          "240726"
+                      ],
+    "applPtrStart":  441600,
+    "applPtrEnd":  1408800,
+    "applPtrMin":  441600,
+    "applPtrMax":  1408800,
+    "hwPtrStart":  433960,
+    "hwPtrEnd":  1401512,
+    "delayMin":  7448,
+    "delayMax":  8248,
+    "availMin":  0,
+    "availMax":  800,
+    "negativeDelaySamples":  0,
+    "mixerCount":  58,
+    "speakerSink":  [
+                        "plughw:0,0"
+                    ],
+    "audibleFalseSamples":  0,
+    "stutterRiskSamples":  0,
+    "droppedStart":  0,
+    "droppedEnd":  0,
+    "overrunStart":  0,
+    "overrunEnd":  0,
+    "bufferGapStart":  0,
+    "bufferGapEnd":  0,
+    "recoveryStart":  0,
+    "recoveryEnd":  0,
+    "queueLevelMin":  11,
+    "queueLevelMax":  138,
+    "queueLevelAvg":  69.6,
+    "lastGapMaxObserved":  97,
+    "lastAgeMaxObserved":  103
+}

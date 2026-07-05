@@ -1,0 +1,1 @@
+{"ok":true,"runtime":{"camera":{"enabled":false,"running":false,"lastReason":"agent_command","changedAt":1783242804228},"bluetoothAudio":{"enabled":true,"running":true,"lastReason":"bluetooth_buffer","changedAt":1783242842276}},"cameraRunning":false,"bluetoothAudioRunning":true,"timestamp":1783242842330,"available":true,"released":false}

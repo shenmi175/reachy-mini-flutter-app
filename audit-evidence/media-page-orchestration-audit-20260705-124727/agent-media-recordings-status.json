@@ -1,0 +1,20 @@
+﻿{
+    "ok":  true,
+    "data":  {
+                 "ok":  true,
+                 "running":  false,
+                 "cameraRunning":  true,
+                 "path":  null,
+                 "durationMs":  0,
+                 "sizeBytes":  0,
+                 "error":  null,
+                 "source":  "daemon-media-graph",
+                 "timestamp":  1783226869952
+             },
+    "meta":  {
+                 "ts":  1783226869961,
+                 "module":  "media",
+                 "source":  "control-agent",
+                 "version":  "0.3.1"
+             }
+}

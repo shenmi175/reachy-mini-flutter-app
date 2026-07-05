@@ -1,0 +1,82 @@
+﻿---asoundrc
+pcm.!default {
+    type hw
+    card 0
+}
+ctl.!default {
+    type hw
+    card 0
+}
+pcm.reachymini_audio_sink {
+    type dmix
+    ipc_key 4241
+    slave {
+        pcm "hw:0,0"
+        channels 2
+        period_size 1024
+        buffer_size 4096
+        rate 16000
+    }
+    bindings {
+        0 0
+        1 1
+    }
+}
+pcm.reachymini_audio_src {
+    type dsnoop
+    ipc_key 4242
+    slave {
+        pcm "hw:0,0"
+        channels 2
+        rate 16000
+        period_size 1024
+        buffer_size 4096
+    }
+}
+---asoundconf
+---bluealsa-status
+● bluealsa.service - BlueALSA service
+     Loaded: loaded (/usr/lib/systemd/system/bluealsa.service; enabled; preset: enabled)
+     Active: active (running) since Sat 2026-07-04 16:24:14 BST; 19h ago
+ Invocation: 3a2581844bb846d49ff4cc0f53080fc6
+       Docs: man:bluealsa(8)
+   Main PID: 786 (bluealsa)
+      Tasks: 6 (limit: 3920)
+        CPU: 3min 475ms
+     CGroup: /system.slice/bluealsa.service
+             └─786 /usr/bin/bluealsa -S -p a2dp-source -p a2dp-sink
+
+Jul 05 10:41:30 reachy-mini bluealsa[786]: ../src/ba-transport.c:203: PCM clients check keep-alive: 0 ms
+Jul 05 10:44:11 reachy-mini bluealsa[786]: ../src/dbus.c:47: Called: org.bluealsa.PCM1.GetCodecs() on /org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source
+Jul 05 10:44:11 reachy-mini bluealsa[786]: ../src/dbus.c:47: Called: org.bluealsa.PCM1.Open() on /org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source
+Jul 05 10:44:11 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:480: PCM resume: 17
+Jul 05 10:45:17 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:453: Closing PCM: 17
+Jul 05 10:45:17 reachy-mini bluealsa[786]: ../src/ba-transport.c:203: PCM clients check keep-alive: 0 ms
+Jul 05 10:45:21 reachy-mini bluealsa[786]: ../src/dbus.c:47: Called: org.bluealsa.PCM1.GetCodecs() on /org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source
+Jul 05 10:45:21 reachy-mini bluealsa[786]: ../src/dbus.c:47: Called: org.bluealsa.PCM1.Open() on /org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source
+Jul 05 10:45:21 reachy-mini bluealsa[786]: ../src/ba-transport-pcm.c:480: PCM resume: 17
+Jul 05 11:24:15 reachy-mini systemd[1]: Started bluealsa.service - BlueALSA service.
+---daemon-status
+● reachy-mini-daemon.service - Reachy Mini AP Launcher Service
+     Loaded: loaded (/etc/systemd/system/reachy-mini-daemon.service; enabled; preset: enabled)
+    Drop-In: /etc/systemd/system/reachy-mini-daemon.service.d
+             └─proxy.conf
+     Active: active (running) since Sun 2026-07-05 10:41:30 BST; 1h 3min ago
+ Invocation: 8b3e929869404ea68ffe3ebebe4564e5
+   Main PID: 228081 (launcher.sh)
+      Tasks: 33 (limit: 3920)
+        CPU: 14min 19.580s
+     CGroup: /system.slice/reachy-mini-daemon.service
+             ├─228081 /bin/bash /venvs/mini_daemon/lib/python3.12/site-packages/reachy_mini/daemon/app/services/wireless/launcher.sh
+             └─228091 python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+
+Jul 05 11:45:25 reachy-mini launcher.sh[228091]: uvicorn.access - INFO - 127.0.0.1:48704 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 11:45:26 reachy-mini launcher.sh[228091]: uvicorn.access - INFO - 127.0.0.1:59934 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 11:45:27 reachy-mini launcher.sh[228091]: uvicorn.access - INFO - 127.0.0.1:59938 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 11:45:27 reachy-mini launcher.sh[228091]: uvicorn.access - INFO - 127.0.0.1:59938 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 11:45:27 reachy-mini launcher.sh[228091]: uvicorn.access - INFO - 127.0.0.1:59946 - "GET /api/media/status HTTP/1.1" 200
+Jul 05 11:45:28 reachy-mini launcher.sh[228091]: uvicorn.access - INFO - 127.0.0.1:59960 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 11:45:29 reachy-mini launcher.sh[228091]: uvicorn.access - INFO - 127.0.0.1:59962 - "GET /api/move/running HTTP/1.1" 200
+Jul 05 11:45:29 reachy-mini launcher.sh[228091]: uvicorn.access - INFO - 127.0.0.1:59970 - "GET /api/state/full HTTP/1.1" 200
+Jul 05 11:45:29 reachy-mini launcher.sh[228091]: uvicorn.access - INFO - 127.0.0.1:59970 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 05 11:45:30 reachy-mini launcher.sh[228091]: uvicorn.access - INFO - 127.0.0.1:59976 - "GET /api/media/status HTTP/1.1" 200

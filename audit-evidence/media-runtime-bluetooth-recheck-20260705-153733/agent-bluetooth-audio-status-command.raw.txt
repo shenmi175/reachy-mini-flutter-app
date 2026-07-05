@@ -1,0 +1,4 @@
+﻿curl_exit=0
+url=http://192.168.1.108:8044/api/v2/commands
+method=POST
+{"detail":[{"type":"json_invalid","loc":["body",1],"msg":"JSON decode error","input":{},"ctx":{"error":"Expecting property name enclosed in double quotes"}}]}

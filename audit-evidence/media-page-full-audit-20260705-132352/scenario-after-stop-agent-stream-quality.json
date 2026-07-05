@@ -1,0 +1,1 @@
+﻿{"ok":false,"error":{"code":"media_runtime_camera_disabled","message":"Daemon camera runtime is disabled.","detail":{"code":"media_runtime_camera_disabled","message":"Daemon camera runtime is disabled."}},"meta":{"ts":1783229437050,"module":"media","source":"control-agent","version":"0.3.1"}}

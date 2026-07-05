@@ -1,0 +1,238 @@
+﻿{
+    "available":  true,
+    "running":  true,
+    "runtime":  {
+                    "enabled":  true,
+                    "running":  true,
+                    "lastReason":  "bluetooth_buffer",
+                    "changedAt":  1783252099446
+                },
+    "speakerSink":  "plughw:0,0",
+    "sources":  [
+                    {
+                        "id":  "bluetooth",
+                        "kind":  "bluetooth",
+                        "label":  "Bluetooth A2DP",
+                        "running":  true,
+                        "active":  true,
+                        "waitingForAudio":  false,
+                        "latencyMs":  78,
+                        "queueLevel":  78,
+                        "droppedBuffers":  0,
+                        "lastBufferGapMs":  87,
+                        "maxBufferGapMs":  183,
+                        "bufferGapCount":  0,
+                        "queueUnderrunCount":  44933,
+                        "queueOverrunCount":  0,
+                        "stutterRisk":  false,
+                        "stutterLevel":  "none",
+                        "stutterReasons":  [
+
+                                           ],
+                        "lastEvent":  {
+                                          "type":  "queue_underrun",
+                                          "sourceId":  "bluetooth",
+                                          "level":  "info",
+                                          "detail":  {
+                                                         "queueLevelMs":  78
+                                                     },
+                                          "timestamp":  1783252099447
+                                      },
+                        "eventCounts":  {
+                                            "queue_underrun":  44933,
+                                            "queue_running":  44932,
+                                            "queue_pushing":  44932
+                                        },
+                        "sourcePriority":  "background",
+                        "startedAt":  1783249174249,
+                        "waitingStartedAt":  null,
+                        "firstBufferAt":  1783249174302,
+                        "lastActivityAt":  1783252099446,
+                        "lastBufferAt":  1783252099446,
+                        "lastBufferAgeMs":  25,
+                        "ageMs":  2925222,
+                        "idleMs":  25,
+                        "waitingMs":  null,
+                        "metadata":  {
+                                         "address":  "C8:68:DE:49:E8:08",
+                                         "device":  "bluealsa:DEV=C8:68:DE:49:E8:08,PROFILE=a2dp"
+                                     },
+                        "ducked":  false,
+                        "dropReason":  null,
+                        "muteReason":  null,
+                        "bufferCount":  58502,
+                        "warmupMuted":  false,
+                        "warmupStartedAt":  1783249174249,
+                        "warmupEndedAt":  1783249174954,
+                        "warmupTargetBuffers":  12,
+                        "warmupMaxBufferGapMs":  150,
+                        "warmupBufferGapCount":  0,
+                        "warmupEventCounts":  {
+                                                  "queue_underrun":  12,
+                                                  "queue_running":  12,
+                                                  "queue_pushing":  12
+                                              },
+                        "warmupLastEvent":  {
+                                                "type":  "queue_pushing",
+                                                "sourceId":  "bluetooth",
+                                                "level":  "info",
+                                                "detail":  {
+                                                               "queueLevelMs":  155
+                                                           },
+                                                "timestamp":  1783249174954
+                                            },
+                        "warmupLastBufferGapMs":  94,
+                        "recovering":  false,
+                        "recoveryCount":  0,
+                        "lastRecoveryReason":  null,
+                        "lastRecoveryAt":  null
+                    }
+                ],
+    "latencyMs":  78,
+    "queueLevel":  78,
+    "droppedBuffers":  0,
+    "bufferGapCount":  0,
+    "lastBufferGapMs":  87,
+    "maxBufferGapMs":  183,
+    "queueUnderrunCount":  44933,
+    "queueOverrunCount":  0,
+    "stutterRisk":  false,
+    "stutterLevel":  "none",
+    "stutterReasons":  [
+
+                       ],
+    "activeSources":  1,
+    "overloaded":  false,
+    "sourcePriority":  {
+                           "bluetooth":  "background"
+                       },
+    "ptt":  {
+                "active":  false,
+                "startedAt":  null
+            },
+    "incomingAudioPeers":  0,
+    "incomingAudioPeerIds":  [
+
+                             ],
+    "sourceIds":  [
+                      "bluetooth"
+                  ],
+    "bluetooth":  {
+                      "id":  "bluetooth",
+                      "kind":  "bluetooth",
+                      "label":  "Bluetooth A2DP",
+                      "running":  true,
+                      "active":  true,
+                      "waitingForAudio":  false,
+                      "latencyMs":  78,
+                      "queueLevel":  78,
+                      "droppedBuffers":  0,
+                      "lastBufferGapMs":  87,
+                      "maxBufferGapMs":  183,
+                      "bufferGapCount":  0,
+                      "queueUnderrunCount":  44933,
+                      "queueOverrunCount":  0,
+                      "stutterRisk":  false,
+                      "stutterLevel":  "none",
+                      "stutterReasons":  [
+
+                                         ],
+                      "lastEvent":  {
+                                        "type":  "queue_underrun",
+                                        "sourceId":  "bluetooth",
+                                        "level":  "info",
+                                        "detail":  {
+                                                       "queueLevelMs":  78
+                                                   },
+                                        "timestamp":  1783252099447
+                                    },
+                      "eventCounts":  {
+                                          "queue_underrun":  44933,
+                                          "queue_running":  44932,
+                                          "queue_pushing":  44932
+                                      },
+                      "sourcePriority":  "background",
+                      "startedAt":  1783249174249,
+                      "waitingStartedAt":  null,
+                      "firstBufferAt":  1783249174302,
+                      "lastActivityAt":  1783252099446,
+                      "lastBufferAt":  1783252099446,
+                      "lastBufferAgeMs":  25,
+                      "ageMs":  2925222,
+                      "idleMs":  25,
+                      "waitingMs":  null,
+                      "metadata":  {
+                                       "address":  "C8:68:DE:49:E8:08",
+                                       "device":  "bluealsa:DEV=C8:68:DE:49:E8:08,PROFILE=a2dp"
+                                   },
+                      "ducked":  false,
+                      "dropReason":  null,
+                      "muteReason":  null,
+                      "bufferCount":  58502,
+                      "warmupMuted":  false,
+                      "warmupStartedAt":  1783249174249,
+                      "warmupEndedAt":  1783249174954,
+                      "warmupTargetBuffers":  12,
+                      "warmupMaxBufferGapMs":  150,
+                      "warmupBufferGapCount":  0,
+                      "warmupEventCounts":  {
+                                                "queue_underrun":  12,
+                                                "queue_running":  12,
+                                                "queue_pushing":  12
+                                            },
+                      "warmupLastEvent":  {
+                                              "type":  "queue_pushing",
+                                              "sourceId":  "bluetooth",
+                                              "level":  "info",
+                                              "detail":  {
+                                                             "queueLevelMs":  155
+                                                         },
+                                              "timestamp":  1783249174954
+                                          },
+                      "warmupLastBufferGapMs":  94,
+                      "recovering":  false,
+                      "recoveryCount":  0,
+                      "lastRecoveryReason":  null,
+                      "lastRecoveryAt":  null
+                  },
+    "bluetoothWaitingForAudio":  false,
+    "bluetoothWaitingForDevice":  false,
+    "bluetoothWarmingUp":  false,
+    "bluetoothDesired":  true,
+    "bluetoothReconnectPending":  false,
+    "bluetoothReconnectAttempt":  0,
+    "bluetoothRecovering":  false,
+    "bluetoothRecoveryCount":  0,
+    "bluetoothLastRecoveryReason":  null,
+    "bluetoothLastRecoveryAt":  null,
+    "bluetoothTargetAddress":  "C8:68:DE:49:E8:08",
+    "audiblePathReady":  true,
+    "webrtc":  [
+
+               ],
+    "daemonSound":  null,
+    "ducking":  false,
+    "lastError":  null,
+    "lastErrorCode":  null,
+    "lastFailedSource":  null,
+    "lastEvent":  {
+                      "type":  "queue_underrun",
+                      "sourceId":  "bluetooth",
+                      "level":  "info",
+                      "detail":  {
+                                     "queueLevelMs":  78
+                                 },
+                      "timestamp":  1783252099447
+                  },
+    "eventCounts":  {
+                        "queue_underrun":  44933,
+                        "queue_running":  44932,
+                        "queue_pushing":  44932
+                    },
+    "historicalEventCounts":  {
+                                  "queue_underrun":  44945,
+                                  "queue_running":  44944,
+                                  "queue_pushing":  44944
+                              },
+    "timestamp":  1783252099489
+}
