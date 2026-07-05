@@ -166,6 +166,24 @@ class MediaLibraryService:
         item = media_item(root, nas_root, resolved_target, resolved_target.relative_to(root.resolve()).as_posix())
         return {"ok": True, "item": item}
 
+    def allocate_recording_path(self, filename: str | None = None, captured_at: str | None = None) -> Path:
+        config = self.get_config()
+        root = self._require_root_ready(Path(config["mediaRoot"]), require_write=True)
+        timestamp = capture_timestamp(captured_at)
+        target_dir = root / MEDIA_DIRS["recording"] / timestamp.strftime("%Y-%m-%d")
+        target_dir.mkdir(parents=True, exist_ok=True)
+        name = sanitize_filename(filename or f"reachy-recording-{timestamp:%Y%m%d-%H%M%S}.mp4", ".mp4")
+        return resolve_within(root, unique_child_path(target_dir, name))
+
+    def item_for_recording_path(self, recording_path: str | Path) -> dict[str, Any] | None:
+        config = self.get_config()
+        root = self._require_root_ready(Path(config["mediaRoot"]), require_write=False)
+        nas_root = validate_root_path(config["nasRoot"])
+        path = resolve_within(root, Path(recording_path))
+        if not path.exists() or not path.is_file():
+            return None
+        return media_item(root, nas_root, path, path.relative_to(root.resolve()).as_posix())
+
     def thumbnail_response(self, file_id: str) -> Response | FileResponse:
         root, nas_root, file_path, relative_path = self._file_from_id(file_id)
         item = media_item(root, nas_root, file_path, relative_path)
@@ -220,6 +238,9 @@ class MediaLibraryService:
     def _media_root(self) -> Path:
         return validate_root_path(self.get_config()["mediaRoot"])
 
+    def require_media_root_ready(self, require_write: bool = True) -> Path:
+        return self._require_root_ready(self._media_root(), require_write=require_write)
+
     def _root_status_without_automount(self, root: Path, require_write: bool = True) -> dict[str, Any]:
         automount = _automount_placeholder_status(root)
         if automount is not None:
@@ -227,13 +248,16 @@ class MediaLibraryService:
         return root_status(root, require_write=require_write)
 
     def _require_root_ready(self, root: Path, require_write: bool) -> Path:
-        status = root_status(root, require_write=require_write)
+        status = self._root_status_without_automount(root, require_write=require_write)
         if not status["exists"]:
-            raise HTTPException(status_code=503, detail={"code": "media_root_missing", "message": f"Media root does not exist: {root}"})
+            detail = _first_status_error(status, "media_root_missing", f"Media root does not exist: {root}")
+            raise HTTPException(status_code=503, detail=detail)
         if not status["isDirectory"]:
-            raise HTTPException(status_code=503, detail={"code": "media_root_not_directory", "message": f"Media root is not a directory: {root}"})
+            detail = _first_status_error(status, "media_root_not_directory", f"Media root is not a directory: {root}")
+            raise HTTPException(status_code=503, detail=detail)
         if require_write and not status["writable"]:
-            raise HTTPException(status_code=503, detail={"code": "media_root_not_writable", "message": f"Media root is not writable: {root}"})
+            detail = _first_status_error(status, "media_root_not_writable", f"Media root is not writable: {root}")
+            raise HTTPException(status_code=503, detail=detail)
         return root.resolve()
 
     def _file_from_id(self, file_id: str) -> tuple[Path, Path, Path, str]:
@@ -247,34 +271,21 @@ class MediaLibraryService:
 
 
 def _automount_placeholder_status(root: Path) -> dict[str, Any] | None:
-    if os.name != "posix" or shutil.which("findmnt") is None:
+    if os.name != "posix" or shutil.which("systemctl") is None:
         return None
-    try:
-        completed = subprocess.run(
-            ["findmnt", "-J", "-T", str(root), "-o", "TARGET,SOURCE,FSTYPE,OPTIONS"],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=0.5,
-        )
-    except Exception:  # noqa: BLE001
+    automount_unit = _systemd_unit_name(root, "automount")
+    mount_unit = _systemd_unit_name(root, "mount")
+    if not automount_unit or not mount_unit:
         return None
-    if completed.returncode != 0 or not completed.stdout.strip():
+    automount = _systemctl_show(automount_unit)
+    if automount.get("LoadState") not in {"loaded", "masked"}:
         return None
-    try:
-        data = json.loads(completed.stdout)
-    except json.JSONDecodeError:
+    mount = _systemctl_show(mount_unit)
+    mount_active = mount.get("ActiveState") == "active" and mount.get("SubState") == "mounted"
+    if mount_active:
         return None
-    filesystems = data.get("filesystems")
-    if not isinstance(filesystems, list) or not filesystems:
-        return None
-    mount = filesystems[0]
-    if not isinstance(mount, dict):
-        return None
-    fstype = str(mount.get("fstype") or "")
-    source = str(mount.get("source") or "")
-    if fstype != "autofs" and source != "systemd-1":
-        return None
+    source = mount.get("What") or "systemd-1"
+    fstype = mount.get("Type") or "autofs"
     message = f"Media root is an automount placeholder and is not mounted: {root}"
     return {
         "path": str(root),
@@ -291,9 +302,87 @@ def _automount_placeholder_status(root: Path) -> dict[str, Any] | None:
             }
         ],
         "mount": {
-            "target": mount.get("target"),
+            "target": str(root),
             "source": source,
             "fstype": fstype,
-            "options": mount.get("options"),
+            "options": mount.get("Options"),
+            "automountUnit": automount_unit,
+            "mountUnit": mount_unit,
+            "automountState": automount.get("ActiveState"),
+            "mountState": mount.get("ActiveState"),
+            "mountSubState": mount.get("SubState"),
+            "result": mount.get("Result"),
         },
     }
+
+
+def _systemd_unit_name(root: Path, suffix: str) -> str | None:
+    if shutil.which("systemd-escape") is None:
+        return None
+    try:
+        completed = subprocess.run(
+            ["systemd-escape", "--path", f"--suffix={suffix}", str(root)],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=0.25,
+        )
+    except Exception:  # noqa: BLE001
+        return None
+    if completed.returncode != 0:
+        return None
+    unit = completed.stdout.strip()
+    return unit or None
+
+
+def _systemctl_show(unit: str) -> dict[str, str]:
+    try:
+        completed = subprocess.run(
+            [
+                "systemctl",
+                "show",
+                unit,
+                "--no-pager",
+                "-p",
+                "LoadState",
+                "-p",
+                "ActiveState",
+                "-p",
+                "SubState",
+                "-p",
+                "Where",
+                "-p",
+                "What",
+                "-p",
+                "Type",
+                "-p",
+                "Options",
+                "-p",
+                "Result",
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=0.5,
+        )
+    except Exception:  # noqa: BLE001
+        return {}
+    values: dict[str, str] = {}
+    for line in completed.stdout.splitlines():
+        key, sep, value = line.partition("=")
+        if sep:
+            values[key] = value
+    return values
+
+
+def _first_status_error(status: dict[str, Any], fallback_code: str, fallback_message: str) -> dict[str, Any]:
+    errors = status.get("errors")
+    if isinstance(errors, list) and errors:
+        first = errors[0]
+        if isinstance(first, dict):
+            return {
+                "code": first.get("code") or fallback_code,
+                "message": first.get("message") or fallback_message,
+                "rootStatus": status,
+            }
+    return {"code": fallback_code, "message": fallback_message, "rootStatus": status}

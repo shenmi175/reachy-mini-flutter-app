@@ -134,8 +134,15 @@ class AppCoreOwnerTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_camera_catalog_uses_runtime_daemon_url_and_getter(self) -> None:
         async def fake_get_json(_client: httpx.AsyncClient, url: str) -> tuple[bool, Any]:
-            self.assertEqual(url, "http://daemon/api/camera/specs")
-            return True, {"available_resolutions": [{"width": 640, "height": 480, "fps": 30}]}
+            if url == "http://daemon/api/camera/specs":
+                return True, {"available_resolutions": [{"width": 640, "height": 480, "fps": 30}]}
+            if url == "http://daemon/api/media/status":
+                return True, {"available": True, "released": False, "no_media": False}
+            if url == "http://daemon/api/media/recordings/status":
+                return True, {"ok": True, "videoBuffers": 2, "audioBuffers": 1}
+            if url == "http://daemon/api/media/stream-quality":
+                return True, {"width": 640, "height": 480, "fps": 30}
+            self.fail(f"unexpected daemon URL {url}")
 
         patch_module = SimpleNamespace(DAEMON_URL="http://daemon", get_json=fake_get_json)
         runtime = ControlAgentRouteRuntime(version="unit", state=create_runtime_state(), patch_module=patch_module)  # type: ignore[arg-type]
@@ -170,8 +177,15 @@ class AppCoreOwnerTests(unittest.IsolatedAsyncioTestCase):
         original_runtime_mode = vars(app_module).get("runtime_mode")
 
         async def fake_get_json(_client: httpx.AsyncClient, url: str) -> tuple[bool, Any]:
-            self.assertEqual(url, "http://daemon/api/camera/specs")
-            return True, {"available_resolutions": [{"width": 800, "height": 600, "fps": 25}]}
+            if url == "http://daemon/api/camera/specs":
+                return True, {"available_resolutions": [{"width": 800, "height": 600, "fps": 25}]}
+            if url == "http://daemon/api/media/status":
+                return True, {"available": True, "released": False, "no_media": False}
+            if url == "http://daemon/api/media/recordings/status":
+                return True, {"ok": True, "videoBuffers": 2, "audioBuffers": 1}
+            if url == "http://daemon/api/media/stream-quality":
+                return True, {"width": 800, "height": 600, "fps": 25}
+            self.fail(f"unexpected daemon URL {url}")
 
         async def active_runtime() -> str:
             return "active"

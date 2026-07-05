@@ -5,6 +5,8 @@ from pathlib import Path
 from .audio import BLUEALSA_APLAY_SERVICE, BLUEALSA_SYSTEM_SERVICES, USER_AUDIO_SERVICES
 from .bluetooth import normalize_mac_address
 
+NAS_HELPER = "/opt/reachy-control-agent/deploy/nas-mount-helper.sh"
+
 def validate_controlled_command(argv: list[str]) -> None:
     if not argv:
         raise ValueError("empty command")
@@ -83,7 +85,28 @@ def validate_sudo(argv: list[str]) -> None:
         return
     if argv == ["sudo", "-n", "systemctl", "--no-block", "restart", "reachy-control-agent.service"]:
         return
+    if len(argv) == 8 and argv[:3] == ["sudo", "-n", NAS_HELPER]:
+        if argv[3] == "mount" and argv[4] == "nfs" and argv[7] == "/mnt/reachy-media":
+            _validate_nas_host(argv[5])
+            _validate_nas_export(argv[6])
+            return
+    if argv == ["sudo", "-n", NAS_HELPER, "unmount"]:
+        return
     raise ValueError(f"sudo command is not allowlisted: {' '.join(argv[1:])}")
+
+
+def _validate_nas_host(value: str) -> None:
+    if not value or "/" in value or "\\" in value or value.startswith("-") or ".." in value:
+        raise ValueError("NAS host is not allowlisted")
+    if not all(char.isalnum() or char in ".-" for char in value):
+        raise ValueError("NAS host is not allowlisted")
+
+
+def _validate_nas_export(value: str) -> None:
+    if not value.startswith("/") or "/../" in value or value.endswith("/.."):
+        raise ValueError("NAS export path is not allowlisted")
+    if not all(char.isalnum() or char in "/._@:+-" for char in value):
+        raise ValueError("NAS export path is not allowlisted")
 
 
 def validate_journalctl(argv: list[str]) -> None:

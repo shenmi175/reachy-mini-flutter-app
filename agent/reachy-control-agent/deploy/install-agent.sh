@@ -23,6 +23,8 @@ PY
 then
 sudo "$APP_DIR/.venv/bin/pip" install "fastapi>=0.110" "uvicorn[standard]>=0.27" "httpx>=0.27" "psutil>=5.9" "websockets>=12"
 fi
+sudo rm -f /etc/systemd/system/reachy-control-agent.service.d/wheel.conf
+sudo rmdir /etc/systemd/system/reachy-control-agent.service.d 2>/dev/null || true
 sudo cp "$APP_DIR/deploy/reachy-control-agent.service" "$SERVICE"
 sudo systemctl daemon-reload
 if systemctl list-unit-files bluealsa.service >/dev/null 2>&1; then

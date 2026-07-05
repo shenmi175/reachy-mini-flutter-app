@@ -111,7 +111,7 @@ class AppFactoryTests(unittest.TestCase):
             title="Test Agent",
             version="test",
             handlers=handlers,
-            services=ControlAgentServices(lambda: object(), lambda: object()),
+            services=ControlAgentServices(lambda: object(), lambda: object(), lambda: object(), lambda: "http://127.0.0.1:8000"),
             modules_router=modules_router,
         )
         self.client = TestClient(app)

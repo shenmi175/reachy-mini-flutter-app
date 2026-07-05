@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import Any
 from urllib.parse import urlparse, urlunparse
 
 import websockets
 from fastapi import WebSocket, WebSocketDisconnect
+
+LOGGER = logging.getLogger(__name__)
 
 
 def daemon_webrtc_url(daemon_url: str, daemon_webrtc_url_override: str = "") -> str:
@@ -36,6 +39,11 @@ async def run_daemon_webrtc_proxy(websocket: WebSocket, daemon_url: str) -> None
     except WebSocketDisconnect:
         return
     except Exception as exc:  # noqa: BLE001
+        LOGGER.warning(
+            "daemon WebRTC proxy failed: %s",
+            str(exc) or exc.__class__.__name__,
+            extra={"daemon_webrtc_url": daemon_url, "error_type": exc.__class__.__name__},
+        )
         try:
             await websocket.close(code=1011, reason=f"daemon WebRTC proxy failed: {str(exc)[:90]}")
         except RuntimeError:

@@ -46,6 +46,30 @@ class RuntimeStateRouteRuntimeMixin:
         self.APP_RUNTIME_STATE.media_library = value
 
     @property
+    def nas(self) -> Any:
+        return self.APP_RUNTIME_STATE.nas
+
+    @nas.setter
+    def nas(self, value: Any) -> None:
+        self.APP_RUNTIME_STATE.nas = value
+
+    @property
+    def operation_manager(self) -> Any:
+        return self.APP_RUNTIME_STATE.operation_manager
+
+    @operation_manager.setter
+    def operation_manager(self, value: Any) -> None:
+        self.APP_RUNTIME_STATE.operation_manager = value
+
+    @property
+    def resource_locks(self) -> Any:
+        return self.APP_RUNTIME_STATE.resource_locks
+
+    @resource_locks.setter
+    def resource_locks(self, value: Any) -> None:
+        self.APP_RUNTIME_STATE.resource_locks = value
+
+    @property
     def SYSTEM_METRICS_RUNTIME(self) -> Any:
         return self.APP_RUNTIME_STATE.system_metrics_runtime
 

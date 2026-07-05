@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -15,6 +16,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 import reachy_control_agent.app as app_module  # noqa: E402
 from reachy_control_agent.schemas.media_library import MediaCaptureRequest, MediaLibraryConfigRequest  # noqa: E402
 from reachy_control_agent.services.media_library import MediaLibraryConfigStore, MediaLibraryService  # noqa: E402
+from reachy_control_agent.services.media_library import _automount_placeholder_status  # noqa: E402
 from reachy_control_agent.services.media_library_files import (  # noqa: E402
     decode_file_id,
     encode_file_id,
@@ -121,6 +123,39 @@ class MediaLibraryServiceTests(unittest.TestCase):
         self.assertFalse(listed["ok"])
         self.assertEqual(listed["count"], 0)
         self.assertEqual(listed["rootStatus"]["mount"]["fstype"], "autofs")
+
+    def test_automount_detection_uses_systemd_without_findmnt_target_probe(self) -> None:
+        commands: list[list[str]] = []
+
+        def fake_run(command: list[str], **_: object) -> SimpleNamespace:
+            commands.append(command)
+            if command[0] == "systemd-escape" and "--suffix=automount" in command:
+                return SimpleNamespace(returncode=0, stdout="mnt-reachy\\x2dmedia.automount\n")
+            if command[0] == "systemd-escape" and "--suffix=mount" in command:
+                return SimpleNamespace(returncode=0, stdout="mnt-reachy\\x2dmedia.mount\n")
+            if command[0] == "systemctl" and command[2] == "mnt-reachy\\x2dmedia.automount":
+                return SimpleNamespace(returncode=0, stdout="LoadState=loaded\nActiveState=active\nSubState=waiting\n")
+            if command[0] == "systemctl" and command[2] == "mnt-reachy\\x2dmedia.mount":
+                return SimpleNamespace(
+                    returncode=0,
+                    stdout=(
+                        "LoadState=loaded\nActiveState=activating\nSubState=mounting\n"
+                        "What=192.168.2.2:/volume3/reachy-media\nType=nfs\nResult=\n"
+                    ),
+                )
+            return SimpleNamespace(returncode=1, stdout="")
+
+        with (
+            patch("reachy_control_agent.services.media_library.os.name", "posix"),
+            patch("reachy_control_agent.services.media_library.shutil.which", return_value="/bin/tool"),
+            patch("reachy_control_agent.services.media_library.subprocess.run", side_effect=fake_run),
+        ):
+            status = _automount_placeholder_status(Path("/mnt/reachy-media"))
+
+        self.assertIsNotNone(status)
+        assert status is not None
+        self.assertEqual(status["errors"][0]["code"], "media_root_automount_not_ready")
+        self.assertFalse(any(command[0] == "findmnt" for command in commands))
 
 
 class MediaLibraryEndpointTests(unittest.TestCase):

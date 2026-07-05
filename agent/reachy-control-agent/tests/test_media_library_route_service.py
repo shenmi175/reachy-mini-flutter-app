@@ -59,6 +59,11 @@ class SlowMediaLibraryService(FakeMediaLibraryService):
         return super().list_files(category=category, limit=limit)
 
 
+class ThumbnailFailingMediaLibraryService(FakeMediaLibraryService):
+    def thumbnail_response(self, file_id: str) -> dict[str, Any]:
+        raise RuntimeError(f"thumbnail failed: {file_id}")
+
+
 class MediaLibraryRouteServiceTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
         self.media_library = FakeMediaLibraryService()
@@ -122,9 +127,30 @@ class MediaLibraryRouteServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.service.thumbnail_response("item-1"), {"thumbnail": "item-1"})
         self.assertEqual(self.service.download_response("item-2"), {"download": "item-2"})
 
-    def test_file_control_returns_envelopes(self) -> None:
-        archive = self.service.archive_file("item-1")
-        delete = self.service.delete_file("item-2")
+    async def test_summary_prefetches_thumbnails_without_blocking_status_and_files_shape(self) -> None:
+        body = await self.service.summary(limit=1)
+
+        self.assertTrue(body["ok"])
+        self.assertTrue(body["data"]["ok"])
+        self.assertEqual(body["data"]["files"]["items"][0]["id"], "capture-1")
+        self.assertEqual(body["data"]["thumbnailPrefetch"]["completed"], 1)
+
+    async def test_summary_keeps_prefetch_errors_out_of_aggregate_failure(self) -> None:
+        async def reject_deep_standby(_message: str) -> None:
+            return None
+
+        service = MediaLibraryRouteService(lambda: ThumbnailFailingMediaLibraryService(), reject_deep_standby)  # type: ignore[arg-type]
+
+        body = await service.summary(limit=1)
+
+        self.assertTrue(body["ok"])
+        self.assertTrue(body["data"]["ok"])
+        self.assertEqual(body["data"]["thumbnailPrefetch"]["completed"], 0)
+        self.assertEqual(body["data"]["thumbnailPrefetch"]["errors"][0]["id"], "capture-1")
+
+    async def test_file_control_returns_envelopes(self) -> None:
+        archive = await self.service.archive_file("item-1")
+        delete = await self.service.delete_file("item-2")
 
         self.assertTrue(archive["ok"])
         self.assertEqual(archive["data"]["fileId"], "item-1")

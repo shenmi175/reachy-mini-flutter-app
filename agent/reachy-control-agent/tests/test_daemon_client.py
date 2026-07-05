@@ -21,6 +21,7 @@ from reachy_control_agent.clients.daemon import (  # noqa: E402
     get_json,
     installed_apps,
     look_state,
+    media_runtime_status,
     media_status,
     microphone_volume,
     motors_status,
@@ -35,6 +36,7 @@ from reachy_control_agent.clients.daemon import (  # noqa: E402
     runtime_mode,
     set_motors_mode,
     set_microphone_volume,
+    set_media_runtime,
     set_move_target,
     set_output_volume,
     start_app,
@@ -88,6 +90,18 @@ class DaemonClientTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertFalse(ok)
         self.assertEqual(payload, "offline")
+
+    async def test_get_json_returns_readable_exception_payload(self) -> None:
+        async def handler(_request: httpx.Request) -> httpx.Response:
+            raise httpx.ReadTimeout("")
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            ok, payload = await get_json(client, "http://daemon/status")
+
+        self.assertFalse(ok)
+        self.assertEqual(payload["error"], "ReadTimeout")
+        self.assertEqual(payload["errorType"], "ReadTimeout")
+        self.assertEqual(payload["url"], "http://daemon/status")
 
     async def test_post_json_omits_json_body_when_payload_is_none(self) -> None:
         requests: list[httpx.Request] = []
@@ -146,6 +160,7 @@ class DaemonClientTests(unittest.IsolatedAsyncioTestCase):
             await full_state(client, "http://daemon/", fake_getter)
             await look_state(client, "http://daemon/", "/api/state/full?with_control_mode=true", fake_getter)
             await media_status(client, "http://daemon/", fake_getter)
+            await media_runtime_status(client, "http://daemon/", fake_getter)
             await motors_status(client, "http://daemon/", fake_getter)
             await robot_app_lock_status(client, "http://daemon/", fake_getter)
             await output_volume(client, "http://daemon/", fake_getter)
@@ -162,6 +177,7 @@ class DaemonClientTests(unittest.IsolatedAsyncioTestCase):
                 "http://daemon/api/state/full",
                 "http://daemon/api/state/full?with_control_mode=true",
                 "http://daemon/api/media/status",
+                "http://daemon/api/media/runtime",
                 "http://daemon/api/motors/status",
                 "http://daemon/api/daemon/robot-app-lock-status",
                 "http://daemon/api/volume/current",
@@ -194,6 +210,7 @@ class DaemonClientTests(unittest.IsolatedAsyncioTestCase):
             await set_microphone_volume(client, "http://daemon/", -5, fake_poster)
             await release_media(client, "http://daemon/", fake_poster)
             await acquire_media(client, "http://daemon/", fake_poster)
+            await set_media_runtime(client, "http://daemon/", {"camera": True, "reason": "test"}, fake_poster)
             await set_move_target(client, "http://daemon/", {"target": True}, fake_poster)
 
         self.assertEqual(
@@ -212,6 +229,7 @@ class DaemonClientTests(unittest.IsolatedAsyncioTestCase):
                 ("http://daemon/api/volume/microphone/set", {"volume": 0}),
                 ("http://daemon/api/media/release", None),
                 ("http://daemon/api/media/acquire", None),
+                ("http://daemon/api/media/runtime", {"camera": True, "reason": "test"}),
                 ("http://daemon/api/move/set_target", {"target": True}),
             ],
         )

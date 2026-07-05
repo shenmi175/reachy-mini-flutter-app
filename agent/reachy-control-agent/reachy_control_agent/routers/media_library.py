@@ -4,6 +4,7 @@ from typing import Any
 
 from fastapi import APIRouter
 
+from ..schemas.envelope import ApiEnvelope
 from ..schemas.media_library import (
     MediaCaptureRequest,
     MediaLibraryArchiveEnvelope,
@@ -14,15 +15,16 @@ from ..schemas.media_library import (
     MediaLibraryFilesEnvelope,
     MediaLibraryStatusEnvelope,
 )
-from ..services.media_library_route import DeepStandbyGuard, MediaLibraryProvider, MediaLibraryRouteService
+from ..services.media_library_route import DeepStandbyGuard, MediaLibraryProvider, ResourceLockProvider, MediaLibraryRouteService
 
 
 def create_media_library_router(
     media_library_provider: MediaLibraryProvider,
     reject_deep_standby: DeepStandbyGuard,
+    resource_locks_provider: ResourceLockProvider | None = None,
 ) -> APIRouter:
     router = APIRouter()
-    service = MediaLibraryRouteService(media_library_provider, reject_deep_standby)
+    service = MediaLibraryRouteService(media_library_provider, reject_deep_standby, resource_locks_provider)
 
     @router.get("/api/v2/media/library/config", response_model=MediaLibraryConfigEnvelope, response_model_exclude_none=True)
     async def media_library_config_v2() -> dict[str, Any]:
@@ -40,6 +42,20 @@ def create_media_library_router(
     async def media_library_files_v2(category: str | None = None, limit: int = 500) -> dict[str, Any]:
         return await service.list_files(category=category, limit=limit)
 
+    @router.get("/api/v2/media/library/summary", response_model=ApiEnvelope, response_model_exclude_none=True)
+    async def media_library_summary_v2(
+        category: str | None = None,
+        limit: int = 500,
+        prefetchThumbnails: bool = True,
+        thumbnailLimit: int = 24,
+    ) -> dict[str, Any]:
+        return await service.summary(
+            category=category,
+            limit=limit,
+            prefetch_thumbnails=prefetchThumbnails,
+            thumbnail_limit=thumbnailLimit,
+        )
+
     @router.post("/api/v2/media/library/captures", response_model=MediaLibraryCaptureEnvelope, response_model_exclude_none=True)
     async def media_library_capture_v2(request: MediaCaptureRequest) -> dict[str, Any]:
         return await service.save_capture(request)
@@ -54,10 +70,10 @@ def create_media_library_router(
 
     @router.post("/api/v2/media/library/files/{file_id}/archive", response_model=MediaLibraryArchiveEnvelope, response_model_exclude_none=True)
     async def media_library_archive_v2(file_id: str) -> dict[str, Any]:
-        return service.archive_file(file_id)
+        return await service.archive_file(file_id)
 
     @router.delete("/api/v2/media/library/files/{file_id}", response_model=MediaLibraryDeleteEnvelope, response_model_exclude_none=True)
     async def media_library_delete_v2(file_id: str) -> dict[str, Any]:
-        return service.delete_file(file_id)
+        return await service.delete_file(file_id)
 
     return router

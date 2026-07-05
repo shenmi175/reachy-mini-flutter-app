@@ -148,7 +148,7 @@ class BluetoothAudioRuntimeServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payload["audioLoadRisk"]["bluetoothQueueUnderrunCount"], 1)
         self.assertIn("audio_load_risk", [error["code"] for error in payload["errors"]])
 
-    async def test_audio_diagnostics_reports_bluetooth_gap_stutter_without_cpu_or_webrtc(self) -> None:
+    async def test_audio_diagnostics_does_not_report_stale_gap_stutter_without_daemon_risk(self) -> None:
         runner = FakeRunner(
             tools={"bluealsa-cli", "systemctl"},
             bluealsa_pcms="/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsrc/sink\n",
@@ -160,15 +160,79 @@ class BluetoothAudioRuntimeServiceTests(unittest.IsolatedAsyncioTestCase):
                 "errors": [],
                 "activeSources": 1,
                 "lastBufferGapMs": 11,
-                "maxBufferGapMs": 101,
+                "maxBufferGapMs": 190,
                 "queueUnderrunCount": 25,
                 "queueOverrunCount": 0,
+                "stutterRisk": False,
                 "bluetooth": {
                     "kind": "bluetooth",
                     "running": True,
                     "active": True,
                     "lastBufferGapMs": 11,
-                    "maxBufferGapMs": 101,
+                    "maxBufferGapMs": 190,
+                    "stutterRisk": False,
+                    "eventCounts": {"queue_underrun": 25},
+                },
+                "webrtc": [],
+            }
+        )
+        service = BluetoothAudioRuntimeService(runner=runner, mixer=mixer, now=lambda: 1000.0)  # type: ignore[arg-type]
+        backend = {
+            "mode": "bluealsa",
+            "tools": {"bluealsa": True},
+            "reachySpeaker": {"alsaDevicePresent": True},
+            "errors": [],
+            "repairActions": [],
+        }
+
+        with patch(
+            "reachy_control_agent.services.audio_routes.top_processes",
+            return_value=[
+                {
+                    "pid": 100,
+                    "name": "python",
+                    "cpu_percent": 22.0,
+                    "cmdline": ["python", "-m", "reachy_mini.daemon.app.main"],
+                }
+            ],
+        ):
+            payload = await service.audio_diagnostics(
+                backend,
+                [{"address": "C8:68:DE:49:E8:08"}],
+            )
+
+        self.assertTrue(payload["ok"])
+        self.assertFalse(payload["audioLoadRisk"]["hard"])
+        self.assertFalse(payload["audioLoadRisk"]["webrtcActive"])
+        self.assertEqual(payload["audioLoadRisk"]["daemonCpuPercent"], 22.0)
+        self.assertEqual(payload["audioLoadRisk"]["bluetoothLastGapMs"], 11)
+        self.assertEqual(payload["audioLoadRisk"]["bluetoothMaxGapMs"], 190)
+        self.assertEqual(payload["audioLoadRisk"]["bluetoothQueueUnderrunCount"], 25)
+        self.assertNotIn("audio_load_risk", [error["code"] for error in payload["errors"]])
+
+    async def test_audio_diagnostics_reports_current_bluetooth_gap_stutter_without_cpu_or_webrtc(self) -> None:
+        runner = FakeRunner(
+            tools={"bluealsa-cli", "systemctl"},
+            bluealsa_pcms="/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsrc/sink\n",
+        )
+        mixer = FakeMixer(
+            {
+                "available": True,
+                "running": True,
+                "errors": [],
+                "activeSources": 1,
+                "lastBufferGapMs": 128,
+                "maxBufferGapMs": 190,
+                "queueUnderrunCount": 25,
+                "queueOverrunCount": 0,
+                "stutterRisk": False,
+                "bluetooth": {
+                    "kind": "bluetooth",
+                    "running": True,
+                    "active": True,
+                    "lastBufferGapMs": 128,
+                    "maxBufferGapMs": 190,
+                    "stutterRisk": False,
                     "eventCounts": {"queue_underrun": 25},
                 },
                 "webrtc": [],
@@ -201,11 +265,7 @@ class BluetoothAudioRuntimeServiceTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertFalse(payload["ok"])
         self.assertTrue(payload["audioLoadRisk"]["hard"])
-        self.assertFalse(payload["audioLoadRisk"]["webrtcActive"])
-        self.assertEqual(payload["audioLoadRisk"]["daemonCpuPercent"], 22.0)
-        self.assertEqual(payload["audioLoadRisk"]["bluetoothLastGapMs"], 11)
-        self.assertEqual(payload["audioLoadRisk"]["bluetoothMaxGapMs"], 101)
-        self.assertEqual(payload["audioLoadRisk"]["bluetoothQueueUnderrunCount"], 25)
+        self.assertEqual(payload["audioLoadRisk"]["bluetoothLastGapMs"], 128)
         self.assertIn("audio_load_risk", [error["code"] for error in payload["errors"]])
 
 

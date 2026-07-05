@@ -8,8 +8,10 @@ from ..clients.daemon import (
     audio_mixer_status,
     clear_audio_mixer,
     clear_incoming_audio,
+    media_runtime_status,
     output_volume,
     set_microphone_volume,
+    set_media_runtime,
     set_output_volume,
     start_bluetooth_audio,
     start_webrtc_ptt,
@@ -48,6 +50,27 @@ async def dispatch_bluetooth_audio_command(
         return ok and service_payload_ok(payload), payload
     if command_id == "media.webrtc_ptt.stop":
         ok, payload = await stop_webrtc_ptt(client, deps.daemon_url, deps.post_json)
+        return ok and service_payload_ok(payload), payload
+    if command_id == "media.camera_runtime.status":
+        return await media_runtime_status(client, deps.daemon_url, deps.get_json)
+    if command_id == "media.camera_runtime.start":
+        blocked = await reject_deep_standby(deps, "Camera runtime is disabled during deep standby")
+        if blocked:
+            return blocked
+        ok, payload = await set_media_runtime(
+            client,
+            deps.daemon_url,
+            {"camera": True, "reason": "agent_command"},
+            deps.post_json,
+        )
+        return ok and service_payload_ok(payload), payload
+    if command_id == "media.camera_runtime.stop":
+        ok, payload = await set_media_runtime(
+            client,
+            deps.daemon_url,
+            {"camera": False, "reason": "agent_command"},
+            deps.post_json,
+        )
         return ok and service_payload_ok(payload), payload
     if command_id == "media.bluetooth_audio.status":
         return await audio_mixer_status(client, deps.daemon_url, deps.get_json)
@@ -130,7 +153,32 @@ def _bluetooth_audio_start_ok(http_ok: bool, payload: Any) -> CommandResult:
         return False, payload
     audio_mixer = _audio_mixer_from_payload(payload)
     bluetooth = _bluetooth_source_from_mixer(audio_mixer)
-    if not _bool(bluetooth, "active"):
+    bluetooth_running = _bool(bluetooth, "running")
+    bluetooth_active = _bool(bluetooth, "active")
+    waiting_for_audio = (
+        _bool(bluetooth, "waitingForAudio")
+        or _bool(audio_mixer, "bluetoothWaitingForAudio")
+        or _bool(payload if isinstance(payload, dict) else None, "waitingForAudio")
+    )
+    waiting_for_device = (
+        _bool(bluetooth, "waitingForDevice")
+        or _bool(audio_mixer, "bluetoothWaitingForDevice")
+        or _bool(audio_mixer, "bluetoothReconnectPending")
+    )
+    recovering = (
+        _bool(bluetooth, "recovering")
+        or _bool(audio_mixer, "bluetoothRecovering")
+        or _bool(audio_mixer, "bluetoothReconnectPending")
+    )
+    warming_up = (
+        _bool(bluetooth, "warmupMuted")
+        or _bool(audio_mixer, "bluetoothWarmingUp")
+    )
+    if recovering or warming_up:
+        return True, payload
+    if not bluetooth_active:
+        if (bluetooth_running and waiting_for_audio) or waiting_for_device:
+            return True, payload
         return False, _start_failure_payload(
             payload,
             "bluetooth_audio_source_inactive",

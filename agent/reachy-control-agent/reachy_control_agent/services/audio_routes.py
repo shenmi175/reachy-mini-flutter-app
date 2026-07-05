@@ -17,8 +17,7 @@ from .system_metrics_process import top_processes
 
 PlaybackStatusProvider = Callable[[], Awaitable[dict[str, Any]]]
 
-AUDIO_STUTTER_GAP_RISK_MS = 80
-AUDIO_QUEUE_UNDERRUN_RISK_COUNT = 20
+AUDIO_STUTTER_GAP_RISK_MS = 120
 
 
 async def audio_routes(
@@ -231,15 +230,13 @@ def _audio_load_risk(mixer: dict[str, Any]) -> dict[str, Any]:
     bluetooth_active = bool(bluetooth and (bluetooth.get("active") is True or bluetooth.get("running") is True))
     webrtc_active = any(source.get("active") is True or source.get("running") is True for source in webrtc_sources)
     high_cpu = daemon_cpu >= 100.0 or (bluetooth_active and webrtc_active and daemon_cpu >= 75.0)
-    gap_risk = (
+    current_gap_risk = (
         bluetooth_gap_count > 0
         or bluetooth_last_gap_ms >= AUDIO_STUTTER_GAP_RISK_MS
-        or bluetooth_max_gap_ms >= AUDIO_STUTTER_GAP_RISK_MS
         or xrun_count > 0
-        or queue_underrun_count >= AUDIO_QUEUE_UNDERRUN_RISK_COUNT
         or daemon_stutter_risk
     )
-    hard = bool(bluetooth_active and (high_cpu or gap_risk))
+    hard = bool(bluetooth_active and (high_cpu or current_gap_risk))
     reasons: list[str] = []
     if high_cpu:
         reasons.append(f"daemon cpu {daemon_cpu:.1f}%")
@@ -272,7 +269,7 @@ def _audio_load_risk(mixer: dict[str, Any]) -> dict[str, Any]:
         "bluetoothXrunCount": xrun_count,
         "bluetoothQueueUnderrunCount": queue_underrun_count,
         "bluetoothQueueOverrunCount": queue_overrun_count,
-        "bluetoothStutterRisk": daemon_stutter_risk or gap_risk,
+        "bluetoothStutterRisk": bool(daemon_stutter_risk or current_gap_risk),
         "bluetoothStutterLevel": daemon_stutter_level,
         "bluetoothStutterReasons": daemon_stutter_reasons,
         "bluetoothEventCounts": bluetooth_event_counts,

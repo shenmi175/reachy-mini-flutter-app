@@ -24,6 +24,8 @@ class AppRuntimeTests(unittest.TestCase):
         self.assertIsInstance(state.app_catalog_cache, dict)
         self.assertIsNotNone(state.bluetooth_audio)
         self.assertIsNotNone(state.media_library)
+        self.assertIsNotNone(state.operation_manager)
+        self.assertIsNotNone(state.resource_locks)
         self.assertIsNotNone(state.system_metrics_runtime)
         self.assertIsNotNone(state.look_runtime)
         self.assertIsNotNone(state.look_settings)
@@ -36,6 +38,8 @@ class AppRuntimeTests(unittest.TestCase):
 
         self.assertIs(runtime.bluetooth_audio, runtime.APP_RUNTIME_STATE.bluetooth_audio)
         self.assertIs(runtime.media_library, runtime.APP_RUNTIME_STATE.media_library)
+        self.assertIs(runtime.operation_manager, runtime.APP_RUNTIME_STATE.operation_manager)
+        self.assertIs(runtime.resource_locks, runtime.APP_RUNTIME_STATE.resource_locks)
         self.assertIs(runtime.SYSTEM_METRICS_RUNTIME, runtime.APP_RUNTIME_STATE.system_metrics_runtime)
         self.assertIs(runtime.LOOK_RUNTIME, runtime.APP_RUNTIME_STATE.look_runtime)
         self.assertIs(runtime.LOOK_SETTINGS, runtime.APP_RUNTIME_STATE.look_settings)
