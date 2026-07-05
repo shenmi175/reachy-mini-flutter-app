@@ -58,6 +58,8 @@ class DaemonWebRtcSessionController {
   int _rendererRecoveryAttempts = 0;
   DateTime? _producerWaitStartedAt;
   DateTime? _videoWaitStartedAt;
+  int? _lastVideoFpsFrames;
+  DateTime? _lastVideoFpsSampleAt;
   Object? _remoteVideoStream;
   String? _remoteVideoTrackId;
   AppConfig? _activeConfig;
@@ -133,6 +135,8 @@ class DaemonWebRtcSessionController {
     _rendererRecoveryAttempts = 0;
     _producerWaitStartedAt = null;
     _videoWaitStartedAt = null;
+    _lastVideoFpsFrames = null;
+    _lastVideoFpsSampleAt = null;
     _remoteVideoStream = null;
     _remoteVideoTrackId = null;
     final generation = ++_generation;
@@ -143,6 +147,7 @@ class DaemonWebRtcSessionController {
         detail: signalUri.toString(),
         signalUrl: signalUri.toString(),
         stats: '',
+        videoFps: null,
         clearSurface: true,
       ),
     );
@@ -218,6 +223,8 @@ class DaemonWebRtcSessionController {
     _rendererRecoveryAttempts = 0;
     _producerWaitStartedAt = null;
     _videoWaitStartedAt = null;
+    _lastVideoFpsFrames = null;
+    _lastVideoFpsSampleAt = null;
     _remoteVideoStream = null;
     _remoteVideoTrackId = null;
     _remoteReady = false;
@@ -262,6 +269,7 @@ class DaemonWebRtcSessionController {
         status: nextStatus,
         detail: detail,
         stats: '',
+        videoFps: null,
         audio: _state.audio.copyWith(
           localCaptureReady: false,
           localMicEnabled: false,
@@ -1165,6 +1173,9 @@ class DaemonWebRtcSessionController {
         final inboundVideoBytes = rtpBytes ?? 0;
         final decodedFrames = statFrames ?? _surface?.decodedFrames ?? 0;
         final hasVisibleVideo = _surface?.rendererVisibleFrame == true;
+        final videoFps = hasVisibleVideo
+            ? _sampleVideoFps(decodedFrames, DateTime.now())
+            : _clearVideoFpsSample();
         final waitingForVideo =
             _remoteVideoTrackAttached ||
             _state.status == DaemonWebRtcSessionStatus.session;
@@ -1238,6 +1249,7 @@ class DaemonWebRtcSessionController {
           _state.copyWith(
             status: nextStatus,
             detail: nextDetail,
+            videoFps: videoFps,
             stats: [
               stats,
               surfaceStats,
@@ -1246,6 +1258,24 @@ class DaemonWebRtcSessionController {
         );
       }());
     });
+  }
+
+  int? _sampleVideoFps(int decodedFrames, DateTime now) {
+    final previousFrames = _lastVideoFpsFrames;
+    final previousAt = _lastVideoFpsSampleAt;
+    _lastVideoFpsFrames = decodedFrames;
+    _lastVideoFpsSampleAt = now;
+    if (previousFrames == null || previousAt == null) return null;
+    final elapsedMs = now.difference(previousAt).inMilliseconds;
+    final frameDelta = decodedFrames - previousFrames;
+    if (elapsedMs <= 0 || frameDelta < 0) return null;
+    return (frameDelta * 1000 / elapsedMs).round();
+  }
+
+  int? _clearVideoFpsSample() {
+    _lastVideoFpsFrames = null;
+    _lastVideoFpsSampleAt = null;
+    return null;
   }
 
   Future<void> _recoverRendererForDecodedVideo(

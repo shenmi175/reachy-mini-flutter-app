@@ -47,6 +47,7 @@ class RootNotReadyMediaLibrary:
 class ReadyMediaLibrary:
     def __init__(self, root: Path | None = None) -> None:
         self.capture_request: Any = None
+        self.allocate_recording_calls = 0
         self.root = root or Path("/mnt/reachy-media")
 
     def require_media_root_ready(self, require_write: bool = True) -> Path:
@@ -57,6 +58,7 @@ class ReadyMediaLibrary:
         return {"ok": True, "item": {"id": "capture-1"}}
 
     def allocate_recording_path(self, filename: str | None = None, captured_at: str | None = None) -> Path:
+        self.allocate_recording_calls += 1
         return self.root / "recordings" / "test.mp4"
 
     def item_for_recording_path(self, recording_path: str | Path) -> dict[str, Any] | None:
@@ -134,16 +136,43 @@ class MediaOperationsRouteServiceTests(unittest.IsolatedAsyncioTestCase):
         media_library = ReadyMediaLibrary()
         service = self._service(media_library)
 
+        async def camera_capture(_client: object, _daemon_url: str) -> tuple[bool, dict[str, Any]]:
+            return True, {"ok": True, "imageBase64": "YWJj", "mediaType": "image/jpeg", "sizeBytes": 3}
+
         async def recording_start(_client: object, _daemon_url: str, output_path: str) -> tuple[bool, dict[str, Any]]:
             return True, {"ok": True, "running": True, "path": output_path}
 
-        with patch("reachy_control_agent.services.media_operations_route.daemon_client.recording_start", recording_start):
+        with (
+            patch("reachy_control_agent.services.media_operations_route.daemon_client.camera_capture", camera_capture),
+            patch("reachy_control_agent.services.media_operations_route.daemon_client.recording_start", recording_start),
+        ):
             body = await service.start_recording(MediaRecordingStartRequest(filename="clip.mp4"))
             status = await self._wait_for_operation(body)
 
         self.assertTrue(body["ok"])
         self.assertEqual(status["status"], "succeeded")
         self.assertTrue(status["result"]["outputPath"].endswith("test.mp4"))
+        self.assertEqual(media_library.allocate_recording_calls, 1)
+
+    async def test_recording_start_rejects_missing_video_frame_before_allocating_path(self) -> None:
+        media_library = ReadyMediaLibrary()
+        service = self._service(media_library)
+
+        async def camera_capture(_client: object, _daemon_url: str) -> tuple[bool, dict[str, Any]]:
+            return False, {"error": {"code": "camera_capture_timeout", "message": "Camera capture timed out"}}
+
+        with (
+            patch("reachy_control_agent.services.media_operations_route.daemon_client.camera_capture", camera_capture),
+            patch("reachy_control_agent.services.media_operations_route.daemon_client.recording_start") as recording_start,
+        ):
+            body = await service.start_recording(MediaRecordingStartRequest())
+            status = await self._wait_for_operation(body)
+
+        self.assertTrue(body["ok"])
+        self.assertEqual(status["status"], "failed")
+        self.assertEqual(status["error"]["code"], "media_recording_no_video_frame")
+        self.assertEqual(media_library.allocate_recording_calls, 0)
+        recording_start.assert_not_called()
 
     async def test_capture_does_not_block_on_zero_video_buffer_diagnostic(self) -> None:
         media_library = ReadyMediaLibrary()
@@ -167,11 +196,15 @@ class MediaOperationsRouteServiceTests(unittest.IsolatedAsyncioTestCase):
         media_library = ReadyMediaLibrary()
         service = self._service(media_library)
 
+        async def camera_capture(_client: object, _daemon_url: str) -> tuple[bool, dict[str, Any]]:
+            return True, {"ok": True, "imageBase64": "YWJj", "mediaType": "image/jpeg"}
+
         async def recording_start(_client: object, _daemon_url: str, output_path: str) -> tuple[bool, dict[str, Any]]:
             return True, {"ok": True, "running": True, "path": output_path}
 
         with (
             patch("reachy_control_agent.services.media_operations_route.daemon_client.recording_status") as recording_status,
+            patch("reachy_control_agent.services.media_operations_route.daemon_client.camera_capture", camera_capture),
             patch("reachy_control_agent.services.media_operations_route.daemon_client.recording_start", recording_start),
         ):
             body = await service.start_recording(MediaRecordingStartRequest())
@@ -244,7 +277,38 @@ class MediaOperationsRouteServiceTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(status["status"], "succeeded")
             self.assertEqual(status["result"]["item"]["id"], "recording-1")
 
-    async def test_recording_stop_accepts_official_minimal_mp4_payload_with_diagnostics(self) -> None:
+    async def test_recording_stop_rejects_mp4_without_audio_track_contract(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            recording = root / "recordings" / "silent.mp4"
+            recording.parent.mkdir(parents=True)
+            recording.write_bytes(b"\x00\x00\x00\x18ftypmp42" + (b"\0" * 8192))
+            media_library = ReadyMediaLibrary(root)
+            service = self._service(media_library)
+
+            async def recording_stop(_client: object, _daemon_url: str) -> tuple[bool, dict[str, Any]]:
+                return True, {
+                    "ok": True,
+                    "running": False,
+                    "path": str(recording),
+                    "sizeBytes": recording.stat().st_size,
+                    "mediaType": "video/mp4",
+                    "container": "mp4",
+                    "videoCodec": "h264",
+                    "audioCodec": "--",
+                    "hasAudio": False,
+                }
+
+            with patch("reachy_control_agent.services.media_operations_route.daemon_client.recording_stop", recording_stop):
+                body = await service.stop_recording()
+                status = await self._wait_for_operation(body)
+
+            self.assertTrue(body["ok"])
+            self.assertEqual(status["status"], "failed")
+            self.assertEqual(status["error"]["code"], "media_recording_missing_audio")
+            self.assertFalse(recording.exists())
+
+    async def test_recording_stop_rejects_minimal_mp4_payload_without_audio_contract(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             recording = root / "recordings" / "valid.mp4"
@@ -267,10 +331,9 @@ class MediaOperationsRouteServiceTests(unittest.IsolatedAsyncioTestCase):
                 status = await self._wait_for_operation(body)
 
             self.assertTrue(body["ok"])
-            self.assertEqual(status["status"], "succeeded")
-            self.assertEqual(status["result"]["item"]["id"], "recording-1")
-            self.assertIn("diagnostics", status["result"])
-            self.assertEqual(status["result"]["diagnostics"][0]["code"], "media_recording_mediaType_missing")
+            self.assertEqual(status["status"], "failed")
+            self.assertEqual(status["error"]["code"], "media_recording_mediaType_missing")
+            self.assertFalse(recording.exists())
 
 
 if __name__ == "__main__":

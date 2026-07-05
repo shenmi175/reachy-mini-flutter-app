@@ -21,6 +21,7 @@ from .media_library_files import (
     decode_capture_payload,
     decode_file_id,
     extension_for_media_type,
+    invalid_recording_item,
     media_item,
     normalize_category_filter,
     resolve_relative,
@@ -117,6 +118,7 @@ class MediaLibraryService:
         nas_root = validate_root_path(config["nasRoot"])
         items: list[dict[str, Any]] = []
         errors: list[dict[str, str]] = []
+        hidden_invalid_count = 0
         for candidate in sorted(root.rglob("*"), key=lambda path: path.stat().st_mtime if path.exists() else 0, reverse=True):
             if len(items) >= max(1, min(limit, 2000)):
                 break
@@ -130,6 +132,9 @@ class MediaLibraryService:
                 item = media_item(root, nas_root, resolved, relative_path)
                 if not item:
                     continue
+                if invalid_recording_item(item):
+                    hidden_invalid_count += 1
+                    continue
                 if normalized_category and item["category"] != normalized_category:
                     continue
                 items.append(item)
@@ -140,6 +145,7 @@ class MediaLibraryService:
             "mode": "direct-nas",
             "root": str(root),
             "count": len(items),
+            "hiddenInvalidCount": hidden_invalid_count,
             "items": items,
             "errors": errors,
         }

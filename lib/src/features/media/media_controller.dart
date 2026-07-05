@@ -151,7 +151,6 @@ class MediaController extends ChangeNotifier {
       final statusSpec = endpointById('agent.media_library_status');
       final filesSpec = endpointById('agent.media_library_files');
       final recordingSpec = endpointById('agent.media_recordings_status');
-      final qualitySpec = endpointById('agent.media_stream_quality');
       final results = await Future.wait([
         httpClient.requestEndpoint(
           config,
@@ -168,11 +167,6 @@ class MediaController extends ChangeNotifier {
           recordingSpec,
           timeout: const Duration(seconds: 5),
         ),
-        httpClient.requestEndpoint(
-          config,
-          qualitySpec,
-          timeout: const Duration(seconds: 5),
-        ),
       ]);
       if (_disposed) return;
       final failures = results.where((result) => !result.ok).toList();
@@ -187,7 +181,6 @@ class MediaController extends ChangeNotifier {
             'libraryStatusLatencyMs': results[0].latencyMs,
             'libraryFilesLatencyMs': results[1].latencyMs,
             'recordingStatusLatencyMs': results[2].latencyMs,
-            'streamQualityLatencyMs': results[3].latencyMs,
           },
         );
       } else {
@@ -224,7 +217,6 @@ class MediaController extends ChangeNotifier {
           libraryStatus: results[0],
           libraryFiles: results[1],
           recordingStatus: results[2],
-          streamQuality: results[3],
           lastUpdated: DateTime.now(),
           errorMessage: failures.isEmpty
               ? null

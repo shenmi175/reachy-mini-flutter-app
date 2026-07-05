@@ -38,6 +38,9 @@ void main() {
     expect(find.text(copy.media.stopCameraLive), findsOneWidget);
     expect(find.text(copy.media.captureStill), findsOneWidget);
     expect(find.text('Start recording'), findsOneWidget);
+    expect(find.text('Refresh quality'), findsNothing);
+    expect(find.text('Bitrate'), findsNothing);
+    expect(find.text('Quality'), findsNothing);
     expect(find.text('Recent events'), findsOneWidget);
   });
 
@@ -230,6 +233,21 @@ void main() {
       MediaState(
         tab: MediaTab.camera,
         refreshing: false,
+        recordingStatus: ApiResult<Object?>(
+          ok: true,
+          latencyMs: 1,
+          timestamp: DateTime(2026, 7, 5),
+          data: const {
+            'ok': true,
+            'data': {
+              'ok': true,
+              'running': false,
+              'audioRequired': true,
+              'audioReady': true,
+              'audioEncoder': 'voaacenc',
+            },
+          },
+        ),
         webRtc: DaemonWebRtcSessionState.initial().copyWith(
           status: DaemonWebRtcSessionStatus.live,
           detail: 'visible frame',
@@ -300,10 +318,10 @@ void main() {
     await harness.controller.refresh(defaultAppConfig);
     await _pumpMediaPage(tester, harness);
 
-    expect(find.text('empty.mp4'), findsOneWidget);
+    expect(find.text('empty.mp4'), findsNothing);
     expect(find.text('capture.jpg'), findsOneWidget);
     expect(find.text('archived.mp4'), findsOneWidget);
-    expect(find.textContaining('Empty file'), findsOneWidget);
+    expect(find.textContaining('Empty file'), findsNothing);
     expect(find.textContaining('Archived'), findsOneWidget);
     expect(find.text('Archive'), findsWidgets);
     expect(find.text('Delete'), findsWidgets);
@@ -316,10 +334,7 @@ void main() {
     await tester.tap(find.text('Delete').last);
     await tester.pumpAndSettle();
 
-    expect(
-      calls,
-      contains('/api/v2/media/library/files/recording-empty:DELETE'),
-    );
+    expect(calls, contains('/api/v2/media/library/files/capture-1:DELETE'));
     expect(calls, contains('/api/v2/media/library/status:GET'));
     expect(calls, contains('/api/v2/media/library/files:GET'));
   });
@@ -573,7 +588,7 @@ MockClient _mediaRootNotReadyClient() {
     }
     if (path.endsWith('/api/v2/media/recordings/status')) {
       return http.Response(
-        '{"ok":true,"data":{"ok":true,"running":false}}',
+        '{"ok":true,"data":{"ok":true,"running":false,"audioRequired":true,"audioReady":true,"audioEncoder":"voaacenc"}}',
         200,
         headers: {'content-type': 'application/json'},
       );
@@ -609,7 +624,7 @@ MockClient _recordingStopClient({bool fails = false, List<String>? calls}) {
     }
     if (path.endsWith('/api/v2/media/recordings/status')) {
       return http.Response(
-        '{"ok":true,"data":{"ok":true,"running":true,"path":"/mnt/reachy-media/recordings/running.mp4","durationMs":1200,"sizeBytes":4096,"mediaType":"video/mp4","videoCodec":"h264","audioCodec":"aac","hasAudio":true}}',
+        '{"ok":true,"data":{"ok":true,"running":true,"path":"/mnt/reachy-media/recordings/running.mp4","durationMs":1200,"sizeBytes":4096,"mediaType":"video/mp4","videoCodec":"h264","audioCodec":"aac","hasAudio":true,"audioRequired":true,"audioReady":true,"audioEncoder":"voaacenc"}}',
         200,
         headers: {'content-type': 'application/json'},
       );
@@ -657,17 +672,17 @@ MockClient _libraryActionsClient(List<String> calls) {
         headers: {'content-type': 'application/json'},
       );
     }
-    if (path.endsWith('/api/v2/media/library/files/recording-empty') &&
+    if (path.endsWith('/api/v2/media/library/files/capture-1') &&
         request.method == 'DELETE') {
       return http.Response(
-        '{"ok":true,"data":{"ok":true,"deleted":true,"id":"recording-empty","relativePath":"recordings/empty.mp4"}}',
+        '{"ok":true,"data":{"ok":true,"deleted":true,"id":"capture-1","relativePath":"captures/capture.jpg"}}',
         200,
         headers: {'content-type': 'application/json'},
       );
     }
     if (path.endsWith('/api/v2/media/recordings/status')) {
       return http.Response(
-        '{"ok":true,"data":{"ok":true,"running":false}}',
+        '{"ok":true,"data":{"ok":true,"running":false,"audioRequired":true,"audioReady":true,"audioEncoder":"voaacenc"}}',
         200,
         headers: {'content-type': 'application/json'},
       );

@@ -29,12 +29,15 @@ enum DaemonWebRtcSessionStatus {
 
 typedef DaemonWebRtcStatus = DaemonWebRtcSessionStatus;
 
+const Object _unchanged = Object();
+
 class DaemonWebRtcSessionState {
   const DaemonWebRtcSessionState({
     required this.status,
     required this.detail,
     required this.signalUrl,
     required this.stats,
+    required this.videoFps,
     required this.capabilities,
     required this.audio,
     this.surface,
@@ -46,6 +49,7 @@ class DaemonWebRtcSessionState {
       detail: '',
       signalUrl: '',
       stats: '',
+      videoFps: null,
       capabilities: WebRtcRuntimeCapabilities.unknown(),
       audio: WebRtcAudioState.initial(),
     );
@@ -55,6 +59,7 @@ class DaemonWebRtcSessionState {
   final String detail;
   final String signalUrl;
   final String stats;
+  final int? videoFps;
   final WebRtcRuntimeCapabilities capabilities;
   final WebRtcAudioState audio;
   final WebRtcVideoSurfaceHandle? surface;
@@ -66,6 +71,7 @@ class DaemonWebRtcSessionState {
     String? detail,
     String? signalUrl,
     String? stats,
+    Object? videoFps = _unchanged,
     WebRtcRuntimeCapabilities? capabilities,
     WebRtcAudioState? audio,
     WebRtcVideoSurfaceHandle? surface,
@@ -76,6 +82,7 @@ class DaemonWebRtcSessionState {
       detail: detail ?? this.detail,
       signalUrl: signalUrl ?? this.signalUrl,
       stats: stats ?? this.stats,
+      videoFps: videoFps == _unchanged ? this.videoFps : videoFps as int?,
       capabilities: capabilities ?? this.capabilities,
       audio: audio ?? this.audio,
       surface: clearSurface ? null : surface ?? this.surface,
@@ -360,7 +367,7 @@ class MediaLibraryItem {
         path.startsWith('recordings/');
   }
 
-  bool get isEmptyRecording => isRecording && isVideo && sizeBytes <= 0;
+  bool get isEmptyRecording => isRecording && isVideo && sizeBytes <= 4096;
 
   bool get canArchive => !archived && !isEmptyRecording;
 }
@@ -375,6 +382,10 @@ class MediaRecordingSummary {
     required this.videoCodec,
     required this.audioCodec,
     required this.hasAudio,
+    required this.audioRequired,
+    required this.audioReady,
+    required this.audioEncoder,
+    required this.blockedReason,
     required this.detail,
     required this.raw,
   });
@@ -387,6 +398,10 @@ class MediaRecordingSummary {
   final String videoCodec;
   final String audioCodec;
   final bool hasAudio;
+  final bool audioRequired;
+  final bool audioReady;
+  final String audioEncoder;
+  final String blockedReason;
   final String detail;
   final Object? raw;
 }
@@ -620,11 +635,16 @@ List<MediaLibraryItem> normalizeMediaLibraryItems(ApiResult<Object?>? result) {
       _list(record?['files']) ??
       _list(record?['data']) ??
       _list(payload);
-  return [
-    for (final entry in items ?? const [])
-      if (_record(entry) != null)
-        _mediaLibraryItemFromRecord(_record(entry)!, items!.indexOf(entry)),
-  ];
+  final normalized = <MediaLibraryItem>[];
+  final sourceItems = items ?? const [];
+  for (var index = 0; index < sourceItems.length; index += 1) {
+    final record = _record(sourceItems[index]);
+    if (record == null) continue;
+    final item = _mediaLibraryItemFromRecord(record, index);
+    if (item.isEmptyRecording) continue;
+    normalized.add(item);
+  }
+  return normalized;
 }
 
 MediaRecordingSummary normalizeRecordingStatus(ApiResult<Object?>? result) {
@@ -639,6 +659,13 @@ MediaRecordingSummary normalizeRecordingStatus(ApiResult<Object?>? result) {
   final sizeBytes = _readInt(record, const ['sizeBytes', 'bytes']) ?? 0;
   final videoCodec = _readString(record, const ['videoCodec']) ?? '--';
   final audioCodec = _readString(record, const ['audioCodec']) ?? '--';
+  final audioRequired =
+      _readBool(record, const ['audioRequired', 'requiresAudio']) ?? true;
+  final audioReady = _readBool(record, const ['audioReady']) ?? false;
+  final audioEncoder = _readString(record, const ['audioEncoder']) ?? '--';
+  final blockedReason =
+      _readString(record, const ['blockedReason', 'recordingBlockedReason']) ??
+      '';
   final detail = envelopeError.message.isNotEmpty
       ? envelopeError.message
       : running
@@ -656,6 +683,10 @@ MediaRecordingSummary normalizeRecordingStatus(ApiResult<Object?>? result) {
     videoCodec: videoCodec,
     audioCodec: audioCodec,
     hasAudio: _readBool(record, const ['hasAudio']) ?? false,
+    audioRequired: audioRequired,
+    audioReady: audioReady,
+    audioEncoder: audioEncoder,
+    blockedReason: blockedReason,
     detail: detail,
     raw: payload,
   );

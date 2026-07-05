@@ -13,6 +13,7 @@ from typing import Any
 from fastapi import HTTPException
 
 MAX_CAPTURE_BYTES = 16 * 1024 * 1024
+MIN_VALID_RECORDING_BYTES = 4096
 MEDIA_LIBRARY_API_PREFIX = "/api/v2/media/library"
 MEDIA_DIRS = {
     "capture": "captures",
@@ -130,6 +131,14 @@ def media_item(root: Path, nas_root: Path, path: Path, relative_path: str) -> di
         "archived": archived,
         "errors": [],
     }
+
+
+def invalid_recording_item(item: dict[str, Any]) -> bool:
+    return (
+        item.get("category") == "recording"
+        and item.get("kind") == "video"
+        and int(item.get("sizeBytes") or 0) <= MIN_VALID_RECORDING_BYTES
+    )
 
 
 def media_library_file_url(file_id: str, action: str) -> str:

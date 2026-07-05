@@ -90,6 +90,20 @@ class MediaLibraryServiceTests(unittest.TestCase):
         self.assertTrue(result["deleted"])
         self.assertFalse(source.exists())
 
+    def test_list_files_hides_empty_recording_mp4(self) -> None:
+        recordings = self.root / "recordings" / "2026-07-05"
+        recordings.mkdir(parents=True)
+        empty = recordings / "empty.mp4"
+        empty.write_bytes(b"")
+        valid = recordings / "valid.mp4"
+        valid.write_bytes(b"\x00\x00\x00\x18ftypmp42" + (b"\0" * 8192))
+
+        listed = self.service.list_files(category="recording")
+
+        self.assertEqual(listed["count"], 1)
+        self.assertEqual(listed["hiddenInvalidCount"], 1)
+        self.assertEqual(listed["items"][0]["name"], "valid.mp4")
+
     def test_missing_nas_root_returns_degraded_listing(self) -> None:
         missing = Path(self.temp_dir.name) / "missing"
         service = MediaLibraryService(config_path=Path(self.temp_dir.name) / "missing-config.json", default_root=str(missing))

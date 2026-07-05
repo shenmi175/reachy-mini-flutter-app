@@ -113,14 +113,11 @@ void main() {
     expect(media.cameraRuntime.enabled, isFalse);
     expect(media.cameraRuntime.running, isFalse);
     expect(media.bluetoothAudioRuntime.running, isTrue);
-    expect(items.first.sizeBytes, 0);
-    expect(items.first.sizeLabel, '0 B');
-    expect(items.first.thumbnailUrl, endsWith('/thumbnail'));
-    expect(items.first.isEmptyRecording, isTrue);
+    expect(items, hasLength(1));
+    expect(items.first.id, 'capture-1');
+    expect(items.first.sizeBytes, 4096);
+    expect(items.first.archived, isTrue);
     expect(items.first.canArchive, isFalse);
-    expect(items.last.sizeBytes, 4096);
-    expect(items.last.archived, isTrue);
-    expect(items.last.canArchive, isFalse);
   });
 
   test('normalizes media library automount error as not ready', () {

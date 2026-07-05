@@ -17,6 +17,7 @@ from ..schemas.media_library import MediaCaptureRequest, media_library_capture_p
 from ..schemas.media_operations import MediaRecordingStartRequest
 from .concurrency import OperationFailed, OperationManager, ResourceLockRegistry, media_root_key, recording_key
 from .media_library import MediaLibraryService
+from .media_library_files import resolve_within
 
 DeepStandbyGuard = Callable[[str], Awaitable[None]]
 MediaLibraryProvider = Callable[[], MediaLibraryService]
@@ -134,6 +135,23 @@ class MediaOperationsRouteService:
 
     async def _start_recording_now(self, request: MediaRecordingStartRequest, recording_resource_key: str, media_key: str) -> dict[str, Any]:
         async with self._locks().acquire(recording_resource_key):
+            async with self._client_factory() as client:
+                frame_ok, frame_data = await daemon_client.camera_capture(client, self._daemon_url_provider())
+            if not frame_ok or not _daemon_payload_ok(frame_data) or not _capture_has_video_frame(frame_data):
+                code, message, detail = _daemon_error(frame_data, "media_recording_no_video_frame")
+                detail = detail if isinstance(detail, Mapping) else {"capture": detail}
+                detail = {
+                    "capture": dict(detail),
+                    "captureErrorCode": code,
+                    "captureErrorMessage": message,
+                }
+                detail["recordingBlocked"] = True
+                LOGGER.warning("media recording start blocked by missing video frame: %s %s", code, message)
+                raise OperationFailed(
+                    "media_recording_no_video_frame",
+                    "No valid camera frame is available for recording",
+                    detail,
+                )
             try:
                 async with self._locks().acquire(media_key):
                     output_path = await asyncio.to_thread(
@@ -249,17 +267,31 @@ class MediaOperationsRouteService:
             return "media_recording_empty_file", "Daemon returned an empty or too-small recording file", detail
         if not _looks_like_mp4(file_path):
             return "media_recording_invalid_mp4", "Recording file is not a valid MP4 container", detail
+        if _string_lower(payload.get("mediaType")) != "video/mp4":
+            return "media_recording_mediaType_missing", "Daemon recording payload did not confirm video/mp4 output", detail
+        if _string_lower(payload.get("videoCodec")) not in {"h264", "h.264", "avc"}:
+            return "media_recording_missing_video", "Daemon recording payload did not confirm an H.264 video track", detail
+        if payload.get("hasAudio") is not True:
+            return "media_recording_missing_audio", "Daemon recording payload did not confirm an audio track", detail
+        if _string_lower(payload.get("audioCodec")) not in {"aac", "mpeg-4 aac"}:
+            return "media_recording_missing_audio", "Daemon recording payload did not confirm an AAC audio track", detail
+        audio_buffers = _int_or_none(payload.get("audioBuffers"))
+        if audio_buffers is not None and audio_buffers <= 0:
+            return "media_recording_missing_audio", "Daemon recording did not receive robot microphone audio", detail
+        video_buffers = _int_or_none(payload.get("videoBuffers"))
+        if video_buffers is not None and video_buffers <= 0:
+            return "media_recording_missing_video", "Daemon recording did not receive video frames", detail
         return None
 
     def _cleanup_failed_recording(self, path: Any) -> None:
         if not isinstance(path, str) or not path:
             return
         try:
-            item = self._media_library_provider().item_for_recording_path(path)
-            if item is None:
-                return
-            Path(path).unlink(missing_ok=True)
-            LOGGER.info("removed failed media recording: %s", path)
+            root = self._media_library_provider().require_media_root_ready(require_write=False)
+            resolved = resolve_within(root, Path(path))
+            for candidate in _recording_cleanup_candidates(resolved):
+                candidate.unlink(missing_ok=True)
+            LOGGER.info("removed failed media recording output(s): %s", path)
         except Exception as exc:  # noqa: BLE001
             LOGGER.warning("failed recording cleanup skipped for %s: %s", path, exc)
 
@@ -306,6 +338,20 @@ def _daemon_error(data: Any, fallback_code: str) -> tuple[str, str, Any]:
     return fallback_code, str(data) if data else fallback_code, data
 
 
+def _capture_has_video_frame(data: Any) -> bool:
+    if not isinstance(data, Mapping):
+        return False
+    if data.get("ok") is False:
+        return False
+    media_type = _string_lower(data.get("mediaType"))
+    if media_type and media_type not in {"image/jpeg", "image/jpg", "image/png"}:
+        return False
+    if _int_or_none(data.get("sizeBytes")) is not None:
+        return (_int_or_none(data.get("sizeBytes")) or 0) > 0
+    image_base64 = data.get("imageBase64")
+    return isinstance(image_base64, str) and bool(image_base64.strip())
+
+
 def _http_exception_envelope(exc: HTTPException, fallback_code: str, fallback_message: str) -> dict[str, Any]:
     detail = exc.detail
     if isinstance(detail, Mapping):
@@ -347,6 +393,20 @@ def _parse_timestamp(value: Any) -> datetime | None:
 
 def _string_or_none(value: Any) -> str | None:
     return value if isinstance(value, str) and value else None
+
+
+def _string_lower(value: Any) -> str:
+    return str(value or "").strip().lower()
+
+
+def _recording_cleanup_candidates(path: Path) -> list[Path]:
+    candidates = [path]
+    if path.suffix.lower() == ".mp4" and not path.name.endswith(".part.mp4"):
+        candidates.append(path.with_name(f"{path.stem}.part.mp4"))
+    elif path.name.endswith(".part.mp4"):
+        final_name = path.name.removesuffix(".part.mp4") + ".mp4"
+        candidates.append(path.with_name(final_name))
+    return candidates
 
 
 def _capture_metadata(capture: Mapping[str, Any]) -> dict[str, Any]:

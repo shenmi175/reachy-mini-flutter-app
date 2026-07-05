@@ -150,11 +150,13 @@ class _CameraTab extends StatelessWidget {
         state.libraryStatus == null || libraryStatus.ready;
     final captureAvailable = livePreviewAvailable && mediaRootWritable;
     final webRtc = state.webRtc;
+    final recording = normalizeRecordingStatus(state.recordingStatus);
     final recordingBlockedReason = _recordingBlockedReason(
       copy: copy,
       agentOnline: agentOnline,
       livePreviewAvailable: livePreviewAvailable,
       mediaRootWritable: mediaRootWritable,
+      recording: recording,
       webRtc: webRtc,
     );
     final recordingAvailable = recordingBlockedReason == null;
@@ -162,12 +164,11 @@ class _CameraTab extends StatelessWidget {
       mediaSnapshotValue(snapshot, 'daemon.audio_mixer') ??
           mediaSnapshotValue(snapshot, 'audio.routes'),
     );
-    final quality = normalizeStreamQuality(state.streamQuality);
-    final recording = normalizeRecordingStatus(state.recordingStatus);
+    final fpsLabel = _webRtcFpsLabel(webRtc);
     final sourceName = primarySource?.name ?? 'Daemon WebRTC';
-    final resolution = quality.width != null && quality.height != null
-        ? '${quality.width} x ${quality.height}'
-        : _cameraResolutionLabel(mediaSnapshotValue(snapshot, 'daemon.camera'));
+    final resolution = _cameraResolutionLabel(
+      mediaSnapshotValue(snapshot, 'daemon.camera'),
+    );
     return Column(
       children: [
         _MetricGrid(
@@ -209,7 +210,7 @@ class _CameraTab extends StatelessWidget {
               icon: Icons.fit_screen_outlined,
               label: _localizedText(copy, '当前分辨率', 'Current resolution'),
               value: resolution,
-              detail: quality.fps == null ? '--' : '${quality.fps} FPS',
+              detail: fpsLabel,
               tone: resolution == '--' ? StatusTone.idle : StatusTone.info,
             ),
           ],
@@ -236,7 +237,7 @@ class _CameraTab extends StatelessWidget {
               controller: controller,
               copy: copy,
               livePreviewAvailable: livePreviewAvailable,
-              quality: quality,
+              fpsLabel: fpsLabel,
               recording: recording,
               recordingAvailable: recordingAvailable,
               recordingBlockedReason: recordingBlockedReason,
@@ -251,7 +252,6 @@ class _CameraTab extends StatelessWidget {
               copy: copy,
               livePreviewAvailable: livePreviewAvailable,
               mixer: mixer,
-              quality: quality,
               recording: recording,
               recordingAvailable: recordingAvailable,
               recordingBlockedReason: recordingBlockedReason,
@@ -303,7 +303,7 @@ class _CameraPreviewDashboard extends StatelessWidget {
     required this.controller,
     required this.copy,
     required this.livePreviewAvailable,
-    required this.quality,
+    required this.fpsLabel,
     required this.recording,
     required this.recordingAvailable,
     required this.recordingBlockedReason,
@@ -317,7 +317,7 @@ class _CameraPreviewDashboard extends StatelessWidget {
   final MediaController controller;
   final AppCopy copy;
   final bool livePreviewAvailable;
-  final MediaStreamQualitySummary quality;
+  final String fpsLabel;
   final MediaRecordingSummary recording;
   final bool recordingAvailable;
   final String? recordingBlockedReason;
@@ -428,16 +428,10 @@ class _CameraPreviewDashboard extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     _OverlayBadge(
-                      label: quality.fps == null
-                          ? '-- FPS'
-                          : '${quality.fps} FPS',
-                      tone: quality.fps == null
+                      label: fpsLabel,
+                      tone: fpsLabel == '-- FPS'
                           ? StatusTone.idle
                           : StatusTone.info,
-                    ),
-                    _OverlayBadge(
-                      label: quality.codec == '--' ? 'H.264' : quality.codec,
-                      tone: StatusTone.info,
                     ),
                     if (recording.running)
                       _OverlayBadge(
@@ -494,21 +488,6 @@ class _CameraPreviewDashboard extends StatelessWidget {
                       tooltip: _localizedText(copy, '全屏', 'Fullscreen'),
                       onPressed: null,
                     ),
-                    _OverlayIconButton(
-                      icon: quality.available
-                          ? Icons.signal_cellular_alt_outlined
-                          : Icons.signal_cellular_connected_no_internet_4_bar,
-                      tooltip: _localizedText(
-                        copy,
-                        '刷新质量指标',
-                        'Refresh quality',
-                      ),
-                      onPressed: state.qualityRefreshing
-                          ? null
-                          : () => unawaited(
-                              controller.refreshStreamQuality(config),
-                            ),
-                    ),
                   ],
                 ),
               ),
@@ -530,7 +509,6 @@ class _CameraControlDashboard extends StatelessWidget {
     required this.copy,
     required this.livePreviewAvailable,
     required this.mixer,
-    required this.quality,
     required this.recording,
     required this.recordingAvailable,
     required this.recordingBlockedReason,
@@ -547,7 +525,6 @@ class _CameraControlDashboard extends StatelessWidget {
   final AppCopy copy;
   final bool livePreviewAvailable;
   final AudioMixerSummary mixer;
-  final MediaStreamQualitySummary quality;
   final MediaRecordingSummary recording;
   final bool recordingAvailable;
   final String? recordingBlockedReason;
@@ -581,8 +558,6 @@ class _CameraControlDashboard extends StatelessWidget {
             cameraReady: sourceReady,
             copy: copy,
             mixer: mixer,
-            quality: quality,
-            qualityLoaded: state.streamQuality != null,
             webRtc: webRtc,
           );
           return Column(
@@ -617,54 +592,6 @@ class _CameraControlDashboard extends StatelessWidget {
                 status,
               ],
               const SizedBox(height: 14),
-              LayoutBuilder(
-                builder: (context, metricConstraints) {
-                  final metricWide = metricConstraints.maxWidth >= 520;
-                  final cards = [
-                    _QualityMiniCard(
-                      icon: Icons.speed_outlined,
-                      label: _localizedText(copy, '码率', 'Bitrate'),
-                      value: quality.bitrateKbps == null
-                          ? copy.unavailable
-                          : '${(quality.bitrateKbps! / 1000).toStringAsFixed(1)} Mbps',
-                      detail: quality.available
-                          ? copy.status.ready
-                          : quality.detail,
-                      tone: quality.available
-                          ? StatusTone.good
-                          : StatusTone.bad,
-                    ),
-                    _QualityMiniCard(
-                      icon: Icons.signal_cellular_alt_outlined,
-                      label: _localizedText(copy, '质量', 'Quality'),
-                      value: quality.qualityLabel == '--'
-                          ? copy.unavailable
-                          : quality.qualityLabel,
-                      detail: quality.available ? copy.online : quality.detail,
-                      tone: quality.available
-                          ? StatusTone.good
-                          : StatusTone.bad,
-                    ),
-                  ];
-                  if (!metricWide) {
-                    return Column(
-                      children: [
-                        for (final card in cards) ...[
-                          card,
-                          const SizedBox(height: 10),
-                        ],
-                      ],
-                    );
-                  }
-                  return Row(
-                    children: [
-                      Expanded(child: cards[0]),
-                      const SizedBox(width: 12),
-                      Expanded(child: cards[1]),
-                    ],
-                  );
-                },
-              ),
               if (bluetoothPriority) ...[
                 const SizedBox(height: 12),
                 StatusPill(
@@ -777,15 +704,6 @@ class _CameraActionsColumn extends StatelessWidget {
                           : controller.startRecording(config, copy.media),
                     ),
             ),
-            ActionButton(
-              icon: state.qualityRefreshing
-                  ? Icons.hourglass_top_rounded
-                  : Icons.query_stats_outlined,
-              label: _localizedText(copy, 'Refresh quality', 'Refresh quality'),
-              onPressed: !agentOnline || state.qualityRefreshing
-                  ? null
-                  : () => unawaited(controller.refreshStreamQuality(config)),
-            ),
           ],
         ),
         if (!recording.running && recordingBlockedReason != null) ...[
@@ -822,6 +740,7 @@ String? _recordingBlockedReason({
   required bool agentOnline,
   required bool livePreviewAvailable,
   required bool mediaRootWritable,
+  required MediaRecordingSummary recording,
   required DaemonWebRtcSessionState webRtc,
 }) {
   if (!agentOnline) {
@@ -847,15 +766,60 @@ String? _recordingBlockedReason({
       'Start live video and wait for a visible frame before recording',
     );
   }
+  if (recording.audioRequired && !recording.audioReady) {
+    return recording.blockedReason.isNotEmpty
+        ? recording.blockedReason
+        : _localizedText(
+            copy,
+            '鏈哄櫒浜洪害鍏嬮涓嶅彲鐢紝鏃犳硶褰曞埗甯﹀０闊崇殑褰曞儚',
+            'Robot microphone audio is unavailable for recording',
+          );
+  }
   return null;
 }
 
 String _mediaOperationErrorLabel(AppCopy copy, String error) {
-  if (error.toLowerCase().contains('media_recording_empty_file')) {
+  final normalized = error.toLowerCase();
+  if (normalized.contains('media_recording_empty_file')) {
     return _localizedText(
       copy,
       'media_recording_empty_file: 录像文件为空，本次录制没有有效视频帧',
-      'media_recording_empty_file: Recording file is empty; no valid video frames were captured',
+      'media_recording_empty_file: Recording file is empty; no valid video or audio was captured; file deleted',
+    );
+  }
+  if (normalized.contains('media_recording_no_video_frame')) {
+    return _localizedText(
+      copy,
+      'media_recording_no_video_frame: 摄像头没有输出有效画面，未开始录像',
+      'media_recording_no_video_frame: Camera has no valid video frame; recording was not started',
+    );
+  }
+  if (normalized.contains('media_recording_missing_audio')) {
+    return _localizedText(
+      copy,
+      'media_recording_missing_audio: 褰曞儚缂哄皯鏈哄櫒浜洪害鍏嬮闊宠建锛屾枃浠跺凡鍒犻櫎',
+      'media_recording_missing_audio: Recording has no robot microphone audio track; file deleted',
+    );
+  }
+  if (normalized.contains('media_recording_audio_unavailable')) {
+    return _localizedText(
+      copy,
+      'media_recording_audio_unavailable: Robot microphone audio is unavailable; no recording file was created',
+      'media_recording_audio_unavailable: Robot microphone audio is unavailable; no recording file was created',
+    );
+  }
+  if (normalized.contains('media_recording_audio_encoder_missing')) {
+    return _localizedText(
+      copy,
+      'media_recording_audio_encoder_missing: AAC audio encoder is missing; no recording file was created',
+      'media_recording_audio_encoder_missing: AAC audio encoder is missing; no recording file was created',
+    );
+  }
+  if (normalized.contains('media_recording_missing_video')) {
+    return _localizedText(
+      copy,
+      'media_recording_missing_video: 褰曞儚缂哄皯瑙嗛杞紝鏂囦欢宸插垹闄?',
+      'media_recording_missing_video: Recording has no valid video track; file deleted',
     );
   }
   return error;
@@ -961,8 +925,6 @@ class _StatusOverview extends StatelessWidget {
     required this.cameraReady,
     required this.copy,
     required this.mixer,
-    required this.quality,
-    required this.qualityLoaded,
     required this.webRtc,
   });
 
@@ -970,8 +932,6 @@ class _StatusOverview extends StatelessWidget {
   final String cameraDetail;
   final AppCopy copy;
   final AudioMixerSummary mixer;
-  final MediaStreamQualitySummary quality;
-  final bool qualityLoaded;
   final DaemonWebRtcSessionState webRtc;
 
   @override
@@ -980,23 +940,6 @@ class _StatusOverview extends StatelessWidget {
     final liveVideo =
         webRtc.status == DaemonWebRtcSessionStatus.live &&
         webRtc.surface?.rendererVisibleFrame == true;
-    final qualityLabel = quality.available
-        ? _localizedText(
-            copy,
-            'Quality metrics complete',
-            'Quality metrics complete',
-          )
-        : !qualityLoaded
-        ? _localizedText(
-            copy,
-            'Quality metrics not loaded',
-            'Quality metrics not loaded',
-          )
-        : _localizedText(
-            copy,
-            'Quality metrics unavailable',
-            'Quality metrics unavailable',
-          );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surfaceAlt,
@@ -1039,11 +982,6 @@ class _StatusOverview extends StatelessWidget {
                 'Audio sync reported',
               ),
               ok: mixer.available,
-            ),
-            _StatusCheckRow(
-              label: qualityLabel,
-              ok: quality.available,
-              warnWhenFalse: true,
             ),
           ],
         ),
@@ -1104,76 +1042,6 @@ class _StatusCheckRow extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _QualityMiniCard extends StatelessWidget {
-  const _QualityMiniCard({
-    required this.detail,
-    required this.icon,
-    required this.label,
-    required this.tone,
-    required this.value,
-  });
-
-  final String detail;
-  final IconData icon;
-  final String label;
-  final StatusTone tone;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.consoleColors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceAlt,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: colors.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            Icon(icon, color: tone.color(colors), size: 24),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: colors.textDim,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: colors.text,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    detail,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: colors.textMuted, fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -3526,6 +3394,11 @@ String _cameraResolutionLabel(Object? value) {
   final height = _intFromAny(first?['height']);
   if (width == null || height == null) return '--';
   return '$width x $height';
+}
+
+String _webRtcFpsLabel(DaemonWebRtcSessionState webRtc) {
+  final fps = webRtc.videoFps;
+  return fps == null || fps <= 0 ? '-- FPS' : '$fps FPS';
 }
 
 Map<String, Object?>? _map(Object? value) {
