@@ -119,7 +119,6 @@ class MediaController extends ChangeNotifier {
       runtime: webRtcRuntime,
       transport: webSocketTransport,
       commandClient: commandClient,
-      httpClient: httpClient,
       eventLog: eventLog,
       onStateChanged: (webRtc) {
         if (_disposed) return;
