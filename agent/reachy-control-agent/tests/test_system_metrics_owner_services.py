@@ -106,7 +106,7 @@ class SystemMetricsOwnerServiceTests(unittest.TestCase):
                 "python",
                 ["/opt/reachy-control-agent/.venv/bin/python", "-m", "reachy_control_agent.app"],
             ),
-            {"display_name": "Control Agent", "owner_kind": "control-agent"},
+            {"display_name": "Control Agent API", "owner_kind": "control-agent"},
         )
         self.assertEqual(system_metrics_process.process_identity("python", ["python", "script.py"]), {})
         self.assertEqual(system_metrics_process.process_identity("kworker/u1:0", []), {})

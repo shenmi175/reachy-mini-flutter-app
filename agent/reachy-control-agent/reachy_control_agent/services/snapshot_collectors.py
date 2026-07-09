@@ -8,7 +8,6 @@ from typing import Any
 import httpx
 
 from ..clients.daemon import (
-    audio_mixer_status,
     daemon_status,
     full_state,
     media_status,
@@ -30,9 +29,14 @@ from ..clients.testbench import (
     robot_info,
     status as testbench_status,
 )
+from .official_capabilities import official_daemon_audio_mixer_gap
 from .snapshot_model import CollectorResult, SnapshotCollectedData, SnapshotDependencies, SnapshotTasks
 
 DEFAULT_COLLECTOR_TIMEOUT_SECONDS = 3.0
+
+
+async def official_audio_mixer_status() -> tuple[bool, Any]:
+    return True, official_daemon_audio_mixer_gap()
 
 
 def _format_error(value: Any) -> str:
@@ -107,7 +111,7 @@ def create_snapshot_tasks(client: httpx.AsyncClient, deps: SnapshotDependencies)
         bluetooth=asyncio.create_task(deps.bluetooth_status()),
         bluetooth_devices=asyncio.create_task(deps.bluetooth_devices()),
         audio_routes=asyncio.create_task(deps.audio_routes()),
-        audio_mixer=asyncio.create_task(audio_mixer_status(client, deps.daemon_url, deps.get_json)),
+        audio_mixer=asyncio.create_task(official_audio_mixer_status()),
         testbench=asyncio.create_task(testbench_connection_status(client, deps.testbench_url, deps.get_json)),
         testbench_daemon=asyncio.create_task(testbench_daemon_status(client, deps.testbench_url, deps.get_json)),
         testbench_status=asyncio.create_task(testbench_status(client, deps.testbench_url, deps.get_json)),

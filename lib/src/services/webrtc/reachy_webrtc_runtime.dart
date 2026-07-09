@@ -43,11 +43,11 @@ class WebRtcAudioState {
 
   factory WebRtcAudioState.initial() {
     return const WebRtcAudioState(
-      mode: WebRtcAudioMode.pushToTalk,
+      mode: WebRtcAudioMode.listenOnly,
       localCaptureReady: false,
       localMicEnabled: false,
       remoteAudioActive: false,
-      remoteAudioMuted: true,
+      remoteAudioMuted: false,
       upstreamNegotiated: null,
       echoCancellation: true,
       noiseSuppression: true,

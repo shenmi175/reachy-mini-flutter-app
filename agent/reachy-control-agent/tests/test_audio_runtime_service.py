@@ -184,14 +184,16 @@ class BluetoothAudioRuntimeServiceTests(unittest.IsolatedAsyncioTestCase):
                 [{"address": "C8:68:DE:49:E8:08"}],
             )
 
-        self.assertTrue(payload["ok"])
+        self.assertFalse(payload["ok"])
         self.assertFalse(payload["audioLoadRisk"]["hard"])
         self.assertFalse(payload["audioLoadRisk"]["webrtcActive"])
         self.assertEqual(payload["audioLoadRisk"]["daemonCpuPercent"], 22.0)
         self.assertEqual(payload["audioLoadRisk"]["bluetoothLastGapMs"], 11)
         self.assertEqual(payload["audioLoadRisk"]["bluetoothMaxGapMs"], 190)
         self.assertEqual(payload["audioLoadRisk"]["bluetoothQueueUnderrunCount"], 25)
-        self.assertNotIn("audio_load_risk", [error["code"] for error in payload["errors"]])
+        codes = [error["code"] for error in payload["errors"]]
+        self.assertNotIn("audio_load_risk", codes)
+        self.assertIn("audio_stream_not_audible", codes)
 
     async def test_audio_diagnostics_reports_current_bluetooth_gap_stutter_without_cpu_or_webrtc(self) -> None:
         runner = FakeRunner(

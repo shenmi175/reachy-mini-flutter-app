@@ -19,6 +19,12 @@ BluetoothPairingStartHandler = Callable[[int], Awaitable[dict[str, Any]]]
 BluetoothPairingStopHandler = Callable[[], Awaitable[dict[str, Any]]]
 BluetoothDeviceActionHandler = Callable[[str, str], Awaitable[dict[str, Any]]]
 AudioRouteDefaultHandler = Callable[[str], Awaitable[dict[str, Any]]]
+BluetoothAudioStartHandler = Callable[[str | None, str], Awaitable[dict[str, Any]]]
+BluetoothAudioStopHandler = Callable[[], Awaitable[dict[str, Any]]]
+BluetoothAudioStatusHandler = Callable[[], Awaitable[dict[str, Any]]]
+CameraRuntimeStartHandler = Callable[[str], Awaitable[dict[str, Any]]]
+CameraRuntimeStopHandler = Callable[[], Awaitable[dict[str, Any]]]
+CameraRuntimeStatusHandler = Callable[[], Awaitable[dict[str, Any]]]
 DatasetResolver = Callable[[str], str]
 CommandResult = tuple[bool, Any]
 
@@ -45,3 +51,9 @@ class CommandDependencies:
     bluetooth_device_action: BluetoothDeviceActionHandler
     set_default_audio_route: AudioRouteDefaultHandler
     dataset_for_category: DatasetResolver
+    start_bluetooth_audio: BluetoothAudioStartHandler | None = None
+    stop_bluetooth_audio: BluetoothAudioStopHandler | None = None
+    bluetooth_audio_status: BluetoothAudioStatusHandler | None = None
+    start_camera_runtime: CameraRuntimeStartHandler | None = None
+    stop_camera_runtime: CameraRuntimeStopHandler | None = None
+    camera_runtime_status: CameraRuntimeStatusHandler | None = None

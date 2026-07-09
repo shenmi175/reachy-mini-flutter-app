@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -13,6 +14,7 @@ from .audio import (
     status_error,
 )
 from .controlled_commands import ControlledCommandRunner
+from .official_capabilities import official_daemon_audio_mixer_gap
 from .system_metrics_process import top_processes
 
 PlaybackStatusProvider = Callable[[], Awaitable[dict[str, Any]]]
@@ -28,8 +30,10 @@ async def audio_routes(
     playback_status: PlaybackStatusProvider,
     timestamp_ms: Callable[[], int],
 ) -> dict[str, Any]:
-    playback = await playback_status() if backend.get("tools", {}).get("bluealsa") else None
-    mixer_status = await mixer.status()
+    playback_task = asyncio.create_task(playback_status()) if backend.get("tools", {}).get("bluealsa") else None
+    mixer_task = asyncio.create_task(mixer.status())
+    playback = await playback_task if playback_task is not None else None
+    mixer_status = await mixer_task
     active_stream = first_active_audio_stream(playback)
     output_users = detect_reachy_output_users()
     audible_path_ready = audio_path_ready(backend, playback, mixer_status, output_users)
@@ -56,7 +60,7 @@ async def audio_routes(
         "outputBusy": _output_busy(output_users),
         "audiblePathReady": audible_path_ready,
         "errors": [
-            status_error("unsupported_audio_backend", "Only BlueALSA through the daemon audio mixer is supported"),
+            status_error("unsupported_audio_backend", "Audio routing to the Reachy speaker is not available through the official daemon"),
             *_output_busy_errors(output_users),
             *backend.get("errors", []),
         ],
@@ -77,30 +81,37 @@ def bluealsa_route_payload(
 ) -> dict[str, Any]:
     route = {
         "id": BLUEALSA_REACHY_ROUTE_ID,
-        "name": "Daemon audio mixer Bluetooth source",
-        "kind": "daemon-audio-mixer",
-        "default": True,
-        "available": bool(mixer.get("available") and backend.get("reachySpeaker", {}).get("alsaDevicePresent")),
+        "name": "Bluetooth A2DP diagnostics",
+        "kind": "diagnostic-only",
+        "default": False,
+        "available": False,
         "volume": None,
         "isReachySpeaker": bool(backend.get("reachySpeaker", {}).get("alsaDevicePresent")),
         "outputPcm": BLUEALSA_OUTPUT_PCM,
     }
     playback_errors = playback.get("errors", []) if playback else []
     errors = [*backend.get("errors", []), *playback_errors]
-    if not route["available"]:
-        errors.append(status_error("daemon_audio_mixer_unavailable", "Daemon audio mixer is not available", "warn"))
+    errors.append(
+        status_error(
+            "unsupported_official_daemon_capability",
+            "The official Reachy Mini daemon does not expose a Bluetooth A2DP-to-speaker route.",
+            "warn",
+        )
+    )
     errors.extend(_output_busy_errors(output_users))
-    route_ok = not active_stream or audible_path_ready
+    route_ok = not active_stream
     if active_stream and not audible_path_ready:
-        errors.append(status_error("audio_stream_not_audible", "Bluetooth A2DP stream is active but no audible Reachy speaker path is ready"))
+        errors.append(status_error("audio_stream_not_audible", "Bluetooth A2DP stream is active, but no official daemon speaker route is available"))
+    mixer_payload = dict(mixer)
+    mixer_payload.setdefault("limitation", official_daemon_audio_mixer_gap())
     return {
         "ok": route_ok,
         "backend": backend,
         "routes": [route],
-        "defaultRouteId": BLUEALSA_REACHY_ROUTE_ID,
-        "reachySpeakerRouteId": BLUEALSA_REACHY_ROUTE_ID if route["isReachySpeaker"] else None,
+        "defaultRouteId": None,
+        "reachySpeakerRouteId": None,
         "playback": playback,
-        "mixer": mixer,
+        "mixer": mixer_payload,
         "activeStream": active_stream,
         "outputUsers": output_users,
         "outputBusy": _output_busy(output_users),
@@ -119,8 +130,10 @@ async def audio_diagnostics(
     playback_status: PlaybackStatusProvider,
     timestamp_ms: Callable[[], int],
 ) -> dict[str, Any]:
-    playback = await playback_status() if backend.get("tools", {}).get("bluealsa") else None
-    mixer_status = await mixer.status()
+    playback_task = asyncio.create_task(playback_status()) if backend.get("tools", {}).get("bluealsa") else None
+    mixer_task = asyncio.create_task(mixer.status())
+    playback = await playback_task if playback_task is not None else None
+    mixer_status = await mixer_task
     active_stream = first_active_audio_stream(playback)
     output_users = detect_reachy_output_users()
     audible_ready = audio_path_ready(backend, playback, mixer_status, output_users)
@@ -329,19 +342,11 @@ async def set_default_audio_route(
             "routes": routes.get("routes", []),
             "timestamp": timestamp_ms(),
         }
-    if route.get("kind") == "daemon-audio-mixer":
-        return {
-            "ok": True,
-            "routeId": route["id"],
-            "route": route,
-            "message": "Daemon audio mixer route is managed by Reachy daemon",
-            "timestamp": timestamp_ms(),
-        }
     return {
         "ok": False,
         "routeId": route["id"],
         "route": route,
         "error": "unsupported_route",
-        "message": "Only the daemon audio mixer route is supported",
+        "message": "The official daemon does not expose a settable Bluetooth speaker route",
         "timestamp": timestamp_ms(),
     }

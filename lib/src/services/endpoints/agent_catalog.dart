@@ -12,6 +12,7 @@ abstract final class AgentEndpoints {
   static const mediaLibraryStatus = '/api/v2/media/library/status';
   static const mediaLibraryFiles = '/api/v2/media/library/files?limit=100';
   static const mediaCameraCapture = '/api/v2/media/camera/captures';
+  static const mediaCameraFrame = '/api/v2/media/camera/frame';
   static const mediaRecordingsStart = '/api/v2/media/recordings/start';
   static const mediaRecordingsStop = '/api/v2/media/recordings/stop';
   static const mediaRecordingsStatus = '/api/v2/media/recordings/status';

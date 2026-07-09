@@ -92,6 +92,57 @@ class FakeMixer:
         return self.payload
 
 
+class FakeMediaWorker:
+    def __init__(self, *, diagnostics: dict | None = None) -> None:
+        self.starts: list[tuple[str, str]] = []
+        self.stopped = 0
+        self.diagnostics_payload = diagnostics or {
+            "ok": True,
+            "webRtcReady": True,
+            "recordingReady": True,
+            "bluetoothReady": True,
+            "missing": [],
+            "bluetoothMissing": [],
+            "h264Encoder": "x264enc",
+        }
+
+    async def diagnostics(self) -> dict:
+        return self.diagnostics_payload
+
+    async def start_bluetooth_audio(self, *, daemon_url: str, address: str) -> dict:
+        self.starts.append((daemon_url, address))
+        return {
+            "ok": True,
+            "kind": "webrtc-audio-bridge",
+            "running": True,
+            "address": address,
+            "bluealsaPcm": f"bluealsa:DEV={address},PROFILE=a2dp",
+            "webRtcConnected": True,
+            "buffers": 0,
+            "bytes": 0,
+            "audiblePathReady": False,
+        }
+
+    async def stop_bluetooth_audio(self) -> dict:
+        self.stopped += 1
+        return {"ok": True, "kind": "webrtc-audio-bridge", "running": False}
+
+    async def bluetooth_audio_status(self) -> dict:
+        return {
+            "ok": bool(self.diagnostics_payload.get("bluetoothReady", True)),
+            "kind": "webrtc-audio-bridge",
+            "running": False,
+            "address": None,
+            "bluealsaPcm": None,
+            "webRtcConnected": False,
+            "buffers": 0,
+            "bytes": 0,
+            "audiblePathReady": False,
+            "workerDiagnostics": self.diagnostics_payload,
+            "dependenciesReady": bool(self.diagnostics_payload.get("bluetoothReady", True)),
+        }
+
+
 class BluetoothAudioParserTests(unittest.TestCase):
     def test_parses_bluetooth_controller_status(self) -> None:
         parsed = parse_bluetoothctl_show(
@@ -148,7 +199,7 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_pairing_timeout_turns_off_discoverable_and_pairable(self) -> None:
         now = 1000.0
         runner = FakeRunner()
-        service = BluetoothAudioService(runner=runner, now=lambda: now)
+        service = BluetoothAudioService(runner=runner, now=lambda: now, media_worker=FakeMediaWorker())
 
         started = await service.start_pairing(10)
         self.assertTrue(started["pairing"]["active"])
@@ -170,6 +221,7 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
             runner=runner,
             now=lambda: 1000.0,
             mixer=FakeMixer({"backend": "daemon-gst-media-server", "available": True, "running": True, "errors": []}),
+            media_worker=FakeMediaWorker(),
         )
 
         await service.start_pairing(30)
@@ -196,6 +248,7 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
             runner=runner,
             now=lambda: 1000.0,
             mixer=FakeMixer({"backend": "daemon-gst-media-server", "available": True, "running": True, "errors": []}),
+            media_worker=FakeMediaWorker(),
         )
 
         started = await service.start_pairing(30)
@@ -221,6 +274,7 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
             runner=runner,
             now=lambda: 1000.0,
             mixer=FakeMixer({"backend": "daemon-gst-media-server", "available": True, "running": True, "errors": []}),
+            media_worker=FakeMediaWorker(),
         )
 
         started = await service.start_pairing(30)
@@ -233,14 +287,22 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(["bluetoothctl", "pairable", "no"], runner.calls)
 
     async def test_device_list_includes_connection_details(self) -> None:
-        service = BluetoothAudioService(runner=FakeRunner(tools={"bluetoothctl", "systemctl"}), now=lambda: 1000.0)
+        service = BluetoothAudioService(
+            runner=FakeRunner(tools={"bluetoothctl", "systemctl"}),
+            now=lambda: 1000.0,
+            media_worker=FakeMediaWorker(),
+        )
         payload = await service.bluetooth_devices()
         self.assertEqual(payload["devices"][0]["address"], "11:22:33:44:55:66")
         self.assertTrue(payload["devices"][0]["connected"])
         self.assertIn("A2DP Sink", payload["devices"][0]["capabilities"])
 
     async def test_rejects_pipewire_backend_without_bluealsa(self) -> None:
-        service = BluetoothAudioService(runner=FakeRunner(tools={"bluetoothctl", "systemctl"}), now=lambda: 1000.0)
+        service = BluetoothAudioService(
+            runner=FakeRunner(tools={"bluetoothctl", "systemctl"}),
+            now=lambda: 1000.0,
+            media_worker=FakeMediaWorker(),
+        )
         with (
             patch(
                 "reachy_control_agent.bluetooth_audio.detect_reachy_speaker_files",
@@ -250,7 +312,7 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
             backend = await service.detect_audio_backend()
 
         self.assertEqual(backend["mode"], "none")
-        self.assertEqual(backend["strategy"], "strict-daemon-mixer")
+        self.assertEqual(backend["strategy"], "agent-diagnostics-official-daemon")
         self.assertIn("audio_backend_missing", [error["code"] for error in backend["errors"]])
         self.assertIn("bluealsa_missing", [error["code"] for error in backend["errors"]])
         self.assertIn("install_bluealsa_tools", [action["id"] for action in backend["repairActions"]])
@@ -258,7 +320,7 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_detects_bluealsa_preferred_when_available(self) -> None:
         runner = FakeRunner(tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "systemctl"})
-        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0)
+        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0, media_worker=FakeMediaWorker())
         with (
             patch(
                 "reachy_control_agent.bluetooth_audio.detect_reachy_speaker_files",
@@ -272,7 +334,7 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_detects_bluealsa_without_pipewire_requirements(self) -> None:
         runner = FakeRunner(tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "systemctl"})
-        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0)
+        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0, media_worker=FakeMediaWorker())
         with (
             patch(
                 "reachy_control_agent.bluetooth_audio.detect_reachy_speaker_files",
@@ -286,7 +348,7 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("install_pipewire_tools", [action["id"] for action in backend["repairActions"]])
 
     async def test_reports_missing_bluealsa_backend(self) -> None:
-        service = BluetoothAudioService(runner=FakeRunner(), now=lambda: 1000.0)
+        service = BluetoothAudioService(runner=FakeRunner(), now=lambda: 1000.0, media_worker=FakeMediaWorker())
         with (
             patch(
                 "reachy_control_agent.bluetooth_audio.detect_reachy_speaker_files",
@@ -304,7 +366,7 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_audio_routes_reports_missing_reachy_speaker_route(self) -> None:
         runner = FakeRunner(
         )
-        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0)
+        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0, media_worker=FakeMediaWorker())
         service._cache["backend"] = (1000.0, {"mode": "unsupported", "errors": [], "repairActions": []})
         with patch("reachy_control_agent.services.audio_routes.detect_reachy_output_users", return_value=[]):
             payload = await service.audio_routes()
@@ -321,6 +383,7 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
             runner=runner,
             now=lambda: 1000.0,
             mixer=FakeMixer({"backend": "daemon-gst-media-server", "available": True, "running": True, "bluetooth": {"running": True, "active": True}, "errors": []}),
+            media_worker=FakeMediaWorker(),
         )
         service._cache["backend"] = (
             1000.0,
@@ -337,11 +400,31 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(payload["defaultRouteId"], "bluealsa-reachy-speaker")
         self.assertTrue(payload["routes"][0]["available"])
+        self.assertEqual(payload["routes"][0]["kind"], "webrtc-audio-bridge")
         self.assertEqual(payload["routes"][0]["outputPcm"], "plughw:CARD=Audio,DEV=0")
+        self.assertEqual(payload["bluetoothBridge"]["kind"], "webrtc-audio-bridge")
         self.assertTrue(payload["playback"]["streamActive"])
         self.assertEqual(payload["playback"]["activePcms"][0]["address"], "11:22:33:44:55:66")
         self.assertEqual(payload["activeStream"]["address"], "11:22:33:44:55:66")
-        self.assertTrue(payload["audiblePathReady"])
+        self.assertFalse(payload["audiblePathReady"])
+        self.assertNotIn("unsupported_official_daemon_capability", [error["code"] for error in payload["errors"]])
+
+    async def test_idle_bridge_marks_connected_active_pcm_as_machine_input_ready(self) -> None:
+        runner = FakeRunner(
+            tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "systemctl"},
+            bluealsa_pcms="/org/bluealsa/hci0/dev_11_22_33_44_55_66/a2dpsrc/sink\n",
+        )
+        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0, media_worker=FakeMediaWorker())
+
+        payload = await service.audio_bridge_status()
+
+        self.assertFalse(payload["running"])
+        self.assertEqual(payload["candidateAddress"], "11:22:33:44:55:66")
+        self.assertTrue(payload["connected"])
+        self.assertTrue(payload["bluealsaPcmActive"])
+        self.assertTrue(payload["machineInputReady"])
+        self.assertFalse(payload["machinePathReady"])
+        self.assertFalse(payload["audiblePathReady"])
 
     async def test_audio_routes_marks_legacy_direct_speaker_output_conflict_not_audible(self) -> None:
         runner = FakeRunner(
@@ -352,6 +435,7 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
             runner=runner,
             now=lambda: 1000.0,
             mixer=FakeMixer({"backend": "daemon-gst-media-server", "available": True, "running": True, "errors": []}),
+            media_worker=FakeMediaWorker(),
         )
         service._cache["backend"] = (
             1000.0,
@@ -391,7 +475,7 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
             tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "systemctl"},
             bluealsa_pcms="/org/bluealsa/hci0/dev_11_22_33_44_55_66/a2dpsrc/sink\n",
         )
-        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0, mixer=FakeMixer())
+        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0, mixer=FakeMixer(), media_worker=FakeMediaWorker())
         service._cache["backend"] = (
             1000.0,
             {
@@ -411,6 +495,79 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
         errors = {error["code"]: error for error in payload["errors"]}
         self.assertIn("audio_stream_not_audible", errors)
         self.assertEqual(errors["audio_stream_not_audible"]["severity"], "error")
+
+    async def test_start_audio_bridge_requires_connected_a2dp_device(self) -> None:
+        class NoConnectedDeviceRunner(FakeRunner):
+            async def run(self, argv: list[str], timeout: float = 5.0) -> CommandOutput:
+                if argv == ["bluetoothctl", "devices", "Connected"]:
+                    self.validate(argv)
+                    self.calls.append(argv)
+                    return CommandOutput(argv, 0, "")
+                return await super().run(argv, timeout)
+
+        worker = FakeMediaWorker()
+        runner = NoConnectedDeviceRunner(
+            tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "systemctl"},
+            bluealsa_pcms="/org/bluealsa/hci0/dev_11_22_33_44_55_66/a2dpsrc/sink\n",
+        )
+        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0, media_worker=worker)
+
+        payload = await service.start_audio_bridge("11:22:33:44:55:66", "http://daemon")
+
+        self.assertFalse(payload["ok"])
+        self.assertEqual(payload["code"], "bluetooth_audio_device_not_connected")
+        self.assertEqual(worker.starts, [])
+
+    async def test_start_audio_bridge_requires_active_bluealsa_pcm(self) -> None:
+        worker = FakeMediaWorker()
+        runner = FakeRunner(tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "systemctl"})
+        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0, media_worker=worker)
+
+        payload = await service.start_audio_bridge("11:22:33:44:55:66", "http://daemon")
+
+        self.assertFalse(payload["ok"])
+        self.assertEqual(payload["code"], "bluetooth_audio_pcm_missing")
+        self.assertIn("start music playback", payload["message"])
+        self.assertEqual(worker.starts, [])
+
+    async def test_start_audio_bridge_requires_worker_dependencies(self) -> None:
+        worker = FakeMediaWorker(
+            diagnostics={
+                "ok": False,
+                "webRtcReady": False,
+                "recordingReady": False,
+                "bluetoothReady": False,
+                "missing": ["webrtcsrc"],
+                "bluetoothMissing": [],
+                "h264Encoder": None,
+            }
+        )
+        runner = FakeRunner(
+            tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "systemctl"},
+            bluealsa_pcms="/org/bluealsa/hci0/dev_11_22_33_44_55_66/a2dpsrc/sink\n",
+        )
+        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0, media_worker=worker)
+
+        payload = await service.start_audio_bridge("11:22:33:44:55:66", "http://daemon")
+
+        self.assertFalse(payload["ok"])
+        self.assertEqual(payload["code"], "media_webrtc_dependency_missing")
+        self.assertEqual(worker.starts, [])
+
+    async def test_start_audio_bridge_calls_worker_with_daemon_url_and_address(self) -> None:
+        worker = FakeMediaWorker()
+        runner = FakeRunner(
+            tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "systemctl"},
+            bluealsa_pcms="/org/bluealsa/hci0/dev_11_22_33_44_55_66/a2dpsrc/sink\n",
+        )
+        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0, media_worker=worker)
+
+        payload = await service.start_audio_bridge("11:22:33:44:55:66", "http://daemon/")
+
+        self.assertTrue(payload["ok"])
+        self.assertTrue(payload["dependenciesReady"])
+        self.assertEqual(payload["address"], "11:22:33:44:55:66")
+        self.assertEqual(worker.starts, [("http://daemon", "11:22:33:44:55:66")])
 
     async def test_bluetooth_status_does_not_use_bluealsa_stream_as_connection_source(self) -> None:
         class BluealsaStreamRunner(FakeRunner):
@@ -442,14 +599,14 @@ class BluetoothAudioServiceTests(unittest.IsolatedAsyncioTestCase):
             tools={"bluetoothctl", "bluealsa", "bluealsa-cli", "systemctl"},
             bluealsa_pcms="/org/bluealsa/hci0/dev_11_22_33_44_55_66/a2dpsrc/sink\n",
         )
-        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0)
+        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0, media_worker=FakeMediaWorker())
         status = await service.bluetooth_status()
 
         self.assertEqual(status["connectedDevices"], [])
 
     async def test_disconnect_connected_devices_uses_allowlisted_disconnect(self) -> None:
         runner = FakeRunner()
-        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0)
+        service = BluetoothAudioService(runner=runner, now=lambda: 1000.0, media_worker=FakeMediaWorker())
         payload = await service.disconnect_connected_devices()
 
         self.assertTrue(payload["ok"])

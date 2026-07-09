@@ -29,6 +29,15 @@ This document is the lookup point for app-facing feature interfaces. Any new or 
 - Recovery commands currently use `daemon.restart` and `agent.restart`. Their UI must require confirmation and lock unsafe controls while recovery is active.
 - No standalone Safety route is exposed. Safety controls are centralized in the Overview quick-control panel and continue to use the existing Control Agent command path.
 
+## Media and Audio Boundary
+
+- `external/reachy_mini` is an upstream daemon dependency. Flutter and Control Agent code in this workspace must not rely on custom daemon patches or custom daemon wheels.
+- Flutter media, audio, and Bluetooth mutations go through Control Agent command and v2 feature endpoints. Widgets must not call daemon REST, `bluetoothctl`, BlueALSA, PipeWire, Testbench, or the Python SDK directly.
+- Control Agent may call official daemon capabilities such as `/api/media/status`, `/api/media/acquire`, `/api/media/clear_incoming_audio`, `/api/volume/current`, `/api/volume/set`, `/api/volume/microphone/current`, `/api/volume/microphone/set`, and upstream WebRTC/sound APIs.
+- Unsupported official daemon capabilities must return structured `unsupported_official_daemon_capability` results. Do not probe or reintroduce custom daemon routes such as `/api/media/audio-mixer/*`, `/api/media/runtime`, `/api/media/recordings/*`, `/api/media/camera/capture`, or `/api/media/stream-quality`.
+- Agent v2 media routes may remain for UI stability. Capture, recording, stream-quality control, Bluetooth phone-audio speaker routing, and server-side PTT gate/ducking stay deferred until implemented in Agent/Flutter or exposed by official upstream daemon contracts.
+- BlueALSA A2DP PCM presence, mixer counters, and ALSA running state are diagnostics only. They do not prove audible robot speaker output and must not mark Bluetooth audio as migrated without human or official capability evidence.
+
 ## Resource Metrics and Trends
 
 - Netdata Agent is the only resource monitoring backend for Trends. Control Agent may proxy and normalize Netdata data, but it must not reimplement CPU, memory, disk, network, or process sampling with `psutil`, `top`, SSH, REST fallback, or live snapshot collectors.
@@ -57,3 +66,22 @@ This document is the lookup point for app-facing feature interfaces. Any new or 
 - Functional audits must use the `reachy-functional-audit` skill and the `computer-use` skill.
 - A control feature is not audited until the real app content-area control is clicked and before/after evidence is captured from UI, Flutter/app logs, Agent/daemon logs, robot state, machine logs, and physical or machine-observation status.
 - Missing human physical observation must be labelled `machine-evidence-only` or `blocked-observation`; it must not be marked as pass.
+
+## Windows Edge Backend Foundation
+
+- P0-01 adds an independent local backend package at `windows_edge_backend`.
+- P0-01 endpoints are local foundation endpoints only:
+  - `GET /api/v1/health`
+  - `GET /api/v1/status`
+  - `GET /api/v1/config`
+  - `PUT /api/v1/config`
+  - `GET /api/v1/logs?limit=&level=`
+- All P0-01 responses use the common envelope:
+  - success: `ok=true`, `request_id`, `data`, `error=null`
+  - failure: `ok=false`, `request_id`, `data=null`, `error.code`, `error.message`, `error.detail`
+- Incoming `X-Request-ID` is propagated to the response header and response body. When omitted, the backend generates a request ID.
+- `/api/v1/status` reports robot daemon and machine Agent URLs as `configured_not_probed`. P0-01 must not perform robot network probes, start media sessions, or run robot actions.
+- `/api/v1/status` reports `media.pipeline=not_started` and `media.fallback=not_available`. No runnable media or legacy fallback implementation is part of P0-01.
+- `/api/v1/config` returns sanitized local backend configuration only: backend mode, daemon URL, machine Agent URL, bind host/port, log retention, log level, and a disabled media-pipeline descriptor.
+- Invalid config updates return a structured error envelope and produce a structured log event.
+- `/api/v1/logs` returns recent in-memory structured events for the local backend foundation. P0-01 logs are diagnostic runtime data only and are not a replacement for app/Agent machine logs.

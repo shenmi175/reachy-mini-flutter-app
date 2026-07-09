@@ -67,6 +67,7 @@ class ControlAgentServices:
     daemon_url_provider: Callable[[], str]
     operation_manager_provider: Callable[[], Any] = _missing_service
     resource_locks_provider: Callable[[], Any] = _missing_service
+    media_worker_provider: Callable[[], Any] = _missing_service
 
 
 def create_control_agent_app(
@@ -94,6 +95,7 @@ def create_control_agent_app(
             services.daemon_url_provider,
             services.operation_manager_provider,
             services.resource_locks_provider,
+            services.media_worker_provider,
         )
     )
     app.include_router(create_nas_router(services.nas_provider, services.operation_manager_provider, services.resource_locks_provider))

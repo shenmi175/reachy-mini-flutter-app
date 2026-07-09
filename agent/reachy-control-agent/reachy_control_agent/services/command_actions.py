@@ -13,7 +13,6 @@ from ..clients.daemon import (
     acquire_media,
     current_app_status,
     daemon_start,
-    clear_audio_mixer,
     clear_incoming_audio,
     play_move,
     release_media,
@@ -97,12 +96,12 @@ async def stop_running_moves(
         if stop_ok:
             stopped.append(str(uuid))
     await stop_continuous_move(client, deps.testbench_url, deps.post_json)
-    mixer_ok, mixer_payload = await clear_audio_mixer(client, deps.daemon_url, deps.post_json)
-    return True and mixer_ok, {
+    clear_ok, clear_payload = await clear_incoming_audio(client, deps.daemon_url, deps.post_json)
+    return True and clear_ok, {
         "running_count": len(running) if isinstance(running, list) else 0,
         "stopped": stopped,
         "look": look_stop,
-        "audio_mixer_clear": mixer_payload,
+        "clear_incoming_audio": clear_payload,
     }
 
 
@@ -149,7 +148,7 @@ async def deep_standby(
     policy_ok, policy_payload = await handler(client, params)
     details["sleep_policy"] = policy_payload
     details["bluetooth_pairing"] = await deps.stop_bluetooth_pairing()
-    details["audio_mixer_clear"] = (await clear_audio_mixer(client, deps.daemon_url, deps.post_json))[1]
+    details["clear_incoming_audio"] = (await clear_incoming_audio(client, deps.daemon_url, deps.post_json))[1]
     details["bluetooth_disconnect"] = await deps.disconnect_bluetooth_devices()
     await daemon_start(client, deps.daemon_url, False, deps.post_json)
     await set_motors_mode(client, deps.daemon_url, "enabled", deps.post_json)

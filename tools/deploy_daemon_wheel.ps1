@@ -8,6 +8,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+throw "tools/deploy_daemon_wheel.ps1 is deprecated. Do not deploy custom daemon wheels from this workspace; deploy Control Agent changes only."
+
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $DaemonRoot = Join-Path $Root "external\reachy_mini"
 $AgentRoot = Join-Path $Root "agent\reachy-control-agent"
@@ -153,9 +155,6 @@ cat /tmp/reachy-daemon-status.json
 echo
 echo "[deploy] agent health"
 curl -fsS http://127.0.0.1:8044/api/v2/health
-echo
-echo "[deploy] mixer status"
-curl -fsS http://127.0.0.1:8000/api/media/audio-mixer/status || true
 echo
 "@
 

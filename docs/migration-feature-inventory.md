@@ -268,60 +268,60 @@ Already present in Flutter:
 - Agent volume commands wrap official daemon `/api/volume/set` and `/api/volume/microphone/set`; Flutter does not call daemon REST, `bluetoothctl`, PipeWire, BlueALSA, Testbench, or the Python SDK directly.
 - `docs/sdk-webrtc-conflicts.md` records the browser WebRTC versus Flutter Windows native WebRTC conflict.
 - Phase 6D adds WebRTC voice controls, default PTT with remote audio muted,
-  and headset/listen modes. Phase 6E removes the external SDK bridge and moves
-  Bluetooth phone music into daemon `GstMediaServer` through a daemon-native
-  GStreamer audio mixer. Normal mode keeps daemon media as the only
+  and headset/listen modes. Normal mode keeps official daemon media as the only
   camera/mic/speaker owner; direct BlueALSA speaker playback is not the normal
   path while WebRTC media is active.
-- Phase 6F makes the media path stable enough for continued migration: Flutter
-  gates WebRTC incoming audio with explicit `media.webrtc_ptt.start/stop`
-  commands, daemon drops incoming WebRTC audio unless PTT is active, mixer
-  branches use short/leaky queues, and Audio/Bluetooth pages can show mixer
-  latency, queue level, dropped buffers, active sources, overload, priority, and
-  PTT state.
+- Phase 6E/6F cleanup removes the invalid custom daemon mixer/wheel assumption.
+  `external/reachy_mini` is an upstream repository and must not be modified for
+  Flutter desktop media behavior. Control Agent owns custom orchestration and
+  returns `unsupported_official_daemon_capability` for features the official
+  daemon does not expose.
+- Stable Flutter command ids remain available for UI continuity. Agent may call
+  official daemon capabilities such as `/api/media/status`,
+  `/api/media/acquire`, `/api/media/clear_incoming_audio`, `/api/volume/*`, and
+  upstream WebRTC/sound contracts; it must not probe custom
+  `/api/media/audio-mixer/*`, `/api/media/runtime`, recording, capture, or
+  stream-quality endpoints.
 - 2026-06-28 PTT correction: live sessions now prepare a muted local audio
   sender before WebRTC answer creation, including listen-only mode. PTT toggles
   the existing track and daemon gate instead of adding/removing the sender after
   negotiation. If an answer contains audio `recvonly`, treat that session as
   unable to support PTT and restart with the current build.
-- Phase 6F deploys daemon and Agent as wheels on the robot. The normal daemon
-  runtime path is `/venvs/mini_daemon`, and Agent service uses a wheel
-  working-directory drop-in so old source checkouts do not shadow installed
-  code.
+- Agent can be deployed as a wheel on the robot. Daemon wheel deployment from
+  this workspace is not part of the normal migration path; restoring/updating
+  official daemon artifacts is an explicit upstream/ops action.
 
 Known gaps:
 
 - Real video playback code is migrated in Phase 6B, and robot-side signalling plus native Windows offer/answer handling has been smoke-tested through `welcome -> list -> sessionStarted -> peer(sdp offer)`. Manual Flutter first-frame rendering smoke remains pending.
-- Capture still depends on validated live video frame capture and remains disabled.
+- Capture still has no official daemon capture endpoint in this workspace. It
+  remains disabled/deferred unless implemented through Flutter frame capture or
+  an Agent-owned path.
 - Media library download/export still requires a desktop-safe file boundary and remains Phase 8.
 - Media Library content listing depends on fixing NAS/media root availability or adding a local-media fallback directory.
 - Media capture save/archive/delete actions are not migrated.
 - Audio loopback test remains deferred because it combines daemon volume changes, Testbench recording/playback, cleanup, and timing-sensitive side effects.
 - Restore audio path remains deferred because it combines daemon runtime readiness, media acquire, output/microphone volume restore, and health verification.
-- Bluetooth phone music now uses daemon mixer path:
-  `bluealsasrc -> audioconvert/audioresample -> audiomixer -> Reachy speaker`.
-  2026-06-28 API smoke on `192.168.1.108` confirmed phone connect, BlueALSA A2DP
-  PCM detection, daemon mixer `bluetooth.active=true`, `audiblePathReady=true`,
-  and daemon-only speaker ownership. Human confirmation of audible speaker
-  output, output level, distortion, and latency under simultaneous WebRTC
-  video/PTT is still required.
+- Bluetooth phone music to Reachy speaker is an official-daemon capability gap.
+  BlueALSA A2DP PCM detection is diagnostics only; it must not be treated as
+  proof of audible speaker output or as justification for custom daemon mixer
+  endpoints.
 - Flutter WebRTC now defaults to PTT with remote audio muted. Listen-only and
   headset modes explicitly unmute remote audio; PC mic capture is explicit.
-- PTT is daemon-gated. API smoke confirms `media.webrtc_ptt.start` ducks
-  Bluetooth with `dropReason=ptt` and stop/clear restores Bluetooth. Subjective
-  PTT latency, duck/drop sound quality, and Bluetooth recovery still need
-  operator listening tests under actual phone music and live video load.
-- Real-device diagnostics on 2026-06-28 showed Bluetooth source active with
-  mixer `queueLevel=0` and `droppedBuffers=0`; remaining stutter should be
-  investigated as daemon media load, live telemetry load, WebRTC session count,
-  or user-session audio service contention before adding any alternate audio
-  route.
+- PTT is Flutter WebRTC track-gated. The official daemon has no custom mixer
+  gate/ducking endpoint in this workspace; server-side duck/drop behavior and
+  Bluetooth recovery under PTT remain deferred unless added through official
+  upstream capability or Agent-owned implementation.
+- Real-device diagnostics from the pre-cleanup daemon mixer experiment are
+  historical only. Re-run diagnostics against the official daemon boundary
+  before using them as acceptance evidence.
 - Real-device smoke for volume, default route, mixer repair, pairing, and device actions must be user-triggered; no automatic state-changing smoke is allowed.
 
 Suggested phase:
 
-- Phase 7/9 follow-up for daemon mixer subjective audible output, latency, and
-  ducking quality confirmation after repeated real-use sessions.
+- Phase 7/9 follow-up for an Agent-owned or upstream-supported Bluetooth
+  speaker route, server-side PTT gate/ducking, and repeated real-use media
+  listening tests.
 - Manual Phase 6B real-device video smoke, then capture-still enablement if the renderer can provide a stable frame capture path.
 - Phase 7/8 for media library downloads, audio loopback/restore path, capture still, and remote-access policy.
 

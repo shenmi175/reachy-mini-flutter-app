@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 import '../../app/app_copy.dart';
 import '../../core/config/app_config.dart';
@@ -160,12 +162,9 @@ class _CameraTab extends StatelessWidget {
       webRtc: webRtc,
     );
     final recordingAvailable = recordingBlockedReason == null;
-    final mixer = normalizeAudioMixer(
-      mediaSnapshotValue(snapshot, 'daemon.audio_mixer') ??
-          mediaSnapshotValue(snapshot, 'audio.routes'),
-    );
+    final mixer = normalizeAudioMixer(_audioMixerSnapshotValue(snapshot));
     final fpsLabel = _webRtcFpsLabel(webRtc);
-    final sourceName = primarySource?.name ?? 'Daemon WebRTC';
+    final sourceName = primarySource?.name ?? 'Agent Local Camera';
     final resolution = _cameraResolutionLabel(
       mediaSnapshotValue(snapshot, 'daemon.camera'),
     );
@@ -186,7 +185,7 @@ class _CameraTab extends StatelessWidget {
             ),
             MetricCard(
               icon: Icons.videocam_outlined,
-              label: 'WebRTC',
+              label: 'Agent Camera',
               value: _webRtcLabel(copy, webRtc.status),
               detail: webRtc.detail.isEmpty
                   ? copy.media.webRtcDeferred
@@ -329,7 +328,7 @@ class _CameraPreviewDashboard extends StatelessWidget {
     final webRtc = state.webRtc;
     final liveVideo =
         webRtc.status == DaemonWebRtcSessionStatus.live &&
-        webRtc.surface?.rendererVisibleFrame == true;
+        (webRtc.frameFresh || webRtc.surface?.rendererVisibleFrame == true);
     final placeholder = EmptyState(
       icon: Icons.videocam_off_outlined,
       title: webRtc.status == DaemonWebRtcSessionStatus.error
@@ -362,9 +361,19 @@ class _CameraPreviewDashboard extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               Center(
-                child:
-                    webRtc.surface?.buildView(placeholder: placeholder) ??
-                    placeholder,
+                child: webRtc.frameUrl.isNotEmpty
+                    ? _AgentFramePreview(
+                        frameUri: agentHttpUri(
+                          config,
+                          AgentEndpoints.mediaCameraFrame,
+                        ),
+                        running:
+                            webRtc.status == DaemonWebRtcSessionStatus.live &&
+                            webRtc.frameFresh,
+                        placeholder: placeholder,
+                      )
+                    : webRtc.surface?.buildView(placeholder: placeholder) ??
+                          placeholder,
               ),
               Positioned.fill(
                 child: IgnorePointer(
@@ -596,7 +605,7 @@ class _CameraControlDashboard extends StatelessWidget {
                 const SizedBox(height: 12),
                 StatusPill(
                   icon: Icons.settings_input_antenna_outlined,
-                  label: 'WebRTC',
+                  label: 'Agent Camera',
                   value: _localizedText(
                     copy,
                     '蓝牙音乐优先，停止蓝牙音频后再启动实时画面',
@@ -611,6 +620,121 @@ class _CameraControlDashboard extends StatelessWidget {
         },
       ),
     );
+  }
+}
+
+class _AgentFramePreview extends StatefulWidget {
+  const _AgentFramePreview({
+    required this.frameUri,
+    required this.placeholder,
+    required this.running,
+  });
+
+  final Uri frameUri;
+  final Widget placeholder;
+  final bool running;
+
+  @override
+  State<_AgentFramePreview> createState() => _AgentFramePreviewState();
+}
+
+class _AgentFramePreviewState extends State<_AgentFramePreview> {
+  static const _targetInterval = Duration(milliseconds: 100);
+  static const _errorBackoff = Duration(milliseconds: 300);
+  static const _requestTimeout = Duration(milliseconds: 1800);
+
+  http.Client? _client;
+  Uint8List? _bytes;
+  String? _lastFrameCount;
+  int _generation = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _restartLoop();
+  }
+
+  @override
+  void didUpdateWidget(covariant _AgentFramePreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.frameUri != widget.frameUri ||
+        oldWidget.running != widget.running) {
+      _restartLoop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _generation += 1;
+    _client?.close();
+    _client = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = _bytes;
+    if (bytes == null) return widget.placeholder;
+    return Image.memory(
+      bytes,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+      gaplessPlayback: true,
+      filterQuality: FilterQuality.low,
+    );
+  }
+
+  void _restartLoop() {
+    _generation += 1;
+    _client?.close();
+    _client = null;
+    _lastFrameCount = null;
+    if (!widget.running) return;
+    final client = http.Client();
+    _client = client;
+    unawaited(_frameLoop(client, _generation));
+  }
+
+  Future<void> _frameLoop(http.Client client, int generation) async {
+    while (mounted && widget.running && generation == _generation) {
+      final started = DateTime.now();
+      var delay = _targetInterval;
+      try {
+        final uri = widget.frameUri.replace(
+          queryParameters: {
+            ...widget.frameUri.queryParameters,
+            'quality': '35',
+            'maxWidth': '320',
+            'maxHeight': '180',
+            'ts': DateTime.now().millisecondsSinceEpoch.toString(),
+          },
+        );
+        final response = await client.get(uri).timeout(_requestTimeout);
+        if (!mounted || generation != _generation) return;
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          final frameCount = response.headers['x-reachy-frame-count'];
+          if (frameCount == null ||
+              frameCount.isEmpty ||
+              frameCount != _lastFrameCount) {
+            _lastFrameCount = frameCount;
+            setState(() {
+              _bytes = response.bodyBytes;
+            });
+          }
+        } else {
+          delay = _errorBackoff;
+        }
+      } catch (_) {
+        if (!mounted || generation != _generation) return;
+        delay = _errorBackoff;
+      }
+      final elapsed = DateTime.now().difference(started);
+      final remaining = delay - elapsed;
+      if (remaining > Duration.zero) {
+        await Future<void>.delayed(remaining);
+      }
+    }
   }
 }
 
@@ -668,9 +792,7 @@ class _CameraActionsColumn extends StatelessWidget {
             ActionButton(
               icon: Icons.stop_circle_outlined,
               label: copy.media.stopCameraLive,
-              onPressed:
-                  !agentOnline ||
-                      webRtc.status == DaemonWebRtcSessionStatus.idle
+              onPressed: !agentOnline || !webRtc.running
                   ? null
                   : () => unawaited(controller.stopDaemonWebRtc(copy.media)),
             ),
@@ -758,22 +880,13 @@ String? _recordingBlockedReason({
   }
   final visibleLive =
       webRtc.status == DaemonWebRtcSessionStatus.live &&
-      webRtc.surface?.rendererVisibleFrame == true;
+      (webRtc.frameFresh || webRtc.surface?.rendererVisibleFrame == true);
   if (!visibleLive) {
     return _localizedText(
       copy,
       '先启动实时画面并等待画面出现，再开始录像',
       'Start live video and wait for a visible frame before recording',
     );
-  }
-  if (recording.audioRequired && !recording.audioReady) {
-    return recording.blockedReason.isNotEmpty
-        ? recording.blockedReason
-        : _localizedText(
-            copy,
-            '鏈哄櫒浜洪害鍏嬮涓嶅彲鐢紝鏃犳硶褰曞埗甯﹀０闊崇殑褰曞儚',
-            'Robot microphone audio is unavailable for recording',
-          );
   }
   return null;
 }
@@ -797,7 +910,7 @@ String _mediaOperationErrorLabel(AppCopy copy, String error) {
   if (normalized.contains('media_recording_missing_audio')) {
     return _localizedText(
       copy,
-      'media_recording_missing_audio: 褰曞儚缂哄皯鏈哄櫒浜洪害鍏嬮闊宠建锛屾枃浠跺凡鍒犻櫎',
+      'media_recording_missing_audio: 录像缺少机器人麦克风音轨，文件已删除',
       'media_recording_missing_audio: Recording has no robot microphone audio track; file deleted',
     );
   }
@@ -818,7 +931,7 @@ String _mediaOperationErrorLabel(AppCopy copy, String error) {
   if (normalized.contains('media_recording_missing_video')) {
     return _localizedText(
       copy,
-      'media_recording_missing_video: 褰曞儚缂哄皯瑙嗛杞紝鏂囦欢宸插垹闄?',
+      'media_recording_missing_video: 录像缺少有效视频轨，文件已删除',
       'media_recording_missing_video: Recording has no valid video track; file deleted',
     );
   }
@@ -939,7 +1052,7 @@ class _StatusOverview extends StatelessWidget {
     final colors = context.consoleColors;
     final liveVideo =
         webRtc.status == DaemonWebRtcSessionStatus.live &&
-        webRtc.surface?.rendererVisibleFrame == true;
+        (webRtc.frameFresh || webRtc.surface?.rendererVisibleFrame == true);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surfaceAlt,
@@ -1351,9 +1464,18 @@ class _CameraPanel extends StatelessWidget {
                 border: Border.all(color: colors.border),
               ),
               child: Center(
-                child:
-                    webRtc.surface?.buildView(placeholder: placeholder) ??
-                    placeholder,
+                child: webRtc.frameUrl.isNotEmpty
+                    ? Image.network(
+                        webRtc.frameUrl,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: double.infinity,
+                        gaplessPlayback: true,
+                        errorBuilder: (context, error, stackTrace) =>
+                            placeholder,
+                      )
+                    : webRtc.surface?.buildView(placeholder: placeholder) ??
+                          placeholder,
               ),
             ),
           ),
@@ -1410,7 +1532,7 @@ class _CameraPanel extends StatelessWidget {
             const SizedBox(height: 10),
             StatusPill(
               icon: Icons.settings_input_antenna_outlined,
-              label: 'WebRTC',
+              label: 'Agent Camera',
               value: _localizedText(
                 copy,
                 '蓝牙音乐优先，停止蓝牙音乐后再启动实时画面',
@@ -2163,9 +2285,7 @@ class _AudioTab extends StatelessWidget {
     final microphoneVolumeRaw = _firstSnapshotValue(snapshot, const [
       'daemon.microphone_volume',
     ]);
-    final mixerRaw = _firstSnapshotValue(snapshot, const [
-      'daemon.audio_mixer',
-    ]);
+    final mixerRaw = _audioMixerSnapshotValue(snapshot);
     final bluetoothRaw = _firstSnapshotValue(snapshot, const [
       'agent.bluetooth_status',
       'agent.bluetooth',
@@ -2173,7 +2293,6 @@ class _AudioTab extends StatelessWidget {
     final routes = normalizeAudioRoutes(audioRaw);
     final mixer = normalizeAudioMixer(mixerRaw);
     final bluetoothStatus = normalizeBluetoothStatus(bluetoothRaw);
-    final webRtc = controller.state.webRtc;
     final bluetoothAudioAddress = _selectedBluetoothAudioAddress(
       bluetoothStatus,
     );
@@ -2184,7 +2303,6 @@ class _AudioTab extends StatelessWidget {
       runtimeMode: runtimeMode,
       mixer: mixer,
       bluetoothAudioAddress: bluetoothAudioAddress,
-      webRtcRunning: webRtc.running,
     );
     final bluetoothStopDisabledReason = _bluetoothAudioStopDisabledReason(
       copy,
@@ -2588,9 +2706,7 @@ class _BluetoothTab extends StatelessWidget {
       'agent.bluetooth_status',
       'agent.bluetooth',
     ]);
-    final mixerRaw = _firstSnapshotValue(snapshot, const [
-      'daemon.audio_mixer',
-    ]);
+    final mixerRaw = _audioMixerSnapshotValue(snapshot);
     final status = normalizeBluetoothStatus(bluetoothRaw);
     final mixer = normalizeAudioMixer(mixerRaw);
     return Column(
@@ -3506,6 +3622,9 @@ String _readAudioSummary(
   AppCopy copy,
 ) {
   if (mixer.audiblePathReady) return copy.online;
+  if (mixer.machineInputReady && !mixer.bluetoothRunning) {
+    return _localizedText(copy, '手机 PCM 已就绪', 'Phone PCM ready');
+  }
   if (mixer.bluetoothRecovering) {
     return _localizedText(copy, '蓝牙音频恢复中', 'Bluetooth audio recovering');
   }
@@ -3545,6 +3664,13 @@ String _readAudioBackend(Object? audioRaw) {
 }
 
 String _mixerDetail(AppCopy copy, AudioMixerSummary mixer) {
+  if (mixer.machineInputReady && !mixer.bluetoothRunning) {
+    return _localizedText(
+      copy,
+      '手机 A2DP PCM 已就绪，WebRTC 桥尚未启动',
+      'Phone A2DP PCM ready; WebRTC bridge is not running',
+    );
+  }
   if (mixer.bluetoothRecovering) {
     final reason = mixer.lastRecoveryReason.isEmpty
         ? 'recovering'
@@ -3552,7 +3678,7 @@ String _mixerDetail(AppCopy copy, AudioMixerSummary mixer) {
     return _localizedText(copy, '蓝牙音频恢复中: $reason', 'Recovering: $reason');
   }
   if (mixer.bluetoothWaitingForAudio) {
-    return _localizedText(copy, '绛夊緟鎵嬫満鎾斁闊抽', 'Waiting for phone audio');
+    return _localizedText(copy, '等待手机播放音频', 'Waiting for phone audio');
   }
   if (mixer.errors.isNotEmpty) return mixer.errors.first;
   if (mixer.stutterRisk) {
@@ -3640,7 +3766,6 @@ String? _bluetoothAudioStartDisabledReason(
   required RuntimeMode runtimeMode,
   required AudioMixerSummary mixer,
   required String? bluetoothAudioAddress,
-  required bool webRtcRunning,
 }) {
   final base = _mediaCommandDisabledReason(
     copy,
@@ -3650,8 +3775,33 @@ String? _bluetoothAudioStartDisabledReason(
     runtimeMode: runtimeMode,
   );
   if (base != null) return base;
-  if (webRtcRunning) {
-    return _localizedText(copy, '实时画面占用音频焦点', 'Live video owns audio focus');
+  if (bluetoothAudioAddress == null ||
+      bluetoothAudioAddress.isEmpty ||
+      bluetoothAudioAddress == '--') {
+    return _localizedText(
+      copy,
+      '未连接蓝牙 A2DP 设备',
+      'No connected Bluetooth A2DP device',
+    );
+  }
+  if (!mixer.workerDependenciesReady) {
+    final detail = mixer.workerBlockedReason.isEmpty
+        ? 'media_webrtc_dependency_missing'
+        : mixer.workerBlockedReason;
+    return _localizedText(
+      copy,
+      'WebRTC 音频桥依赖缺失：$detail',
+      'WebRTC audio bridge dependency missing: $detail',
+    );
+  }
+  if (!mixer.machineInputReady &&
+      !mixer.bluetoothPcmActive &&
+      !mixer.bluetoothRunning) {
+    return _localizedText(
+      copy,
+      '手机尚未输出 A2DP 音频，请先播放音乐',
+      'No active Bluetooth A2DP PCM; start music on the phone first',
+    );
   }
   if (mixer.bluetoothRunning) {
     if (mixer.bluetoothWaitingForAudio) {
@@ -3661,15 +3811,19 @@ String? _bluetoothAudioStartDisabledReason(
         !_mixerBluetoothSourceMatchesAddress(mixer, bluetoothAudioAddress)) {
       return null;
     }
-    return _localizedText(copy, '蓝牙源已激活', 'Source already active');
+    return _localizedText(
+      copy,
+      '蓝牙音频桥已启动',
+      'Bluetooth audio bridge already active',
+    );
   }
   if (mixer.bluetoothFailed) {
     if (_isRecoverableBluetoothStartFailure(mixer)) return null;
     final detail = mixer.errors.isEmpty ? '' : ': ${mixer.errors.first}';
     return _localizedText(
       copy,
-      '蓝牙源失败，先清空混音器$detail',
-      'Source failed; clear mixer first$detail',
+      '蓝牙音频桥失败$detail',
+      'Bluetooth audio bridge failed$detail',
     );
   }
   return null;
@@ -3702,7 +3856,11 @@ String? _bluetoothAudioStopDisabledReason(
   );
   if (base != null) return base;
   if (!mixer.bluetoothRunning) {
-    return _localizedText(copy, '蓝牙源未激活', 'Source is not active');
+    return _localizedText(
+      copy,
+      '蓝牙音频桥未启动',
+      'Bluetooth audio bridge is not active',
+    );
   }
   return null;
 }
@@ -3734,6 +3892,26 @@ Object? _firstSnapshotValue(MonitoringSnapshot? snapshot, List<String> ids) {
     if (value != null) return value;
   }
   return null;
+}
+
+Object? _audioMixerSnapshotValue(MonitoringSnapshot? snapshot) {
+  final agentAudio = _firstSnapshotValue(snapshot, const [
+    'agent.audio_routes',
+    'agent.audio',
+    'audio.routes',
+  ]);
+  if (_hasBluetoothBridge(agentAudio)) return agentAudio;
+  return _firstSnapshotValue(snapshot, const ['daemon.audio_mixer']) ??
+      agentAudio;
+}
+
+bool _hasBluetoothBridge(Object? value) {
+  final payload = unwrapEnvelope(value);
+  final record = _map(payload);
+  if (record == null) return false;
+  return record['bluetoothBridge'] is Map ||
+      record['bluetooth_bridge'] is Map ||
+      record['kind'] == 'webrtc-audio-bridge';
 }
 
 num? _readVolume(

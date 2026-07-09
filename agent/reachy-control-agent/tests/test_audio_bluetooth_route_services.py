@@ -18,7 +18,7 @@ class FakeBluetoothAudioService:
 
     async def audio_routes(self) -> dict[str, Any]:
         self.calls.append("audio_routes")
-        return {"routes": [{"id": "bluealsa-reachy-speaker", "kind": "daemon-audio-mixer"}], "errors": []}
+        return {"routes": [{"id": "bluealsa-reachy-speaker", "kind": "diagnostic-only", "available": False}], "errors": []}
 
     async def audio_diagnostics(self) -> dict[str, Any]:
         self.calls.append("audio_diagnostics")
@@ -26,7 +26,7 @@ class FakeBluetoothAudioService:
 
     async def bluetooth_status(self) -> dict[str, Any]:
         self.calls.append("bluetooth_status")
-        return {"available": True, "backend": {"mode": "bluealsa", "strategy": "strict-daemon-mixer"}}
+        return {"available": True, "backend": {"mode": "bluealsa", "strategy": "agent-diagnostics-official-daemon"}}
 
     async def bluetooth_devices(self) -> dict[str, Any]:
         self.calls.append("bluetooth_devices")

@@ -21,7 +21,7 @@ class FakeBluetoothAudioService:
 
     async def bluetooth_status(self) -> dict[str, Any]:
         self.actions.append(("bluetooth_status", None))
-        return {"available": True, "backend": {"mode": "bluealsa", "strategy": "strict-daemon-mixer"}}
+        return {"available": True, "backend": {"mode": "bluealsa", "strategy": "agent-diagnostics-official-daemon"}}
 
     async def bluetooth_devices(self) -> dict[str, Any]:
         self.actions.append(("bluetooth_devices", None))
@@ -41,7 +41,7 @@ class FakeBluetoothAudioService:
 
     async def audio_routes(self) -> dict[str, Any]:
         self.actions.append(("audio_routes", None))
-        return {"routes": [{"id": "bluealsa-reachy-speaker", "name": "Daemon audio mixer Bluetooth source", "kind": "daemon-audio-mixer"}], "errors": []}
+        return {"routes": [{"id": "bluealsa-reachy-speaker", "name": "Bluetooth A2DP diagnostics", "kind": "diagnostic-only", "available": False}], "errors": []}
 
     async def audio_diagnostics(self) -> dict[str, Any]:
         self.actions.append(("audio_diagnostics", None))
@@ -49,7 +49,7 @@ class FakeBluetoothAudioService:
 
     async def set_default_audio_route(self, route_id: str) -> dict[str, Any]:
         self.actions.append(("set_default_audio_route", route_id))
-        return {"ok": True, "routeId": route_id}
+        return {"ok": False, "routeId": route_id, "error": "unsupported_route"}
 
 
 class BluetoothRouterTests(unittest.TestCase):

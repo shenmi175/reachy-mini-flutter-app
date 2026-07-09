@@ -224,6 +224,8 @@ def _display_group_name(group_id: str) -> str:
         "reachy-mini-daemon": "Reachy daemon",
         "reachy_control_agent": "Control Agent",
         "reachy-control-agent": "Control Agent",
+        "python": "Python processes (Reachy daemon, Agent API, workers)",
+        "launcher": "Reachy daemon launcher",
         "netdata": "Netdata",
     }
     return known.get(group_id, group_id.replace("_", " "))

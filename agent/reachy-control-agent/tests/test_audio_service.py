@@ -25,7 +25,7 @@ class AudioServiceModelTests(unittest.TestCase):
         ready = audio_path_ready(
             {"reachySpeaker": {"alsaDevicePresent": True}},
             {"serviceActive": True, "playerActive": False, "activePcms": [{"id": "pcm"}]},
-            {"running": True, "bluetooth": {"running": True, "active": True}},
+            {"supported": True, "running": True, "bluetooth": {"running": True, "active": True}},
         )
         actions = build_repair_actions(
             {"systemctl": True, "bluetoothctl": True, "bluealsa": False},
@@ -38,7 +38,7 @@ class AudioServiceModelTests(unittest.TestCase):
         self.assertIn("install_bluealsa_tools", action_ids)
         self.assertIn("verify_reachy_alsa_sink", action_ids)
 
-    def test_audio_path_ready_when_daemon_holds_output_pcm(self) -> None:
+    def test_audio_path_not_ready_when_official_daemon_mixer_is_unsupported(self) -> None:
         ready = audio_path_ready(
             {"reachySpeaker": {"alsaDevicePresent": True}},
             {"serviceActive": True, "playerActive": False, "activePcms": [{"id": "pcm"}]},
@@ -46,13 +46,13 @@ class AudioServiceModelTests(unittest.TestCase):
             [{"pid": 42, "ownerKind": "daemon-media", "command": "reachy_mini.daemon"}],
         )
 
-        self.assertTrue(ready)
+        self.assertFalse(ready)
 
     def test_audio_path_not_ready_when_legacy_direct_speaker_holds_output_pcm(self) -> None:
         ready = audio_path_ready(
             {"reachySpeaker": {"alsaDevicePresent": True}},
             {"serviceActive": True, "playerActive": False, "activePcms": [{"id": "pcm"}]},
-            {"running": True, "bluetooth": {"running": True, "active": True}},
+            {"supported": True, "running": True, "bluetooth": {"running": True, "active": True}},
             [{"pid": 42, "ownerKind": "legacy-direct-speaker", "command": "bluealsa-aplay"}],
         )
 

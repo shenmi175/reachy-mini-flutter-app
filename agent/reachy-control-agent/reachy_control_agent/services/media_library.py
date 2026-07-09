@@ -253,8 +253,14 @@ class MediaLibraryService:
             return automount
         return root_status(root, require_write=require_write)
 
-    def _require_root_ready(self, root: Path, require_write: bool) -> Path:
+    def _root_status_with_automount(self, root: Path, require_write: bool = True) -> dict[str, Any]:
         status = self._root_status_without_automount(root, require_write=require_write)
+        if not _has_status_error(status, "media_root_automount_not_ready"):
+            return status
+        return root_status(root, require_write=require_write)
+
+    def _require_root_ready(self, root: Path, require_write: bool) -> Path:
+        status = self._root_status_with_automount(root, require_write=require_write)
         if not status["exists"]:
             detail = _first_status_error(status, "media_root_missing", f"Media root does not exist: {root}")
             raise HTTPException(status_code=503, detail=detail)
@@ -320,6 +326,13 @@ def _automount_placeholder_status(root: Path) -> dict[str, Any] | None:
             "result": mount.get("Result"),
         },
     }
+
+
+def _has_status_error(status: dict[str, Any], code: str) -> bool:
+    return any(
+        isinstance(error, dict) and error.get("code") == code
+        for error in status.get("errors", [])
+    )
 
 
 def _systemd_unit_name(root: Path, suffix: str) -> str | None:

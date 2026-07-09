@@ -40,6 +40,10 @@ class DaemonWebRtcSessionState {
     required this.videoFps,
     required this.capabilities,
     required this.audio,
+    this.frameUrl = '',
+    this.frameFresh = false,
+    this.lastFrameAgeMs,
+    this.frameCount = 0,
     this.surface,
   });
 
@@ -62,6 +66,10 @@ class DaemonWebRtcSessionState {
   final int? videoFps;
   final WebRtcRuntimeCapabilities capabilities;
   final WebRtcAudioState audio;
+  final String frameUrl;
+  final bool frameFresh;
+  final int? lastFrameAgeMs;
+  final int frameCount;
   final WebRtcVideoSurfaceHandle? surface;
 
   bool get running => status.running;
@@ -74,6 +82,10 @@ class DaemonWebRtcSessionState {
     Object? videoFps = _unchanged,
     WebRtcRuntimeCapabilities? capabilities,
     WebRtcAudioState? audio,
+    String? frameUrl,
+    bool? frameFresh,
+    Object? lastFrameAgeMs = _unchanged,
+    int? frameCount,
     WebRtcVideoSurfaceHandle? surface,
     bool clearSurface = false,
   }) {
@@ -85,6 +97,12 @@ class DaemonWebRtcSessionState {
       videoFps: videoFps == _unchanged ? this.videoFps : videoFps as int?,
       capabilities: capabilities ?? this.capabilities,
       audio: audio ?? this.audio,
+      frameUrl: frameUrl ?? this.frameUrl,
+      frameFresh: frameFresh ?? this.frameFresh,
+      lastFrameAgeMs: lastFrameAgeMs == _unchanged
+          ? this.lastFrameAgeMs
+          : lastFrameAgeMs as int?,
+      frameCount: frameCount ?? this.frameCount,
       surface: clearSurface ? null : surface ?? this.surface,
     );
   }
@@ -99,6 +117,10 @@ class AudioMixerSummary {
     required this.bluetoothRecovering,
     required this.audiblePathReady,
     required this.bluetoothFailed,
+    required this.bluetoothPcmActive,
+    required this.machineInputReady,
+    required this.workerDependenciesReady,
+    required this.workerBlockedReason,
     required this.bluetoothSource,
     required this.speakerSink,
     required this.ducking,
@@ -131,6 +153,10 @@ class AudioMixerSummary {
   final bool bluetoothRecovering;
   final bool audiblePathReady;
   final bool bluetoothFailed;
+  final bool bluetoothPcmActive;
+  final bool machineInputReady;
+  final bool workerDependenciesReady;
+  final String workerBlockedReason;
   final String bluetoothSource;
   final String speakerSink;
   final bool ducking;
@@ -660,7 +686,7 @@ MediaRecordingSummary normalizeRecordingStatus(ApiResult<Object?>? result) {
   final videoCodec = _readString(record, const ['videoCodec']) ?? '--';
   final audioCodec = _readString(record, const ['audioCodec']) ?? '--';
   final audioRequired =
-      _readBool(record, const ['audioRequired', 'requiresAudio']) ?? true;
+      _readBool(record, const ['audioRequired', 'requiresAudio']) ?? false;
   final audioReady = _readBool(record, const ['audioReady']) ?? false;
   final audioEncoder = _readString(record, const ['audioEncoder']) ?? '--';
   final blockedReason =
@@ -699,6 +725,8 @@ MediaStreamQualitySummary normalizeStreamQuality(ApiResult<Object?>? result) {
   final errors = [
     ..._errorMessages(record?['errors']),
     if (envelopeError.message.isNotEmpty) envelopeError.message,
+    if (_readString(record, const ['staleReason']) != null)
+      _readString(record, const ['staleReason'])!,
     if (_readString(record, const ['error']) != null)
       _readString(record, const ['error'])!,
   ];
@@ -816,23 +844,80 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
   final record = _record(payload);
   final mixer =
       _record(record?['audioMixer']) ?? _record(record?['mixer']) ?? record;
+  final bridge =
+      _record(record?['bluetoothBridge']) ??
+      _record(mixer?['bluetoothBridge']) ??
+      (_readString(record, const ['kind']) == 'webrtc-audio-bridge'
+          ? record
+          : null);
+  final playback = _record(record?['playback']) ?? _record(mixer?['playback']);
+  final activePcms = _list(playback?['activePcms']) ?? const [];
+  final activePcm = _firstRecord(activePcms);
+  final activeStream =
+      _record(record?['activeStream']) ?? _record(mixer?['activeStream']);
+  final workerDiagnostics =
+      _record(bridge?['workerDiagnostics']) ??
+      _record(record?['workerDiagnostics']) ??
+      _record(mixer?['workerDiagnostics']);
+  final bluealsa = _record(bridge?['bluealsa']);
   final sources = _list(mixer?['sources']) ?? const [];
   final bluetooth =
       _record(mixer?['bluetooth']) ?? _firstSourceByKind(sources, 'bluetooth');
   final webrtc = _list(mixer?['webrtc']) ?? const [];
-  final lastError = _readString(mixer, const ['lastError', 'error']);
+  final lastError =
+      _readString(bridge, const ['lastError', 'error']) ??
+      _readString(bluealsa, const ['lastError', 'error']) ??
+      _readString(mixer, const ['lastError', 'error']);
   final lastFailedSource = _readString(mixer, const ['lastFailedSource']);
-  final lastErrorCode = _readString(mixer, const ['lastErrorCode']);
-  final errors = [
+  final lastErrorCode =
+      _readString(bridge, const ['lastErrorCode', 'errorCode']) ??
+      _readString(mixer, const ['lastErrorCode']);
+  final rawErrors = [
     if (lastError != null && lastError.isNotEmpty) lastError,
     if (lastErrorCode != null && lastErrorCode.isNotEmpty) lastErrorCode,
+    ..._stringList(bridge?['errors']),
+    ..._stringList(bluealsa?['errors']),
     ..._stringList(mixer?['errors']),
     ..._stringList(record?['errors']),
   ];
+  final bridgeRunning = _readBool(bridge, const ['running', 'active']) ?? false;
+  final workerDependenciesReady =
+      _readBool(bridge, const ['dependenciesReady']) ??
+      _readBool(workerDiagnostics, const ['bluetoothReady', 'webRtcReady']) ??
+      true;
+  final workerBlockedReason =
+      _readString(bridge, const ['blockedReason']) ??
+      _readString(record, const ['blockedReason']) ??
+      _readString(workerDiagnostics, const ['message', 'detail']) ??
+      '';
+  final errors = [
+    for (final error in rawErrors)
+      if (!_bridgeLimitationOnlyError(error, bridgeRunning)) error,
+  ];
+  final bridgeAudioReady =
+      _readBool(bridge, const ['audioReady', 'audiblePathReady']) ?? false;
+  final bridgeAudioBuffers =
+      _readInt(bridge, const ['audioBuffers', 'buffers', 'bufferCount']) ?? 0;
+  final bridgeAudioBytes =
+      _readInt(bridge, const ['audioBytes', 'bytes', 'byteCount']) ?? 0;
+  final bridgeWaitingForAudio =
+      bridgeRunning &&
+      !bridgeAudioReady &&
+      bridgeAudioBuffers <= 0 &&
+      bridgeAudioBytes <= 0 &&
+      errors.isEmpty;
   final bluetoothActive = _readBool(bluetooth, const ['active']) ?? false;
   final bluetoothWaitingForAudio =
       (_readBool(bluetooth, const ['waitingForAudio']) ?? false) ||
-      (_readBool(mixer, const ['bluetoothWaitingForAudio']) ?? false);
+      (_readBool(mixer, const ['bluetoothWaitingForAudio']) ?? false) ||
+      bridgeWaitingForAudio;
+  final bluetoothPcmActive =
+      activeStream != null ||
+      (_readBool(bridge, const ['bluealsaPcmActive']) ?? false) ||
+      (_readBool(playback, const ['streamActive']) ?? false) ||
+      activePcms.isNotEmpty;
+  final machineInputReady =
+      _readBool(bridge, const ['machineInputReady']) ?? bluetoothPcmActive;
   final bluetoothRecovering =
       (_readBool(bluetooth, const ['recovering']) ?? false) ||
       (_readBool(mixer, const ['bluetoothRecovering']) ?? false) ||
@@ -844,23 +929,30 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
       !bluetoothActive &&
       !bluetoothWaitingForAudio &&
       !bluetoothRecovering &&
+      !bridgeRunning &&
+      !bluetoothPcmActive &&
       (lastFailedSource == null || lastFailedSource == 'bluetooth');
   final bluetoothRunning =
       !bluetoothFailed &&
       (bluetoothActive ||
           bluetoothWaitingForAudio ||
           bluetoothRecovering ||
-          bluetoothSourceRunning);
+          bluetoothSourceRunning ||
+          bridgeRunning);
   final audiblePathReady =
+      _readBool(bridge, const ['machinePathReady']) ??
+      _readBool(bridge, const ['audiblePathReady', 'audioReady']) ??
       _readBool(mixer, const ['audiblePathReady']) ??
       _readBool(bluetooth, const ['audiblePathReady']) ??
       bluetoothActive;
   final running =
-      _readBool(mixer, const ['running', 'active']) ?? sources.isNotEmpty;
+      _readBool(mixer, const ['running', 'active']) ??
+      (bridgeRunning || sources.isNotEmpty);
   final available =
-      _readBool(mixer, const ['available']) ??
-      _readBool(record, const ['available']) ??
-      false;
+      bridge != null ||
+      (_readBool(mixer, const ['available']) ??
+          _readBool(record, const ['available']) ??
+          false);
   final ducking =
       _readBool(mixer, const ['ducking']) ??
       _readBool(bluetooth, const ['ducked']) ??
@@ -881,12 +973,14 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
       _readInt(mixer, const ['bufferGapCount']) ??
       0;
   final queueUnderrunCount =
+      _readInt(bridge, const ['queueUnderrunCount', 'underrunCount']) ??
       _readInt(bluetooth, const ['queueUnderrunCount']) ??
       _readInt(mixer, const ['queueUnderrunCount']) ??
       _readInt(bluetoothEvents, const ['queue_underrun']) ??
       _readInt(mixerEvents, const ['queue_underrun']) ??
       0;
   final queueOverrunCount =
+      _readInt(bridge, const ['queueOverrunCount', 'overrunCount']) ??
       _readInt(bluetooth, const ['queueOverrunCount']) ??
       _readInt(mixer, const ['queueOverrunCount']) ??
       _readInt(bluetoothEvents, const ['queue_overrun']) ??
@@ -946,7 +1040,15 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
     bluetoothRecovering: bluetoothRecovering,
     audiblePathReady: audiblePathReady,
     bluetoothFailed: bluetoothFailed,
+    bluetoothPcmActive: bluetoothPcmActive,
+    machineInputReady: machineInputReady,
+    workerDependenciesReady: workerDependenciesReady,
+    workerBlockedReason: workerBlockedReason,
     bluetoothSource:
+        _readString(bridge, const ['address', 'deviceAddress']) ??
+        _readString(bridge, const ['candidateAddress']) ??
+        _readString(activeStream, const ['address', 'deviceAddress']) ??
+        _readString(activePcm, const ['address', 'deviceAddress']) ??
         _readString(_record(bluetooth?['metadata']), const [
           'address',
           'device',
@@ -954,6 +1056,7 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
         _readString(bluetooth, const ['label', 'source', 'address']) ??
         '--',
     speakerSink:
+        _readString(bridge, const ['speakerSink', 'sink']) ??
         _readString(mixer, const ['speakerSink', 'sink']) ??
         _readString(record, const ['speakerSink', 'sink']) ??
         '--',
@@ -971,13 +1074,18 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
     stutterRisk: stutterRisk,
     stutterLevel: stutterLevel,
     stutterReasons: stutterReasons,
-    activeSources: _readInt(mixer, const ['activeSources']) ?? sources.length,
+    activeSources:
+        _readInt(mixer, const ['activeSources']) ??
+        (bridgeRunning ? 1 : sources.length),
     overloaded: _readBool(mixer, const ['overloaded']) ?? false,
     pttActive: _readBool(ptt, const ['active']) ?? false,
     detail:
         (bluetoothWaitingForAudio ? 'waiting for bluetooth audio' : null) ??
         (bluetoothRecovering ? 'recovering bluetooth audio' : null) ??
         lastError ??
+        (machineInputReady && !bridgeRunning
+            ? 'bluetooth pcm ready'
+            : null) ??
         ((_readBool(mixer, const ['overloaded']) ?? false)
             ? 'overloaded'
             : null) ??
@@ -996,6 +1104,17 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
     errors: errors,
     raw: payload,
   );
+}
+
+bool _bridgeLimitationOnlyError(String error, bool bridgeRunning) {
+  final normalized = error.toLowerCase();
+  if (normalized.contains('unsupported_official_daemon_capability')) {
+    return true;
+  }
+  if (!bridgeRunning && normalized.contains('audio_stream_not_audible')) {
+    return true;
+  }
+  return false;
 }
 
 Object? mediaSnapshotValue(MonitoringSnapshot? snapshot, String endpointId) {
@@ -1197,6 +1316,14 @@ Map<String, Object?>? _firstSourceByKind(List<Object?> sources, String kind) {
     if (record == null) continue;
     final value = _readString(record, const ['kind', 'type']);
     if (value == kind) return record;
+  }
+  return null;
+}
+
+Map<String, Object?>? _firstRecord(List<Object?> values) {
+  for (final value in values) {
+    final record = _record(value);
+    if (record != null) return record;
   }
   return null;
 }

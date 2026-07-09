@@ -90,6 +90,7 @@ def build_route_services(runtime: Any) -> ControlAgentServices:
         daemon_url_provider=lambda: runtime_config(runtime, "DAEMON_URL"),
         operation_manager_provider=lambda: runtime.operation_manager,
         resource_locks_provider=lambda: runtime.resource_locks,
+        media_worker_provider=lambda: runtime.bluetooth_audio.media_worker,
     )
 
 

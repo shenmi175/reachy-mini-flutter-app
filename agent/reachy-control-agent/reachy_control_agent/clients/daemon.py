@@ -101,64 +101,6 @@ async def camera_specs(client: httpx.AsyncClient, daemon_url: str, getter: JsonG
     return await getter(client, endpoint(daemon_url, "/api/camera/specs"))
 
 
-async def camera_capture(
-    client: httpx.AsyncClient,
-    daemon_url: str,
-    poster: JsonPoster = post_json,
-) -> tuple[bool, Any]:
-    return await poster(client, endpoint(daemon_url, "/api/media/camera/capture"), None)
-
-
-async def recording_start(
-    client: httpx.AsyncClient,
-    daemon_url: str,
-    output_path: str,
-    poster: JsonPoster = post_json,
-) -> tuple[bool, Any]:
-    return await poster(client, endpoint(daemon_url, "/api/media/recordings/start"), {"outputPath": output_path})
-
-
-async def recording_stop(
-    client: httpx.AsyncClient,
-    daemon_url: str,
-    poster: JsonPoster = post_json,
-) -> tuple[bool, Any]:
-    return await poster(client, endpoint(daemon_url, "/api/media/recordings/stop"), None)
-
-
-async def recording_status(
-    client: httpx.AsyncClient,
-    daemon_url: str,
-    getter: JsonGetter = get_json,
-) -> tuple[bool, Any]:
-    return await getter(client, endpoint(daemon_url, "/api/media/recordings/status"))
-
-
-async def stream_quality(
-    client: httpx.AsyncClient,
-    daemon_url: str,
-    getter: JsonGetter = get_json,
-) -> tuple[bool, Any]:
-    return await getter(client, endpoint(daemon_url, "/api/media/stream-quality"))
-
-
-async def media_runtime_status(
-    client: httpx.AsyncClient,
-    daemon_url: str,
-    getter: JsonGetter = get_json,
-) -> tuple[bool, Any]:
-    return await getter(client, endpoint(daemon_url, "/api/media/runtime"))
-
-
-async def set_media_runtime(
-    client: httpx.AsyncClient,
-    daemon_url: str,
-    payload: dict[str, Any],
-    poster: JsonPoster = post_json,
-) -> tuple[bool, Any]:
-    return await poster(client, endpoint(daemon_url, "/api/media/runtime"), payload)
-
-
 async def running_moves(client: httpx.AsyncClient, daemon_url: str, getter: JsonGetter = get_json) -> tuple[bool, Any]:
     return await getter(client, endpoint(daemon_url, "/api/move/running"))
 
@@ -243,36 +185,6 @@ async def stop_sound(client: httpx.AsyncClient, daemon_url: str, poster: JsonPos
 
 async def clear_incoming_audio(client: httpx.AsyncClient, daemon_url: str, poster: JsonPoster = post_json) -> tuple[bool, Any]:
     return await poster(client, endpoint(daemon_url, "/api/media/clear_incoming_audio"), None)
-
-
-async def audio_mixer_status(client: httpx.AsyncClient, daemon_url: str, getter: JsonGetter = get_json) -> tuple[bool, Any]:
-    return await getter(client, endpoint(daemon_url, "/api/media/audio-mixer/status"))
-
-
-async def start_bluetooth_audio(
-    client: httpx.AsyncClient,
-    daemon_url: str,
-    address: str | None = None,
-    poster: JsonPoster = post_json,
-) -> tuple[bool, Any]:
-    payload = {"address": address} if address else {}
-    return await poster(client, endpoint(daemon_url, "/api/media/audio-mixer/bluetooth/start"), payload)
-
-
-async def stop_bluetooth_audio(client: httpx.AsyncClient, daemon_url: str, poster: JsonPoster = post_json) -> tuple[bool, Any]:
-    return await poster(client, endpoint(daemon_url, "/api/media/audio-mixer/bluetooth/stop"), None)
-
-
-async def clear_audio_mixer(client: httpx.AsyncClient, daemon_url: str, poster: JsonPoster = post_json) -> tuple[bool, Any]:
-    return await poster(client, endpoint(daemon_url, "/api/media/audio-mixer/clear"), None)
-
-
-async def start_webrtc_ptt(client: httpx.AsyncClient, daemon_url: str, poster: JsonPoster = post_json) -> tuple[bool, Any]:
-    return await poster(client, endpoint(daemon_url, "/api/media/audio-mixer/webrtc/ptt/start"), None)
-
-
-async def stop_webrtc_ptt(client: httpx.AsyncClient, daemon_url: str, poster: JsonPoster = post_json) -> tuple[bool, Any]:
-    return await poster(client, endpoint(daemon_url, "/api/media/audio-mixer/webrtc/ptt/stop"), None)
 
 
 async def set_output_volume(

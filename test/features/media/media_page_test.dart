@@ -59,6 +59,7 @@ void main() {
 
     expect(find.text('WAIT'), findsWidgets);
     expect(find.text('LIVE'), findsNothing);
+    await harness.controller.stopDaemonWebRtc(copy.media);
   });
 
   testWidgets('audio tab owns bluetooth controls and recovers disconnects', (
@@ -224,56 +225,57 @@ void main() {
     },
   );
 
-  testWidgets('recording start is enabled after live video is visible', (
-    tester,
-  ) async {
-    final surface = FakeWebRtcVideoSurfaceHandle();
-    await surface.attachRemoteStream('remote-stream');
-    final controller = _StaticMediaController(
-      MediaState(
-        tab: MediaTab.camera,
-        refreshing: false,
-        recordingStatus: ApiResult<Object?>(
-          ok: true,
-          latencyMs: 1,
-          timestamp: DateTime(2026, 7, 5),
-          data: const {
-            'ok': true,
-            'data': {
+  testWidgets(
+    'recording start is enabled with visible video when audio is optional',
+    (tester) async {
+      final surface = FakeWebRtcVideoSurfaceHandle();
+      await surface.attachRemoteStream('remote-stream');
+      final controller = _StaticMediaController(
+        MediaState(
+          tab: MediaTab.camera,
+          refreshing: false,
+          recordingStatus: ApiResult<Object?>(
+            ok: true,
+            latencyMs: 1,
+            timestamp: DateTime(2026, 7, 5),
+            data: const {
               'ok': true,
-              'running': false,
-              'audioRequired': true,
-              'audioReady': true,
-              'audioEncoder': 'voaacenc',
+              'data': {
+                'ok': true,
+                'running': false,
+                'audioRequired': false,
+                'audioReady': false,
+                'audioCodec': 'none',
+              },
             },
+          ),
+          webRtc: DaemonWebRtcSessionState.initial().copyWith(
+            status: DaemonWebRtcSessionStatus.live,
+            detail: 'visible frame',
+            capabilities: WebRtcRuntimeCapabilities.available('fake ready'),
+            surface: surface,
+          ),
+        ),
+      );
+      final harness = _MediaHarness(
+        copy: copy,
+        tab: MediaTab.camera,
+        controllerOverride: controller,
+        snapshot: _mediaSnapshot(
+          mediaRuntime: const {
+            'camera': {'enabled': true, 'running': true},
           },
         ),
-        webRtc: DaemonWebRtcSessionState.initial().copyWith(
-          status: DaemonWebRtcSessionStatus.live,
-          detail: 'visible frame',
-          capabilities: WebRtcRuntimeCapabilities.available('fake ready'),
-          surface: surface,
-        ),
-      ),
-    );
-    final harness = _MediaHarness(
-      copy: copy,
-      tab: MediaTab.camera,
-      controllerOverride: controller,
-      snapshot: _mediaSnapshot(
-        mediaRuntime: const {
-          'camera': {'enabled': true, 'running': true},
-        },
-      ),
-    );
+      );
 
-    await _pumpMediaPage(tester, harness);
+      await _pumpMediaPage(tester, harness);
 
-    final startRecording = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Start recording'),
-    );
-    expect(startRecording.onPressed, isNotNull);
-  });
+      final startRecording = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Start recording'),
+      );
+      expect(startRecording.onPressed, isNotNull);
+    },
+  );
 
   testWidgets('stopped live video reports idle status instead of connected', (
     tester,
@@ -347,6 +349,30 @@ void main() {
       copy: copy,
       tab: MediaTab.audio,
       snapshot: _mediaSnapshot(
+        audioRoutes: const {
+          'ok': true,
+          'routes': [
+            {
+              'id': 'bluealsa-reachy-speaker',
+              'name': 'Bluetooth A2DP via Agent WebRTC',
+              'kind': 'webrtc-audio-bridge',
+              'available': true,
+            },
+          ],
+          'bluetoothBridge': {
+            'kind': 'webrtc-audio-bridge',
+            'running': false,
+            'dependenciesReady': true,
+            'workerDiagnostics': {'bluetoothReady': true},
+          },
+          'playback': {
+            'streamActive': true,
+            'activePcms': [
+              {'address': 'C8:68:DE:49:E8:08', 'profile': 'a2dp'},
+            ],
+          },
+          'activeStream': {'address': 'C8:68:DE:49:E8:08'},
+        },
         audioMixer: const {
           'available': true,
           'running': true,
@@ -377,6 +403,59 @@ void main() {
     expect(captured, isNotNull);
     expect(captured!.commandId, ReachyCommandId.mediaBluetoothAudioStart);
     expect(captured!.params['address'], 'C8:68:DE:49:E8:08');
+  });
+
+  testWidgets('audio tab blocks bluetooth source when no connected device', (
+    tester,
+  ) async {
+    ReachyCommandRequest? captured;
+    final harness = _MediaHarness(
+      copy: copy,
+      tab: MediaTab.audio,
+      snapshot: _mediaSnapshot(
+        audioRoutes: const {
+          'ok': true,
+          'bluetoothBridge': {
+            'kind': 'webrtc-audio-bridge',
+            'running': false,
+            'dependenciesReady': true,
+            'workerDiagnostics': {'bluetoothReady': true},
+          },
+          'playback': {
+            'streamActive': true,
+            'activePcms': [
+              {'address': 'C8:68:DE:49:E8:08', 'profile': 'a2dp'},
+            ],
+          },
+          'activeStream': {'address': 'C8:68:DE:49:E8:08'},
+        },
+        connectedDevices: const [],
+      ),
+    );
+
+    await _pumpMediaPage(
+      tester,
+      harness,
+      onCommand:
+          (
+            context,
+            request, {
+            required label,
+            required requiresConfirmation,
+          }) async {
+            Object.hash(context, label, requiresConfirmation);
+            captured = request;
+          },
+    );
+
+    await tester.tap(find.text(copy.media.startBluetoothAudio));
+    await tester.pumpAndSettle();
+
+    expect(captured, isNull);
+    expect(
+      find.textContaining('No connected Bluetooth A2DP device'),
+      findsWidgets,
+    );
   });
 
   testWidgets('audio tab can restart stale stuttering bluetooth source', (
@@ -426,6 +505,53 @@ void main() {
     expect(captured, isNotNull);
     expect(captured!.commandId, ReachyCommandId.mediaBluetoothAudioStart);
     expect(captured!.params['address'], 'C8:68:DE:49:E8:08');
+  });
+
+  testWidgets('audio tab stops active agent WebRTC bluetooth bridge', (
+    tester,
+  ) async {
+    ReachyCommandRequest? captured;
+    final harness = _MediaHarness(
+      copy: copy,
+      tab: MediaTab.audio,
+      snapshot: _mediaSnapshot(
+        audioRoutes: const {
+          'kind': 'webrtc-audio-bridge',
+          'running': true,
+          'address': 'C8:68:DE:49:E8:08',
+          'audioReady': true,
+          'webrtcConnected': true,
+          'audioBuffers': 8,
+          'audioBytes': 2048,
+        },
+        audioMixer: const {
+          'available': false,
+          'running': false,
+          'activeSources': 0,
+        },
+      ),
+    );
+
+    await _pumpMediaPage(
+      tester,
+      harness,
+      onCommand:
+          (
+            context,
+            request, {
+            required label,
+            required requiresConfirmation,
+          }) async {
+            Object.hash(context, label, requiresConfirmation);
+            captured = request;
+          },
+    );
+
+    await tester.tap(find.text(copy.media.stopBluetoothAudio));
+    await tester.pumpAndSettle();
+
+    expect(captured, isNotNull);
+    expect(captured!.commandId, ReachyCommandId.mediaBluetoothAudioStop);
   });
 
   testWidgets('audio tab shows stutter diagnostics in stats pill', (
@@ -752,7 +878,9 @@ class _FakeWebSocketConnection implements AppWebSocketConnection {
 
 MonitoringSnapshot _mediaSnapshot({
   Map<String, Object?>? audioMixer,
+  Map<String, Object?>? audioRoutes,
   Map<String, Object?>? cameraSource,
+  List<Map<String, Object?>>? connectedDevices,
   Map<String, Object?>? mediaRuntime,
 }) {
   final timestamp = DateTime(2026, 6, 28, 10);
@@ -782,18 +910,22 @@ MonitoringSnapshot _mediaSnapshot({
             },
       ],
     }, timestamp: timestamp),
-    'agent.audio_routes': okSnapshotResult({
-      'ok': false,
-      'routes': [
-        {
-          'id': 'bluealsa-reachy-speaker',
-          'name': 'Daemon audio mixer Bluetooth source',
-          'kind': 'daemon-audio-mixer',
-          'default': true,
-          'isReachySpeaker': true,
-        },
-      ],
-    }, timestamp: timestamp),
+    'agent.audio_routes': okSnapshotResult(
+      audioRoutes ??
+          {
+            'ok': false,
+            'routes': [
+              {
+                'id': 'bluealsa-reachy-speaker',
+                'name': 'Daemon audio mixer Bluetooth source',
+                'kind': 'daemon-audio-mixer',
+                'default': true,
+                'isReachySpeaker': true,
+              },
+            ],
+          },
+      timestamp: timestamp,
+    ),
     'daemon.audio_mixer': okSnapshotResult(
       audioMixer ??
           {
@@ -816,16 +948,18 @@ MonitoringSnapshot _mediaSnapshot({
       'available': true,
       'controller': {'powered': true},
       'pairing': {'active': false},
-      'connectedDevices': [
-        {
-          'address': 'C8:68:DE:49:E8:08',
-          'name': 'Mate 60 RS',
-          'connected': true,
-          'paired': true,
-          'trusted': true,
-          'capabilities': ['A2DP Source', 'AVRCP'],
-        },
-      ],
+      'connectedDevices':
+          connectedDevices ??
+          [
+            {
+              'address': 'C8:68:DE:49:E8:08',
+              'name': 'Mate 60 RS',
+              'connected': true,
+              'paired': true,
+              'trusted': true,
+              'capabilities': ['A2DP Source', 'AVRCP'],
+            },
+          ],
     }, timestamp: timestamp),
   });
   return MonitoringSnapshot(timestamp: timestamp, results: results);

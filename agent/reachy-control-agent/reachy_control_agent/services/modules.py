@@ -62,6 +62,7 @@ def module_registry() -> dict[str, Any]:
                 "GET /api/v2/media/library/summary",
                 "POST /api/v2/media/library/captures",
                 "POST /api/v2/media/camera/captures",
+                "GET /api/v2/media/camera/frame",
                 "POST /api/v2/media/recordings/start",
                 "POST /api/v2/media/recordings/stop",
                 "GET /api/v2/media/recordings/status",

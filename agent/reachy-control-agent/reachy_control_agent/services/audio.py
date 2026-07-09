@@ -110,7 +110,12 @@ def audio_path_ready(
 ) -> bool:
     speaker_ready = bool(backend.get("reachySpeaker", {}).get("alsaDevicePresent"))
     active_stream = first_active_audio_stream(playback) is not None
-    mixer_ready = bool(mixer and mixer.get("running") and mixer_bluetooth_source_active(mixer))
+    mixer_ready = bool(
+        mixer
+        and mixer.get("supported") is True
+        and mixer.get("running")
+        and mixer_bluetooth_source_active(mixer)
+    )
     output_busy = any(str(user.get("ownerKind") or "") not in {"daemon-media"} for user in output_users or [])
     return bool(speaker_ready and active_stream and mixer_ready and not output_busy)
 
@@ -238,9 +243,9 @@ def build_repair_actions(tools: dict[str, bool], speaker: dict[str, Any]) -> lis
         actions.append(repair_action(
             "install_bluealsa_tools",
             "Install BlueALSA tools",
-            "BlueALSA tools expose Bluetooth A2DP PCMs that daemon GstMediaServer can consume.",
+            "BlueALSA tools expose Bluetooth A2DP PCMs for Agent diagnostics. The official daemon does not currently expose a Bluetooth-to-speaker mixer path.",
             package_hints=["bluez-alsa-utils"],
-            operator_action="Install BlueALSA on Reachy and ensure bluealsa.service is enabled; keep bluealsa-aplay.service disabled.",
+            operator_action="Install BlueALSA on Reachy only for diagnostics; keep bluealsa-aplay.service disabled unless explicitly testing outside the official daemon path.",
         ))
     if not speaker.get("alsaDevicePresent"):
         actions.append(repair_action(

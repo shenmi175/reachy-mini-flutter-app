@@ -26,7 +26,7 @@ class FakeBluetoothAudio:
             "available": True,
             "controller": {"powered": True, "discoverable": False, "pairable": False},
             "pairing": {"active": False, "secondsRemaining": 0},
-            "backend": {"mode": "bluealsa", "strategy": "strict-daemon-mixer"},
+            "backend": {"mode": "bluealsa", "strategy": "agent-diagnostics-official-daemon"},
             "errors": [],
         }
 
@@ -46,8 +46,8 @@ class FakeBluetoothAudio:
 
     async def audio_routes(self) -> dict[str, Any]:
         return {
-            "backend": {"mode": "bluealsa", "strategy": "strict-daemon-mixer"},
-            "routes": [{"id": "bluealsa-reachy-speaker", "name": "Daemon audio mixer Bluetooth source", "default": True, "kind": "daemon-audio-mixer", "isReachySpeaker": True}],
+            "backend": {"mode": "bluealsa", "strategy": "agent-diagnostics-official-daemon"},
+            "routes": [{"id": "bluealsa-reachy-speaker", "name": "Bluetooth A2DP diagnostics", "default": False, "available": False, "kind": "diagnostic-only", "isReachySpeaker": True}],
             "mixer": {"running": False, "available": True},
             "audiblePathReady": False,
             "errors": [],
@@ -64,7 +64,7 @@ class FakeBluetoothAudio:
 
     async def set_default_audio_route(self, route_id: str) -> dict[str, Any]:
         self.default_route_id = route_id
-        return {"ok": True, "routeId": route_id}
+        return {"ok": False, "routeId": route_id, "error": "unsupported_route"}
 
     async def disconnect_connected_devices(self) -> dict[str, Any]:
         self.connected_disconnected = True
@@ -185,16 +185,17 @@ class ControlAgentBluetoothEndpointTests(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertEqual(self.fake_service.default_route_id, "")
 
-    def test_v2_command_sets_audio_default_route(self) -> None:
+    def test_v2_command_reports_audio_default_route_unsupported(self) -> None:
         response = self.client.post(
             "/api/v2/commands",
             json={"id": "audio.route_default", "params": {"routeId": "58"}},
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.json()["ok"])
+        self.assertFalse(response.json()["ok"])
         self.assertEqual(self.fake_service.default_route_id, "58")
-        self.assertEqual(response.json()["data"]["data"]["routeId"], "58")
+        self.assertEqual(response.json()["error"]["code"], "command_failed")
+        self.assertEqual(response.json()["error"]["detail"]["data"]["error"], "unsupported_route")
 
     def test_retired_v1_audio_diagnostics_and_mixer_restart_endpoints_are_not_main_paths(self) -> None:
         diagnostics = self.client.get("/api/v1/audio/diagnostics")

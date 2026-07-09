@@ -57,6 +57,7 @@ class CommandRouteRuntimeMixin:
         )
 
     def command_dependencies(self) -> CommandDependencies:
+        media_worker = getattr(self.bluetooth_audio, "media_worker", None)
         return CommandDependencies(
             daemon_url=runtime_config(self, "DAEMON_URL"),
             testbench_url=runtime_config(self, "TESTBENCH_URL"),
@@ -78,6 +79,16 @@ class CommandRouteRuntimeMixin:
             bluetooth_device_action=self.bluetooth_audio.device_action,
             set_default_audio_route=self.bluetooth_audio.set_default_audio_route,
             dataset_for_category=self.dataset_for_category,
+            start_bluetooth_audio=getattr(self.bluetooth_audio, "start_audio_bridge", None),
+            stop_bluetooth_audio=getattr(self.bluetooth_audio, "stop_audio_bridge", None),
+            bluetooth_audio_status=getattr(self.bluetooth_audio, "audio_bridge_status", None),
+            start_camera_runtime=(
+                None
+                if media_worker is None
+                else lambda daemon_url: media_worker.start_camera_runtime(daemon_url=daemon_url)
+            ),
+            stop_camera_runtime=None if media_worker is None else media_worker.stop_camera_runtime,
+            camera_runtime_status=None if media_worker is None else media_worker.camera_status,
         )
 
     async def deep_standby(self, client: httpx.AsyncClient, params: dict[str, Any]) -> tuple[bool, Any]:

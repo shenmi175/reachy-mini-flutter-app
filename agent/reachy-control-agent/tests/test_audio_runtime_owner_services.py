@@ -64,7 +64,7 @@ class AudioRuntimeOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertEqual(backend["mode"], "none")
-        self.assertEqual(backend["strategy"], "strict-daemon-mixer")
+        self.assertEqual(backend["strategy"], "agent-diagnostics-official-daemon")
         self.assertIn("audio_backend_missing", [error["code"] for error in backend["errors"]])
         self.assertIn("install_bluealsa_tools", [action["id"] for action in backend["repairActions"]])
 
@@ -81,7 +81,7 @@ class AudioRuntimeOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(playback["streamActive"])
         self.assertEqual(playback["activePcms"][0]["address"], "11:22:33:44:55:66")
 
-    async def test_routes_owner_builds_daemon_mixer_route_payload(self) -> None:
+    async def test_routes_owner_builds_diagnostic_route_payload(self) -> None:
         runner = FakeRunner()
         backend = {
             "mode": "bluealsa",
@@ -99,10 +99,14 @@ class AudioRuntimeOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
             timestamp_ms=lambda: 123000,
         )
 
-        self.assertEqual(payload["defaultRouteId"], "bluealsa-reachy-speaker")
-        self.assertEqual(payload["reachySpeakerRouteId"], "bluealsa-reachy-speaker")
+        self.assertFalse(payload["ok"])
+        self.assertIsNone(payload["defaultRouteId"])
+        self.assertIsNone(payload["reachySpeakerRouteId"])
         self.assertEqual(payload["timestamp"], 123000)
-        self.assertEqual(payload["routes"][0]["kind"], "daemon-audio-mixer")
+        self.assertEqual(payload["routes"][0]["kind"], "diagnostic-only")
+        self.assertFalse(payload["routes"][0]["available"])
+        self.assertIn("unsupported_official_daemon_capability", [error["code"] for error in payload["errors"]])
+        self.assertIn("audio_stream_not_audible", [error["code"] for error in payload["errors"]])
 
     async def test_routes_owner_rejects_non_daemon_default_route(self) -> None:
         runner = FakeRunner()

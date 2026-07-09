@@ -6,7 +6,7 @@ Target repository: `E:\develop\reachy_mini_flutter`
 
 The Flutter project now has a Windows-first Flutter shell, shared UI primitives, the core service
 layer, Overview snapshot polling, Phase 4 live monitoring, Phase 4.5 Control Agent resilience fixes,
-Phase 5 primary safety commands, Phase 5.5 monitoring/diagnostics calibration, Phase 6/6B media WebRTC migration, Phase 6C audio/Bluetooth control migration, Phase 6D WebRTC voice, Phase 6E daemon-native media mixer work, Phase 6F media stability and wheel deployment, and an embedded Agent maintenance copy under `agent/reachy-control-agent`. The source app is a React + Vite +
+Phase 5 primary safety commands, Phase 5.5 monitoring/diagnostics calibration, Phase 6/6B media WebRTC migration, Phase 6C audio/Bluetooth control migration, Phase 6D WebRTC voice, Phase 6E/6F media architecture cleanup, and an embedded Agent maintenance copy under `agent/reachy-control-agent`. The source app is a React + Vite +
 Tauri Windows desktop app with these major surfaces:
 
 - Overview dashboard with health cards, 3D robot preview, quick actions, safety controls, and event log.
@@ -34,9 +34,9 @@ remaining source behavior is explicitly deferred.
 | 6 | Media MVP: SDK-aligned media tabs and explicit WebRTC entry | Completed |
 | 6B | WebRTC runtime validation and Windows video session | Completed |
 | 6C | SDK-aligned Audio/Bluetooth controls through Control Agent | Completed |
-| 6D | WebRTC two-way voice + Bluetooth audio bridge | Superseded by 6E |
-| 6E | Daemon-native media mixer, remove SDK bridge | Completed |
-| 6F | Media stability + daemon wheel packaging | Completed |
+| 6D | WebRTC two-way voice controls | Partial |
+| 6E | Media architecture cleanup: official daemon boundary | In progress |
+| 6F | Media stability without custom daemon wheel | In progress |
 | 7 | Cross-platform feature parity: remaining moves, apps, settings, and monitoring polish | Pending |
 | 8 | Desktop-only bridges: SSH, NAS, proxy, discovery, downloads | Pending |
 | 9 | Windows release hardening and full validation | Pending |
@@ -68,7 +68,7 @@ Current route parity status:
 | `diagnostics` | Partial | Active module refresh and any missing manual raw endpoint views. |
 | `motors` | Partial | Real-device payload QA and parity polish for mode/compliant state. |
 | `moves` | Placeholder | Catalog, filters, 3D preview, Look controls, play/stop. |
-| `media` | Partial | Human audible/latency QA for daemon mixer, capture still, media download/export, audio loopback, restore path, and remote-access policy. |
+| `media` | Partial | Official-daemon gaps for Bluetooth speaker routing, server-side PTT gate/ducking, capture still, recording, stream-quality control, media download/export, audio loopback, restore path, and remote-access policy. |
 | `files` | Placeholder | Read-only remote file browser behind desktop boundary. |
 | `apps` | Placeholder | App manager and sleep policy editor. |
 | `nas` | Placeholder | NAS setup wizard and SSH/mount verification. |
@@ -527,12 +527,14 @@ Validation:
   checks because all state-changing machine actions must be explicitly invoked
   by the user.
 
-## Phase 6D/6E/6F: WebRTC Voice + Daemon-Native Audio Mixer
+## Phase 6D/6E/6F: WebRTC Voice + Official Daemon Boundary Cleanup
 
 Goal: resolve media ownership and local echo before adding more audio-producing
 features. The daemon remains the normal owner of Reachy camera, microphone, and
-speaker hardware while media/WebRTC is active. Phase 6F adds the midterm
-stability pass and wheel-based daemon deployment path.
+speaker hardware while media/WebRTC is active. Phase 6E/6F cleanup removes the
+invalid assumption that this Flutter workspace can change the official daemon.
+Custom desktop orchestration belongs in the Control Agent, and official daemon
+capability gaps must be surfaced as unsupported/deferred.
 
 Problem statement:
 
@@ -558,27 +560,30 @@ Implemented:
   only on explicit Stop or controller/app dispose.
 - Media Camera UI includes voice controls, PTT press/hold behavior, remote
   audio mute/unmute, and AEC/NS/AGC status.
-- Phase 6E supersedes the Phase 6D bridge path. The deleted path is
+- Phase 6E/6F cleanup supersedes both the external SDK bridge and the custom
+  daemon mixer/wheel experiment. The deleted/inactive paths are
   `bluetooth_audio_bridge_worker`, Agent `BluetoothAudioBridgeService`,
-  `bluetooth.audio_bridge_*` commands, and Flutter bridge UI/copy.
-- Daemon `GstMediaServer` now owns a daemon-native GStreamer audio mixer:
-  WebRTC incoming voice, Bluetooth A2DP, and daemon sound playback feed one
-  `audiomixer` and one Reachy speaker sink.
-- New daemon REST endpoints are `GET /api/media/audio-mixer/status`,
-  `POST /api/media/audio-mixer/bluetooth/start`,
-  `POST /api/media/audio-mixer/bluetooth/stop`, and
-  `POST /api/media/audio-mixer/clear`.
-- Agent now only proxies daemon mixer actions through
-  `media.bluetooth_audio.start`, `media.bluetooth_audio.stop`,
-  `media.bluetooth_audio.status`, and `media.audio_mixer.clear`.
-- Audio/Bluetooth UI shows daemon mixer state, Bluetooth source, speaker sink,
-  ducking/priority, and start/stop/clear controls. It no longer exposes bridge,
-  SDK worker, or direct ALSA speaker mode.
-- WebRTC PTT is now an explicit daemon gate. Flutter sends
-  `media.webrtc_ptt.start` only while PTT is active and sends
-  `media.webrtc_ptt.stop` on release, Stop, and dispose. Daemon drops incoming
-  WebRTC audio unless the gate is active, so a long-lived video session does
-  not create a long-lived incoming audio backlog.
+  `bluetooth.audio_bridge_*` commands, Flutter bridge UI/copy, and custom
+  daemon `/api/media/audio-mixer/*` assumptions.
+- `external/reachy_mini` is an independent upstream repository. This workspace
+  may call official daemon REST/WebRTC/SDK contracts, but must not add daemon
+  mixer, Bluetooth A2DP speaker-routing, recording, capture, or stream-quality
+  endpoints there.
+- Control Agent owns desktop media orchestration. It may call official daemon
+  capabilities such as `/api/media/status`, `/api/media/acquire`,
+  `/api/media/clear_incoming_audio`, `/api/volume/*`, and the upstream WebRTC
+  signalling/sound APIs. Unsupported behavior returns a structured
+  `unsupported_official_daemon_capability` result instead of probing custom
+  daemon routes.
+- Flutter command ids such as `media.bluetooth_audio.start`,
+  `media.bluetooth_audio.stop`, `media.bluetooth_audio.status`,
+  `media.audio_mixer.clear`, and `media.webrtc_ptt.*` remain stable UI/Agent
+  contracts. Their implementation must either use official daemon capability,
+  Agent-owned behavior, or return an explicit unsupported/deferred response.
+- WebRTC PTT is implemented by toggling the Flutter local audio track after the
+  session has negotiated an audio sender. The official daemon currently has no
+  custom PTT mixer gate in this workspace; server-side gate/ducking remains a
+  documented capability gap unless added upstream.
 - Flutter must negotiate the upstream audio m-line before answering the daemon
   WebRTC offer. Even listen-only mode keeps a disabled local audio sender during
   an active session; switching modes only toggles track enablement, remote mute,
@@ -591,13 +596,13 @@ Implemented:
 - Event logging is centralized in `lib/src/core/logging/event_log.dart`.
   Feature controllers record structured details there; Diagnostics is the
   single UI for filtering, search, copy/export, clear, and detail inspection.
-- Bluetooth music is lower priority than PTT. During active PTT, daemon duck/drop
-  policy prefers low latency over mixing every queued Bluetooth buffer.
-- Daemon deployment is now wheel-based: build from `external/reachy_mini`, install
-  into `/venvs/mini_daemon`, keep daemon overlay drop-ins disabled, and run the
-  systemd service from the venv install. Agent is also installed as a wheel and
-  uses a systemd working-directory drop-in so old source checkouts do not shadow
-  site-packages.
+- Bluetooth phone music to Reachy speaker is not provided by the official
+  daemon through the prior custom mixer endpoints. BlueALSA/PCM state is
+  diagnostics only until an Agent-owned or upstream-supported speaker route is
+  implemented.
+- Control Agent deployment may be wheel-based. Do not build, install, or
+  restart a custom official daemon wheel from `external/reachy_mini` as part of
+  Flutter/Agent migration work.
 
 Boundaries:
 
@@ -608,11 +613,12 @@ Boundaries:
   only.
 - Do not treat direct BlueALSA playback as compatible with persistent daemon
   WebRTC unless daemon media is explicitly released.
-- PTT ducking is handled inside daemon mixer from incoming WebRTC audio
-  activity; subjective ducking quality still needs real-device tuning.
-- Do not process WebRTC incoming audio outside the daemon PTT gate.
-- Do not run daemon from a live overlay on the robot for normal testing; use the
-  wheel deployment path.
+- Server-side PTT ducking is not available unless official daemon exposes it.
+  Flutter may control its local WebRTC track; missing daemon gate behavior must
+  remain unsupported/deferred.
+- Do not process WebRTC incoming audio through custom daemon mixer code.
+- Do not run daemon from a live overlay or deploy a custom daemon wheel from
+  this workspace for normal testing.
 - Do not rely on source-copy Agent deployment when the robot service is running
   from the venv wheel. Build/install the Agent wheel into
   `/opt/reachy-control-agent/.venv` or the service can keep stale
@@ -622,16 +628,24 @@ Boundaries:
 
 Validation:
 
-- Phase 6E validation: daemon/Agent Python compile passed; targeted Agent
-  command/audio tests passed; `flutter analyze` and `flutter test` passed with
-  proxy plus `NO_PROXY` for local VM Service. Real-device deployment/smoke is
-  tracked in the Phase 6E handoff notes.
-- Phase 6F validation: daemon and Agent wheels were built and deployed to
-  `192.168.1.108`; daemon and Control Agent services are active; Agent health is
-  `ok: true` with only Testbench degraded; no `bluetooth_audio_bridge_worker` or
-  `bluealsa-aplay` process is running; daemon mixer status is available and idle;
-  `media.webrtc_ptt.start` and `media.webrtc_ptt.stop` work through Agent
-  `/api/v2/commands` and leave `ptt.active=false` after stop.
+- Current cleanup validation must prove that no runnable Flutter/Agent path
+  depends on custom daemon `/api/media/audio-mixer/*`, `/api/media/runtime`,
+  `/api/media/recordings/*`, `/api/media/camera/capture`, or
+  `/api/media/stream-quality` endpoints, and that `external/reachy_mini` has no
+  migration edits.
+- 2026-07-05 cleanup branch validation: Agent `compileall` passed, Agent
+  unittest discovery passed (`371` tests), `flutter analyze` passed, and
+  `flutter test test/features/media test/services/webrtc` passed. Key route
+  scans show no runnable Flutter/Agent caller for the custom daemon media
+  endpoints; remaining matches are Agent v2 UI route names or explicit
+  unsupported-capability diagnostics. `git diff -- external/reachy_mini` is
+  empty. Full `flutter test` still has unrelated Overview polling/widget
+  assertion failures and must not be used as media cleanup acceptance until
+  those are fixed separately.
+- Pre-cleanup daemon wheel and daemon mixer smoke results are historical
+  experiment evidence only. They are not proof that an unmodified official
+  daemon supports mixer, PTT gate, Bluetooth speaker-routing, recording,
+  capture, or stream-quality control.
 - 2026-06-28 strict cleanup validation: runnable media fallback paths were
   removed. Local `GStreamerAudio` now fails explicitly, Agent no longer exposes
   PipeWire routes or `wpctl`/`pw-cli` command allowlists, and BlueALSA PCM
@@ -648,12 +662,10 @@ Validation:
   longer show the target-pose `state/full` 500 loop. A 5 second CPU sample during
   live video plus Bluetooth music showed daemon around 57% one core, Agent around
   13%, BlueALSA around 1-2%, and mixer `queueLevel=0/droppedBuffers=0`.
-- 2026-06-28 real-device media smoke: phone `C8:68:DE:49:E8:08` connected via
-  Agent command, `bluealsa-cli list-pcms` reported an A2DP source, and
-  `media.bluetooth_audio.start` made daemon mixer report `running=true`,
-  `bluetooth.active=true`, `audiblePathReady=true`, `outputBusy=false`, and the
-  only speaker owner as `daemon-media`. `media.webrtc_ptt.start` ducked Bluetooth
-  with `dropReason=ptt`; stop plus mixer clear restored `ducked=false`.
+- 2026-06-28 real-device media smoke that referenced daemon mixer fields was
+  collected against the pre-cleanup custom daemon experiment. Keep it as
+  debugging history only; re-run media smoke through Control Agent against an
+  official daemon before marking any audio path migrated.
 
 ## Phase 7: Cross-Platform Feature Parity
 

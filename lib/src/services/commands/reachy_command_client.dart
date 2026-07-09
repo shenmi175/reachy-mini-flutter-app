@@ -46,6 +46,7 @@ class HttpReachyCommandClient implements ReachyCommandClient {
   Duration _timeoutFor(ReachyCommandId commandId) {
     return switch (commandId) {
       ReachyCommandId.daemonRestart => const Duration(seconds: 210),
+      ReachyCommandId.mediaCameraRuntimeStart => const Duration(seconds: 30),
       _ => timeout,
     };
   }

@@ -71,6 +71,24 @@ void main() {
     },
   );
 
+  test('start recording operation failure is not treated as success', () async {
+    final calls = <String>[];
+    final controller = _controller(
+      _operationMediaClient(calls: calls, startOperationFails: true),
+    );
+
+    await controller.startRecording(defaultAppConfig, copy);
+
+    expect(controller.state.recordingBusy, isFalse);
+    expect(
+      controller.state.errorMessage,
+      contains('media_webrtc_dependency_missing'),
+    );
+    expect(calls, contains('/api/v2/media/recordings/start:POST'));
+    expect(calls, contains('/api/v2/operations/op-start:GET'));
+    expect(calls, isNot(contains('/api/v2/media/recordings/status:GET')));
+  });
+
   test('stop recording operation failure is not treated as success', () async {
     final calls = <String>[];
     final controller = _controller(
@@ -184,6 +202,7 @@ MediaController _controller(MockClient client) {
 MockClient _operationMediaClient({
   List<String>? calls,
   bool startFails = false,
+  bool startOperationFails = false,
   bool stopFails = false,
 }) {
   return MockClient((request) async {
@@ -220,6 +239,14 @@ MockClient _operationMediaClient({
       );
     }
     if (path.endsWith('/api/v2/operations/op-start')) {
+      if (startOperationFails) {
+        return http.Response(
+          _ok(
+            '{"operationId":"op-start","module":"media","kind":"media.recording.start","resourceKey":"recording:http://127.0.0.1:8000","status":"failed","error":{"code":"media_webrtc_dependency_missing","message":"Failed to create webrtcsrc element"}}',
+          ),
+          200,
+        );
+      }
       return http.Response(
         _ok(
           '{"operationId":"op-start","module":"media","kind":"media.recording.start","resourceKey":"recording:http://127.0.0.1:8000","status":"succeeded","result":{"ok":true,"running":true,"outputPath":"/mnt/reachy-media/recordings/running.mp4"}}',

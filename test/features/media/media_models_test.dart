@@ -349,6 +349,81 @@ void main() {
     expect(mixer.detail, 'waiting for bluetooth audio');
   });
 
+  test('normalizes agent WebRTC bluetooth bridge as mixer state', () {
+    final mixer = normalizeAudioMixer({
+      'kind': 'webrtc-audio-bridge',
+      'running': true,
+      'address': 'AA:BB:CC:DD:EE:FF',
+      'audioReady': true,
+      'webrtcConnected': true,
+      'audioBuffers': 12,
+      'audioBytes': 4096,
+      'queueUnderrunCount': 2,
+      'lastError': 'bluealsa underrun',
+    });
+
+    expect(mixer.available, isTrue);
+    expect(mixer.running, isTrue);
+    expect(mixer.bluetoothRunning, isTrue);
+    expect(mixer.bluetoothWaitingForAudio, isFalse);
+    expect(mixer.audiblePathReady, isTrue);
+    expect(mixer.bluetoothFailed, isFalse);
+    expect(mixer.bluetoothSource, 'AA:BB:CC:DD:EE:FF');
+    expect(mixer.queueUnderrunCount, 2);
+    expect(mixer.activeSources, 1);
+    expect(mixer.errors, contains('bluealsa underrun'));
+  });
+
+  test('normalizes active bluetooth pcm without marking bridge running', () {
+    final mixer = normalizeAudioMixer({
+      'bluetoothBridge': {
+        'kind': 'webrtc-audio-bridge',
+        'running': false,
+        'dependenciesReady': true,
+        'workerDiagnostics': {'bluetoothReady': true},
+      },
+      'playback': {
+        'streamActive': true,
+        'activePcms': [
+          {'address': 'AA:BB:CC:DD:EE:FF', 'profile': 'a2dp'},
+        ],
+      },
+      'activeStream': {'address': 'AA:BB:CC:DD:EE:FF'},
+      'errors': [
+        'unsupported_official_daemon_capability',
+        'audio_stream_not_audible',
+      ],
+    });
+
+    expect(mixer.available, isTrue);
+    expect(mixer.bluetoothPcmActive, isTrue);
+    expect(mixer.machineInputReady, isTrue);
+    expect(mixer.bluetoothRunning, isFalse);
+    expect(mixer.bluetoothFailed, isFalse);
+    expect(mixer.bluetoothSource, 'AA:BB:CC:DD:EE:FF');
+    expect(mixer.workerDependenciesReady, isTrue);
+    expect(mixer.errors, isEmpty);
+  });
+
+  test('normalizes bluetooth bridge worker dependency failures', () {
+    final mixer = normalizeAudioMixer({
+      'bluetoothBridge': {
+        'kind': 'webrtc-audio-bridge',
+        'running': false,
+        'dependenciesReady': false,
+        'blockedReason': 'media_webrtc_dependency_missing: webrtcsrc',
+        'workerDiagnostics': {
+          'bluetoothReady': false,
+          'missing': ['webrtcsrc'],
+        },
+      },
+    });
+
+    expect(mixer.workerDependenciesReady, isFalse);
+    expect(mixer.workerBlockedReason, contains('webrtcsrc'));
+    expect(mixer.bluetoothRunning, isFalse);
+  });
+
   test('does not treat stale inactive bluetooth source as running', () {
     final mixer = normalizeAudioMixer({
       'audioMixer': {

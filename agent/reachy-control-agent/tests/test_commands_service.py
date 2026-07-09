@@ -16,14 +16,16 @@ class CommandServiceTests(unittest.IsolatedAsyncioTestCase):
         self.posts: list[tuple[str, Any | None]] = []
         self.look_stops: list[str] = []
         self.bluetooth_actions: list[tuple[str, str]] = []
+        self.bluetooth_audio_starts: list[tuple[str | None, str]] = []
         self.pairing_durations: list[int] = []
         self.default_audio_routes: list[str] = []
         self.runtime_mode_value = "active"
         self.stop_moves_called = 0
+        self.get_responses: dict[str, tuple[bool, Any]] = {}
         self.post_responses: dict[str, tuple[bool, Any]] = {}
 
         async def get_json(_client: object, url: str) -> tuple[bool, Any]:
-            return True, {"url": url}
+            return self.get_responses.get(url, (True, {"url": url}))
 
         async def post_json(_client: object, url: str, payload: Any | None = None) -> tuple[bool, Any]:
             self.posts.append((url, payload))
@@ -69,6 +71,22 @@ class CommandServiceTests(unittest.IsolatedAsyncioTestCase):
             self.default_audio_routes.append(route_id)
             return {"ok": route_id != "bad-route", "routeId": route_id, "message": "route failed" if route_id == "bad-route" else "ok"}
 
+        async def start_bluetooth_audio(address: str | None, daemon_url: str) -> dict[str, Any]:
+            self.bluetooth_audio_starts.append((address, daemon_url))
+            return {
+                "ok": True,
+                "kind": "webrtc-audio-bridge",
+                "running": True,
+                "address": address,
+                "audiblePathReady": False,
+            }
+
+        async def stop_bluetooth_audio() -> dict[str, Any]:
+            return {"ok": True, "kind": "webrtc-audio-bridge", "running": False}
+
+        async def bluetooth_audio_status() -> dict[str, Any]:
+            return {"ok": True, "kind": "webrtc-audio-bridge", "running": False}
+
         self.deps = CommandDependencies(
             daemon_url="http://daemon",
             testbench_url="http://testbench",
@@ -90,6 +108,9 @@ class CommandServiceTests(unittest.IsolatedAsyncioTestCase):
             bluetooth_device_action=bluetooth_device_action,
             set_default_audio_route=set_default_audio_route,
             dataset_for_category=lambda category: f"dataset/{category}" if category else "",
+            start_bluetooth_audio=start_bluetooth_audio,
+            stop_bluetooth_audio=stop_bluetooth_audio,
+            bluetooth_audio_status=bluetooth_audio_status,
         )
 
     async def test_safety_stop_all_uses_stop_moves_handler(self) -> None:
@@ -118,19 +139,7 @@ class CommandServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(ok_agent)
         self.assertEqual(agent_payload, {"params": {}})
 
-    async def test_bluetooth_audio_command_uses_daemon_mixer_path(self) -> None:
-        self.post_responses["http://daemon/api/media/audio-mixer/bluetooth/start"] = (
-            True,
-            {
-                "ok": True,
-                "audioMixer": {
-                    "running": True,
-                    "bluetooth": {"kind": "bluetooth", "running": True, "active": True},
-                    "activeSources": 1,
-                },
-            },
-        )
-
+    async def test_bluetooth_audio_command_uses_agent_webrtc_bridge_without_posting(self) -> None:
         ok, payload = await dispatch_command(
             object(),  # type: ignore[arg-type]
             "media.bluetooth_audio.start",
@@ -139,26 +148,15 @@ class CommandServiceTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertTrue(ok)
-        self.assertEqual(
-            self.posts[-1],
-            (
-                "http://daemon/api/media/audio-mixer/bluetooth/start",
-                {"address": "11:22:33:44:55:66"},
-            ),
-        )
-        self.assertTrue(payload["audioMixer"]["bluetooth"]["active"])
+        self.assertEqual(payload["kind"], "webrtc-audio-bridge")
+        self.assertEqual(payload["address"], "11:22:33:44:55:66")
+        self.assertEqual(self.bluetooth_audio_starts, [("11:22:33:44:55:66", "http://daemon")])
+        self.assertEqual(self.posts, [])
 
-    async def test_camera_runtime_start_command_uses_daemon_runtime_gate(self) -> None:
-        self.post_responses["http://daemon/api/media/runtime"] = (
+    async def test_camera_runtime_start_reacquires_official_media_when_released(self) -> None:
+        self.get_responses["http://daemon/api/media/status"] = (
             True,
-            {
-                "ok": True,
-                "runtime": {
-                    "camera": {"enabled": True, "running": True},
-                    "bluetoothAudio": {"enabled": False, "running": False},
-                },
-                "cameraRunning": True,
-            },
+            {"available": False, "released": True},
         )
 
         ok, payload = await dispatch_command(
@@ -169,21 +167,10 @@ class CommandServiceTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertTrue(ok)
-        self.assertTrue(payload["cameraRunning"])
-        self.assertEqual(
-            self.posts[-1],
-            (
-                "http://daemon/api/media/runtime",
-                {"camera": True, "reason": "agent_command"},
-            ),
-        )
+        self.assertEqual(payload["mediaStatus"]["released"], True)
+        self.assertEqual(self.posts, [("http://daemon/api/media/acquire", None)])
 
-    async def test_camera_runtime_stop_command_uses_daemon_runtime_gate(self) -> None:
-        self.post_responses["http://daemon/api/media/runtime"] = (
-            True,
-            {"ok": True, "cameraRunning": False},
-        )
-
+    async def test_camera_runtime_stop_is_client_side_noop(self) -> None:
         ok, payload = await dispatch_command(
             object(),  # type: ignore[arg-type]
             "media.camera_runtime.stop",
@@ -192,198 +179,20 @@ class CommandServiceTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertTrue(ok)
-        self.assertFalse(payload["cameraRunning"])
-        self.assertEqual(
-            self.posts[-1],
-            (
-                "http://daemon/api/media/runtime",
-                {"camera": False, "reason": "agent_command"},
-            ),
-        )
+        self.assertIn("no per-client camera runtime stop", payload["message"])
+        self.assertEqual(self.posts, [])
 
-    async def test_bluetooth_audio_start_fails_when_daemon_source_is_inactive(self) -> None:
-        self.post_responses["http://daemon/api/media/audio-mixer/bluetooth/start"] = (
-            True,
-            {
-                "ok": True,
-                "audioMixer": {
-                    "running": True,
-                    "bluetooth": {"kind": "bluetooth", "running": True, "active": False},
-                    "lastError": "GstAlsaSrc: streaming stopped",
-                    "lastFailedSource": "bluetooth",
-                    "activeSources": 0,
-                },
-            },
-        )
-
+    async def test_webrtc_ptt_start_is_flutter_track_control_ack(self) -> None:
         ok, payload = await dispatch_command(
             object(),  # type: ignore[arg-type]
-            "media.bluetooth_audio.start",
-            {"address": "11:22:33:44:55:66"},
-            self.deps,
-        )
-
-        self.assertFalse(ok)
-        self.assertFalse(payload["ok"])
-        self.assertEqual(payload["error"], "bluetooth_audio_source_inactive")
-        self.assertEqual(payload["message"], "GstAlsaSrc: streaming stopped")
-        self.assertEqual(payload["statusCode"], 502)
-
-    async def test_bluetooth_audio_start_accepts_waiting_for_first_audio_buffer(self) -> None:
-        self.post_responses["http://daemon/api/media/audio-mixer/bluetooth/start"] = (
-            True,
-            {
-                "ok": True,
-                "waitingForAudio": True,
-                "audiblePathReady": False,
-                "audioMixer": {
-                    "running": True,
-                    "bluetoothWaitingForAudio": True,
-                    "audiblePathReady": False,
-                    "bluetooth": {
-                        "kind": "bluetooth",
-                        "running": True,
-                        "active": False,
-                        "waitingForAudio": True,
-                    },
-                    "activeSources": 0,
-                },
-            },
-        )
-
-        ok, payload = await dispatch_command(
-            object(),  # type: ignore[arg-type]
-            "media.bluetooth_audio.start",
-            {"address": "11:22:33:44:55:66"},
+            "media.webrtc_ptt.start",
+            {},
             self.deps,
         )
 
         self.assertTrue(ok)
-        self.assertTrue(payload["waitingForAudio"])
-        self.assertFalse(payload["audiblePathReady"])
-
-    async def test_bluetooth_audio_start_accepts_waiting_for_device_reconnect(self) -> None:
-        self.post_responses["http://daemon/api/media/audio-mixer/bluetooth/start"] = (
-            True,
-            {
-                "ok": True,
-                "waitingForAudio": True,
-                "audiblePathReady": False,
-                "audioMixer": {
-                    "running": True,
-                    "bluetoothWaitingForAudio": True,
-                    "bluetoothWaitingForDevice": True,
-                    "bluetoothReconnectPending": True,
-                    "audiblePathReady": False,
-                    "bluetooth": {
-                        "kind": "bluetooth",
-                        "running": False,
-                        "active": False,
-                        "waitingForAudio": True,
-                        "waitingForDevice": True,
-                    },
-                    "activeSources": 0,
-                },
-            },
-        )
-
-        ok, payload = await dispatch_command(
-            object(),  # type: ignore[arg-type]
-            "media.bluetooth_audio.start",
-            {"address": "11:22:33:44:55:66"},
-            self.deps,
-        )
-
-        self.assertTrue(ok)
-        self.assertTrue(payload["audioMixer"]["bluetoothWaitingForDevice"])
-
-    async def test_bluetooth_audio_start_accepts_recovering_source(self) -> None:
-        self.post_responses["http://daemon/api/media/audio-mixer/bluetooth/start"] = (
-            True,
-            {
-                "ok": True,
-                "audiblePathReady": False,
-                "audioMixer": {
-                    "running": True,
-                    "bluetoothRecovering": True,
-                    "bluetoothReconnectPending": True,
-                    "audiblePathReady": False,
-                    "bluetooth": {
-                        "kind": "bluetooth",
-                        "running": False,
-                        "active": False,
-                        "recovering": True,
-                    },
-                    "activeSources": 0,
-                },
-            },
-        )
-
-        ok, payload = await dispatch_command(
-            object(),  # type: ignore[arg-type]
-            "media.bluetooth_audio.start",
-            {"address": "11:22:33:44:55:66"},
-            self.deps,
-        )
-
-        self.assertTrue(ok)
-        self.assertTrue(payload["audioMixer"]["bluetoothRecovering"])
-
-    async def test_bluetooth_audio_start_accepts_warmup_source(self) -> None:
-        self.post_responses["http://daemon/api/media/audio-mixer/bluetooth/start"] = (
-            True,
-            {
-                "ok": True,
-                "audiblePathReady": False,
-                "audioMixer": {
-                    "running": True,
-                    "bluetoothWarmingUp": True,
-                    "audiblePathReady": False,
-                    "bluetooth": {
-                        "kind": "bluetooth",
-                        "running": True,
-                        "active": True,
-                        "warmupMuted": True,
-                    },
-                    "activeSources": 1,
-                },
-            },
-        )
-
-        ok, payload = await dispatch_command(
-            object(),  # type: ignore[arg-type]
-            "media.bluetooth_audio.start",
-            {"address": "11:22:33:44:55:66"},
-            self.deps,
-        )
-
-        self.assertTrue(ok)
-        self.assertTrue(payload["audioMixer"]["bluetoothWarmingUp"])
-
-    async def test_bluetooth_audio_start_fails_when_audible_path_is_false(self) -> None:
-        self.post_responses["http://daemon/api/media/audio-mixer/bluetooth/start"] = (
-            True,
-            {
-                "ok": True,
-                "audiblePathReady": False,
-                "audioMixer": {
-                    "running": True,
-                    "bluetooth": {"kind": "bluetooth", "running": True, "active": True},
-                    "activeSources": 1,
-                },
-            },
-        )
-
-        ok, payload = await dispatch_command(
-            object(),  # type: ignore[arg-type]
-            "media.bluetooth_audio.start",
-            {"address": "11:22:33:44:55:66"},
-            self.deps,
-        )
-
-        self.assertFalse(ok)
-        self.assertFalse(payload["ok"])
-        self.assertEqual(payload["error"], "bluetooth_audio_not_audible")
+        self.assertTrue(payload["degraded"])
+        self.assertEqual(payload["limitation"]["error"], "unsupported_official_daemon_capability")
 
     async def test_move_play_stops_look_and_uses_dataset_route(self) -> None:
         ok, payload = await dispatch_command(

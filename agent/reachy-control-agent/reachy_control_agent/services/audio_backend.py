@@ -24,14 +24,14 @@ async def detect_audio_backend(
     if tools["bluealsa"]:
         mode = "bluealsa"
     else:
-        errors.append(status_error("audio_backend_missing", "BlueALSA is required for daemon-owned Bluetooth audio"))
+        errors.append(status_error("audio_backend_missing", "BlueALSA is unavailable; Bluetooth audio can only be inspected, not routed to the official daemon speaker path"))
 
     if not tools["bluetoothctl"]:
         errors.append(status_error("bluetoothctl_missing", "bluetoothctl is not installed or not on PATH"))
     if tools["bluealsa"] and not tools["systemctl"]:
         errors.append(status_error("systemctl_missing", "systemctl is required to supervise BlueALSA discovery services"))
     if not tools["bluealsa"]:
-        errors.append(status_error("bluealsa_missing", "BlueALSA is not installed; install bluez-alsa-utils for the preferred Bluetooth speaker path", "warn"))
+        errors.append(status_error("bluealsa_missing", "BlueALSA is not installed; install bluez-alsa-utils only if Bluetooth diagnostics are needed", "warn"))
     if tools["bluealsa"] and not tools["bluealsaCli"]:
         errors.append(status_error("bluealsa_cli_missing", "bluealsa-cli is missing; active Bluetooth audio streams cannot be inspected", "warn"))
     if not speaker.get("alsaDevicePresent"):
@@ -39,7 +39,7 @@ async def detect_audio_backend(
 
     return {
         "mode": mode,
-        "strategy": "strict-daemon-mixer",
+        "strategy": "agent-diagnostics-official-daemon",
         "tools": tools,
         "reachySpeaker": speaker,
         "errors": errors,

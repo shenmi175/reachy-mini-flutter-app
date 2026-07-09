@@ -138,10 +138,6 @@ class AppCoreOwnerTests(unittest.IsolatedAsyncioTestCase):
                 return True, {"available_resolutions": [{"width": 640, "height": 480, "fps": 30}]}
             if url == "http://daemon/api/media/status":
                 return True, {"available": True, "released": False, "no_media": False}
-            if url == "http://daemon/api/media/recordings/status":
-                return True, {"ok": True, "videoBuffers": 2, "audioBuffers": 1}
-            if url == "http://daemon/api/media/stream-quality":
-                return True, {"width": 640, "height": 480, "fps": 30}
             self.fail(f"unexpected daemon URL {url}")
 
         patch_module = SimpleNamespace(DAEMON_URL="http://daemon", get_json=fake_get_json)
@@ -150,7 +146,7 @@ class AppCoreOwnerTests(unittest.IsolatedAsyncioTestCase):
         async with httpx.AsyncClient() as client:
             catalog = await runtime.camera_catalog(client)
 
-        self.assertEqual(catalog["activeCameraId"], "daemon-webrtc")
+        self.assertEqual(catalog["activeCameraId"], "agent-local-camera")
         self.assertEqual(catalog["sources"][0]["width"], 640)
 
     def test_core_helper_exports_are_retired_from_app_module_lazy_exports(self) -> None:
@@ -181,10 +177,6 @@ class AppCoreOwnerTests(unittest.IsolatedAsyncioTestCase):
                 return True, {"available_resolutions": [{"width": 800, "height": 600, "fps": 25}]}
             if url == "http://daemon/api/media/status":
                 return True, {"available": True, "released": False, "no_media": False}
-            if url == "http://daemon/api/media/recordings/status":
-                return True, {"ok": True, "videoBuffers": 2, "audioBuffers": 1}
-            if url == "http://daemon/api/media/stream-quality":
-                return True, {"width": 800, "height": 600, "fps": 25}
             self.fail(f"unexpected daemon URL {url}")
 
         async def active_runtime() -> str:
