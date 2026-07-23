@@ -157,6 +157,7 @@ class OverviewController extends ChangeNotifier {
   OverviewState _state = OverviewState.initial();
   String _failureSignature = '';
   String _recoveringSignature = '';
+  bool _automaticReconnectLocked = false;
 
   OverviewState get state => _state;
   Duration get activePollInterval => _pollInterval;
@@ -183,6 +184,9 @@ class OverviewController extends ChangeNotifier {
 
   void beginServiceRecovery(OverviewRecoveryMode mode) {
     if (_disposed || mode == OverviewRecoveryMode.none) return;
+    if (mode != OverviewRecoveryMode.automaticReconnect) {
+      _automaticReconnectLocked = false;
+    }
     final now = _now();
     final deadline = now.add(
       mode == OverviewRecoveryMode.daemonRestart
@@ -224,6 +228,24 @@ class OverviewController extends ChangeNotifier {
         clearError: _state.recoveringEndpointIds.isEmpty,
       ),
     );
+  }
+
+  void lockAutomaticReconnect() {
+    if (_disposed) return;
+    _automaticReconnectLocked = true;
+    if (_state.recoveryMode == OverviewRecoveryMode.automaticReconnect) {
+      _setState(
+        _state.copyWith(
+          recoveryMode: OverviewRecoveryMode.none,
+          clearRecoveryDeadline: true,
+          clearRecoveryMinVisibleUntil: true,
+        ),
+      );
+    }
+  }
+
+  void resetAutomaticReconnectLock() {
+    _automaticReconnectLocked = false;
   }
 
   void applyLiveSnapshot(MonitoringSnapshot snapshot) {
@@ -468,6 +490,7 @@ class OverviewController extends ChangeNotifier {
     DateTime? recoveryMinVisibleUntil = _state.recoveryMinVisibleUntil;
     if (!recoveryExpired &&
         recoveryMode == OverviewRecoveryMode.none &&
+        !_automaticReconnectLocked &&
         confirmed.any(_isCriticalEndpoint)) {
       final now = _now();
       recoveryMode = OverviewRecoveryMode.automaticReconnect;
@@ -490,6 +513,9 @@ class OverviewController extends ChangeNotifier {
     }
 
     if (recoveryExpired) {
+      if (_state.recoveryMode == OverviewRecoveryMode.automaticReconnect) {
+        _automaticReconnectLocked = true;
+      }
       recoveryMode = OverviewRecoveryMode.none;
       recoveryDeadline = null;
       recoveryMinVisibleUntil = null;
@@ -704,7 +730,7 @@ class OverviewController extends ChangeNotifier {
 
   bool _recoveryExpired() {
     final deadline = _state.recoveryDeadline;
-    return deadline != null && _now().isAfter(deadline);
+    return deadline != null && !_now().isBefore(deadline);
   }
 
   bool _recoveryMinVisibleElapsed() {
@@ -824,8 +850,7 @@ bool _isCriticalEndpoint(String endpointId) {
 }
 
 bool _isOptionalEndpoint(String endpointId) {
-  return endpointId.startsWith('testbench.') ||
-      endpointId.startsWith('agent.live.') ||
+  return endpointId.startsWith('agent.live.') ||
       endpointId == 'agent.snapshot' ||
       endpointId == 'daemon.audio_mixer';
 }

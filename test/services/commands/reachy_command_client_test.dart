@@ -15,7 +15,7 @@ void main() {
         expect(request.method, 'POST');
         expect(
           request.url.toString(),
-          'http://192.168.1.108:8044/api/v2/commands',
+          'http://127.0.0.1:8050/api/v1/robot/agent/api/v2/commands',
         );
         expect(jsonDecode(request.body), {
           'id': 'safety.stop_all',
@@ -60,5 +60,34 @@ void main() {
 
     expect(result.ok, isFalse);
     expect(result.error, contains('timed out'));
+  });
+
+  test('motor self-test uses its 30 second command timeout', () async {
+    final httpClient = ReachyHttpClient(
+      client: MockClient((request) async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        return http.Response(
+          jsonEncode({
+            'ok': true,
+            'data': {
+              'commandId': 'motors.self_test',
+              'data': {'ok': true},
+            },
+          }),
+          200,
+        );
+      }),
+    );
+    final client = HttpReachyCommandClient(
+      httpClient,
+      timeout: const Duration(milliseconds: 1),
+    );
+
+    final result = await client.execute(
+      defaultAppConfig,
+      buildMotorSelfTestCommand(),
+    );
+
+    expect(result.ok, isTrue);
   });
 }

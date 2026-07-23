@@ -1,0 +1,62 @@
+﻿{
+    "ok":  true,
+    "request_id":  "09a6de60ca864e239ba4fa572b858fa9",
+    "data":  {
+                 "kind":  "media_bridge",
+                 "configured":  true,
+                 "running":  true,
+                 "pid":  46100,
+                 "uptimeMs":  8499,
+                 "source":  "daemon",
+                 "ingressId":  "IN_Ay6ekaXiabG8",
+                 "latestFramePath":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+                 "fps":  24.99,
+                 "frames":  184,
+                 "lastFrameAt":  "2026-07-10T14:38:07.651+00:00",
+                 "ready":  true,
+                 "decoder":  "avdec_h264",
+                 "inputCaps":  "video/x-h264, stream-format=(string)byte-stream, alignment=(string)nal",
+                 "outputCaps":  "video/x-raw, format=(string)I420, width=(int)1280, height=(int)720, interlace-mode=(string)progressive, pixel-aspect-ratio=(fraction)1/1, chroma-site=(string)mpeg2, framerate=(fraction)25/1",
+                 "contentState":  "healthy",
+                 "lumaRange":  223,
+                 "stdoutTail":  [
+                                    "{\"event\":\"bridge.starting\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"whipEndpoint\":\"http://127.0.0.1:8080/whip\",\"latestFramePath\":\"E:\\\\develop\\\\reachy_mini_flutter\\\\edge-media\\\\latest-frame.jpg\"}",
+                                    "{\"event\":\"bridge.stats\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"frames\":0,\"fps\":0.0,\"lastFrameAt\":\"\",\"latestFramePath\":\"E:\\\\develop\\\\reachy_mini_flutter\\\\edge-media\\\\latest-frame.jpg\",\"error\":\"\",\"decoder\":\"avdec_h264\",\"inputCaps\":\"\",\"outputCaps\":\"\",\"contentState\":\"pending\",\"lumaRange\":0}",
+                                    "{\"event\":\"bridge.content_ready\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"decoder\":\"avdec_h264\",\"lumaRange\":223}",
+                                    "{\"event\":\"bridge.stats\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"frames\":34,\"fps\":33.7,\"lastFrameAt\":\"2026-07-10T14:38:01.661+00:00\",\"latestFramePath\":\"E:\\\\develop\\\\reachy_mini_flutter\\\\edge-media\\\\latest-frame.jpg\",\"error\":\"\",\"decoder\":\"avdec_h264\",\"inputCaps\":\"video/x-h264, stream-format=(string)byte-stream, alignment=(string)nal\",\"outputCaps\":\"video/x-raw, format=(string)I420, width=(int)1280, height=(int)720, interlace-mode=(string)progressive, pixel-aspect-ratio=(fraction)1/1, chroma-site=(string)mpeg2, framerate=(fraction)25/1\",\"contentState\":\"healthy\",\"lumaRange\":223}",
+                                    "{\"event\":\"bridge.stats\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"frames\":59,\"fps\":25.09,\"lastFrameAt\":\"2026-07-10T14:38:02.660+00:00\",\"latestFramePath\":\"E:\\\\develop\\\\reachy_mini_flutter\\\\edge-media\\\\latest-frame.jpg\",\"error\":\"\",\"decoder\":\"avdec_h264\",\"inputCaps\":\"video/x-h264, stream-format=(string)byte-stream, alignment=(string)nal\",\"outputCaps\":\"video/x-raw, format=(string)I420, width=(int)1280, height=(int)720, interlace-mode=(string)progressive, pixel-aspect-ratio=(fraction)1/1, chroma-site=(string)mpeg2, framerate=(fraction)25/1\",\"contentState\":\"healthy\",\"lumaRange\":223}",
+                                    "{\"event\":\"bridge.stats\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"frames\":84,\"fps\":25.03,\"lastFrameAt\":\"2026-07-10T14:38:03.659+00:00\",\"latestFramePath\":\"E:\\\\develop\\\\reachy_mini_flutter\\\\edge-media\\\\latest-frame.jpg\",\"error\":\"\",\"decoder\":\"avdec_h264\",\"inputCaps\":\"video/x-h264, stream-format=(string)byte-stream, alignment=(string)nal\",\"outputCaps\":\"video/x-raw, format=(string)I420, width=(int)1280, height=(int)720, interlace-mode=(string)progressive, pixel-aspect-ratio=(fraction)1/1, chroma-site=(string)mpeg2, framerate=(fraction)25/1\",\"contentState\":\"healthy\",\"lumaRange\":223}",
+                                    "{\"event\":\"bridge.stats\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"frames\":108,\"fps\":24.15,\"lastFrameAt\":\"2026-07-10T14:38:04.611+00:00\",\"latestFramePath\":\"E:\\\\develop\\\\reachy_mini_flutter\\\\edge-media\\\\latest-frame.jpg\",\"error\":\"\",\"decoder\":\"avdec_h264\",\"inputCaps\":\"video/x-h264, stream-format=(string)byte-stream, alignment=(string)nal\",\"outputCaps\":\"video/x-raw, format=(string)I420, width=(int)1280, height=(int)720, interlace-mode=(string)progressive, pixel-aspect-ratio=(fraction)1/1, chroma-site=(string)mpeg2, framerate=(fraction)25/1\",\"contentState\":\"healthy\",\"lumaRange\":223}",
+                                    "{\"event\":\"bridge.stats\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"frames\":134,\"fps\":25.76,\"lastFrameAt\":\"2026-07-10T14:38:05.655+00:00\",\"latestFramePath\":\"E:\\\\develop\\\\reachy_mini_flutter\\\\edge-media\\\\latest-frame.jpg\",\"error\":\"\",\"decoder\":\"avdec_h264\",\"inputCaps\":\"video/x-h264, stream-format=(string)byte-stream, alignment=(string)nal\",\"outputCaps\":\"video/x-raw, format=(string)I420, width=(int)1280, height=(int)720, interlace-mode=(string)progressive, pixel-aspect-ratio=(fraction)1/1, chroma-site=(string)mpeg2, framerate=(fraction)25/1\",\"contentState\":\"healthy\",\"lumaRange\":223}",
+                                    "{\"event\":\"bridge.stats\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"frames\":159,\"fps\":25.08,\"lastFrameAt\":\"2026-07-10T14:38:06.652+00:00\",\"latestFramePath\":\"E:\\\\develop\\\\reachy_mini_flutter\\\\edge-media\\\\latest-frame.jpg\",\"error\":\"\",\"decoder\":\"avdec_h264\",\"inputCaps\":\"video/x-h264, stream-format=(string)byte-stream, alignment=(string)nal\",\"outputCaps\":\"video/x-raw, format=(string)I420, width=(int)1280, height=(int)720, interlace-mode=(string)progressive, pixel-aspect-ratio=(fraction)1/1, chroma-site=(string)mpeg2, framerate=(fraction)25/1\",\"contentState\":\"healthy\",\"lumaRange\":223}",
+                                    "{\"event\":\"bridge.stats\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"frames\":184,\"fps\":24.99,\"lastFrameAt\":\"2026-07-10T14:38:07.651+00:00\",\"latestFramePath\":\"E:\\\\develop\\\\reachy_mini_flutter\\\\edge-media\\\\latest-frame.jpg\",\"error\":\"\",\"decoder\":\"avdec_h264\",\"inputCaps\":\"video/x-h264, stream-format=(string)byte-stream, alignment=(string)nal\",\"outputCaps\":\"video/x-raw, format=(string)I420, width=(int)1280, height=(int)720, interlace-mode=(string)progressive, pixel-aspect-ratio=(fraction)1/1, chroma-site=(string)mpeg2, framerate=(fraction)25/1\",\"contentState\":\"healthy\",\"lumaRange\":223}"
+                                ],
+                 "stderrTail":  [
+
+                                ],
+                 "metrics":  {
+                                 "event":  "bridge.stats",
+                                 "source":  "daemon",
+                                 "ingressId":  "IN_Ay6ekaXiabG8",
+                                 "frames":  184,
+                                 "fps":  24.99,
+                                 "lastFrameAt":  "2026-07-10T14:38:07.651+00:00",
+                                 "latestFramePath":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+                                 "error":  "",
+                                 "decoder":  "avdec_h264",
+                                 "inputCaps":  "video/x-h264, stream-format=(string)byte-stream, alignment=(string)nal",
+                                 "outputCaps":  "video/x-raw, format=(string)I420, width=(int)1280, height=(int)720, interlace-mode=(string)progressive, pixel-aspect-ratio=(fraction)1/1, chroma-site=(string)mpeg2, framerate=(fraction)25/1",
+                                 "contentState":  "healthy",
+                                 "lumaRange":  223
+                             },
+                 "state":  "running",
+                 "startedAt":  1783694279.3481772,
+                 "lastExitCode":  null,
+                 "lastError":  "",
+                 "blockedReason":  "",
+                 "room":  "reachy-mini-lan",
+                 "activeLeaseCount":  1,
+                 "leaseManaged":  true
+             },
+    "error":  null
+}

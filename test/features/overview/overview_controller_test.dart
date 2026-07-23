@@ -389,6 +389,38 @@ void main() {
       controller.dispose();
     },
   );
+
+  test('expired automatic reconnect cannot be recreated by polling', () async {
+    final clock = _FakeClock(DateTime(2026, 6, 26, 10));
+    final controller = OverviewController(
+      collector: _QueueCollector([
+        _offlineSnapshot(),
+        _offlineSnapshot(),
+        _offlineSnapshot(),
+        _offlineSnapshot(),
+        _offlineSnapshot(),
+      ]),
+      eventLog: EventLogController(),
+      now: clock.now,
+    );
+
+    await controller.refresh(manual: true);
+    await controller.refresh(manual: true);
+    await controller.refresh(manual: true);
+    expect(
+      controller.state.recoveryMode,
+      OverviewRecoveryMode.automaticReconnect,
+    );
+
+    clock.advance(OverviewController.agentRecoveryWindow);
+    await controller.refresh(manual: true);
+    expect(controller.state.recoveryMode, OverviewRecoveryMode.none);
+
+    await controller.refresh(manual: true);
+    expect(controller.state.recoveryMode, OverviewRecoveryMode.none);
+    expect(controller.state.isRecovering, isFalse);
+    controller.dispose();
+  });
 }
 
 class _FakeClock {
@@ -443,6 +475,12 @@ class _QueueCollector implements SnapshotCollector {
     AppConfig config,
     PollBucket bucket,
   ) async {
+    if (bucket != PollBucket.agent) {
+      return MonitoringSnapshot(
+        timestamp: DateTime(2026, 6, 26, 10),
+        results: const {},
+      );
+    }
     final safeIndex = index < snapshots.length ? index : snapshots.length - 1;
     final current = snapshots[safeIndex];
     index += 1;

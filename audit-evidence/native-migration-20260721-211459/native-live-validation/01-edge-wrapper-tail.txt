@@ -1,0 +1,4 @@
+﻿2026-07-21 22:39:04,547 DEBUG - Starting WinSW in service mode
+2026-07-21 22:39:04,834 INFO  - Starting D:\Anaconda3\python.exe -m windows_edge_backend
+2026-07-21 22:39:06,033 INFO  - Started process 30196
+2026-07-21 22:39:06,080 DEBUG - Forwarding logs of the process System.Diagnostics.Process (python) to WinSW.RollingSizeTimeLogAppender

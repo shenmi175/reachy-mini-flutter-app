@@ -4,7 +4,6 @@ from typing import Any
 
 from .app_runtime_config import runtime_config
 from .services.resource_runtime import (
-    camera_stream_response,
     json_from_client_provider,
     model_urdf_response,
     move_audio_response,
@@ -13,12 +12,6 @@ from .services.resource_runtime import (
 
 
 class ResourceRouteRuntimeMixin:
-    async def cameras(self) -> dict[str, Any]:
-        return await json_from_client_provider(self.camera_catalog, runtime_config(self, "TIMEOUT"))
-
-    async def camera_stream(self) -> Any:
-        return camera_stream_response(runtime_config(self, "TESTBENCH_URL"))
-
     async def moves(self) -> dict[str, Any]:
         return await json_from_client_provider(self.move_catalog, runtime_config(self, "TIMEOUT"))
 

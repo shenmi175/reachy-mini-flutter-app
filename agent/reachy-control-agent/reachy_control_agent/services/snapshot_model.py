@@ -40,10 +40,8 @@ class CollectorResult:
 @dataclass(frozen=True)
 class SnapshotDependencies:
     daemon_url: str
-    testbench_url: str
     health: AsyncCollector
     get_json: JsonGetter
-    camera_catalog: ClientCollector
     move_catalog: ClientCollector
     look_status_payload: ClientCollector
     app_catalog: ClientCollector
@@ -60,7 +58,6 @@ class SnapshotTasks:
     daemon_status: asyncio.Task[tuple[bool, Any]]
     daemon_state: asyncio.Task[tuple[bool, Any]]
     media: asyncio.Task[tuple[bool, Any]]
-    camera: asyncio.Task[Any]
     moves: asyncio.Task[Any]
     look: asyncio.Task[Any]
     apps: asyncio.Task[Any]
@@ -68,17 +65,6 @@ class SnapshotTasks:
     bluetooth_devices: asyncio.Task[Any]
     audio_routes: asyncio.Task[Any]
     audio_mixer: asyncio.Task[tuple[bool, Any]]
-    testbench: asyncio.Task[tuple[bool, Any]]
-    testbench_daemon: asyncio.Task[tuple[bool, Any]]
-    testbench_status: asyncio.Task[tuple[bool, Any]]
-    testbench_robot_info: asyncio.Task[tuple[bool, Any]]
-    testbench_camera_list: asyncio.Task[tuple[bool, Any]]
-    testbench_audio_list: asyncio.Task[tuple[bool, Any]]
-    testbench_rotation: asyncio.Task[tuple[bool, Any]]
-    testbench_motor_serial: asyncio.Task[tuple[bool, Any]]
-    testbench_motor_presets: asyncio.Task[tuple[bool, Any]]
-    continuous: asyncio.Task[tuple[bool, Any]]
-    motors: asyncio.Task[tuple[bool, Any]]
     daemon_motors: asyncio.Task[tuple[bool, Any]]
     daemon_app_lock: asyncio.Task[tuple[bool, Any]]
     daemon_output_volume: asyncio.Task[tuple[bool, Any]]
@@ -92,7 +78,6 @@ class SnapshotCollectedData:
     daemon_status_payload: Any
     daemon_state: Any
     media: Any
-    camera: Any
     moves: Any
     look: Any
     apps: Any
@@ -100,28 +85,6 @@ class SnapshotCollectedData:
     bluetooth_devices_payload: Any
     audio: Any
     audio_mixer: Any
-    testbench_ok: bool
-    testbench: Any
-    testbench_daemon_ok: bool
-    testbench_daemon: Any
-    testbench_status_ok: bool
-    testbench_status_payload: Any
-    testbench_robot_info_ok: bool
-    testbench_robot_info: Any
-    testbench_camera_list_ok: bool
-    testbench_camera_list_payload: Any
-    testbench_audio_list_ok: bool
-    testbench_audio_list_payload: Any
-    testbench_rotation_ok: bool
-    testbench_rotation: Any
-    testbench_motor_serial_ok: bool
-    testbench_motor_serial: Any
-    testbench_motor_presets_ok: bool
-    testbench_motor_presets: Any
-    continuous_ok: bool
-    continuous: Any
-    motors_ok: bool
-    motors: Any
     daemon_motors_ok: bool
     daemon_motors: Any
     daemon_app_lock_ok: bool

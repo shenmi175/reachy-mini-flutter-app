@@ -249,6 +249,7 @@ class MetricsPayload {
     required this.view,
     required this.range,
     required this.sourceReachable,
+    required this.sourceComponents,
     required this.series,
     required this.cards,
     required this.diskMounts,
@@ -259,6 +260,7 @@ class MetricsPayload {
     required this.missingCharts,
     this.sourceLatencyMs,
     this.error,
+    this.errorCode,
     this.raw,
   });
 
@@ -266,11 +268,13 @@ class MetricsPayload {
     MetricsView view = MetricsView.overview,
     MetricsRange range = MetricsRange.live,
     String? error,
+    String? errorCode,
   }) {
     return MetricsPayload(
       view: view,
       range: range,
       sourceReachable: false,
+      sourceComponents: const <String>[],
       series: const <MetricSeries>[],
       cards: const <MetricCardData>[],
       diskMounts: const <DiskMountMetric>[],
@@ -280,6 +284,7 @@ class MetricsPayload {
       events: const <MetricsEvent>[],
       missingCharts: const <String>[],
       error: error,
+      errorCode: errorCode,
     );
   }
 
@@ -295,6 +300,9 @@ class MetricsPayload {
       view: _viewFromValue(record['view']) ?? fallbackView,
       range: _rangeFromValue(record['range']) ?? fallbackRange,
       sourceReachable: _bool(source['reachable']) ?? false,
+      sourceComponents: [
+        for (final item in _list(source['components'])) ?_string(item),
+      ],
       sourceLatencyMs: _double(source['latencyMs'])?.round(),
       series: [
         for (final item in _list(record['series'])) MetricSeries.fromJson(item),
@@ -331,6 +339,7 @@ class MetricsPayload {
         for (final item in _list(record['missingCharts'])) ?_string(item),
       ],
       error: _string(record['error']),
+      errorCode: _string(record['errorCode']),
       raw: value,
     );
   }
@@ -338,6 +347,7 @@ class MetricsPayload {
   final MetricsView view;
   final MetricsRange range;
   final bool sourceReachable;
+  final List<String> sourceComponents;
   final int? sourceLatencyMs;
   final List<MetricSeries> series;
   final List<MetricCardData> cards;
@@ -348,6 +358,7 @@ class MetricsPayload {
   final List<MetricsEvent> events;
   final List<String> missingCharts;
   final String? error;
+  final String? errorCode;
   final Object? raw;
 
   bool get hasData =>

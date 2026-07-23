@@ -22,7 +22,7 @@ class MoveDescriptor(BaseModel):
 
 class MovesPayload(BaseModel):
     items: list[MoveDescriptor] | None = None
-    categories: list[dict[str, Any]] | None = None
+    categories: list[str] | None = None
     stats: dict[str, Any] | None = None
     errors: list[dict[str, Any]] | None = None
     timestamp: int | None = None

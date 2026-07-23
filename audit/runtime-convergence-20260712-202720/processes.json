@@ -1,0 +1,26 @@
+[
+    {
+        "ProcessId":  49268,
+        "ParentProcessId":  1504,
+        "Name":  "ReachyEdgeService.exe",
+        "CommandLine":  null
+    },
+    {
+        "ProcessId":  36296,
+        "ParentProcessId":  49268,
+        "Name":  "python.exe",
+        "CommandLine":  null
+    },
+    {
+        "ProcessId":  47320,
+        "ParentProcessId":  36296,
+        "Name":  "python.exe",
+        "CommandLine":  null
+    },
+    {
+        "ProcessId":  15588,
+        "ParentProcessId":  44876,
+        "Name":  "powershell.exe",
+        "CommandLine":  "\"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -Command \"try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\n$ErrorActionPreference=\u0027Continue\u0027\n$stamp=Get-Date -Format \u0027yyyyMMdd-HHmmss\u0027\n$dir=\\\"audit\\runtime-convergence-$stamp\\\"\nNew-Item -ItemType Directory -Force -Path $dir | Out-Null\ntry { Invoke-RestMethod http://127.0.0.1:8050/api/v1/status -TimeoutSec 5 | ConvertTo-Json -Depth 10 | Set-Content \\\"$dir\\edge-status.json\\\" } catch { $_ | Out-String | Set-Content \\\"$dir\\edge-status-error.txt\\\" }\n$paths=@(\u0027health\u0027,\u0027snapshot\u0027,\u0027bluetooth/status\u0027,\u0027audio/diagnostics\u0027,\u0027nas/status\u0027,\u0027logs/recent?limit=10\u0027)\n$rows=@()\nforeach($p in $paths){\n  1..3 | ForEach-Object {\n    $run=$_\n    $sw=[Diagnostics.Stopwatch]::StartNew()\n    try { $x=Invoke-WebRequest \\\"http://192.168.1.108:8000/api/v2/$p\\\" -TimeoutSec 8 -UseBasicParsing; $ok=$x.StatusCode; $err=\u0027\u0027 }\n    catch { $ok=0; $err=$_.Exception.Message }\n    $sw.Stop()\n    $rows += [pscustomobject]@{path=$p;run=$run;ms=$sw.ElapsedMilliseconds;status=$ok;error=$err}\n  }\n}\n$rows | ConvertTo-Json | Set-Content \\\"$dir\\agent-latency.json\\\"\ntry { Invoke-RestMethod http://192.168.1.108:8000/api/v2/nas/status -TimeoutSec 8 | ConvertTo-Json -Depth 10 | Set-Content \\\"$dir\\nas-status.json\\\" } catch { $_ | Out-String | Set-Content \\\"$dir\\nas-error.txt\\\" }\nGet-CimInstance Win32_Process | Where-Object { $_.Name -match \u0027python|gst|ReachyEdge\u0027 -or $_.CommandLine -match \u0027edge_media_bridge|bluetooth_audio\u0027 } | Select ProcessId,ParentProcessId,Name,CommandLine | ConvertTo-Json -Depth 4 | Set-Content \\\"$dir\\processes.json\\\"\nGet-NetTCPConnection -LocalPort 8050 -ErrorAction SilentlyContinue | Select LocalAddress,LocalPort,State,OwningProcess | ConvertTo-Json | Set-Content \\\"$dir\\port8050.json\\\"\nWrite-Output $dir\n$rows | Format-Table -AutoSize\""
+    }
+]

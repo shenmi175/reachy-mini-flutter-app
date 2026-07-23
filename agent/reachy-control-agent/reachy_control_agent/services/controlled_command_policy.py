@@ -6,6 +6,7 @@ from .audio import BLUEALSA_SERVICE
 from .bluetooth import normalize_mac_address
 
 NAS_HELPER = "/opt/reachy-control-agent/deploy/nas-mount-helper.sh"
+BLUETOOTH_HELPER = "/opt/reachy-control-agent/deploy/bluetooth-player-helper.sh"
 
 def validate_controlled_command(argv: list[str]) -> None:
     if not argv:
@@ -16,6 +17,13 @@ def validate_controlled_command(argv: list[str]) -> None:
         return
     if command == "bluealsa-cli":
         validate_bluealsa_cli(argv)
+        return
+    if command == "bluealsa-aplay":
+        if argv in (["bluealsa-aplay", "--version"], ["bluealsa-aplay", "--help"]):
+            return
+        raise ValueError("bluealsa-aplay is only allowlisted for version probing")
+    if command == "busctl":
+        validate_busctl(argv)
         return
     if command == "systemctl":
         validate_systemctl(argv)
@@ -63,14 +71,50 @@ def validate_systemctl(argv: list[str]) -> None:
         return
     if len(argv) == 3 and argv[1] == "is-enabled" and argv[2] in readable_services:
         return
+    if (
+        len(argv) == 8
+        and argv[1] == "show"
+        and argv[2].startswith("reachy-bluetooth-audio@")
+        and argv[2].endswith(".service")
+        and argv[3:] == [
+            "--property=MainPID",
+            "--property=ActiveState",
+            "--property=SubState",
+            "--property=ExecMainStatus",
+            "--no-pager",
+        ]
+    ):
+        normalize_mac_address(argv[2][len("reachy-bluetooth-audio@") : -len(".service")])
+        return
     raise ValueError(f"systemctl command is not allowlisted: {' '.join(argv[1:])}")
 
 
 def validate_sudo(argv: list[str]) -> None:
+    if argv == [
+        "sudo",
+        "-n",
+        "journalctl",
+        "-u",
+        "reachy-control-agent.service",
+        "-u",
+        "reachy-mini-daemon.service",
+        "-n",
+        "80",
+        "--no-pager",
+        "-o",
+        "short-iso",
+    ]:
+        return
     if argv == ["sudo", "-n", "systemctl", "restart", "reachy-mini-daemon.service"]:
         return
     if argv == ["sudo", "-n", "systemctl", "--no-block", "restart", "reachy-control-agent.service"]:
         return
+    if len(argv) == 5 and argv[:3] == ["sudo", "-n", BLUETOOTH_HELPER]:
+        if argv[3] in {"start", "stop"}:
+            normalize_mac_address(argv[4])
+            return
+        if argv[3] == "inspect" and argv[4].isdigit() and int(argv[4]) > 0:
+            return
     if len(argv) == 8 and argv[:3] == ["sudo", "-n", NAS_HELPER]:
         if argv[3] == "mount" and argv[4] == "nfs" and argv[7] == "/mnt/reachy-media":
             _validate_nas_host(argv[5])
@@ -79,6 +123,20 @@ def validate_sudo(argv: list[str]) -> None:
     if argv == ["sudo", "-n", NAS_HELPER, "unmount"]:
         return
     raise ValueError(f"sudo command is not allowlisted: {' '.join(argv[1:])}")
+
+
+def validate_busctl(argv: list[str]) -> None:
+    if argv == ["busctl", "--system", "tree", "org.bluez", "--list"]:
+        return
+    if (
+        len(argv) == 7
+        and argv[:4] == ["busctl", "--system", "get-property", "org.bluez"]
+        and argv[5:] == ["org.bluez.MediaTransport1", "State"]
+        and argv[4].startswith("/org/bluez/hci0/dev_")
+        and "/fd" in argv[4]
+    ):
+        return
+    raise ValueError(f"busctl command is not allowlisted: {' '.join(argv[1:])}")
 
 
 def _validate_nas_host(value: str) -> None:

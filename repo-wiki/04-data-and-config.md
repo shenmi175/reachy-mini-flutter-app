@@ -8,14 +8,10 @@ File: `lib/src/core/config/app_config.dart`
 
 - `agentBaseUrl`: `http://192.168.1.108:8044`
 - `daemonBaseUrl`: `http://192.168.1.108:8000`
-- `testbenchBaseUrl`: `http://192.168.1.108:8042`
 - `corePollIntervalMs`: `2000`
 - `daemonPollIntervalMs`: `2000`
-- `testbenchPollIntervalMs`: `5000`
 - `inventoryPollIntervalMs`: `30000`
 - `sleepStopCurrentApp`: `true`
-- `sleepStopTestbench`: `true`
-- `sleepStopAppNames`: `['reachy_mini_testbench']`
 - `sleepStopProcessPatterns`: `''`
 - `resumeOutputVolume`: `60`
 
@@ -37,4 +33,3 @@ File: `lib/src/core/config/app_config.dart`
 - Volumes are clamped to `[0, 100]`.
 - Host URLs are trimmed; empty strings are replaced by defaults.
 - String lists are deduplicated and trimmed.
-

@@ -50,11 +50,6 @@ class SafetyControlsPanel extends StatelessWidget {
     final restartAgentLabel = _commandLabel(copy, ReachyCommandId.agentRestart);
     final deepStandbyLabel = _commandLabel(copy, ReachyCommandId.deepStandby);
     final resumeLabel = _commandLabel(copy, ReachyCommandId.resume);
-    final enableMotorsLabel = _commandLabel(copy, ReachyCommandId.motorsEnable);
-    final disableMotorsLabel = _commandLabel(
-      copy,
-      ReachyCommandId.motorsDisable,
-    );
     final showDaemonStart = daemonStartAvailable;
     final showResume = runtimeMode == RuntimeMode.deepStandby;
     return AppPanel(
@@ -151,7 +146,7 @@ class SafetyControlsPanel extends StatelessWidget {
                   busy: commandState.isBusy(ReachyCommandId.deepStandby.value),
                   onPressed: () => onCommand(
                     context,
-                    buildDeepStandbyCommand(buildSleepPolicyParams(config)),
+                    buildDeepStandbyCommand(buildSleepPolicyParams()),
                     label: deepStandbyLabel,
                     requiresConfirmation: true,
                   ),
@@ -165,39 +160,9 @@ class SafetyControlsPanel extends StatelessWidget {
                   busy: commandState.isBusy(ReachyCommandId.resume.value),
                   onPressed: () => onCommand(
                     context,
-                    buildResumeCommand(config.resumeOutputVolume),
+                    buildResumeCommand(),
                     label: resumeLabel,
                     requiresConfirmation: true,
-                  ),
-                ),
-              if (!showResume)
-                _CommandButton(
-                  buttonKey: const ValueKey('command-motors-enable'),
-                  icon: Icons.bolt_rounded,
-                  label: enableMotorsLabel,
-                  enabled: _canExecute(ReachyCommandId.motorsEnable),
-                  busy: commandState.isBusy(ReachyCommandId.motorsEnable.value),
-                  onPressed: () => onCommand(
-                    context,
-                    buildMotorModeCommand(ReachyMotorMode.enabled),
-                    label: enableMotorsLabel,
-                    requiresConfirmation: true,
-                  ),
-                ),
-              if (!showResume)
-                _CommandButton(
-                  buttonKey: const ValueKey('command-motors-disable'),
-                  icon: Icons.power_settings_new_rounded,
-                  label: disableMotorsLabel,
-                  enabled: _canExecute(ReachyCommandId.motorsDisable),
-                  busy: commandState.isBusy(
-                    ReachyCommandId.motorsDisable.value,
-                  ),
-                  onPressed: () => onCommand(
-                    context,
-                    buildMotorModeCommand(ReachyMotorMode.disabled),
-                    label: disableMotorsLabel,
-                    requiresConfirmation: false,
                   ),
                 ),
             ],
@@ -236,98 +201,6 @@ class SafetyControlsPanel extends StatelessWidget {
       return false;
     }
     return true;
-  }
-}
-
-class MotorModeControls extends StatelessWidget {
-  const MotorModeControls({
-    super.key,
-    required this.agentOnline,
-    required this.commandState,
-    required this.controlsLocked,
-    required this.copy,
-    required this.onCommand,
-    required this.runtimeMode,
-  });
-
-  final bool agentOnline;
-  final CommandState commandState;
-  final bool controlsLocked;
-  final AppCopy copy;
-  final CommandIntentHandler onCommand;
-  final RuntimeMode runtimeMode;
-
-  @override
-  Widget build(BuildContext context) {
-    final blocked = runtimeMode == RuntimeMode.deepStandby || controlsLocked;
-    final enableLabel = _commandLabel(copy, ReachyCommandId.motorsEnable);
-    final disableLabel = _commandLabel(copy, ReachyCommandId.motorsDisable);
-    return AppPanel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            copy.control.motorControls,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              _CommandButton(
-                buttonKey: const ValueKey('motors-enable'),
-                icon: Icons.bolt_rounded,
-                label: copy.control.enableMotors,
-                enabled: !blocked && _canExecute(ReachyCommandId.motorsEnable),
-                busy: commandState.isBusy(ReachyCommandId.motorsEnable.value),
-                onPressed: () => onCommand(
-                  context,
-                  buildMotorModeCommand(ReachyMotorMode.enabled),
-                  label: enableLabel,
-                  requiresConfirmation: true,
-                ),
-              ),
-              _CommandButton(
-                buttonKey: const ValueKey('motors-disable'),
-                icon: Icons.power_settings_new_rounded,
-                label: copy.control.disableMotors,
-                enabled: !blocked && _canExecute(ReachyCommandId.motorsDisable),
-                busy: commandState.isBusy(ReachyCommandId.motorsDisable.value),
-                onPressed: () => onCommand(
-                  context,
-                  buildMotorModeCommand(ReachyMotorMode.disabled),
-                  label: disableLabel,
-                  requiresConfirmation: false,
-                ),
-              ),
-            ],
-          ),
-          if (blocked) ...[
-            const SizedBox(height: 10),
-            StatusPill(
-              icon: Icons.lock_outline_rounded,
-              label: controlsLocked ? copy.recovering : copy.control.blocked,
-              value: controlsLocked
-                  ? copy.controlsLockedDetail
-                  : copy.control.resumeBeforeMotorMode,
-              tone: StatusTone.warn,
-              busy: controlsLocked,
-              expanded: true,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  bool _canExecute(ReachyCommandId commandId) {
-    if (controlsLocked) return false;
-    if (!agentOnline) return false;
-    if (commandState.isBusy(commandId.value)) return false;
-    return !commandState.busy;
   }
 }
 
@@ -447,6 +320,7 @@ String _commandLabel(AppCopy copy, ReachyCommandId commandId) {
     ReachyCommandId.resume => copy.control.resume,
     ReachyCommandId.motorsEnable => copy.control.enableMotors,
     ReachyCommandId.motorsDisable => copy.control.disableMotors,
+    ReachyCommandId.motorsSelfTest => copy.settings.motorSelfTest,
     ReachyCommandId.audioReadOutputVolume => copy.media.outputVolume,
     ReachyCommandId.audioSetOutputVolume => copy.media.outputVolume,
     ReachyCommandId.audioSetMicrophoneVolume => copy.media.microphoneVolume,
@@ -460,11 +334,6 @@ String _commandLabel(AppCopy copy, ReachyCommandId commandId) {
     ReachyCommandId.mediaBluetoothAudioStart => copy.media.startBluetoothAudio,
     ReachyCommandId.mediaBluetoothAudioStop => copy.media.stopBluetoothAudio,
     ReachyCommandId.mediaBluetoothAudioStatus => copy.media.daemonAudioMixer,
-    ReachyCommandId.mediaCameraRuntimeStart => copy.media.startCameraLive,
-    ReachyCommandId.mediaCameraRuntimeStop => copy.media.stopCameraLive,
-    ReachyCommandId.mediaCameraRuntimeStatus => copy.media.camera,
-    ReachyCommandId.mediaWebRtcPttStart => copy.media.holdToTalk,
-    ReachyCommandId.mediaWebRtcPttStop => copy.media.holdToTalk,
     ReachyCommandId.mediaClearIncomingAudio => copy.media.webRtcAudio,
     ReachyCommandId.mediaAudioMixerClear => copy.media.clearAudioMixer,
   };

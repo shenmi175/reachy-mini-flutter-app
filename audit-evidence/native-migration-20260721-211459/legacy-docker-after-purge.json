@@ -1,0 +1,23 @@
+﻿{
+    "capturedAt":  "2026-07-21T14:30:22.5502882Z",
+    "containers":  [
+
+                   ],
+    "networks":  [
+
+                 ],
+    "volumes":  [
+
+                ],
+    "images":  [
+
+               ],
+    "allContainers":  [
+
+                      ],
+    "allVolumes":  [
+                       "{\"Availability\":\"N/A\",\"Driver\":\"local\",\"Group\":\"N/A\",\"Labels\":\"com.docker.volume.anonymous=\",\"Links\":\"N/A\",\"Mountpoint\":\"/var/lib/docker/volumes/1b7f8a871560c01e8f76c4b31504e0583a3663c77669e216ac7091632ead5a86/_data\",\"Name\":\"1b7f8a871560c01e8f76c4b31504e0583a3663c77669e216ac7091632ead5a86\",\"Scope\":\"local\",\"Size\":\"N/A\",\"Status\":\"N/A\"}",
+                       "{\"Availability\":\"N/A\",\"Driver\":\"local\",\"Group\":\"N/A\",\"Labels\":\"com.docker.volume.anonymous=\",\"Links\":\"N/A\",\"Mountpoint\":\"/var/lib/docker/volumes/77a6038d9550efe22282b6b6d7ec7c4cf17ed1bf7cfd1e26e81dc29c78f93f05/_data\",\"Name\":\"77a6038d9550efe22282b6b6d7ec7c4cf17ed1bf7cfd1e26e81dc29c78f93f05\",\"Scope\":\"local\",\"Size\":\"N/A\",\"Status\":\"N/A\"}",
+                       "{\"Availability\":\"N/A\",\"Driver\":\"local\",\"Group\":\"N/A\",\"Labels\":\"com.docker.volume.anonymous=\",\"Links\":\"N/A\",\"Mountpoint\":\"/var/lib/docker/volumes/2956d7e92cfae4a9b164bb7fcfcdde6061d6b8aee9a49465fdd1be4a58dfd05c/_data\",\"Name\":\"2956d7e92cfae4a9b164bb7fcfcdde6061d6b8aee9a49465fdd1be4a58dfd05c\",\"Scope\":\"local\",\"Size\":\"N/A\",\"Status\":\"N/A\"}"
+                   ]
+}

@@ -9,7 +9,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from fastapi import APIRouter  # noqa: E402
-from fastapi.responses import FileResponse, StreamingResponse  # noqa: E402
+from fastapi.responses import FileResponse  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from starlette.websockets import WebSocketDisconnect  # noqa: E402
 
@@ -45,14 +45,6 @@ class AppFactoryTests(unittest.TestCase):
         async def reject_deep_standby(message: str) -> None:
             self.calls.append(("guard", message))
 
-        async def cameras() -> dict[str, Any]:
-            self.calls.append(("cameras", None))
-            return {"sources": []}
-
-        async def camera_stream() -> StreamingResponse:
-            self.calls.append(("camera_stream", None))
-            return StreamingResponse(iter([b"frame"]), media_type="application/octet-stream")
-
         async def moves() -> dict[str, Any]:
             self.calls.append(("moves", None))
             return {"items": []}
@@ -82,15 +74,15 @@ class AppFactoryTests(unittest.TestCase):
             self.calls.append(("metrics_recent", {"view": view, "range": range_id, "step": step}))
             return {"view": view, "range": range_id, "series": []}
 
+        async def shutdown() -> None:
+            self.calls.append(("shutdown", None))
+
         handlers = ControlAgentRouteHandlers(
             health=health,
             snapshot=snapshot,
             run_command=run_command,  # type: ignore[arg-type]
             live_ws=websocket_handler,  # type: ignore[arg-type]
-            daemon_webrtc_ws=websocket_handler,  # type: ignore[arg-type]
             reject_deep_standby=reject_deep_standby,
-            cameras=cameras,
-            camera_stream=camera_stream,
             moves=moves,
             move_sim=move_sim,
             move_audio=file_response,
@@ -100,6 +92,7 @@ class AppFactoryTests(unittest.TestCase):
             metrics_catalog=metrics_catalog,
             metrics_summary=metrics_summary,
             metrics_recent=metrics_recent,
+            shutdown=shutdown,
         )
         modules_router = APIRouter()
 
@@ -151,8 +144,7 @@ class AppFactoryTests(unittest.TestCase):
         metrics_summary_v2 = self.client.get("/api/v2/metrics/summary")
         metrics_recent_v2 = self.client.get("/api/v2/metrics/recent?view=network&range=5m&step=auto")
 
-        self.assertTrue(cameras_v2.json()["ok"])
-        self.assertEqual(cameras_v2.json()["meta"]["module"], "media")
+        self.assertEqual(cameras_v2.status_code, 404)
         self.assertTrue(moves_v2.json()["ok"])
         self.assertEqual(moves_v2.json()["meta"]["module"], "moves")
         self.assertEqual(legacy_cameras.status_code, 404)

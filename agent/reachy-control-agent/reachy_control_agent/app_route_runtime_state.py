@@ -38,14 +38,6 @@ class RuntimeStateRouteRuntimeMixin:
         self.APP_RUNTIME_STATE.bluetooth_audio = value
 
     @property
-    def media_library(self) -> Any:
-        return self.APP_RUNTIME_STATE.media_library
-
-    @media_library.setter
-    def media_library(self, value: Any) -> None:
-        self.APP_RUNTIME_STATE.media_library = value
-
-    @property
     def nas(self) -> Any:
         return self.APP_RUNTIME_STATE.nas
 
@@ -92,6 +84,14 @@ class RuntimeStateRouteRuntimeMixin:
     @LOOK_SETTINGS.setter
     def LOOK_SETTINGS(self, value: Any) -> None:
         self.APP_RUNTIME_STATE.look_settings = value
+
+    @property
+    def MOTOR_SELF_TEST_RUNTIME(self) -> Any:
+        return self.APP_RUNTIME_STATE.motor_self_test_runtime
+
+    @MOTOR_SELF_TEST_RUNTIME.setter
+    def MOTOR_SELF_TEST_RUNTIME(self, value: Any) -> None:
+        self.APP_RUNTIME_STATE.motor_self_test_runtime = value
 
     @property
     def LIVE_TOPIC_STATES(self) -> dict[str, Any]:

@@ -13,7 +13,10 @@ void main() {
       final controller = MachineLogController(
         httpClient: ReachyHttpClient(
           client: MockClient((request) async {
-            expect(request.url.path, '/api/v2/logs/recent');
+            expect(
+              request.url.path,
+              '/api/v1/robot/agent/api/v2/logs/recent',
+            );
             return http.Response(
               '''
 {
@@ -58,4 +61,65 @@ void main() {
       controller.dispose();
     },
   );
+
+  test('machine log controller reports the same source error only once', () async {
+    final controller = MachineLogController(
+      httpClient: ReachyHttpClient(
+        client: MockClient((request) async {
+          return http.Response(
+            '''
+{
+  "ok": true,
+  "data": {
+    "entries": [],
+    "nextSinceId": null,
+    "degraded": true,
+    "errors": [{"code": "journal_read_failed", "message": "denied"}]
+  }
+}
+''',
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      ),
+    );
+
+    await controller.refresh(config: defaultAppConfig);
+    await controller.refresh(config: defaultAppConfig);
+
+    expect(
+      controller.entries
+          .where((entry) => entry.message == 'Machine log source degraded'),
+      hasLength(1),
+    );
+    controller.dispose();
+  });
+
+  test('machine log controller does not notify for an unchanged empty poll', () async {
+    final controller = MachineLogController(
+      httpClient: ReachyHttpClient(
+        client: MockClient(
+          (_) async => http.Response(
+            '''
+{
+  "ok": true,
+  "data": {"entries": [], "nextSinceId": null, "errors": []}
+}
+''',
+            200,
+            headers: {'content-type': 'application/json'},
+          ),
+        ),
+      ),
+    );
+    var notifications = 0;
+    controller.addListener(() => notifications += 1);
+
+    await controller.refresh(config: defaultAppConfig);
+    await controller.refresh(config: defaultAppConfig);
+
+    expect(notifications, 0);
+    controller.dispose();
+  });
 }

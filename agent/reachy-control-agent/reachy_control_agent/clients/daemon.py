@@ -50,10 +50,7 @@ async def post_json(client: httpx.AsyncClient, url: str, payload: Any | None = N
 
 async def runtime_mode(client: httpx.AsyncClient, daemon_url: str, getter: JsonGetter = get_json) -> str:
     daemon_ok, daemon = await daemon_status(client, daemon_url, getter)
-    media_ok, media = await media_status(client, daemon_url, getter)
     if daemon_ok and isinstance(daemon, dict) and daemon.get("state") == "stopped":
-        return "deep_standby"
-    if media_ok and isinstance(media, dict) and media.get("released") is True:
         return "deep_standby"
     if not daemon_ok:
         return "daemon_unreachable"
@@ -95,10 +92,6 @@ async def output_volume(client: httpx.AsyncClient, daemon_url: str, getter: Json
 
 async def microphone_volume(client: httpx.AsyncClient, daemon_url: str, getter: JsonGetter = get_json) -> tuple[bool, Any]:
     return await getter(client, endpoint(daemon_url, "/api/volume/microphone/current"))
-
-
-async def camera_specs(client: httpx.AsyncClient, daemon_url: str, getter: JsonGetter = get_json) -> tuple[bool, Any]:
-    return await getter(client, endpoint(daemon_url, "/api/camera/specs"))
 
 
 async def running_moves(client: httpx.AsyncClient, daemon_url: str, getter: JsonGetter = get_json) -> tuple[bool, Any]:
@@ -220,3 +213,12 @@ async def set_move_target(
     poster: JsonPoster = post_json,
 ) -> tuple[bool, Any]:
     return await poster(client, endpoint(daemon_url, "/api/move/set_target"), payload)
+
+
+async def goto_target(
+    client: httpx.AsyncClient,
+    daemon_url: str,
+    payload: Any,
+    poster: JsonPoster = post_json,
+) -> tuple[bool, Any]:
+    return await poster(client, endpoint(daemon_url, "/api/move/goto"), payload)

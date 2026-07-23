@@ -1,0 +1,22 @@
+<service>
+  <id>ReachyMiniEdge</id>
+  <name>Reachy Mini Edge Gateway</name>
+  <description>Windows Edge API and supervised Reachy media bridge.</description>
+  <executable>D:\Anaconda3\python.exe</executable>
+  <arguments>-m windows_edge_backend</arguments>
+  <workingdirectory>E:\develop\reachy_mini_flutter</workingdirectory>
+  <env name="PYTHONPATH" value="E:\develop\reachy_mini_flutter;E:\develop\reachy_mini_flutter\.venv\Lib\site-packages" />
+  <env name="REACHY_EDGE_CONFIG" value="E:\develop\reachy_mini_flutter\.reachy-edge\config.toml" />
+  <env name="REACHY_EDGE_RUNTIME_IDENTITY_PATH" value="E:\develop\reachy_mini_flutter\.reachy-edge\edge-runtime.json" />
+  <logpath>E:\develop\reachy_mini_flutter\.reachy-edge\logs</logpath>
+  <log mode="roll-by-size-time">
+    <sizeThreshold>10485760</sizeThreshold>
+    <pattern>yyyyMMdd</pattern>
+    <autoRollAtTime>00:00:00</autoRollAtTime>
+    <zipOlderThanNumDays>7</zipOlderThanNumDays>
+    <zipDateFormat>yyyyMMdd</zipDateFormat>
+  </log>
+  <onfailure action="restart" delay="5 sec" />
+  <onfailure action="none" />
+  <stoptimeout>45 sec</stoptimeout>
+</service>

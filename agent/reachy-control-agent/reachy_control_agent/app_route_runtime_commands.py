@@ -17,6 +17,11 @@ from .services.command_actions import (
 )
 from .services.command_dispatch import dispatch_command
 from .services.command_model import CommandDependencies
+from .services.motor_self_test import (
+    MotorSelfTestDependencies,
+    cancel_motor_self_test as cancel_motor_self_test_from_service,
+    run_motor_self_test as run_motor_self_test_from_service,
+)
 from .services.system_control import restart_agent as restart_agent_from_service
 from .services.system_control import restart_daemon as restart_daemon_from_service
 
@@ -46,7 +51,6 @@ class CommandRouteRuntimeMixin:
     def command_action_dependencies(self) -> Any:
         return CommandActionDependencies(
             daemon_url=runtime_config(self, "DAEMON_URL"),
-            testbench_url=runtime_config(self, "TESTBENCH_URL"),
             get_json=self.get_json,
             post_json=self.post_json,
             stop_look_mode=self.stop_look_mode,
@@ -57,10 +61,8 @@ class CommandRouteRuntimeMixin:
         )
 
     def command_dependencies(self) -> CommandDependencies:
-        media_worker = getattr(self.bluetooth_audio, "media_worker", None)
         return CommandDependencies(
             daemon_url=runtime_config(self, "DAEMON_URL"),
-            testbench_url=runtime_config(self, "TESTBENCH_URL"),
             get_json=self.get_json,
             post_json=self.post_json,
             apply_sleep_policy=self.apply_sleep_policy,
@@ -73,22 +75,40 @@ class CommandRouteRuntimeMixin:
             look_target=self.look_target_command,
             look_neutral=self.look_neutral_command,
             start_look_mode=self.start_look_mode,
+            run_motor_self_test=self.run_motor_self_test,
+            cancel_motor_self_test=self.cancel_motor_self_test,
             runtime_mode=self.runtime_mode,
             start_bluetooth_pairing=self.bluetooth_audio.start_pairing,
             stop_bluetooth_pairing=self.bluetooth_audio.stop_pairing,
             bluetooth_device_action=self.bluetooth_audio.device_action,
             set_default_audio_route=self.bluetooth_audio.set_default_audio_route,
             dataset_for_category=self.dataset_for_category,
-            start_bluetooth_audio=getattr(self.bluetooth_audio, "start_audio_bridge", None),
-            stop_bluetooth_audio=getattr(self.bluetooth_audio, "stop_audio_bridge", None),
-            bluetooth_audio_status=getattr(self.bluetooth_audio, "audio_bridge_status", None),
-            start_camera_runtime=(
-                None
-                if media_worker is None
-                else lambda daemon_url: media_worker.start_camera_runtime(daemon_url=daemon_url)
-            ),
-            stop_camera_runtime=None if media_worker is None else media_worker.stop_camera_runtime,
-            camera_runtime_status=None if media_worker is None else media_worker.camera_status,
+        )
+
+    def motor_self_test_dependencies(self) -> MotorSelfTestDependencies:
+        return MotorSelfTestDependencies(
+            daemon_url=runtime_config(self, "DAEMON_URL"),
+            get_json=self.get_json,
+            post_json=self.post_json,
+            runtime_mode=self.runtime_mode,
+            error_formatter=self.live_error_message,
+            sleep=_sleep(self),
+        )
+
+    async def run_motor_self_test(self, client: httpx.AsyncClient) -> dict[str, Any]:
+        await self.stop_look_mode("motor_self_test")
+        return await run_motor_self_test_from_service(
+            client,
+            self.MOTOR_SELF_TEST_RUNTIME,
+            self.motor_self_test_dependencies(),
+        )
+
+    async def cancel_motor_self_test(self, client: httpx.AsyncClient, reason: str) -> dict[str, Any]:
+        return await cancel_motor_self_test_from_service(
+            client,
+            self.MOTOR_SELF_TEST_RUNTIME,
+            self.motor_self_test_dependencies(),
+            reason,
         )
 
     async def deep_standby(self, client: httpx.AsyncClient, params: dict[str, Any]) -> tuple[bool, Any]:

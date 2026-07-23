@@ -1,0 +1,20 @@
+﻿[
+    {
+        "Name":  "python.exe",
+        "ProcessId":  35796,
+        "ParentProcessId":  12500,
+        "CommandLine":  "\"E:\\develop\\reachy_mini_flutter\\.venv-edge\\Scripts\\python.exe\" -m windows_edge_backend "
+    },
+    {
+        "Name":  "python.exe",
+        "ProcessId":  17808,
+        "ParentProcessId":  35796,
+        "CommandLine":  "\"E:\\develop\\reachy_mini_flutter\\.venv-edge\\Scripts\\python.exe\" -m windows_edge_backend "
+    },
+    {
+        "Name":  "powershell.exe",
+        "ProcessId":  4616,
+        "ParentProcessId":  44876,
+        "CommandLine":  "\"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -Command \"try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\n$ErrorActionPreference=\u0027Continue\u0027; $stamp=Get-Date -Format \u0027yyyyMMdd-HHmmss\u0027; $dir=Join-Path (Resolve-Path \u0027audit-evidence\u0027).Path \\\"phase1-convergence-$stamp\\\"; New-Item -ItemType Directory -Path $dir | Out-Null; (Invoke-WebRequest -UseBasicParsing -Uri \u0027http://127.0.0.1:8050/api/v1/status\u0027 -TimeoutSec 5).Content | Set-Content -LiteralPath (Join-Path $dir \u0027edge-status.json\u0027) -Encoding UTF8; (Invoke-WebRequest -UseBasicParsing -Uri \u0027http://127.0.0.1:8050/api/v1/media/status\u0027 -TimeoutSec 5).Content | Set-Content -LiteralPath (Join-Path $dir \u0027edge-media-status.json\u0027) -Encoding UTF8; (Invoke-WebRequest -UseBasicParsing -Uri \u0027http://127.0.0.1:8050/api/v1/media/bridge/status\u0027 -TimeoutSec 5).Content | Set-Content -LiteralPath (Join-Path $dir \u0027edge-bridge-status.json\u0027) -Encoding UTF8; (Invoke-WebRequest -UseBasicParsing -Uri \u0027http://127.0.0.1:8050/api/v1/media/recordings/status\u0027 -TimeoutSec 5).Content | Set-Content -LiteralPath (Join-Path $dir \u0027edge-recording-status.json\u0027) -Encoding UTF8; Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match \u0027windows_edge_backend|edge_media_bridge_gst|flutter_tools.snapshot run|reachy_mini_flutter.exe|consent.exe\u0027 } | Select-Object Name,ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $dir \u0027windows-processes.json\u0027) -Encoding UTF8; docker compose -f docker-compose.livekit.yml ps | Set-Content -LiteralPath (Join-Path $dir \u0027docker-ps.txt\u0027) -Encoding UTF8; docker compose -f docker-compose.livekit.yml logs --since 30m livekit ingress egress | Set-Content -LiteralPath (Join-Path $dir \u0027docker-media-logs.txt\u0027) -Encoding UTF8; $recording=\u0027edge-media\\recordings\\2026-07-11\\reachy-mini-lan-20260711-091029.mp4\u0027; if(Test-Path $recording){ ffprobe -v error -show_entries format=duration,size:stream=index,codec_name,codec_type,width,height,avg_frame_rate,pix_fmt -of json $recording | Set-Content -LiteralPath (Join-Path $dir \u0027test-source-recording-ffprobe.json\u0027) -Encoding UTF8 }; $shot=\u0027edge-media\\captures\\2026-07-11\\reachy-screenshot-20260711-091028.jpg\u0027; if(Test-Path $shot){ Copy-Item -LiteralPath $shot -Destination (Join-Path $dir \u0027test-source-screenshot.jpg\u0027); Get-FileHash -LiteralPath $shot -Algorithm SHA256 | Select-Object Algorithm,Hash,Path | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $dir \u0027test-source-screenshot-hash.json\u0027) -Encoding UTF8 }; $latest=Get-Item edge-media\\latest-frame.jpg; [pscustomobject]@{ObservedAt=(Get-Date).ToUniversalTime().ToString(\u0027o\u0027);Path=$latest.FullName;LastWriteTimeUtc=$latest.LastWriteTimeUtc.ToString(\u0027o\u0027);Length=$latest.Length;BridgeProcessCount=@(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match \u0027edge_media_bridge_gst\\.py\u0027 }).Count;RobotDaemonReachable=$false;MachineAgentReachable=$false;RobotAddress=\u0027192.168.1.108\u0027;Blocker=\u0027robot_arp_incomplete_and_ports_timeout\u0027;Acceptance=\u0027awaiting-user-acceptance\u0027} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $dir \u0027idle-and-robot-blocker.json\u0027) -Encoding UTF8; $dir\""
+    }
+]

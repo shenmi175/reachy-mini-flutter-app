@@ -50,7 +50,6 @@ class CommandActionsServiceTests(unittest.IsolatedAsyncioTestCase):
 
         deps = CommandActionDependencies(
             daemon_url="http://daemon",
-            testbench_url="http://testbench",
             get_json=get_json,  # type: ignore[arg-type]
             post_json=post_json,  # type: ignore[arg-type]
             stop_look_mode=stop_look_mode,
@@ -61,7 +60,7 @@ class CommandActionsServiceTests(unittest.IsolatedAsyncioTestCase):
         )
         return deps, posts, look_reasons, sleeps
 
-    async def test_stop_running_moves_stops_each_daemon_move_and_testbench_continuous_move(self) -> None:
+    async def test_stop_running_moves_stops_each_daemon_move_and_clears_audio(self) -> None:
         deps, posts, look_reasons, _sleeps = self.make_deps({
             "http://daemon/api/move/running": (True, ["uuid-1", {"uuid": "uuid-2"}, {}]),
         })
@@ -77,7 +76,6 @@ class CommandActionsServiceTests(unittest.IsolatedAsyncioTestCase):
             [
                 ("http://daemon/api/move/stop", {"uuid": "uuid-1"}),
                 ("http://daemon/api/move/stop", {"uuid": "uuid-2"}),
-                ("http://testbench/api/continuous_move/stop", None),
                 ("http://daemon/api/media/clear_incoming_audio", None),
             ],
         )
@@ -85,7 +83,7 @@ class CommandActionsServiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_apply_sleep_policy_stops_selected_current_app_and_process_patterns(self) -> None:
         deps, posts, _look_reasons, _sleeps = self.make_deps({
             "http://daemon/api/move/running": (True, []),
-            "http://daemon/api/apps/current-app-status": (True, {"info": {"app_name": "reachy_mini_testbench"}}),
+            "http://daemon/api/apps/current-app-status": (True, {"info": {"app_name": "demo"}}),
         })
         deps = CommandActionDependencies(
             **{**deps.__dict__, "process_stopper": lambda patterns: {"patterns": patterns, "stopped": [{"pid": 2}]}}
@@ -93,13 +91,13 @@ class CommandActionsServiceTests(unittest.IsolatedAsyncioTestCase):
 
         ok, payload = await apply_sleep_policy(
             object(),  # type: ignore[arg-type]
-            {"stopTestbench": True, "stopProcessPatterns": [" testbench ", ""]},
+            {"stopCurrentApp": True, "stopProcessPatterns": [" demo ", ""]},
             deps,
         )
 
         self.assertTrue(ok)
-        self.assertEqual(payload["current_app"], "reachy_mini_testbench")
-        self.assertEqual(payload["process_stop"], {"patterns": ["testbench"], "stopped": [{"pid": 2}]})
+        self.assertEqual(payload["current_app"], "demo")
+        self.assertEqual(payload["process_stop"], {"patterns": ["demo"], "stopped": [{"pid": 2}]})
         self.assertIn(("http://daemon/api/apps/stop-current-app", None), posts)
 
     async def test_deep_standby_runs_policy_bluetooth_media_sleep_and_motor_disable(self) -> None:

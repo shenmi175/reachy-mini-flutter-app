@@ -23,7 +23,6 @@ class AppRuntimeTests(unittest.TestCase):
         self.assertIsNone(state.move_catalog_cache)
         self.assertIsInstance(state.app_catalog_cache, dict)
         self.assertIsNotNone(state.bluetooth_audio)
-        self.assertIsNotNone(state.media_library)
         self.assertIsNotNone(state.operation_manager)
         self.assertIsNotNone(state.resource_locks)
         self.assertIsNotNone(state.system_metrics_runtime)
@@ -37,7 +36,6 @@ class AppRuntimeTests(unittest.TestCase):
         runtime = app_module.APP_ROUTE_RUNTIME
 
         self.assertIs(runtime.bluetooth_audio, runtime.APP_RUNTIME_STATE.bluetooth_audio)
-        self.assertIs(runtime.media_library, runtime.APP_RUNTIME_STATE.media_library)
         self.assertIs(runtime.operation_manager, runtime.APP_RUNTIME_STATE.operation_manager)
         self.assertIs(runtime.resource_locks, runtime.APP_RUNTIME_STATE.resource_locks)
         self.assertIs(runtime.SYSTEM_METRICS_RUNTIME, runtime.APP_RUNTIME_STATE.system_metrics_runtime)
@@ -46,17 +44,17 @@ class AppRuntimeTests(unittest.TestCase):
 
     def test_route_runtime_can_still_read_patch_module_runtime_overrides(self) -> None:
         sentinel = object()
-        original_present = "media_library" in vars(app_module)
-        original = vars(app_module).get("media_library")
+        original_present = "nas" in vars(app_module)
+        original = vars(app_module).get("nas")
 
         try:
-            app_module.media_library = sentinel
-            self.assertIs(app_module.APP_ROUTE_RUNTIME.media_library, sentinel)
+            app_module.nas = sentinel
+            self.assertIs(app_module.APP_ROUTE_RUNTIME.nas, sentinel)
         finally:
             if original_present:
-                app_module.media_library = original
-            elif "media_library" in vars(app_module):
-                delattr(app_module, "media_library")
+                app_module.nas = original
+            elif "nas" in vars(app_module):
+                delattr(app_module, "nas")
 
     def test_app_config_exports_are_not_app_module_lazy_exports(self) -> None:
         self.assertIn("DAEMON_URL", config.config_export_names())

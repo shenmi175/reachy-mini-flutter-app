@@ -1,0 +1,16 @@
+[Unit]
+Description=Reachy exclusive Bluetooth audio for %I
+After=bluetooth.service bluealsa.service
+Requires=bluealsa.service
+
+[Service]
+Type=simple
+ExecStartPre=/bin/sh -c 'head -c 17640 /dev/zero | /usr/bin/aplay -q -D reachymini_audio_sink -r 44100 -f S16_LE -c 2'
+ExecStart=/usr/bin/bluealsa-aplay --profile-a2dp --single-audio --pcm-buffer-time=200000 --pcm-period-time=50000 --volume=software --pcm=reachymini_audio_sink %I
+Restart=no
+User=pollen
+Group=audio
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

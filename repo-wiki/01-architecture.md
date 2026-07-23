@@ -13,8 +13,11 @@ This app uses a service-driven Flutter architecture:
 flowchart TD
     User[User UI Interaction] --> AppShell[AppShell / Shell Widgets]
     AppShell --> Controllers[Feature Controllers]
-    Controllers --> Services[HTTP/WS/Command/Storage Services]
-    Services --> Endpoints[Control Agent + Daemon + Testbench]
+    Controllers --> Services[Edge API + LiveKit client]
+    Services --> Edge[Windows Edge Gateway]
+    Edge --> Agent[Control Agent]
+    Edge --> Daemon[Official daemon]
+    Edge --> LiveKit[LiveKit SFU]
     Services --> Logs[(EventLogController)]
     Logs --> AppShell
 ```
@@ -24,13 +27,12 @@ flowchart TD
 1. `main.dart` initializes Flutter binding and Windows window manager.
 2. `ReachyMiniApp` builds Material app and creates:
    - `ConfigRepository`
-   - `ReachyHttpClient` instances (scoped by domain)
+   - `ReachyHttpClient` instances scoped to the Edge API
    - `ReachyCommandClient`
    - controllers and websocket transport.
 3. On init:
    - config is loaded from storage (fallback to defaults).
-   - overview live/initial polling starts.
-   - websocket monitor starts.
+   - overview polling reads the Edge unified snapshot.
    - machine log polling starts.
 4. Route changes trigger focused controller activity (for example: trends/trend polling).
 
@@ -40,8 +42,8 @@ flowchart TD
 - **`route_registry.dart`**: route definitions grouped by `monitor/control/resources/system`.
 - **`OverviewController`**: snapshot orchestration and safety recovery state.
 - **`LiveMonitoringController`**: websocket-driven updates with fallback logic.
-- **`SnapshotCollector`**: control-agent polling and normalization boundary.
-- **`ReachyCommandClient`**: uniform command envelope to `/api/v2/commands`.
+- **`SnapshotCollector`**: Edge snapshot normalization boundary.
+- **`ReachyCommandClient`**: command envelope through the Edge robot proxy.
 - **`ReachyHttpClient`**: timeout, parsing, request metadata, and transport error handling.
 
 ## Architecture constraints
@@ -50,4 +52,3 @@ flowchart TD
 - WebRTC media path is isolated from monitoring payload polling.
 - Mutating actions are explicit user actions; no auto-fire commands.
 - Config is user- and persisted-value-based; network defaults can be changed only through config UI/path.
-

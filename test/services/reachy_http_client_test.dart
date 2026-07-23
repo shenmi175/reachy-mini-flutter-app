@@ -17,7 +17,7 @@ void main() {
       client: MockClient((request) async {
         expect(
           request.url.toString(),
-          'http://192.168.1.108:8044/api/v2/health',
+          'http://127.0.0.1:8050/api/v1/robot/agent/api/v2/health',
         );
         return http.Response('{"ok":true}', 200);
       }),
@@ -54,7 +54,7 @@ void main() {
     () async {
       final spec = EndpointSpec(
         id: 'test.optional',
-        source: EndpointSource.testbench,
+        source: EndpointSource.agent,
         method: HttpVerb.get,
         path: '/api/missing',
         label: 'Optional',
@@ -92,5 +92,25 @@ void main() {
 
     expect(result.ok, isFalse);
     expect(result.error, contains('timed out'));
+  });
+
+  test('connection gate rejects without issuing an HTTP request', () async {
+    var requests = 0;
+    final client = ReachyHttpClient(
+      requestAllowed: (_) => false,
+      client: MockClient((request) async {
+        requests += 1;
+        return http.Response('{}', 200);
+      }),
+    );
+
+    final result = await client.requestEndpoint(
+      defaultAppConfig,
+      endpointById('agent.health'),
+    );
+
+    expect(result.ok, isFalse);
+    expect(result.error, 'connection_manual_retry_required');
+    expect(requests, 0);
   });
 }

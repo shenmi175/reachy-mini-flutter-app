@@ -12,7 +12,6 @@ class SnapshotPayload(BaseModel):
     timestamp: Any | None = None
     robot: dict[str, Any] | None = None
     daemon: dict[str, Any] | None = None
-    testbench: dict[str, Any] | None = None
     media: dict[str, Any] | None = None
     moves: dict[str, Any] | None = None
     look: dict[str, Any] | None = None

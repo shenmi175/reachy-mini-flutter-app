@@ -59,9 +59,12 @@ class LiveMonitoringController extends ChangeNotifier {
     this.eventLog,
     this.onSnapshot,
     this.onLiveModeChanged,
+    this.onReconnectTimedOut,
+    this.connectionAllowed,
     this.reconnectDelay = const Duration(milliseconds: 1800),
     this.maxReconnectDelay = const Duration(seconds: 30),
     this.liveStaleTimeout = const Duration(seconds: 12),
+    this.recoveryTimeout = const Duration(seconds: 30),
     this.maxHistoryLength = 120,
   });
 
@@ -69,9 +72,12 @@ class LiveMonitoringController extends ChangeNotifier {
   final EventLogController? eventLog;
   final ValueChanged<MonitoringSnapshot>? onSnapshot;
   final ValueChanged<bool>? onLiveModeChanged;
+  final VoidCallback? onReconnectTimedOut;
+  final bool Function()? connectionAllowed;
   final Duration reconnectDelay;
   final Duration maxReconnectDelay;
   final Duration liveStaleTimeout;
+  final Duration recoveryTimeout;
   final int maxHistoryLength;
 
   AppConfig _config = AppConfig.defaults();
@@ -79,20 +85,49 @@ class LiveMonitoringController extends ChangeNotifier {
   StreamSubscription<String>? _subscription;
   Timer? _reconnectTimer;
   Timer? _staleTimer;
+  Timer? _reconnectDeadlineTimer;
+  DateTime? _reconnectDeadline;
   bool _connecting = false;
+  bool _enabled = false;
   bool _disposed = false;
   Set<LiveTopic> _topics = topicsForRoute(DesktopRouteId.overview);
   LiveMonitoringState _state = LiveMonitoringState.initial();
 
   LiveMonitoringState get state => _state;
 
+  /// Projects robot telemetry from the canonical Edge snapshot without
+  /// opening a second Agent WebSocket connection.
+  void applySnapshot(MonitoringSnapshot snapshot) {
+    if (_disposed) return;
+    final motors = _motorRowsForSnapshot(snapshot);
+    _setState(_state.copyWith(snapshot: snapshot, motors: motors));
+  }
+
   void start(AppConfig config, DesktopRouteId route) {
     if (_disposed) return;
+    _enabled = true;
     _config = config;
     _topics = topicsForRoute(route);
     _reconnectTimer?.cancel();
+    _reconnectDeadlineTimer?.cancel();
+    _reconnectDeadline = null;
     _staleTimer?.cancel();
+    _reconnectDeadlineTimer?.cancel();
+    _reconnectDeadline = null;
     unawaited(_connect());
+  }
+
+  void stop() {
+    _enabled = false;
+    _reconnectTimer?.cancel();
+    _staleTimer?.cancel();
+    unawaited(_subscription?.cancel());
+    _subscription = null;
+    unawaited(_connection?.close());
+    _connection = null;
+    _connecting = false;
+    onLiveModeChanged?.call(false);
+    _setConnection(LiveConnectionState.idle());
   }
 
   void setActiveRoute(DesktopRouteId route) {
@@ -111,7 +146,11 @@ class LiveMonitoringController extends ChangeNotifier {
   }
 
   Future<void> _connect() async {
-    if (_disposed || _connecting) return;
+    if (_disposed || !_enabled || _connecting) return;
+    if (connectionAllowed?.call() == false) {
+      _markReconnectTimedOut();
+      return;
+    }
     _connecting = true;
     _reconnectTimer?.cancel();
     await _subscription?.cancel();
@@ -220,17 +259,19 @@ class LiveMonitoringController extends ChangeNotifier {
     if (!wasLive) {
       onLiveModeChanged?.call(true);
     }
+    _reconnectDeadlineTimer?.cancel();
+    _reconnectDeadline = null;
     onSnapshot?.call(snapshot);
   }
 
   void _handleStreamError(Object error, [StackTrace? stackTrace]) {
-    if (_disposed) return;
+    if (_disposed || !_enabled) return;
     _markFallback(error);
     _scheduleReconnect();
   }
 
   void _handleStreamDone() {
-    if (_disposed) return;
+    if (_disposed || !_enabled) return;
     _markFallback('live stream closed');
     _scheduleReconnect();
   }
@@ -252,9 +293,53 @@ class LiveMonitoringController extends ChangeNotifier {
   }
 
   void _scheduleReconnect() {
-    if (_disposed) return;
+    if (_disposed || !_enabled) return;
+    if (connectionAllowed?.call() == false) {
+      _markReconnectTimedOut();
+      return;
+    }
+    final now = DateTime.now();
+    _reconnectDeadline ??= now.add(recoveryTimeout);
+    final remaining = _reconnectDeadline!.difference(now);
+    if (remaining <= Duration.zero) {
+      _markReconnectTimedOut();
+      return;
+    }
     _reconnectTimer?.cancel();
-    _reconnectTimer = Timer(_nextReconnectDelay(), () => unawaited(_connect()));
+    _reconnectDeadlineTimer?.cancel();
+    _reconnectDeadlineTimer = Timer(remaining, _markReconnectTimedOut);
+    final delay = _nextReconnectDelay();
+    _reconnectTimer = Timer(
+      delay < remaining ? delay : remaining,
+      () => unawaited(_connect()),
+    );
+  }
+
+  void _markReconnectTimedOut() {
+    if (_disposed) return;
+    _enabled = false;
+    _connecting = false;
+    _reconnectTimer?.cancel();
+    _reconnectDeadlineTimer?.cancel();
+    unawaited(_subscription?.cancel());
+    _subscription = null;
+    unawaited(_connection?.close());
+    _connection = null;
+    onLiveModeChanged?.call(false);
+    _setConnection(
+      LiveConnectionState(
+        status: LiveConnectionStatus.timedOut,
+        topics: _topics,
+        errorDetail: 'live_stream_reconnect_timeout',
+        reconnectAttempts: _state.connection.reconnectAttempts,
+        lastMessageAt: _state.connection.lastMessageAt,
+      ),
+    );
+    eventLog?.error(
+      'Live WebSocket reconnect timed out; manual retry required',
+      tags: const ['live', 'timeout'],
+    );
+    onReconnectTimedOut?.call();
   }
 
   void _scheduleStaleCheck() {
@@ -335,11 +420,7 @@ class LiveMonitoringController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _reconnectTimer?.cancel();
-    _staleTimer?.cancel();
-    unawaited(_subscription?.cancel());
-    unawaited(_connection?.close());
-    onLiveModeChanged?.call(false);
+    stop();
     super.dispose();
   }
 }

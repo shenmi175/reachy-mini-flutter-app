@@ -1,0 +1,25 @@
+﻿{
+    "check":  "pass",
+    "pyCompile":  "pass",
+    "manualEncoderReferences":  [
+                                    "54:    os.environ.setdefault(\"GST_PLUGIN_FEATURE_RANK\", \"x264enc:MAX,nvh264enc:NONE\")",
+                                    "110:            \"h264parse\",",
+                                    "118:        missing.append(\"h264 encoder (x264enc/openh264enc/vtenc_h264/vtenc_h264_hw)\")",
+                                    "501:    for name in (\"x264enc\", \"openh264enc\", \"vtenc_h264_hw\", \"vtenc_h264\"):"
+                                ],
+    "implementationReferences":  [
+                                     "25:def _normalize_windows_gstreamer_environment() -\u003e None:",
+                                     "70:_normalize_windows_gstreamer_environment()",
+                                     "123:        _check_whip_raw_h264_contract()",
+                                     "236:        sink.set_property(\"video-caps\", Gst.Caps.from_string(\"video/x-h264\"))",
+                                     "256:        self._link_live_branch(tee)",
+                                     "316:        self._link_live_branch(tee)",
+                                     "319:    def _link_live_branch(self, tee: Gst.Element) -\u003e None:",
+                                     "326:        raw_caps.set_property(\"caps\", self._whip_raw_caps())",
+                                     "332:            src_pad.add_probe(Gst.PadProbeType.BUFFER, self._count_frame_probe)",
+                                     "424:    def _whip_raw_caps(self) -\u003e Gst.Caps:",
+                                     "507:def _check_whip_raw_h264_contract() -\u003e None:",
+                                     "520:    sink.set_property(\"video-caps\", h264_caps)",
+                                     "521:    configured_caps = sink.get_property(\"video-caps\")"
+                                 ]
+}

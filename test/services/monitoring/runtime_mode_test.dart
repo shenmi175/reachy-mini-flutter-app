@@ -39,7 +39,7 @@ void main() {
     },
   );
 
-  test('detects deep standby from daemon state and media release', () {
+  test('detects deep standby only from daemon runtime state', () {
     expect(
       inferRuntimeMode(
         _snapshot({
@@ -49,18 +49,9 @@ void main() {
       ),
       RuntimeMode.deepStandby,
     );
-    expect(
-      inferRuntimeMode(
-        _snapshot({
-          'agent.health': _result(true, {'ok': true}),
-          'daemon.media': _result(true, {'released': true}),
-        }),
-      ),
-      RuntimeMode.deepStandby,
-    );
   });
 
-  test('media released overrides running daemon and robot state', () {
+  test('media release keeps a running daemon active', () {
     expect(
       inferRuntimeMode(
         _snapshot({
@@ -72,7 +63,7 @@ void main() {
           }),
         }),
       ),
-      RuntimeMode.deepStandby,
+      RuntimeMode.active,
     );
 
     expect(
@@ -96,7 +87,7 @@ void main() {
           ),
         }),
       ),
-      RuntimeMode.deepStandby,
+      RuntimeMode.active,
     );
 
     expect(
@@ -107,7 +98,7 @@ void main() {
           'daemon.media': _result(true, {'released': true}),
         }),
       ),
-      RuntimeMode.deepStandby,
+      RuntimeMode.active,
     );
   });
 
@@ -118,13 +109,13 @@ void main() {
     );
   });
 
-  test('keeps active runtime when only optional testbench is offline', () {
+  test('keeps active runtime when optional audio telemetry is offline', () {
     expect(
       inferRuntimeMode(
         _snapshot({
           'agent.health': _result(true, {'ok': true}),
           'daemon.status': _result(true, {'state': 'running'}),
-          'testbench.connection': _result(false, null),
+          'agent.audio_diagnostics': _result(false, null),
         }),
       ),
       RuntimeMode.active,

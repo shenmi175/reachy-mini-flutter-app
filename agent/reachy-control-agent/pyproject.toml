@@ -1,6 +1,6 @@
 [project]
 name = "reachy-control-agent"
-version = "0.3.1"
+version = "0.3.45"
 description = "Private LAN/VPN control adapter for Reachy Mini desktop dashboards."
 requires-python = ">=3.10"
 dependencies = [

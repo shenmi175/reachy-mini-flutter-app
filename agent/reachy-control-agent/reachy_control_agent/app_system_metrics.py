@@ -32,11 +32,11 @@ def network_metrics(
 
 
 def system_metrics(runtime: Any) -> dict[str, Any]:
-    return system_metrics_from_service(runtime.SYSTEM_METRICS_RUNTIME, runtime.media_library.get_config)
+    return system_metrics_from_service(runtime.SYSTEM_METRICS_RUNTIME)
 
 
 def disk_metrics(runtime: Any, read_kbps: float, write_kbps: float) -> list[dict[str, Any]]:
-    return disk_metrics_from_service(read_kbps, write_kbps, runtime.media_library.get_config)
+    return disk_metrics_from_service(read_kbps, write_kbps)
 
 
 def top_processes(limit: int = 40) -> list[dict[str, Any]]:

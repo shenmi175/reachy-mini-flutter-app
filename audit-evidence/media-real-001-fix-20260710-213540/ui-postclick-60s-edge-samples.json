@@ -1,0 +1,62 @@
+﻿[
+    {
+        "at":  "2026-07-10T14:02:24.5662506Z",
+        "running":  true,
+        "pid":  11588,
+        "source":  "daemon",
+        "fps":  25.2,
+        "frames":  985,
+        "lastFrameAt":  "2026-07-10T14:02:23.669+00:00",
+        "lastError":  ""
+    },
+    {
+        "at":  "2026-07-10T14:02:34.6126987Z",
+        "running":  true,
+        "pid":  11588,
+        "source":  "daemon",
+        "fps":  25.19,
+        "frames":  1235,
+        "lastFrameAt":  "2026-07-10T14:02:33.672+00:00",
+        "lastError":  ""
+    },
+    {
+        "at":  "2026-07-10T14:02:44.6210194Z",
+        "running":  true,
+        "pid":  11588,
+        "source":  "daemon",
+        "fps":  24.86,
+        "frames":  1485,
+        "lastFrameAt":  "2026-07-10T14:02:43.677+00:00",
+        "lastError":  ""
+    },
+    {
+        "at":  "2026-07-10T14:02:54.6354928Z",
+        "running":  true,
+        "pid":  11588,
+        "source":  "daemon",
+        "fps":  24.81,
+        "frames":  1735,
+        "lastFrameAt":  "2026-07-10T14:02:53.674+00:00",
+        "lastError":  ""
+    },
+    {
+        "at":  "2026-07-10T14:03:04.6609233Z",
+        "running":  true,
+        "pid":  11588,
+        "source":  "daemon",
+        "fps":  25.07,
+        "frames":  1985,
+        "lastFrameAt":  "2026-07-10T14:03:03.667+00:00",
+        "lastError":  ""
+    },
+    {
+        "at":  "2026-07-10T14:03:14.7076460Z",
+        "running":  true,
+        "pid":  11588,
+        "source":  "daemon",
+        "fps":  25.06,
+        "frames":  2235,
+        "lastFrameAt":  "2026-07-10T14:03:13.679+00:00",
+        "lastError":  ""
+    }
+]

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,13 +9,15 @@ import 'package:reachy_mini_flutter/src/core/config/app_config.dart';
 import 'package:reachy_mini_flutter/src/core/result/api_result.dart';
 import 'package:reachy_mini_flutter/src/services/commands/reachy_command_client.dart';
 import 'package:reachy_mini_flutter/src/services/commands/reachy_command_models.dart';
+import 'package:reachy_mini_flutter/src/services/livekit/fake_livekit_runtime.dart';
+import 'package:reachy_mini_flutter/src/services/livekit/reachy_livekit_runtime.dart';
 import 'package:reachy_mini_flutter/src/services/metrics/metrics_models.dart';
 import 'package:reachy_mini_flutter/src/services/metrics/metrics_repository.dart';
 import 'package:reachy_mini_flutter/src/services/monitoring/monitoring_snapshot.dart';
 import 'package:reachy_mini_flutter/src/services/monitoring/snapshot_collector.dart';
+import 'package:reachy_mini_flutter/src/services/runtime/edge_runtime_controller.dart';
+import 'package:reachy_mini_flutter/src/services/runtime/edge_service_recovery.dart';
 import 'package:reachy_mini_flutter/src/services/storage/config_repository.dart';
-import 'package:reachy_mini_flutter/src/services/webrtc/fake_webrtc_runtime.dart';
-import 'package:reachy_mini_flutter/src/services/webrtc/reachy_webrtc_runtime.dart';
 import 'package:reachy_mini_flutter/src/services/websocket/app_websocket_transport.dart';
 import 'package:reachy_mini_flutter/src/shared/widgets/action_button.dart';
 
@@ -27,7 +28,8 @@ void main() {
     ReachyCommandClient? commandClient,
     MetricsRepository? metricsRepository,
     AppWebSocketTransport? webSocketTransport,
-    ReachyWebRtcRuntime? webRtcRuntime,
+    ReachyLiveKitRuntime? liveKitRuntime,
+    EdgeRuntimeController? edgeRuntimeController,
     bool autoStartLive = false,
   }) async {
     tester.view.devicePixelRatio = 1;
@@ -42,7 +44,9 @@ void main() {
         metricsRepository: metricsRepository ?? _FakeMetricsRepository(),
         snapshotCollector:
             snapshotCollector ?? _FakeSnapshotCollector(_onlineSnapshot()),
-        webRtcRuntime: webRtcRuntime ?? FakeWebRtcRuntime(),
+        liveKitRuntime: liveKitRuntime ?? FakeLiveKitRuntime(),
+        edgeRuntimeController:
+            edgeRuntimeController ?? _onlineEdgeRuntimeController(),
         webSocketTransport: webSocketTransport ?? _FakeWebSocketTransport(),
         autoStartLive: autoStartLive,
         autoStartMachineLogs: false,
@@ -91,15 +95,15 @@ void main() {
     await pumpApp(tester);
 
     await tester.tap(find.text('查看详情'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('接口'), findsOneWidget);
     expect(find.text('原始数据'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('nav-overview')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.text('进入媒体'));
     await tester.pumpAndSettle();
-    expect(find.text(appCopyZh.media.library), findsOneWidget);
+    expect(find.text(appCopyZh.media.camera), findsWidgets);
 
     await tester.tap(find.byKey(const ValueKey('nav-overview')));
     await tester.pumpAndSettle();
@@ -128,12 +132,14 @@ void main() {
       findsWidgets,
     );
     expect(find.text(copy.media.camera), findsWidgets);
-    expect(find.text(copy.media.library), findsOneWidget);
+    expect(find.text(copy.media.library), findsNothing);
     expect(find.text(copy.media.audio), findsOneWidget);
     expect(find.text(copy.media.bluetooth), findsOneWidget);
   });
 
-  testWidgets('media page renders four migrated tabs', (tester) async {
+  testWidgets('media page renders three tabs and files owns the library', (
+    tester,
+  ) async {
     await pumpApp(tester);
 
     final copy = copyForLanguage(AppLanguage.zh);
@@ -141,10 +147,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(copy.media.startCameraLive), findsWidgets);
-    await tester.tap(find.text(copy.media.library));
-    await tester.pumpAndSettle();
-    expect(find.text('Media library root is not ready'), findsOneWidget);
-
     await tester.tap(find.text(copy.media.audio));
     await tester.pumpAndSettle();
     expect(find.text(copy.media.audioRoutes), findsWidgets);
@@ -152,17 +154,21 @@ void main() {
     await tester.tap(find.text(copy.media.bluetooth));
     await tester.pumpAndSettle();
     expect(find.text(copy.media.bluetoothController), findsWidgets);
+
+    await tester.tap(find.byKey(const ValueKey('nav-files')));
+    await tester.pumpAndSettle();
+    expect(find.text('本地媒体文件与归档管理'), findsOneWidget);
+    expect(find.text(copy.media.library), findsNothing);
   });
 
-  testWidgets('media WebRTC unavailable runtime disables Start', (
+  testWidgets('media LiveKit unavailable runtime disables Start', (
     tester,
   ) async {
     await pumpApp(
       tester,
-      webRtcRuntime: FakeWebRtcRuntime(
-        capabilities: WebRtcRuntimeCapabilities.unavailable(
-          'renderer unavailable',
-        ),
+      liveKitRuntime: FakeLiveKitRuntime(
+        available: false,
+        unavailableReason: 'renderer unavailable',
       ),
     );
 
@@ -233,35 +239,70 @@ void main() {
     await tester.tap(find.text('刷新'));
     await tester.pumpAndSettle();
 
-    expect(collector.count, initialCount + 1);
+    expect(collector.count, initialCount + 2);
   });
 
-  testWidgets('live route changes update topics', (tester) async {
+  testWidgets('offline Edge can be recovered from the global UI', (
+    tester,
+  ) async {
+    final recovery = _WidgetEdgeRecovery();
+    final edgeController = EdgeRuntimeController(
+      serviceRecovery: recovery,
+      pollInterval: const Duration(days: 1),
+    );
+    await pumpApp(tester, edgeRuntimeController: edgeController);
+
+    expect(find.text('电脑后端已关闭'), findsWidgets);
+    expect(
+      find.byKey(const ValueKey('edge-service-banner-start')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('edge-service-banner-start')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(recovery.calls, 1);
+    expect(edgeController.state.status, EdgeRuntimeStatus.online);
+    expect(find.text('电脑后端已开启。'), findsOneWidget);
+  });
+
+  testWidgets('global backend switch stops an online backend', (tester) async {
+    final recovery = _WidgetEdgeRecovery()..online = true;
+    final edgeController = EdgeRuntimeController(
+      serviceRecovery: recovery,
+      pollInterval: const Duration(days: 1),
+    );
+    await pumpApp(tester, edgeRuntimeController: edgeController);
+
+    expect(find.text('关闭电脑后端'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('edge-service-start')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(recovery.stopCalls, 1);
+    expect(edgeController.state.status, EdgeRuntimeStatus.offline);
+    expect(find.text('电脑后端已关闭；Edge 和原生 LiveKit 均已停止。'), findsOneWidget);
+  });
+
+  testWidgets('navigation does not open direct Agent live telemetry', (
+    tester,
+  ) async {
     final transport = _FakeWebSocketTransport();
     await pumpApp(tester, webSocketTransport: transport, autoStartLive: true);
-
-    transport.connection.emit(
-      jsonEncode({
-        'topic': 'robot',
-        'type': 'update',
-        'payload': {'state': 'running'},
-      }),
-    );
-    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('nav-media')));
     await tester.pumpAndSettle();
 
-    expect(jsonDecode(transport.connection.sent.last), {
-      'subscribe': ['robot', 'media', 'bluetooth', 'audio'],
-    });
+    expect(transport.uri, isNull);
+    expect(transport.connection.closed, isFalse);
   });
 
   testWidgets('trends and motors pages render empty states', (tester) async {
     await pumpApp(tester);
 
     await tester.tap(find.byKey(const ValueKey('nav-trends')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('系统概览'), findsOneWidget);
     expect(find.text('系统资源趋势'), findsOneWidget);
 
@@ -274,7 +315,7 @@ void main() {
     await pumpApp(tester);
 
     await tester.tap(find.byKey(const ValueKey('nav-diagnostics')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('状态'), findsWidgets);
     expect(find.text('接口'), findsOneWidget);
@@ -374,28 +415,10 @@ void main() {
   );
 
   testWidgets('motors page renders live motor rows', (tester) async {
-    final transport = _FakeWebSocketTransport();
-    await pumpApp(tester, webSocketTransport: transport, autoStartLive: true);
-
-    transport.connection.emit(
-      jsonEncode({
-        'topic': 'robot',
-        'type': 'update',
-        'payload': {
-          'state': 'running',
-          'motors': {
-            'neck.yaw': {
-              'position': 1.2,
-              'target_position': 1.5,
-              'temperature': 35,
-              'voltage': 12.1,
-              'mode': 'ready',
-            },
-          },
-        },
-      }),
+    await pumpApp(
+      tester,
+      snapshotCollector: _FakeSnapshotCollector(_motorSnapshot()),
     );
-    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('nav-motors')));
     await tester.pumpAndSettle();
@@ -585,15 +608,243 @@ void main() {
     expect(find.textContaining('confirmed failure:'), findsNothing);
   });
 
-  testWidgets('motors page renders motor mode controls', (tester) async {
-    await pumpApp(tester, commandClient: _RecordingCommandClient());
+  testWidgets(
+    'motor mode controls exist only in settings and enable confirms',
+    (tester) async {
+      final commands = _RecordingCommandClient();
+      await pumpApp(
+        tester,
+        commandClient: commands,
+        snapshotCollector: _FakeSnapshotCollector(_settingsSnapshot()),
+      );
 
-    await tester.tap(find.byKey(const ValueKey('nav-motors')));
+      await tester.tap(find.byKey(const ValueKey('nav-motors')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('motors-enable')), findsNothing);
+      expect(find.byKey(const ValueKey('motors-disable')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('nav-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('settings-section-motors')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('settings-motors-enable')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('settings-motors-disable')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('settings-motors-self-test')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('settings-motors-enable')));
+      await tester.pumpAndSettle();
+      expect(commands.sent, isEmpty);
+      expect(find.text('确认 启用电机'), findsOneWidget);
+
+      await tester.tap(find.text('发送'));
+      await tester.pumpAndSettle();
+      expect(commands.sent.single.id, 'motors.enable');
+    },
+  );
+
+  testWidgets('audio slider holds its pending target through stale rebuild', (
+    tester,
+  ) async {
+    final commands = _CompleterCommandClient();
+    final collector = _MutableSnapshotCollector(_settingsSnapshot());
+    await pumpApp(
+      tester,
+      commandClient: commands,
+      snapshotCollector: collector,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('nav-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settings-section-audio')));
+    await tester.pumpAndSettle();
+    final outputSlider = find.descendant(
+      of: find.byKey(const ValueKey('settings-output-volume')),
+      matching: find.byType(Slider),
+    );
+
+    await tester.drag(outputSlider, const Offset(160, 0));
+    await tester.pump();
+    final pendingValue = tester.widget<Slider>(outputSlider).value;
+    expect(commands.sent, hasLength(1));
+    expect(pendingValue, isNot(62));
+
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.widget<Slider>(outputSlider).value, pendingValue);
+
+    collector.snapshot = _settingsSnapshot(outputVolume: pendingValue.round());
+    commands.complete(
+      ReachyCommandResult(
+        ok: true,
+        commandId: 'audio.set_output_volume',
+        timestamp: DateTime(2026, 7, 18, 10),
+        latencyMs: 12,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.widget<Slider>(outputSlider).value, pendingValue.round());
+  });
+
+  testWidgets('microphone slider submits exactly once on release', (
+    tester,
+  ) async {
+    final commands = _RecordingCommandClient();
+    await pumpApp(
+      tester,
+      commandClient: commands,
+      snapshotCollector: _FakeSnapshotCollector(_settingsSnapshot()),
+    );
+    await tester.tap(find.byKey(const ValueKey('nav-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settings-section-audio')));
+    await tester.pumpAndSettle();
+    final microphoneSlider = find.descendant(
+      of: find.byKey(const ValueKey('settings-microphone-volume')),
+      matching: find.byType(Slider),
+    );
+
+    await tester.drag(microphoneSlider, const Offset(-160, 0));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('motors-enable')), findsOneWidget);
-    expect(find.byKey(const ValueKey('motors-gravity')), findsNothing);
-    expect(find.byKey(const ValueKey('motors-disable')), findsOneWidget);
+    expect(commands.sent, hasLength(1));
+    expect(commands.sent.single.id, 'audio.set_microphone_volume');
+  });
+
+  testWidgets(
+    'motor self-test confirms and exposes immediate stop while busy',
+    (tester) async {
+      final commands = _SelfTestCommandClient();
+      await pumpApp(
+        tester,
+        commandClient: commands,
+        snapshotCollector: _FakeSnapshotCollector(_settingsSnapshot()),
+      );
+      await tester.tap(find.byKey(const ValueKey('nav-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('settings-section-motors')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('settings-motors-self-test')));
+      await tester.pumpAndSettle();
+      expect(commands.sent, isEmpty);
+      expect(find.text('确认 运行轻量自检'), findsOneWidget);
+
+      await tester.tap(find.text('发送'));
+      await tester.pump();
+      expect(commands.sent.single.id, 'motors.self_test');
+      expect(
+        find.byKey(const ValueKey('settings-motors-self-test-stop')),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.byKey(const ValueKey('settings-motors-self-test-stop')),
+      );
+      await tester.pump();
+      expect(commands.sent.map((command) => command.id), [
+        'motors.self_test',
+        'safety.stop_all',
+      ]);
+      commands.completeSelfTest();
+      await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets(
+    'audio slider submits once on release and rolls back on failure',
+    (tester) async {
+      final commands = _ResultCommandClient(
+        ReachyCommandResult(
+          ok: false,
+          commandId: 'audio.set_output_volume',
+          timestamp: DateTime(2026, 7, 18, 10),
+          latencyMs: 12,
+          error: 'daemon rejected volume',
+        ),
+      );
+      await pumpApp(
+        tester,
+        commandClient: commands,
+        snapshotCollector: _FakeSnapshotCollector(_settingsSnapshot()),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('nav-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('settings-section-audio')));
+      await tester.pumpAndSettle();
+
+      final outputSlider = find.descendant(
+        of: find.byKey(const ValueKey('settings-output-volume')),
+        matching: find.byType(Slider),
+      );
+      expect(tester.widget<Slider>(outputSlider).value, 62);
+
+      await tester.drag(outputSlider, const Offset(180, 0));
+      await tester.pumpAndSettle();
+
+      expect(commands.sent, hasLength(1));
+      expect(commands.sent.single.id, 'audio.set_output_volume');
+      expect(commands.sent.single.params['volume'], isNot(62));
+      expect(tester.widget<Slider>(outputSlider).value, 62);
+    },
+  );
+
+  testWidgets('running official app blocks motor mode changes with a reason', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      commandClient: _RecordingCommandClient(),
+      snapshotCollector: _FakeSnapshotCollector(
+        _settingsSnapshot(activeApp: 'teleop'),
+      ),
+    );
+
+    await tester.tap(find.byKey(const ValueKey('nav-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settings-section-motors')));
+    await tester.pumpAndSettle();
+
+    final enable = tester.widget<ActionButton>(
+      find.byKey(const ValueKey('settings-motors-enable')),
+    );
+    final disable = tester.widget<ActionButton>(
+      find.byKey(const ValueKey('settings-motors-disable')),
+    );
+    expect(enable.onPressed, isNull);
+    expect(disable.onPressed, isNull);
+    expect(find.textContaining('teleop'), findsOneWidget);
+  });
+
+  testWidgets('running move blocks motor self-test with a reason', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      commandClient: _RecordingCommandClient(),
+      snapshotCollector: _FakeSnapshotCollector(
+        _settingsSnapshot(runningMove: true),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('nav-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settings-section-motors')));
+    await tester.pumpAndSettle();
+
+    final button = tester.widget<ActionButton>(
+      find.byKey(const ValueKey('settings-motors-self-test')),
+    );
+    expect(button.onPressed, isNull);
+    expect(find.textContaining(appCopyZh.settings.runningMove), findsOneWidget);
   });
 }
 
@@ -708,6 +959,42 @@ class _CompleterCommandClient implements ReachyCommandClient {
   }
 }
 
+class _SelfTestCommandClient implements ReachyCommandClient {
+  final sent = <ReachyCommandRequest>[];
+  final _selfTest = Completer<ReachyCommandResult>();
+
+  @override
+  Future<ReachyCommandResult> execute(
+    AppConfig config,
+    ReachyCommandRequest command,
+  ) {
+    sent.add(command);
+    if (command.commandId == ReachyCommandId.motorsSelfTest) {
+      return _selfTest.future;
+    }
+    return Future.value(
+      ReachyCommandResult(
+        ok: true,
+        commandId: command.id,
+        timestamp: DateTime(2026, 7, 18, 10),
+        latencyMs: 8,
+      ),
+    );
+  }
+
+  void completeSelfTest() {
+    _selfTest.complete(
+      ReachyCommandResult(
+        ok: false,
+        commandId: 'motors.self_test',
+        timestamp: DateTime(2026, 7, 18, 10),
+        latencyMs: 80,
+        error: 'motor_self_test_cancelled',
+      ),
+    );
+  }
+}
+
 class _ResultCommandClient implements ReachyCommandClient {
   _ResultCommandClient(this.result);
 
@@ -736,6 +1023,20 @@ class _CountingSnapshotCollector implements SnapshotCollector {
     PollBucket bucket,
   ) async {
     count += 1;
+    return snapshot;
+  }
+}
+
+class _MutableSnapshotCollector implements SnapshotCollector {
+  _MutableSnapshotCollector(this.snapshot);
+
+  MonitoringSnapshot snapshot;
+
+  @override
+  Future<MonitoringSnapshot> collect(
+    AppConfig config,
+    PollBucket bucket,
+  ) async {
     return snapshot;
   }
 }
@@ -820,6 +1121,70 @@ class _FakeWebSocketConnection implements AppWebSocketConnection {
   }
 }
 
+EdgeRuntimeController _onlineEdgeRuntimeController() {
+  final recovery = _WidgetEdgeRecovery()..online = true;
+  return EdgeRuntimeController(
+    serviceRecovery: recovery,
+    pollInterval: const Duration(days: 1),
+  );
+}
+
+class _WidgetEdgeRecovery implements EdgeServiceRecovery {
+  int calls = 0;
+  int stopCalls = 0;
+  bool online = false;
+
+  @override
+  bool get supported => true;
+
+  @override
+  Future<BackendControllerSnapshot> status() async {
+    return BackendControllerSnapshot(
+      desiredState: online ? 'on' : 'off',
+      actualState: online ? 'running' : 'off',
+      phase: online ? 'running' : 'off',
+      revision: online ? 2 : 1,
+      components: const <String, Object?>{},
+    );
+  }
+
+  @override
+  Future<EdgeServiceStartResult> startService() async {
+    calls += 1;
+    online = true;
+    return const EdgeServiceStartResult(
+      ok: true,
+      code: 'backend_online',
+      message: 'started',
+    );
+  }
+
+  @override
+  Future<EdgeServiceStartResult> stopService({
+    bool allowRecordingStop = false,
+    bool force = false,
+  }) async {
+    stopCalls += 1;
+    online = false;
+    return const EdgeServiceStartResult(
+      ok: true,
+      code: 'backend_offline',
+      message: 'stopped',
+    );
+  }
+
+  @override
+  Future<EdgeServiceStartResult> restartService({
+    bool allowRecordingStop = false,
+  }) => startService();
+
+  @override
+  Future<EdgeServiceStartResult> retryFromStage(String stage) => startService();
+
+  @override
+  Future<EdgeServiceStartResult> repairStartupPolicy() => startService();
+}
+
 MonitoringSnapshot _onlineSnapshot() {
   final timestamp = DateTime(2026, 6, 26, 10);
   return MonitoringSnapshot(
@@ -852,8 +1217,8 @@ MonitoringSnapshot _deepStandbySnapshot() {
     results: {
       'agent.health': _result(true, timestamp, {'version': '0.1.0'}),
       'daemon.status': _result(true, timestamp, {
-        'state': 'running',
-        'running': true,
+        'state': 'stopped',
+        'running': false,
         'media_released': true,
       }),
       'daemon.media': _result(true, timestamp, {
@@ -865,6 +1230,104 @@ MonitoringSnapshot _deepStandbySnapshot() {
         'audiblePathReady': false,
       }),
       'daemon.running_moves': _result(true, timestamp, const []),
+    },
+  );
+}
+
+MonitoringSnapshot _motorSnapshot() {
+  final timestamp = DateTime(2026, 6, 26, 10);
+  return MonitoringSnapshot(
+    timestamp: timestamp,
+    results: {
+      ..._onlineSnapshot().results,
+      'agent.motors': _result(true, timestamp, {
+        'motors': {
+          'neck.yaw': {
+            'position': 1.2,
+            'target_position': 1.5,
+            'temperature': 35,
+            'voltage': 12.1,
+            'mode': 'ready',
+          },
+        },
+      }),
+    },
+  );
+}
+
+MonitoringSnapshot _settingsSnapshot({
+  String? activeApp,
+  int outputVolume = 62,
+  int microphoneVolume = 100,
+  bool runningMove = false,
+  String controlLockState = 'free',
+}) {
+  final timestamp = DateTime.utc(2026, 7, 18, 10);
+  return MonitoringSnapshot(
+    timestamp: timestamp,
+    results: {
+      ..._onlineSnapshot().results,
+      'edge.status': _result(true, timestamp, {
+        'observedAt': '2026-07-18T10:00:00Z',
+        'overall': 'ready',
+        'service': {'status': 'running', 'version': '0.4.0'},
+        'connections': {
+          'robotDaemon': {
+            'state': 'online',
+            'url': 'http://192.168.1.108:8000',
+            'latencyMs': 8,
+          },
+          'machineAgent': {
+            'state': 'online',
+            'url': 'http://192.168.1.108:8044',
+            'latencyMs': 9,
+            'health': {'version': '0.3.45'},
+            'snapshotReachable': true,
+            'snapshot': {
+              'robot': {
+                'name': 'Reachy Mini Wireless',
+                'hardware_id': 'reachy-mini-001',
+                'wlan_ip': '192.168.1.108',
+                'version': '1.8.4',
+                'motor_control_mode': 'disabled',
+              },
+              'apps': {
+                'current': activeApp == null
+                    ? null
+                    : {'name': activeApp, 'state': 'running'},
+              },
+              'moves': {
+                'status': {
+                  'running': runningMove
+                      ? <Object?>[
+                          {'uuid': 'move-1'},
+                        ]
+                      : <Object?>[],
+                },
+              },
+              'diagnostics': {
+                'daemon': {
+                  'app_lock': {
+                    'ok': true,
+                    'payload': {
+                      'state': controlLockState,
+                      'holder_name': controlLockState == 'free'
+                          ? null
+                          : 'remote',
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        'media': {
+          'audio': {
+            'outputVolume': {'volume': outputVolume},
+            'microphoneVolume': {'volume': microphoneVolume},
+          },
+        },
+      }),
     },
   );
 }
@@ -904,6 +1367,7 @@ MetricsPayload _metricsPayload({
     view: view,
     range: range,
     sourceReachable: true,
+    sourceComponents: const ['netdata_history'],
     sourceLatencyMs: 12,
     series: [
       const MetricSeries(

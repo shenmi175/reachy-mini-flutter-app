@@ -1,0 +1,128 @@
+[
+    {
+        "path":  "health",
+        "run":  1,
+        "ms":  65,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "health",
+        "run":  2,
+        "ms":  7,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "health",
+        "run":  3,
+        "ms":  30,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "snapshot",
+        "run":  1,
+        "ms":  22,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "snapshot",
+        "run":  2,
+        "ms":  23,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "snapshot",
+        "run":  3,
+        "ms":  49,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "bluetooth/status",
+        "run":  1,
+        "ms":  44,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "bluetooth/status",
+        "run":  2,
+        "ms":  16,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "bluetooth/status",
+        "run":  3,
+        "ms":  20,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "audio/diagnostics",
+        "run":  1,
+        "ms":  18,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "audio/diagnostics",
+        "run":  2,
+        "ms":  6,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "audio/diagnostics",
+        "run":  3,
+        "ms":  17,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "nas/status",
+        "run":  1,
+        "ms":  25,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "nas/status",
+        "run":  2,
+        "ms":  16,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "nas/status",
+        "run":  3,
+        "ms":  8,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "logs/recent?limit=10",
+        "run":  1,
+        "ms":  20,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "logs/recent?limit=10",
+        "run":  2,
+        "ms":  14,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    },
+    {
+        "path":  "logs/recent?limit=10",
+        "run":  3,
+        "ms":  16,
+        "status":  0,
+        "error":  "远程服务器返回错误: (404) 未找到。"
+    }
+]

@@ -1,0 +1,194 @@
+[
+    {
+        "path":  "health",
+        "run":  1,
+        "ms":  229,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"mode\":\"active\",\"ok\":true,\"degraded\":true,\"issues\":[{\"source\":\"testbench\",\"error\":\"All connection attempts failed\",\"critical\":false}],\"versio"
+    },
+    {
+        "path":  "health",
+        "run":  2,
+        "ms":  114,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"mode\":\"active\",\"ok\":true,\"degraded\":true,\"issues\":[{\"source\":\"testbench\",\"error\":\"All connection attempts failed\",\"critical\":false}],\"versio"
+    },
+    {
+        "path":  "health",
+        "run":  3,
+        "ms":  114,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"mode\":\"active\",\"ok\":true,\"degraded\":true,\"issues\":[{\"source\":\"testbench\",\"error\":\"All connection attempts failed\",\"critical\":false}],\"versio"
+    },
+    {
+        "path":  "snapshot",
+        "run":  1,
+        "ms":  2063,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"timestamp\":1783859313496,\"robot\":{\"name\":\"reachy_mini\",\"state\":\"running\",\"ready\":false,\"motor_control_mode\":\"disabled\",\"hardware_id\":\"cf3869"
+    },
+    {
+        "path":  "snapshot",
+        "run":  2,
+        "ms":  2337,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"timestamp\":1783859315828,\"robot\":{\"name\":\"reachy_mini\",\"state\":\"running\",\"ready\":false,\"motor_control_mode\":\"disabled\",\"hardware_id\":\"cf3869"
+    },
+    {
+        "path":  "snapshot",
+        "run":  3,
+        "ms":  2211,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"timestamp\":1783859318049,\"robot\":{\"name\":\"reachy_mini\",\"state\":\"running\",\"ready\":false,\"motor_control_mode\":\"disabled\",\"hardware_id\":\"cf3869"
+    },
+    {
+        "path":  "bluetooth/status",
+        "run":  1,
+        "ms":  507,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"available\":true,\"controller\":{\"available\":true,\"powered\":true,\"discoverable\":false,\"pairable\":false,\"address\":\"88:A2:9E:8C:F9:CA\",\"label\":\"("
+    },
+    {
+        "path":  "bluetooth/status",
+        "run":  2,
+        "ms":  57,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"available\":true,\"controller\":{\"available\":true,\"powered\":true,\"discoverable\":false,\"pairable\":false,\"address\":\"88:A2:9E:8C:F9:CA\",\"label\":\"("
+    },
+    {
+        "path":  "bluetooth/status",
+        "run":  3,
+        "ms":  49,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"available\":true,\"controller\":{\"available\":true,\"powered\":true,\"discoverable\":false,\"pairable\":false,\"address\":\"88:A2:9E:8C:F9:CA\",\"label\":\"("
+    },
+    {
+        "path":  "bluetooth/devices",
+        "run":  1,
+        "ms":  859,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"devices\":[{\"address\":\"4C:2E:B4:4F:7D:F7\",\"name\":\"¨¨¦Ì¦Ì?????????iPad\",\"alias\":\"¨¨¦Ì¦Ì?????????iPad\",\"paired\":true,\"trusted\":false,\"connected\":true"
+    },
+    {
+        "path":  "bluetooth/devices",
+        "run":  2,
+        "ms":  1035,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"devices\":[{\"address\":\"4C:2E:B4:4F:7D:F7\",\"name\":\"¨¨¦Ì¦Ì?????????iPad\",\"alias\":\"¨¨¦Ì¦Ì?????????iPad\",\"paired\":true,\"trusted\":false,\"connected\":true"
+    },
+    {
+        "path":  "bluetooth/devices",
+        "run":  3,
+        "ms":  1597,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"devices\":[{\"address\":\"4C:2E:B4:4F:7D:F7\",\"name\":\"¨¨¦Ì¦Ì?????????iPad\",\"alias\":\"¨¨¦Ì¦Ì?????????iPad\",\"paired\":true,\"trusted\":false,\"connected\":true"
+    },
+    {
+        "path":  "audio/routes",
+        "run":  1,
+        "ms":  599,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"routes\":[{\"id\":\"bluealsa-reachy-speaker\",\"name\":\"Bluetooth A2DP via Agent WebRTC\",\"kind\":\"webrtc-audio-bridge\",\"default\":true,\"available\":tr"
+    },
+    {
+        "path":  "audio/routes",
+        "run":  2,
+        "ms":  591,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"routes\":[{\"id\":\"bluealsa-reachy-speaker\",\"name\":\"Bluetooth A2DP via Agent WebRTC\",\"kind\":\"webrtc-audio-bridge\",\"default\":true,\"available\":tr"
+    },
+    {
+        "path":  "audio/routes",
+        "run":  3,
+        "ms":  544,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"routes\":[{\"id\":\"bluealsa-reachy-speaker\",\"name\":\"Bluetooth A2DP via Agent WebRTC\",\"kind\":\"webrtc-audio-bridge\",\"default\":true,\"available\":tr"
+    },
+    {
+        "path":  "audio/diagnostics",
+        "run":  1,
+        "ms":  837,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"ok\":false,\"backend\":{\"mode\":\"bluealsa\",\"strategy\":\"agent-diagnostics-official-daemon\",\"tools\":{\"bluetoothctl\":true,\"bluealsa\":true,\"bluealsa"
+    },
+    {
+        "path":  "audio/diagnostics",
+        "run":  2,
+        "ms":  692,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"ok\":false,\"backend\":{\"mode\":\"bluealsa\",\"strategy\":\"agent-diagnostics-official-daemon\",\"tools\":{\"bluetoothctl\":true,\"bluealsa\":true,\"bluealsa"
+    },
+    {
+        "path":  "audio/diagnostics",
+        "run":  3,
+        "ms":  816,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"ok\":false,\"backend\":{\"mode\":\"bluealsa\",\"strategy\":\"agent-diagnostics-official-daemon\",\"tools\":{\"bluetoothctl\":true,\"bluealsa\":true,\"bluealsa"
+    },
+    {
+        "path":  "nas/status",
+        "run":  1,
+        "ms":  160,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"ok\":false,\"enabled\":true,\"config\":{\"enabled\":true,\"protocol\":\"nfs\",\"host\":\"192.168.1.105\",\"exportPath\":\"/volume3/reachy-media\",\"mountPoint\":"
+    },
+    {
+        "path":  "nas/status",
+        "run":  2,
+        "ms":  216,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"ok\":false,\"enabled\":true,\"config\":{\"enabled\":true,\"protocol\":\"nfs\",\"host\":\"192.168.1.105\",\"exportPath\":\"/volume3/reachy-media\",\"mountPoint\":"
+    },
+    {
+        "path":  "nas/status",
+        "run":  3,
+        "ms":  776,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"ok\":false,\"enabled\":true,\"config\":{\"enabled\":true,\"protocol\":\"nfs\",\"host\":\"192.168.1.105\",\"exportPath\":\"/volume3/reachy-media\",\"mountPoint\":"
+    },
+    {
+        "path":  "logs/recent?limit=10",
+        "run":  1,
+        "ms":  498,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"entries\":[{\"id\":\"journal:f170c7c1499b49e6\",\"timestamp\":\"2026-07-12T13:28:47+01:00\",\"domain\":\"machine\",\"source\":\"control-agent\",\"level\":\"info"
+    },
+    {
+        "path":  "logs/recent?limit=10",
+        "run":  2,
+        "ms":  246,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"entries\":[{\"id\":\"journal:5983944d7bfc9f1e\",\"timestamp\":\"2026-07-12T13:28:47+01:00\",\"domain\":\"machine\",\"source\":\"control-agent\",\"level\":\"info"
+    },
+    {
+        "path":  "logs/recent?limit=10",
+        "run":  3,
+        "ms":  203,
+        "status":  200,
+        "error":  "",
+        "body":  "{\"ok\":true,\"data\":{\"entries\":[{\"id\":\"journal:1cc9db16f55f3793\",\"timestamp\":\"2026-07-12T13:28:47+01:00\",\"domain\":\"machine\",\"source\":\"control-agent\",\"level\":\"info"
+    }
+]

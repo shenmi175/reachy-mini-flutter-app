@@ -37,6 +37,10 @@ class TrendsPage extends StatelessWidget {
               onViewChanged: controller.setView,
             ),
             const SizedBox(height: 14),
+            if (state.stale) ...[
+              _StaleMetricsBanner(copy: copy, state: state),
+              const SizedBox(height: 14),
+            ],
             if (state.loading && !hasViewData && payload.error == null)
               _LoadingPanel(copy: copy)
             else if (!hasViewData)
@@ -65,6 +69,43 @@ class TrendsPage extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _StaleMetricsBanner extends StatelessWidget {
+  const _StaleMetricsBanner({required this.copy, required this.state});
+
+  final AppCopy copy;
+  final TrendsState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    final lastSuccess = state.lastSuccessfulAt?.toLocal().toIso8601String();
+    final detail = [
+      if (state.errorCode?.isNotEmpty == true) state.errorCode!,
+      if (state.error?.isNotEmpty == true) state.error!,
+      if (lastSuccess != null) 'last success: $lastSuccess',
+    ].join(' · ');
+    return AppPanel(
+      child: Row(
+        children: [
+          Icon(Icons.schedule_rounded, color: StatusTone.warn.color(colors)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              '${_localized(copy, '数据暂时陈旧', 'Metrics temporarily stale')} — $detail',
+              style: TextStyle(color: colors.textMuted),
+            ),
+          ),
+          StatusPill(
+            label: _localized(copy, '连续失败', 'Failures'),
+            value: '${state.consecutiveFailures}',
+            tone: StatusTone.warn,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1671,6 +1712,18 @@ class _SourcePanel extends StatelessWidget {
             tone: tone,
             busy: loading,
           ),
+          if (payload.sourceComponents.contains('host_mount_snapshot'))
+            StatusPill(
+              label: _localized(copy, '容量来源', 'Capacity source'),
+              value: _localized(copy, '主机挂载快照', 'Host mount snapshot'),
+              tone: StatusTone.info,
+            ),
+          if (payload.sourceComponents.contains('host_network_snapshot'))
+            StatusPill(
+              label: _localized(copy, '接口来源', 'Interface source'),
+              value: _localized(copy, '主机网络快照', 'Host network snapshot'),
+              tone: StatusTone.info,
+            ),
           if (payload.sourceLatencyMs != null)
             StatusPill(
               label: _localized(copy, '代理延迟', 'Proxy latency'),

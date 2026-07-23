@@ -7,9 +7,7 @@ from typing import Any
 
 import httpx
 from fastapi import HTTPException
-from fastapi.responses import FileResponse, StreamingResponse
-
-from ..clients.testbench import camera_stream_url
+from fastapi.responses import FileResponse
 
 ClientJsonProvider = Callable[[httpx.AsyncClient], Awaitable[dict[str, Any]]]
 MoveSimulationProvider = Callable[[str, str], dict[str, Any]]
@@ -24,16 +22,6 @@ async def json_from_client_provider(
 ) -> dict[str, Any]:
     async with httpx.AsyncClient(timeout=timeout) as client:
         return await provider(client)
-
-
-def camera_stream_response(testbench_url: str) -> StreamingResponse:
-    async def stream():
-        async with httpx.AsyncClient(timeout=None) as client:
-            async with client.stream("GET", camera_stream_url(testbench_url)) as response:
-                async for chunk in response.aiter_bytes():
-                    yield chunk
-
-    return StreamingResponse(stream(), media_type="multipart/x-mixed-replace; boundary=frame")
 
 
 def move_simulation(

@@ -12,7 +12,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import reachy_control_agent.app as app_module  # noqa: E402
 from reachy_control_agent.clients.daemon import (  # noqa: E402
     acquire_media,
-    camera_specs,
     current_app_status,
     daemon_start,
     daemon_status,
@@ -135,7 +134,7 @@ class DaemonClientTests(unittest.IsolatedAsyncioTestCase):
 
         async def released_getter(_client: httpx.AsyncClient, url: str) -> tuple[bool, Any]:
             if url.endswith("/api/daemon/status"):
-                return True, {"state": "running"}
+                return True, {"state": "running", "media_released": True}
             return True, {"released": True}
 
         async def unreachable_getter(_client: httpx.AsyncClient, _url: str) -> tuple[bool, Any]:
@@ -143,7 +142,7 @@ class DaemonClientTests(unittest.IsolatedAsyncioTestCase):
 
         async with httpx.AsyncClient() as client:
             self.assertEqual(await runtime_mode(client, "http://daemon", stopped_getter), "deep_standby")
-            self.assertEqual(await runtime_mode(client, "http://daemon", released_getter), "deep_standby")
+            self.assertEqual(await runtime_mode(client, "http://daemon", released_getter), "active")
             self.assertEqual(await runtime_mode(client, "http://daemon", unreachable_getter), "daemon_unreachable")
 
     async def test_endpoint_helpers_use_daemon_api_paths(self) -> None:
@@ -162,7 +161,6 @@ class DaemonClientTests(unittest.IsolatedAsyncioTestCase):
             await robot_app_lock_status(client, "http://daemon/", fake_getter)
             await output_volume(client, "http://daemon/", fake_getter)
             await microphone_volume(client, "http://daemon/", fake_getter)
-            await camera_specs(client, "http://daemon/", fake_getter)
             await running_moves(client, "http://daemon/", fake_getter)
             await current_app_status(client, "http://daemon/", fake_getter)
             await installed_apps(client, "http://daemon/", fake_getter)
@@ -178,7 +176,6 @@ class DaemonClientTests(unittest.IsolatedAsyncioTestCase):
                 "http://daemon/api/daemon/robot-app-lock-status",
                 "http://daemon/api/volume/current",
                 "http://daemon/api/volume/microphone/current",
-                "http://daemon/api/camera/specs",
                 "http://daemon/api/move/running",
                 "http://daemon/api/apps/current-app-status",
                 "http://daemon/api/apps/list-available/installed",

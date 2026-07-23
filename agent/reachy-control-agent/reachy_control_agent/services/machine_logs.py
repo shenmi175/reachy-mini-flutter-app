@@ -17,8 +17,7 @@ class MachineLogService:
         effective_limit = max(1, min(limit, 200))
         errors: list[dict[str, Any]] = []
         entries = recent_command_log_entries(limit=effective_limit, since_id=since_id)
-        journal_limit = max(10, min(effective_limit, 80))
-        journal_entries, journal_error = await self._journal_entries(journal_limit)
+        journal_entries, journal_error = await self._journal_entries()
         if journal_error is not None:
             errors.append(journal_error)
         entries = [*entries, *journal_entries]
@@ -35,18 +34,20 @@ class MachineLogService:
             "logs",
         )
 
-    async def _journal_entries(self, limit: int) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
-        if not self._runner.exists("journalctl"):
+    async def _journal_entries(self) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+        if not self._runner.exists("journalctl") or not self._runner.exists("sudo"):
             return [], {"code": "journalctl_unavailable", "message": "journalctl is not available"}
         output = await self._runner.run(
             [
+                "sudo",
+                "-n",
                 "journalctl",
                 "-u",
                 "reachy-control-agent.service",
                 "-u",
                 "reachy-mini-daemon.service",
                 "-n",
-                str(limit),
+                "80",
                 "--no-pager",
                 "-o",
                 "short-iso",
@@ -59,7 +60,11 @@ class MachineLogService:
                 "message": output.stderr or output.stdout or "journalctl failed",
                 "detail": output.as_dict(),
             }
-        return [_journal_entry(line) for line in output.stdout.splitlines() if line.strip()], None
+        return [
+            _journal_entry(line)
+            for line in output.stdout.splitlines()
+            if line.strip() and not _is_log_poll_access(line)
+        ], None
 
 
 def _journal_entry(line: str) -> dict[str, Any]:
@@ -99,6 +104,10 @@ def _looks_iso(value: str) -> bool:
 
 def _stable_id(value: str) -> str:
     return hashlib.sha1(value.encode("utf-8", errors="replace")).hexdigest()[:16]
+
+
+def _is_log_poll_access(line: str) -> bool:
+    return '\"GET /api/v2/logs/recent?' in line or '\"GET /api/v2/logs/recent ' in line
 
 
 def _next_since_id(entries: list[dict[str, Any]], fallback: str | None) -> str | None:

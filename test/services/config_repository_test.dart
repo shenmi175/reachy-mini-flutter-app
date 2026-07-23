@@ -24,20 +24,16 @@ void main() {
     );
     final saved = await repository.save(
       defaultAppConfig.copyWith(
-        agentBaseUrl: ' http://192.168.1.200:8044 ',
+        edgeBaseUrl: ' http://edge.local:8050 ',
         corePollIntervalMs: 50,
-        sleepStopAppNames: [' demo ', 'demo'],
-        resumeOutputVolume: 80,
       ),
     );
 
     final loaded = await repository.load();
 
-    expect(saved.agentBaseUrl, 'http://192.168.1.200:8044');
-    expect(loaded.agentBaseUrl, 'http://192.168.1.200:8044');
+    expect(saved.edgeBaseUrl, 'http://edge.local:8050');
+    expect(loaded.edgeBaseUrl, 'http://edge.local:8050');
     expect(loaded.corePollIntervalMs, 500);
-    expect(loaded.sleepStopAppNames, ['demo']);
-    expect(loaded.resumeOutputVolume, 80);
   });
 
   test('falls back to defaults when stored JSON is invalid', () async {

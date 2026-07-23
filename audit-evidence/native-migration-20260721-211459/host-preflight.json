@@ -1,0 +1,113 @@
+﻿{
+    "capturedAt":  "2026-07-21T13:15:08.4544325Z",
+    "administrator":  false,
+    "services":  [
+                     {
+                         "Name":  "ReachyMiniEdge",
+                         "State":  "Running",
+                         "StartMode":  "Manual",
+                         "ProcessId":  26720,
+                         "PathName":  "\"E:\\develop\\reachy_mini_flutter\\.reachy-edge\\service\\ReachyEdgeService.exe\""
+                     }
+                 ],
+    "ports":  [
+                  {
+                      "LocalAddress":  "0.0.0.0",
+                      "LocalPort":  8050,
+                      "OwningProcess":  8480
+                  }
+              ],
+    "processes":  [
+                      {
+                          "Name":  "dart.exe",
+                          "ProcessId":  22344,
+                          "ParentProcessId":  9992,
+                          "ExecutablePath":  "E:\\develop\\flutter\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+                          "CommandLine":  "\"E:\\develop\\flutter\\bin\\cache\\dart-sdk\\bin\\dart.exe\"  --packages=\"E:\\develop\\flutter\\packages\\flutter_tools\\.dart_tool\\package_config.json\"  \"E:\\develop\\flutter\\bin\\cache\\flutter_tools.snapshot\" run -d windows ",
+                          "WorkingSet":  9326592
+                      },
+                      {
+                          "Name":  "dartvm.exe",
+                          "ProcessId":  460,
+                          "ParentProcessId":  22344,
+                          "ExecutablePath":  "E:\\develop\\flutter\\bin\\cache\\dart-sdk\\bin\\dartvm.exe",
+                          "CommandLine":  "E:\\develop\\flutter\\bin\\cache\\dart-sdk\\bin\\dartvm.exe --resolved_executable_name=E:\\develop\\flutter\\bin\\cache\\dart-sdk\\bin\\dart.exe --executable_name=E:\\develop\\flutter\\bin\\cache\\dart-sdk\\bin\\dart.exe --packages=E:\\develop\\flutter\\packages\\flutter_tools\\.dart_tool\\package_config.json E:\\develop\\flutter\\bin\\cache\\flutter_tools.snapshot run -d windows",
+                          "WorkingSet":  29675520
+                      },
+                      {
+                          "Name":  "dartaotruntime.exe",
+                          "ProcessId":  18308,
+                          "ParentProcessId":  460,
+                          "ExecutablePath":  "E:\\develop\\flutter\\bin\\cache\\dart-sdk\\bin\\dartaotruntime.exe",
+                          "CommandLine":  "E:\\develop\\flutter\\bin\\cache\\dart-sdk\\bin\\dartaotruntime.exe E:\\develop\\flutter\\bin\\cache\\dart-sdk\\bin\\snapshots\\frontend_server_aot.dart.snapshot --sdk-root E:\\develop\\flutter\\bin\\cache\\artifacts\\engine\\common\\flutter_patched_sdk/ --incremental --target=flutter --experimental-emit-debug-metadata -DFLUTTER_VERSION=3.44.4 -DFLUTTER_CHANNEL=stable -DFLUTTER_GIT_URL=https://github.com/flutter/flutter.git -DFLUTTER_FRAMEWORK_REVISION=ad70ec4617 -DFLUTTER_ENGINE_REVISION=a10d8ac38d -DFLUTTER_DART_VERSION=3.12.2 --output-dill C:\\Users\\99299\\AppData\\Local\\Temp\\flutter_tools.8e6c64e4\\flutter_tool.9dea19d8\\app.dill --packages E:\\develop\\reachy_mini_flutter\\.dart_tool\\package_config.json -Ddart.vm.profile=false -Ddart.vm.product=false --enable-asserts --track-widget-creation --filesystem-scheme org-dartlang-root --initialize-from-dill build\\1e57b4283dd269ba75191ea2755bf355.cache.dill.track.dill --source file:///E:/develop/reachy_mini_flutter/.dart_tool/flutter_build/dart_plugin_registrant.dart --source package:flutter/src/dart_plugin_registrant.dart -Dflutter.dart_plugin_registrant=file:///E:/develop/reachy_mini_flutter/.dart_tool/flutter_build/dart_plugin_registrant.dart --verbosity=error --enable-experiment=alternative-invalidation-strategy",
+                          "WorkingSet":  11042816
+                      },
+                      {
+                          "Name":  "reachy_mini_flutter.exe",
+                          "ProcessId":  35740,
+                          "ParentProcessId":  460,
+                          "ExecutablePath":  "E:\\develop\\reachy_mini_flutter\\build\\windows\\x64\\runner\\Debug\\reachy_mini_flutter.exe",
+                          "CommandLine":  "E:\\develop\\reachy_mini_flutter\\build\\windows\\x64\\runner\\Debug\\reachy_mini_flutter.exe",
+                          "WorkingSet":  331907072
+                      },
+                      {
+                          "Name":  "dart.exe",
+                          "ProcessId":  10996,
+                          "ParentProcessId":  460,
+                          "ExecutablePath":  "E:\\develop\\flutter\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+                          "CommandLine":  "E:\\develop\\flutter\\bin\\cache\\dart-sdk\\bin\\dart.exe development-service --vm-service-uri=http://127.0.0.1:51076/a_ZrW1OlqAM=/ --bind-address=127.0.0.1 --bind-port=0 --serve-devtools \"--app-name=Kind: Flutter - Device: Windows - Package: reachy_mini_flutter\"",
+                          "WorkingSet":  30433280
+                      },
+                      {
+                          "Name":  "node.exe",
+                          "ProcessId":  39476,
+                          "ParentProcessId":  8792,
+                          "ExecutablePath":  "C:\\Users\\99299\\AppData\\Local\\OpenAI\\Codex\\runtimes\\cua_node\\03b1cdac8af3a530\\bin\\node.exe",
+                          "CommandLine":  "\"C:\\Users\\99299\\AppData\\Local\\OpenAI\\Codex\\runtimes\\cua_node\\03b1cdac8af3a530\\bin\\node.exe\" --experimental-vm-modules C:\\Users\\99299\\AppData\\Local\\Temp\\.tmpcyKRD4\\kernel.js --session-id c1db08eb96ab44b690465de053a9f92c --working-dir E:\\develop\\reachy_mini_flutter",
+                          "WorkingSet":  30195712
+                      },
+                      {
+                          "Name":  "python.exe",
+                          "ProcessId":  8480,
+                          "ParentProcessId":  26720,
+                          "ExecutablePath":  null,
+                          "CommandLine":  null,
+                          "WorkingSet":  101593088
+                      },
+                      {
+                          "Name":  "powershell.exe",
+                          "ProcessId":  4368,
+                          "ParentProcessId":  15732,
+                          "ExecutablePath":  "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+                          "CommandLine":  "\"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -Command \"try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\n$stamp=Get-Date -Format \u0027yyyyMMdd-HHmmss\u0027; $evidence=Join-Path (Resolve-Path .) \\\"audit-evidence\\native-migration-$stamp\\\"; New-Item -ItemType Directory -Path $evidence -Force | Out-Null; $services=@(Get-CimInstance Win32_Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -in @(\u0027ReachyMiniEdge\u0027,\u0027ReachyMiniLiveKit\u0027) } | Select-Object Name,State,StartMode,ProcessId,PathName); $ports=@(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -in @(7880,7881,8050) } | Select-Object LocalAddress,LocalPort,OwningProcess); $processes=@(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -match \u0027^(python|livekit-server|dartaotruntime|dartvm|dart|docker desktop|com.docker.backend|vmmemWSL|wsl)\\.exe$\u0027 -or $_.CommandLine -match \u0027(?i)reachy|livekit|flutter_tools\u0027 } | Select-Object Name,ProcessId,ParentProcessId,ExecutablePath,CommandLine,@{n=\u0027WorkingSet\u0027;e={(Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue).WorkingSet64}}); $task=Get-ScheduledTask -TaskName \u0027Reachy Mini Backend Resume\u0027 -ErrorAction SilentlyContinue | Select-Object TaskName,State; $dockerRun=(Get-ItemProperty \u0027HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\u0027 -ErrorAction SilentlyContinue).\u0027Docker Desktop\u0027; $edgeHealth=$null; $recording=$null; try {$edgeHealth=Invoke-RestMethod \u0027http://127.0.0.1:8050/api/v1/health\u0027 -TimeoutSec 2} catch {$edgeHealth=@{error=$_.Exception.Message}}; try {$recording=Invoke-RestMethod \u0027http://127.0.0.1:8050/api/v1/media/recording/status\u0027 -TimeoutSec 2} catch {$recording=@{error=$_.Exception.Message}}; $snapshot=[ordered]@{capturedAt=(Get-Date).ToUniversalTime().ToString(\u0027o\u0027);administrator=([Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator);services=$services;ports=$ports;processes=$processes;resumeTask=$task;dockerDesktopRun=$dockerRun;edgeHealth=$edgeHealth;recording=$recording;configPath=(Resolve-Path \u0027.reachy-edge\\config.toml\u0027 -ErrorAction SilentlyContinue).Path}; $snapshot | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $evidence \u0027host-preflight.json\u0027) -Encoding utf8; if (Get-Command docker.exe -ErrorAction SilentlyContinue) { \u0026 docker.exe ps -a --format \u0027{{json .}}\u0027 2\u003e\u00261 | Set-Content -LiteralPath (Join-Path $evidence \u0027docker-containers.jsonl\u0027) -Encoding utf8; \u0026 docker.exe network inspect reachy_mini_flutter_default 2\u003e\u00261 | Set-Content -LiteralPath (Join-Path $evidence \u0027docker-network.json\u0027) -Encoding utf8; \u0026 docker.exe volume inspect reachy_mini_flutter_livekit_redis_data 2\u003e\u00261 | Set-Content -LiteralPath (Join-Path $evidence \u0027docker-volume.json\u0027) -Encoding utf8; \u0026 docker.exe images --format \u0027{{json .}}\u0027 2\u003e\u00261 | Set-Content -LiteralPath (Join-Path $evidence \u0027docker-images.jsonl\u0027) -Encoding utf8 }; $configBackup=Join-Path $evidence \u0027config-before.toml\u0027; if (Test-Path \u0027.reachy-edge\\config.toml\u0027) { Copy-Item -LiteralPath \u0027.reachy-edge\\config.toml\u0027 -Destination $configBackup }; [pscustomobject]@{Evidence=$evidence;Administrator=$snapshot.administrator;Services=$services;Ports=$ports;Recording=$recording;ResumeTask=$task;DockerDesktopRun=$dockerRun;RelevantProcessCount=$processes.Count} | Format-List | Out-String\"",
+                          "WorkingSet":  157569024
+                      }
+                  ],
+    "resumeTask":  {
+                       "TaskName":  "Reachy Mini Backend Resume",
+                       "State":  3
+                   },
+    "dockerDesktopRun":  "C:\\Program Files\\Docker\\Docker\\Docker Desktop.exe",
+    "edgeHealth":  {
+                       "ok":  true,
+                       "request_id":  "f8785c8748414854a8cf2270865a06c0",
+                       "data":  {
+                                    "service":  "windows-edge-backend",
+                                    "version":  "0.1.0",
+                                    "status":  "ok",
+                                    "uptimeSeconds":  75945,
+                                    "checks":  {
+                                                   "config":  "ok",
+                                                   "logs":  "ok",
+                                                   "liveKit":  "configured",
+                                                   "mediaPipeline":  "configured",
+                                                   "recorder":  "configured"
+                                               }
+                                },
+                       "error":  null
+                   },
+    "recording":  {
+                      "error":  "远程服务器返回错误: (404) 未找到。"
+                  },
+    "configPath":  "E:\\develop\\reachy_mini_flutter\\.reachy-edge\\config.toml"
+}

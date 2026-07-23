@@ -20,21 +20,27 @@ String robotHostFromUrl(String value) {
 Uri buildEndpointUri(AppConfig config, EndpointSpec spec) {
   return switch (spec.source) {
     EndpointSource.agent => agentHttpUri(config, spec.path),
+    EndpointSource.edge => edgeHttpUri(config, spec.path),
     EndpointSource.daemon => daemonHttpUri(config, spec.path),
-    EndpointSource.testbench => testbenchHttpUri(config, spec.path),
   };
 }
 
 Uri agentHttpUri(AppConfig config, String path) {
-  return buildServiceUri(config.agentBaseUrl, path);
+  return buildServiceUri(
+    config.edgeBaseUrl,
+    '/api/v1/robot/agent${normalizeEndpointPath(path)}',
+  );
+}
+
+Uri edgeHttpUri(AppConfig config, String path) {
+  return buildServiceUri(config.edgeBaseUrl, path);
 }
 
 Uri daemonHttpUri(AppConfig config, String path) {
-  return buildServiceUri(config.daemonBaseUrl, path);
-}
-
-Uri testbenchHttpUri(AppConfig config, String path) {
-  return buildServiceUri(config.testbenchBaseUrl, path);
+  return buildServiceUri(
+    config.edgeBaseUrl,
+    '/api/v1/robot/daemon${normalizeEndpointPath(path)}',
+  );
 }
 
 Uri buildServiceUri(String baseUrl, String path) {
@@ -46,9 +52,10 @@ Uri agentWebSocketUri(
   String path, {
   Map<String, String>? queryParameters,
 }) {
-  final base = Uri.parse(trimBaseUrl(config.agentBaseUrl));
+  final base = Uri.parse(trimBaseUrl(config.edgeBaseUrl));
   final basePath = base.path.replaceAll(RegExp(r'/+$'), '');
-  final wsPath = '$basePath${normalizeEndpointPath(path)}';
+  final wsPath =
+      '$basePath/api/v1/robot/agent${normalizeEndpointPath(path)}';
   return base.replace(
     scheme: base.scheme == 'https' ? 'wss' : 'ws',
     path: wsPath,

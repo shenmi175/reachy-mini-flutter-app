@@ -1,108 +1,443 @@
 import 'dart:convert';
 
 import '../../core/result/api_result.dart';
-import '../../services/monitoring/monitoring_snapshot.dart';
-import '../../services/webrtc/reachy_webrtc_runtime.dart';
+import '../../services/livekit/reachy_livekit_runtime.dart';
 
-enum MediaTab { camera, library, audio, bluetooth }
+enum MediaTab { camera, audio, bluetooth }
 
-enum DaemonWebRtcSessionStatus {
+class MediaAbility {
+  const MediaAbility({required this.allowed, required this.reasonCode});
+
+  factory MediaAbility.blocked([String reasonCode = 'edge_unavailable']) {
+    return MediaAbility(allowed: false, reasonCode: reasonCode);
+  }
+
+  factory MediaAbility.fromValue(Object? value) {
+    final record = _record(value);
+    return MediaAbility(
+      allowed: _readBool(record, const ['allowed']) ?? false,
+      reasonCode: _readString(record, const ['reasonCode']) ?? '',
+    );
+  }
+
+  final bool allowed;
+  final String reasonCode;
+}
+
+class EdgeMediaRuntimeState {
+  const EdgeMediaRuntimeState({
+    required this.available,
+    required this.revision,
+    required this.observedAt,
+    required this.overall,
+    required this.videoMode,
+    required this.audioMode,
+    required this.captureEnabled,
+    required this.videoState,
+    required this.videoDesiredState,
+    required this.videoBridgeState,
+    required this.videoLeaseOwner,
+    required this.videoLeaseAgeSeconds,
+    required this.videoLastLeaseRenewedAt,
+    required this.daemonAvailable,
+    required this.agentAvailable,
+    required this.audioStatus,
+    required this.recordingState,
+    required this.recordingRunning,
+    required this.bluetoothState,
+    required this.bluetoothRunning,
+    required this.bluetoothAddress,
+    required this.bluetoothDeviceName,
+    required this.bluetoothTransportState,
+    required this.bluetoothOutputPcm,
+    required this.bluetoothPlayerPid,
+    required this.bluetoothPcmRunning,
+    required this.bluetoothAlsaSinkOpen,
+    required this.bluetoothAlsaPcmDevice,
+    required this.bluetoothAudioOpenError,
+    required this.bluetoothUnderrunCount,
+    required this.bluetoothController,
+    required this.bluetoothQueueLevelMs,
+    required this.bluetoothMaxGapMs,
+    required this.bluetoothDroppedBuffers,
+    required this.bluetoothCpuPercent,
+    required this.bluetoothRssBytes,
+    required this.bluetoothVideoDecoderActive,
+    required this.videoFps,
+    required this.videoWidth,
+    required this.videoHeight,
+    required this.lastFrameAgeMs,
+    required this.canStartLive,
+    required this.canStopLive,
+    required this.canScreenshot,
+    required this.canStartRecording,
+    required this.canStopRecording,
+    required this.canStartBluetooth,
+    required this.canStopBluetooth,
+    required this.errorMessage,
+    required this.raw,
+  });
+
+  factory EdgeMediaRuntimeState.initial() {
+    return EdgeMediaRuntimeState.unavailable('edge_not_checked');
+  }
+
+  factory EdgeMediaRuntimeState.unavailable(String error) {
+    return EdgeMediaRuntimeState(
+      available: false,
+      revision: 0,
+      observedAt: '',
+      overall: 'offline',
+      videoMode: 'idle',
+      audioMode: 'idle',
+      captureEnabled: false,
+      videoState: 'idle',
+      videoDesiredState: 'idle',
+      videoBridgeState: 'stopped',
+      videoLeaseOwner: '',
+      videoLeaseAgeSeconds: 0,
+      videoLastLeaseRenewedAt: 0,
+      daemonAvailable: false,
+      agentAvailable: false,
+      audioStatus: null,
+      recordingState: 'idle',
+      recordingRunning: false,
+      bluetoothState: 'disconnected',
+      bluetoothRunning: false,
+      bluetoothAddress: '',
+      bluetoothDeviceName: '',
+      bluetoothTransportState: 'idle',
+      bluetoothOutputPcm: '',
+      bluetoothPlayerPid: 0,
+      bluetoothPcmRunning: false,
+      bluetoothAlsaSinkOpen: false,
+      bluetoothAlsaPcmDevice: '',
+      bluetoothAudioOpenError: '',
+      bluetoothUnderrunCount: 0,
+      bluetoothController: null,
+      bluetoothQueueLevelMs: 0,
+      bluetoothMaxGapMs: 0,
+      bluetoothDroppedBuffers: 0,
+      bluetoothCpuPercent: 0,
+      bluetoothRssBytes: 0,
+      bluetoothVideoDecoderActive: false,
+      videoFps: 0,
+      videoWidth: 0,
+      videoHeight: 0,
+      lastFrameAgeMs: null,
+      canStartLive: MediaAbility.blocked(error),
+      canStopLive: MediaAbility.blocked(error),
+      canScreenshot: MediaAbility.blocked(error),
+      canStartRecording: MediaAbility.blocked(error),
+      canStopRecording: MediaAbility.blocked(error),
+      canStartBluetooth: MediaAbility.blocked(error),
+      canStopBluetooth: MediaAbility.blocked(error),
+      errorMessage: error,
+      raw: null,
+    );
+  }
+
+  factory EdgeMediaRuntimeState.fromApi(Object? value) {
+    final root = _record(unwrapEnvelope(value));
+    if (root == null) {
+      return EdgeMediaRuntimeState.unavailable('edge_status_invalid');
+    }
+    final capture = _record(root['capture']);
+    final video = _record(root['video']);
+    final bridge = _record(video?['bridge']);
+    final videoState = _readString(video, const ['state']) ?? 'idle';
+    final bridgeActive =
+        (videoState == 'starting' || videoState == 'live') &&
+        (_readBool(bridge, const ['running']) ?? false);
+    final recording = _record(root['recording']);
+    final bluetooth = _record(root['bluetooth']);
+    final audio = _record(root['audio']);
+    final bluetoothDevice = _record(bluetooth?['device']);
+    final liveKit = _record(root['liveKit']);
+    final videoTracks = _list(liveKit?['videoTracks']) ?? const [];
+    final firstTrack = videoTracks.isEmpty ? null : _record(videoTracks.first);
+    final capabilities = _record(root['capabilities']);
+    final errors = _list(root['errors']) ?? const [];
+    final firstError = errors.isEmpty ? null : _record(errors.first);
+    return EdgeMediaRuntimeState(
+      available: true,
+      revision: _readInt(root, const ['revision']) ?? 0,
+      observedAt: _readString(root, const ['observedAt']) ?? '',
+      overall: _readString(root, const ['overall']) ?? 'degraded',
+      videoMode: _readString(root, const ['videoMode']) ?? videoState,
+      audioMode: _readString(root, const ['audioMode']) ?? 'idle',
+      captureEnabled: _readBool(capture, const ['captureEnabled']) ?? false,
+      videoState: videoState,
+      videoDesiredState: _readString(bridge, const ['desiredState']) ?? 'idle',
+      videoBridgeState:
+          _readString(bridge, const ['actualBridgeState', 'state']) ??
+          'stopped',
+      videoLeaseOwner: _readString(bridge, const ['leaseOwner']) ?? '',
+      videoLeaseAgeSeconds:
+          (_readNumOrNull(bridge, const ['leaseAgeSeconds']) ?? 0).toDouble(),
+      videoLastLeaseRenewedAt:
+          (_readNumOrNull(bridge, const ['lastLeaseRenewedAt']) ?? 0)
+              .toDouble(),
+      daemonAvailable: _readBool(video, const ['daemonAvailable']) ?? false,
+      agentAvailable: _readBool(audio, const ['agentAvailable']) ?? false,
+      audioStatus: audio,
+      recordingState: _readString(recording, const ['state']) ?? 'idle',
+      recordingRunning: _readBool(recording, const ['running']) ?? false,
+      bluetoothState: _readString(bluetooth, const ['state']) ?? 'disconnected',
+      bluetoothRunning:
+          (_readBool(bluetooth, const ['running']) ?? false) ||
+          (_readBool(bluetooth, const ['requested']) ?? false),
+      bluetoothAddress:
+          _readString(bluetooth, const ['address']) ??
+          _readString(bluetoothDevice, const ['address']) ??
+          '',
+      bluetoothDeviceName:
+          _readString(bluetoothDevice, const ['name']) ??
+          _readString(bluetoothDevice, const ['alias']) ??
+          '',
+      bluetoothTransportState:
+          _readString(bluetooth, const ['transportState']) ?? 'idle',
+      bluetoothOutputPcm: _readString(bluetooth, const ['outputPcm']) ?? '',
+      bluetoothPlayerPid: _readInt(bluetooth, const ['playerPid']) ?? 0,
+      bluetoothPcmRunning: _readBool(bluetooth, const ['pcmRunning']) ?? false,
+      bluetoothAlsaSinkOpen:
+          _readBool(bluetooth, const ['alsaSinkOpen']) ?? false,
+      bluetoothAlsaPcmDevice:
+          _readString(bluetooth, const ['alsaPcmDevice']) ?? '',
+      bluetoothAudioOpenError:
+          _readString(bluetooth, const ['audioOpenError']) ?? '',
+      bluetoothUnderrunCount: _readInt(bluetooth, const ['underrunCount']) ?? 0,
+      bluetoothController: bluetooth?['controller'],
+      bluetoothQueueLevelMs:
+          (_readNumOrNull(bluetooth, const ['queueLevelMs']) ?? 0).toDouble(),
+      bluetoothMaxGapMs: (_readNumOrNull(bluetooth, const ['maxGapMs']) ?? 0)
+          .toDouble(),
+      bluetoothDroppedBuffers:
+          _readInt(bluetooth, const ['droppedBuffers']) ?? 0,
+      bluetoothCpuPercent:
+          (_readNumOrNull(bluetooth, const ['cpuPercent']) ?? 0).toDouble(),
+      bluetoothRssBytes: _readInt(bluetooth, const ['rssBytes']) ?? 0,
+      bluetoothVideoDecoderActive:
+          _readBool(bluetooth, const ['videoDecoderActive']) ?? false,
+      videoFps: bridgeActive
+          ? (_readNumOrNull(bridge, const ['fps']) ?? 0).toDouble()
+          : 0,
+      videoWidth: videoState == 'live'
+          ? _readInt(firstTrack, const ['width']) ?? 0
+          : 0,
+      videoHeight: videoState == 'live'
+          ? _readInt(firstTrack, const ['height']) ?? 0
+          : 0,
+      lastFrameAgeMs: bridgeActive
+          ? _readInt(bridge, const ['lastFrameAgeMs'])
+          : null,
+      canStartLive: MediaAbility.fromValue(capabilities?['canStartLive']),
+      canStopLive: MediaAbility.fromValue(capabilities?['canStopLive']),
+      canScreenshot: MediaAbility.fromValue(capabilities?['canScreenshot']),
+      canStartRecording: MediaAbility.fromValue(
+        capabilities?['canStartRecording'],
+      ),
+      canStopRecording: MediaAbility.fromValue(
+        capabilities?['canStopRecording'],
+      ),
+      canStartBluetooth: MediaAbility.fromValue(
+        capabilities?['canStartBluetooth'],
+      ),
+      canStopBluetooth: MediaAbility.fromValue(
+        capabilities?['canStopBluetooth'],
+      ),
+      errorMessage:
+          _readString(firstError, const ['message']) ??
+          _readString(video, const ['error']) ??
+          '',
+      raw: root,
+    );
+  }
+
+  final bool available;
+  final int revision;
+  final String observedAt;
+  final String overall;
+  final String videoMode;
+  final String audioMode;
+  final bool captureEnabled;
+  final String videoState;
+  final String videoDesiredState;
+  final String videoBridgeState;
+  final String videoLeaseOwner;
+  final double videoLeaseAgeSeconds;
+  final double videoLastLeaseRenewedAt;
+  final bool daemonAvailable;
+  final bool agentAvailable;
+  final Object? audioStatus;
+  final String recordingState;
+  final bool recordingRunning;
+  final String bluetoothState;
+  final bool bluetoothRunning;
+  final String bluetoothAddress;
+  final String bluetoothDeviceName;
+  final String bluetoothTransportState;
+  final String bluetoothOutputPcm;
+  final int bluetoothPlayerPid;
+  final bool bluetoothPcmRunning;
+  final bool bluetoothAlsaSinkOpen;
+  final String bluetoothAlsaPcmDevice;
+  final String bluetoothAudioOpenError;
+  final int bluetoothUnderrunCount;
+  final Object? bluetoothController;
+  final double bluetoothQueueLevelMs;
+  final double bluetoothMaxGapMs;
+  final int bluetoothDroppedBuffers;
+  final double bluetoothCpuPercent;
+  final int bluetoothRssBytes;
+  final bool bluetoothVideoDecoderActive;
+  final double videoFps;
+  final int videoWidth;
+  final int videoHeight;
+  final int? lastFrameAgeMs;
+  final MediaAbility canStartLive;
+  final MediaAbility canStopLive;
+  final MediaAbility canScreenshot;
+  final MediaAbility canStartRecording;
+  final MediaAbility canStopRecording;
+  final MediaAbility canStartBluetooth;
+  final MediaAbility canStopBluetooth;
+  final String errorMessage;
+  final Object? raw;
+
+  bool get videoLive => videoState == 'live';
+}
+
+enum LiveKitSessionStatus {
   idle,
   connecting,
-  signalling,
-  session,
+  connected,
   live,
   closed,
-  error,
-  deferred;
+  error;
 
   bool get running {
     return switch (this) {
-      DaemonWebRtcSessionStatus.connecting ||
-      DaemonWebRtcSessionStatus.signalling ||
-      DaemonWebRtcSessionStatus.session ||
-      DaemonWebRtcSessionStatus.live => true,
+      LiveKitSessionStatus.connecting ||
+      LiveKitSessionStatus.connected ||
+      LiveKitSessionStatus.live => true,
       _ => false,
     };
   }
 }
 
-typedef DaemonWebRtcStatus = DaemonWebRtcSessionStatus;
-
-const Object _unchanged = Object();
-
-class DaemonWebRtcSessionState {
-  const DaemonWebRtcSessionState({
+class LiveKitSessionState {
+  const LiveKitSessionState({
     required this.status,
     required this.detail,
-    required this.signalUrl,
+    required this.url,
+    required this.room,
+    required this.identity,
     required this.stats,
-    required this.videoFps,
     required this.capabilities,
-    required this.audio,
-    this.frameUrl = '',
-    this.frameFresh = false,
-    this.lastFrameAgeMs,
-    this.frameCount = 0,
+    required this.microphoneEnabled,
+    required this.pttReady,
+    required this.pttActive,
+    required this.desktopListenDesired,
+    required this.voiceDiagnosticsActive,
+    required this.captureAudioEvidenceArmed,
+    required this.echoProbeState,
+    required this.echoProbeDetail,
+    required this.echoEvidencePath,
+    required this.recordingActive,
+    required this.remoteParticipants,
     this.surface,
   });
 
-  factory DaemonWebRtcSessionState.initial() {
-    return DaemonWebRtcSessionState(
-      status: DaemonWebRtcSessionStatus.idle,
+  factory LiveKitSessionState.initial() {
+    return LiveKitSessionState(
+      status: LiveKitSessionStatus.idle,
       detail: '',
-      signalUrl: '',
+      url: '',
+      room: '',
+      identity: '',
       stats: '',
-      videoFps: null,
-      capabilities: WebRtcRuntimeCapabilities.unknown(),
-      audio: WebRtcAudioState.initial(),
+      capabilities: LiveKitRuntimeCapabilities.unknown(),
+      microphoneEnabled: false,
+      pttReady: false,
+      pttActive: false,
+      desktopListenDesired: false,
+      voiceDiagnosticsActive: false,
+      captureAudioEvidenceArmed: false,
+      echoProbeState: 'idle',
+      echoProbeDetail: '',
+      echoEvidencePath: '',
+      recordingActive: false,
+      remoteParticipants: 0,
     );
   }
 
-  final DaemonWebRtcSessionStatus status;
+  final LiveKitSessionStatus status;
   final String detail;
-  final String signalUrl;
+  final String url;
+  final String room;
+  final String identity;
   final String stats;
-  final int? videoFps;
-  final WebRtcRuntimeCapabilities capabilities;
-  final WebRtcAudioState audio;
-  final String frameUrl;
-  final bool frameFresh;
-  final int? lastFrameAgeMs;
-  final int frameCount;
-  final WebRtcVideoSurfaceHandle? surface;
+  final LiveKitRuntimeCapabilities capabilities;
+  final bool microphoneEnabled;
+  final bool pttReady;
+  final bool pttActive;
+  final bool desktopListenDesired;
+  final bool voiceDiagnosticsActive;
+  final bool captureAudioEvidenceArmed;
+  final String echoProbeState;
+  final String echoProbeDetail;
+  final String echoEvidencePath;
+  final bool recordingActive;
+  final int remoteParticipants;
+  final LiveKitRoomHandle? surface;
 
   bool get running => status.running;
+  bool get live => status == LiveKitSessionStatus.live;
 
-  DaemonWebRtcSessionState copyWith({
-    DaemonWebRtcSessionStatus? status,
+  LiveKitSessionState copyWith({
+    LiveKitSessionStatus? status,
     String? detail,
-    String? signalUrl,
+    String? url,
+    String? room,
+    String? identity,
     String? stats,
-    Object? videoFps = _unchanged,
-    WebRtcRuntimeCapabilities? capabilities,
-    WebRtcAudioState? audio,
-    String? frameUrl,
-    bool? frameFresh,
-    Object? lastFrameAgeMs = _unchanged,
-    int? frameCount,
-    WebRtcVideoSurfaceHandle? surface,
+    LiveKitRuntimeCapabilities? capabilities,
+    bool? microphoneEnabled,
+    bool? pttReady,
+    bool? pttActive,
+    bool? desktopListenDesired,
+    bool? voiceDiagnosticsActive,
+    bool? captureAudioEvidenceArmed,
+    String? echoProbeState,
+    String? echoProbeDetail,
+    String? echoEvidencePath,
+    bool? recordingActive,
+    int? remoteParticipants,
+    LiveKitRoomHandle? surface,
     bool clearSurface = false,
   }) {
-    return DaemonWebRtcSessionState(
+    return LiveKitSessionState(
       status: status ?? this.status,
       detail: detail ?? this.detail,
-      signalUrl: signalUrl ?? this.signalUrl,
+      url: url ?? this.url,
+      room: room ?? this.room,
+      identity: identity ?? this.identity,
       stats: stats ?? this.stats,
-      videoFps: videoFps == _unchanged ? this.videoFps : videoFps as int?,
       capabilities: capabilities ?? this.capabilities,
-      audio: audio ?? this.audio,
-      frameUrl: frameUrl ?? this.frameUrl,
-      frameFresh: frameFresh ?? this.frameFresh,
-      lastFrameAgeMs: lastFrameAgeMs == _unchanged
-          ? this.lastFrameAgeMs
-          : lastFrameAgeMs as int?,
-      frameCount: frameCount ?? this.frameCount,
+      microphoneEnabled: microphoneEnabled ?? this.microphoneEnabled,
+      pttReady: pttReady ?? this.pttReady,
+      pttActive: pttActive ?? this.pttActive,
+      desktopListenDesired: desktopListenDesired ?? this.desktopListenDesired,
+      voiceDiagnosticsActive:
+          voiceDiagnosticsActive ?? this.voiceDiagnosticsActive,
+      captureAudioEvidenceArmed:
+          captureAudioEvidenceArmed ?? this.captureAudioEvidenceArmed,
+      echoProbeState: echoProbeState ?? this.echoProbeState,
+      echoProbeDetail: echoProbeDetail ?? this.echoProbeDetail,
+      echoEvidencePath: echoEvidencePath ?? this.echoEvidencePath,
+      recordingActive: recordingActive ?? this.recordingActive,
+      remoteParticipants: remoteParticipants ?? this.remoteParticipants,
       surface: clearSurface ? null : surface ?? this.surface,
     );
   }
@@ -180,154 +515,6 @@ class AudioMixerSummary {
   final String detail;
   final List<String> errors;
   final Object? raw;
-}
-
-class DaemonWebRtcSignalMessage {
-  const DaemonWebRtcSignalMessage(this.payload);
-
-  factory DaemonWebRtcSignalMessage.parse(String text) {
-    final decoded = jsonDecode(text);
-    if (decoded is! Map) {
-      throw const FormatException('WebRTC signal payload is not an object');
-    }
-    return DaemonWebRtcSignalMessage(Map<String, Object?>.from(decoded));
-  }
-
-  final Map<String, Object?> payload;
-
-  String get type => payload['type']?.toString() ?? '';
-
-  List<Object?> get producers {
-    final value = payload['producers'];
-    return value is List ? List<Object?>.from(value) : const [];
-  }
-
-  String? get sessionId => _string(payload['sessionId']);
-
-  String? get offer => _sdpString(payload['offer']);
-
-  Map<String, Object?>? get sdp => _record(payload['sdp']);
-
-  Map<String, Object?>? get ice => _record(payload['ice']);
-
-  String? get details => _string(payload['details']);
-
-  String? get sdpType => _string(sdp?['type']);
-
-  String? get sdpText => _sdpString(sdp?['sdp']);
-}
-
-String readDaemonProducerId(Object? value) {
-  final producer = _record(value);
-  if (producer == null) return '';
-  return _string(producer['id']) ??
-      _string(producer['peerId']) ??
-      _string(producer['producerId']) ??
-      '';
-}
-
-class DaemonMediaStatus {
-  const DaemonMediaStatus({
-    required this.available,
-    required this.released,
-    required this.state,
-    required this.detail,
-    required this.cameraRuntime,
-    required this.bluetoothAudioRuntime,
-    required this.raw,
-  });
-
-  final bool available;
-  final bool? released;
-  final String state;
-  final String detail;
-  final MediaRuntimeGateSummary cameraRuntime;
-  final MediaRuntimeGateSummary bluetoothAudioRuntime;
-  final Object? raw;
-}
-
-class MediaRuntimeGateSummary {
-  const MediaRuntimeGateSummary({
-    required this.known,
-    required this.enabled,
-    required this.running,
-    required this.lastReason,
-    required this.changedAt,
-    required this.raw,
-  });
-
-  factory MediaRuntimeGateSummary.unknown() {
-    return const MediaRuntimeGateSummary(
-      known: false,
-      enabled: false,
-      running: false,
-      lastReason: '',
-      changedAt: '',
-      raw: null,
-    );
-  }
-
-  final bool known;
-  final bool enabled;
-  final bool running;
-  final String lastReason;
-  final String changedAt;
-  final Object? raw;
-
-  String get detail {
-    final parts = <String>[
-      running
-          ? 'running'
-          : enabled
-          ? 'enabled'
-          : known
-          ? 'disabled'
-          : 'runtime unknown',
-      if (lastReason.isNotEmpty) lastReason,
-      if (changedAt.isNotEmpty) changedAt,
-    ];
-    return parts.join(' / ');
-  }
-}
-
-class CameraSourceSummary {
-  const CameraSourceSummary({
-    required this.id,
-    required this.name,
-    required this.kind,
-    required this.status,
-    required this.detail,
-    required this.raw,
-  });
-
-  final String id;
-  final String name;
-  final String kind;
-  final String status;
-  final String detail;
-  final Object? raw;
-
-  bool get ready {
-    final normalized = status.trim().toLowerCase();
-    if (normalized == 'ready' || normalized == 'live' || normalized == 'ok') {
-      return true;
-    }
-    final record = _record(raw);
-    return _readBool(record, const ['ready', 'available']) == true;
-  }
-
-  String get diagnosticCode {
-    final record = _record(raw);
-    final direct = _readString(record, const ['errorCode', 'code']);
-    if (direct != null && direct.isNotEmpty) return direct;
-    final errors = _list(record?['errors']);
-    for (final error in errors ?? const []) {
-      final item = _record(error);
-      final code = _readString(item, const ['code']);
-      if (code != null && code.isNotEmpty) return code;
-    }
-    return detail;
-  }
 }
 
 class MediaLibraryStatus {
@@ -411,6 +598,7 @@ class MediaRecordingSummary {
     required this.audioRequired,
     required this.audioReady,
     required this.audioEncoder,
+    required this.recoveredFromMediaRoot,
     required this.blockedReason,
     required this.detail,
     required this.raw,
@@ -427,42 +615,9 @@ class MediaRecordingSummary {
   final bool audioRequired;
   final bool audioReady;
   final String audioEncoder;
+  final bool recoveredFromMediaRoot;
   final String blockedReason;
   final String detail;
-  final Object? raw;
-}
-
-class MediaStreamQualitySummary {
-  const MediaStreamQualitySummary({
-    required this.available,
-    required this.metricsComplete,
-    required this.width,
-    required this.height,
-    required this.fps,
-    required this.codec,
-    required this.bitrateKbps,
-    required this.packetLossPercent,
-    required this.droppedFrames,
-    required this.qualityScore,
-    required this.qualityLabel,
-    required this.detail,
-    required this.errors,
-    required this.raw,
-  });
-
-  final bool available;
-  final bool metricsComplete;
-  final int? width;
-  final int? height;
-  final int? fps;
-  final String codec;
-  final num? bitrateKbps;
-  final num? packetLossPercent;
-  final int? droppedFrames;
-  final num? qualityScore;
-  final String qualityLabel;
-  final String detail;
-  final List<String> errors;
   final Object? raw;
 }
 
@@ -534,85 +689,6 @@ class BluetoothStatusSummary {
   final Object? raw;
 }
 
-DaemonMediaStatus normalizeMediaSnapshot(Object? value) {
-  final payload = unwrapEnvelope(value);
-  final record = _record(payload);
-  final runtime = normalizeMediaRuntime(payload);
-  final released = _readBool(record, const ['released', 'isReleased']);
-  final ready =
-      _readBool(record, const ['ready', 'available', 'videoReady']) ??
-      released == false;
-  final state =
-      _readString(record, const ['state', 'status', 'mode']) ??
-      (ready
-          ? 'ready'
-          : released == true
-          ? 'released'
-          : 'unknown');
-  final detail =
-      _readString(record, const ['message', 'detail', 'error']) ??
-      _compact(payload);
-  return DaemonMediaStatus(
-    available: ready,
-    released: released,
-    state: state,
-    detail: detail,
-    cameraRuntime: runtime.camera,
-    bluetoothAudioRuntime: runtime.bluetoothAudio,
-    raw: payload,
-  );
-}
-
-class MediaRuntimeSummary {
-  const MediaRuntimeSummary({
-    required this.camera,
-    required this.bluetoothAudio,
-    required this.raw,
-  });
-
-  final MediaRuntimeGateSummary camera;
-  final MediaRuntimeGateSummary bluetoothAudio;
-  final Object? raw;
-}
-
-MediaRuntimeSummary normalizeMediaRuntime(Object? value) {
-  final payload = unwrapEnvelope(value);
-  final record = _record(payload);
-  final runtime = _record(record?['runtime']) ?? record;
-  final camera =
-      _record(runtime?['camera']) ??
-      _record(runtime?['cameraRuntime']) ??
-      _record(record?['cameraRuntime']);
-  final bluetoothAudio =
-      _record(runtime?['bluetoothAudio']) ??
-      _record(runtime?['bluetooth_audio']) ??
-      _record(runtime?['bluetooth']) ??
-      _record(record?['bluetoothAudioRuntime']);
-  return MediaRuntimeSummary(
-    camera: _runtimeGate(camera),
-    bluetoothAudio: _runtimeGate(bluetoothAudio),
-    raw: runtime,
-  );
-}
-
-List<CameraSourceSummary> normalizeCameraSources(Object? value) {
-  final payload = unwrapEnvelope(value);
-  final record = _record(payload);
-  final list =
-      _list(record?['sources']) ??
-      _list(record?['cameras']) ??
-      _list(record?['items']) ??
-      _list(payload);
-  if (list == null && record != null && record.isNotEmpty) {
-    return [_cameraSourceFromRecord(record, 0)];
-  }
-  return [
-    for (final entry in list ?? const [])
-      if (_record(entry) != null)
-        _cameraSourceFromRecord(_record(entry)!, list!.indexOf(entry)),
-  ];
-}
-
 MediaLibraryStatus normalizeMediaLibraryStatus(ApiResult<Object?>? result) {
   final payload = unwrapEnvelope(result?.data);
   final record = _record(payload);
@@ -675,7 +751,8 @@ List<MediaLibraryItem> normalizeMediaLibraryItems(ApiResult<Object?>? result) {
 
 MediaRecordingSummary normalizeRecordingStatus(ApiResult<Object?>? result) {
   final payload = unwrapEnvelope(result?.data);
-  final record = _record(payload);
+  final root = _record(payload);
+  final record = _record(root?['recording']) ?? root;
   final envelopeError = _envelopeError(result?.data);
   final running =
       result?.ok == true &&
@@ -712,69 +789,10 @@ MediaRecordingSummary normalizeRecordingStatus(ApiResult<Object?>? result) {
     audioRequired: audioRequired,
     audioReady: audioReady,
     audioEncoder: audioEncoder,
+    recoveredFromMediaRoot:
+        _readBool(record, const ['recoveredFromMediaRoot']) ?? false,
     blockedReason: blockedReason,
     detail: detail,
-    raw: payload,
-  );
-}
-
-MediaStreamQualitySummary normalizeStreamQuality(ApiResult<Object?>? result) {
-  final payload = unwrapEnvelope(result?.data);
-  final record = _record(payload);
-  final envelopeError = _envelopeError(result?.data);
-  final errors = [
-    ..._errorMessages(record?['errors']),
-    if (envelopeError.message.isNotEmpty) envelopeError.message,
-    if (_readString(record, const ['staleReason']) != null)
-      _readString(record, const ['staleReason'])!,
-    if (_readString(record, const ['error']) != null)
-      _readString(record, const ['error'])!,
-  ];
-  final envelopeOk = _readBool(_record(result?.data), const ['ok']);
-  final metricsComplete =
-      _readBool(record, const ['metricsComplete', 'complete']) ?? false;
-  final available =
-      result?.ok == true &&
-      envelopeOk != false &&
-      envelopeError.code.isEmpty &&
-      errors.isEmpty &&
-      metricsComplete;
-  final width = _readInt(record, const ['width']);
-  final height = _readInt(record, const ['height']);
-  final fps = _readInt(record, const ['fps', 'framesPerSecond']);
-  final bitrate = _readNumOrNull(record, const [
-    'bitrateKbps',
-    'bitrate',
-    'bitrateMbps',
-  ]);
-  final qualityLabel =
-      _readString(record, const ['qualityLabel', 'quality']) ?? '--';
-  final detail = available
-      ? [
-          if (width != null && height != null) '${width}x$height',
-          if (fps != null) '$fps FPS',
-          if (bitrate != null) '${bitrate.toStringAsFixed(1)} Kbps',
-        ].join(' / ')
-      : errors.isNotEmpty
-      ? errors.first
-      : result?.error ?? 'quality metrics unavailable';
-  return MediaStreamQualitySummary(
-    available: available,
-    metricsComplete: metricsComplete,
-    width: width,
-    height: height,
-    fps: fps,
-    codec: _readString(record, const ['codec']) ?? '--',
-    bitrateKbps: bitrate,
-    packetLossPercent: _readNumOrNull(record, const [
-      'packetLossPercent',
-      'packetLoss',
-    ]),
-    droppedFrames: _readInt(record, const ['droppedFrames']),
-    qualityScore: _readNumOrNull(record, const ['qualityScore']),
-    qualityLabel: qualityLabel,
-    detail: detail.isEmpty ? '--' : detail,
-    errors: errors,
     raw: payload,
   );
 }
@@ -862,7 +880,9 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
   final bluealsa = _record(bridge?['bluealsa']);
   final sources = _list(mixer?['sources']) ?? const [];
   final bluetooth =
-      _record(mixer?['bluetooth']) ?? _firstSourceByKind(sources, 'bluetooth');
+      _record(bridge?['bluetooth']) ??
+      _record(mixer?['bluetooth']) ??
+      _firstSourceByKind(sources, 'bluetooth');
   final webrtc = _list(mixer?['webrtc']) ?? const [];
   final lastError =
       _readString(bridge, const ['lastError', 'error']) ??
@@ -961,14 +981,17 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
   final mixerEvents = _record(mixer?['eventCounts']);
   final bluetoothEvents = _record(bluetooth?['eventCounts']);
   final lastBufferGapMs =
+      _readInt(bridge, const ['lastBufferGapMs']) ??
       _readInt(bluetooth, const ['lastBufferGapMs']) ??
       _readInt(mixer, const ['lastBufferGapMs']) ??
       0;
   final maxBufferGapMs =
+      _readInt(bridge, const ['maxBufferGapMs']) ??
       _readInt(bluetooth, const ['maxBufferGapMs']) ??
       _readInt(mixer, const ['maxBufferGapMs']) ??
       0;
   final bufferGapCount =
+      _readInt(bridge, const ['bufferGapCount']) ??
       _readInt(bluetooth, const ['bufferGapCount']) ??
       _readInt(mixer, const ['bufferGapCount']) ??
       0;
@@ -987,20 +1010,25 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
       _readInt(mixerEvents, const ['queue_overrun']) ??
       0;
   final recoveryCount =
+      _readInt(bridge, const ['recoveryCount']) ??
       _readInt(bluetooth, const ['recoveryCount']) ??
       _readInt(mixer, const ['bluetoothRecoveryCount']) ??
       0;
   final lastRecoveryReason =
+      _readString(bridge, const ['lastRecoveryReason']) ??
       _readString(bluetooth, const ['lastRecoveryReason']) ??
       _readString(mixer, const ['bluetoothLastRecoveryReason']) ??
       '';
   final lastBufferAgeMs =
+      _readInt(bridge, const ['lastBufferAgeMs']) ??
       _readInt(bluetooth, const ['lastBufferAgeMs']) ??
       _readInt(mixer, const ['bluetoothLastBufferAgeMs']);
   final daemonStutterRisk =
+      _readBool(bridge, const ['stutterRisk']) == true ||
       _readBool(bluetooth, const ['stutterRisk']) == true ||
       _readBool(mixer, const ['stutterRisk']) == true;
   final daemonStutterRiskKnown =
+      _readBool(bridge, const ['stutterRisk']) != null ||
       _readBool(bluetooth, const ['stutterRisk']) != null ||
       _readBool(mixer, const ['stutterRisk']) != null;
   final inferredStutterRisk =
@@ -1008,6 +1036,7 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
   final stutterRisk =
       daemonStutterRisk || (!daemonStutterRiskKnown && inferredStutterRisk);
   final stutterLevel =
+      _readString(bridge, const ['stutterLevel']) ??
       _readString(bluetooth, const ['stutterLevel']) ??
       _readString(mixer, const ['stutterLevel']) ??
       (stutterRisk
@@ -1018,6 +1047,7 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
                 : 'warn')
           : 'none');
   final stutterReasons = <String>[
+    ..._stringList(bridge?['stutterReasons']),
     ..._stringList(bluetooth?['stutterReasons']),
     ..._stringList(mixer?['stutterReasons']),
   ];
@@ -1083,9 +1113,7 @@ AudioMixerSummary normalizeAudioMixer(Object? value) {
         (bluetoothWaitingForAudio ? 'waiting for bluetooth audio' : null) ??
         (bluetoothRecovering ? 'recovering bluetooth audio' : null) ??
         lastError ??
-        (machineInputReady && !bridgeRunning
-            ? 'bluetooth pcm ready'
-            : null) ??
+        (machineInputReady && !bridgeRunning ? 'bluetooth pcm ready' : null) ??
         ((_readBool(mixer, const ['overloaded']) ?? false)
             ? 'overloaded'
             : null) ??
@@ -1117,10 +1145,6 @@ bool _bridgeLimitationOnlyError(String error, bool bridgeRunning) {
   return false;
 }
 
-Object? mediaSnapshotValue(MonitoringSnapshot? snapshot, String endpointId) {
-  return snapshot?.result(endpointId)?.data;
-}
-
 Object? unwrapEnvelope(Object? value) {
   var current = value;
   for (var i = 0; i < 6; i += 1) {
@@ -1144,28 +1168,6 @@ String formatRaw(Object? value) {
   } catch (_) {
     return value.toString();
   }
-}
-
-CameraSourceSummary _cameraSourceFromRecord(
-  Map<String, Object?> record,
-  int i,
-) {
-  final id = _readString(record, const ['id', 'name', 'device']) ?? 'camera-$i';
-  final name = _readString(record, const ['name', 'label']) ?? id;
-  final kind = _readString(record, const ['kind', 'type']) ?? '--';
-  final status =
-      _readString(record, const ['status', 'state']) ??
-      (_readBool(record, const ['ready', 'available']) == true
-          ? 'ready'
-          : 'unknown');
-  return CameraSourceSummary(
-    id: id,
-    name: name,
-    kind: kind,
-    status: status,
-    detail: _readString(record, const ['detail', 'path', 'resolution']) ?? kind,
-    raw: record,
-  );
 }
 
 MediaLibraryItem _mediaLibraryItemFromRecord(
@@ -1197,21 +1199,6 @@ MediaLibraryItem _mediaLibraryItemFromRecord(
           'thumbnail',
           'thumbnailPath',
         ]) ??
-        '',
-    raw: record,
-  );
-}
-
-MediaRuntimeGateSummary _runtimeGate(Map<String, Object?>? record) {
-  if (record == null) return MediaRuntimeGateSummary.unknown();
-  return MediaRuntimeGateSummary(
-    known: true,
-    enabled: _readBool(record, const ['enabled']) ?? false,
-    running: _readBool(record, const ['running', 'active']) ?? false,
-    lastReason:
-        _readString(record, const ['lastReason', 'reason', 'detail']) ?? '',
-    changedAt:
-        _readString(record, const ['changedAt', 'updatedAt', 'timestamp']) ??
         '',
     raw: record,
   );
@@ -1298,11 +1285,6 @@ String? _string(Object? value) {
   if (value is String && value.trim().isNotEmpty) return value.trim();
   if (value is num || value is bool) return value.toString();
   return null;
-}
-
-String? _sdpString(Object? value) {
-  if (value is String && value.isNotEmpty) return value;
-  return _string(value);
 }
 
 List<Object?>? _list(Object? value) {
@@ -1425,12 +1407,6 @@ List<String> _errorMessages(Object? value) {
     ];
   }
   return _stringList(value);
-}
-
-String _compact(Object? value) {
-  if (value == null) return '--';
-  final text = value.toString();
-  return text.length <= 120 ? text : '${text.substring(0, 117)}...';
 }
 
 String _formatBytes(num? value) {

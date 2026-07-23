@@ -1,0 +1,154 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:firewall="http://wixtoolset.org/schemas/v4/wxs/firewall"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Package Name="Reachy Mini Control"
+           Manufacturer="Reachy Mini Control"
+           Version="$(var.SuiteVersion)"
+           UpgradeCode="F39E884D-4141-431A-912C-941281F6BA03"
+           Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer Reachy Mini Control version is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Reachy Mini Control" />
+    </StandardDirectory>
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="PROGRAMDATAROOT" Name="ReachyMini">
+        <Directory Id="CONFIGDIR" Name="config" />
+        <Directory Id="STATEDIR" Name="state" />
+        <Directory Id="LOGDIR" Name="logs" />
+        <Directory Id="MEDIADIR" Name="media" />
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Reachy Mini Control" Level="1">
+      <ComponentGroupRef Id="ApplicationPayload" />
+      <ComponentRef Id="ProgramDataFolders" />
+      <ComponentRef Id="ManualStartupPolicy" />
+      <ComponentRef Id="LiveKitService" />
+      <ComponentRef Id="EdgeService" />
+      <ComponentRef Id="EdgeFirewallRules" />
+    </Feature>
+
+    <Fragment>
+      <ComponentGroup Id="ApplicationPayload" Directory="INSTALLFOLDER">
+        <Files Include="$(var.PayloadRoot)\app\**" />
+      </ComponentGroup>
+      <DirectoryRef Id="PROGRAMDATAROOT">
+        <Component Id="ProgramDataFolders" Guid="*" Permanent="yes">
+          <CreateFolder>
+            <util:PermissionEx User="[LogonUser]" GenericAll="yes" />
+          </CreateFolder>
+          <CreateFolder Directory="CONFIGDIR" />
+          <CreateFolder Directory="STATEDIR" />
+          <CreateFolder Directory="LOGDIR" />
+          <CreateFolder Directory="MEDIADIR" />
+          <RegistryValue Root="HKLM"
+                         Key="Software\ReachyMini\Control"
+                         Name="DataRoot"
+                         Value="[PROGRAMDATAROOT]"
+                         Type="string"
+                         KeyPath="yes" />
+        </Component>
+      </DirectoryRef>
+      <DirectoryRef Id="INSTALLFOLDER">
+        <Component Id="ManualStartupPolicy" Guid="*">
+          <RegistryValue Root="HKLM"
+                         Key="Software\ReachyMini\Control"
+                         Name="StartupPolicy"
+                         Value="manual"
+                         Type="string"
+                         KeyPath="yes" />
+        </Component>
+      </DirectoryRef>
+      <DirectoryRef Id="INSTALLFOLDER">
+        <Component Id="EdgeFirewallRules" Guid="*">
+          <RegistryValue Root="HKLM"
+                         Key="Software\ReachyMini\Control"
+                         Name="FirewallRules"
+                         Value="1"
+                         Type="integer"
+                         KeyPath="yes" />
+          <firewall:FirewallException Id="EdgeWebRtcTcp"
+                                      Name="Reachy Mini Edge WebRTC (TCP)"
+                                      Description="Allows Reachy Mini WebRTC ICE and media traffic for the pinned Edge runtime."
+                                      Program="[INSTALLFOLDER]runtime\python\python.exe"
+                                      Protocol="tcp"
+                                      Profile="all"
+                                      Scope="localSubnet" />
+          <firewall:FirewallException Id="EdgeWebRtcUdp"
+                                      Name="Reachy Mini Edge WebRTC (UDP)"
+                                      Description="Allows Reachy Mini WebRTC ICE and media traffic for the pinned Edge runtime."
+                                      Program="[INSTALLFOLDER]runtime\python\python.exe"
+                                      Protocol="udp"
+                                      Profile="all"
+                                      Scope="localSubnet" />
+          <firewall:FirewallException Id="NativeLiveKit"
+                                      Name="Reachy Mini Native LiveKit"
+                                      Description="Allows the native Reachy Mini LiveKit media runtime."
+                                      Program="[INSTALLFOLDER]runtime\livekit\livekit-server.exe"
+                                      Profile="all"
+                                      Scope="localSubnet" />
+        </Component>
+        <Component Id="LiveKitService" Guid="*">
+          <File Id="LiveKitServiceExe"
+                Source="$(var.PayloadRoot)\service\ReachyLiveKitService.exe"
+                KeyPath="yes" />
+          <File Id="LiveKitServiceConfig"
+                Source="$(var.PayloadRoot)\service\ReachyLiveKitService.xml" />
+          <ServiceInstall Id="InstallLiveKitService"
+                          Name="ReachyMiniLiveKit"
+                          DisplayName="Reachy Mini LiveKit"
+                          Description="Native local LiveKit media server for Reachy Mini"
+                          Type="ownProcess"
+                          Start="demand"
+                          ErrorControl="normal">
+            <util:PermissionEx User="[LogonUser]"
+                               ReadPermission="yes"
+                               ServiceEnumerateDependents="yes"
+                               ServiceInterrogate="yes"
+                               ServiceQueryConfig="yes"
+                               ServiceQueryStatus="yes"
+                               ServiceStart="yes"
+                               ServiceStop="yes"
+                               ServiceUserDefinedControl="yes" />
+          </ServiceInstall>
+          <ServiceControl Id="ControlLiveKitService"
+                          Name="ReachyMiniLiveKit"
+                          Stop="both"
+                          Remove="uninstall"
+                          Wait="yes" />
+        </Component>
+        <Component Id="EdgeService" Guid="*">
+          <File Id="EdgeServiceExe"
+                Source="$(var.PayloadRoot)\service\ReachyEdgeService.exe"
+                KeyPath="yes" />
+          <File Id="EdgeServiceConfig"
+                Source="$(var.PayloadRoot)\service\ReachyEdgeService.xml" />
+          <ServiceInstall Id="InstallEdgeService"
+                          Name="ReachyMiniEdge"
+                          DisplayName="Reachy Mini Edge Gateway"
+                          Description="Reachy Mini Windows Edge media and control backend"
+                          Type="ownProcess"
+                          Start="demand"
+                          ErrorControl="normal">
+            <util:PermissionEx User="[LogonUser]"
+                               ReadPermission="yes"
+                               ServiceEnumerateDependents="yes"
+                               ServiceInterrogate="yes"
+                               ServiceQueryConfig="yes"
+                               ServiceQueryStatus="yes"
+                               ServiceStart="yes"
+                               ServiceStop="yes"
+                               ServiceUserDefinedControl="yes" />
+          </ServiceInstall>
+          <ServiceControl Id="ControlEdgeService"
+                          Name="ReachyMiniEdge"
+                          Stop="both"
+                          Remove="uninstall"
+                          Wait="yes" />
+        </Component>
+      </DirectoryRef>
+    </Fragment>
+  </Package>
+</Wix>

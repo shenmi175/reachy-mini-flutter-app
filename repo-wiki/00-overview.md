@@ -7,7 +7,6 @@
 - Data is collected from three backends:
   - **Control Agent** (`192.168.1.108:8044`)
   - **Daemon REST** (`192.168.1.108:8000`)
-  - **Testbench REST** (`192.168.1.108:8042`)
 
 ## Runtime shape
 
@@ -44,4 +43,3 @@ From `docs/migration-feature-inventory.md`:
 - Command model and safety/recovery behavior.
 - Data/config persistence.
 - Known implementation gaps and follow-up work.
-

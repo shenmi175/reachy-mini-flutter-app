@@ -16,8 +16,8 @@ class AppCatalogTests(unittest.IsolatedAsyncioTestCase):
     async def test_app_catalog_uses_stale_cache_when_daemon_read_fails(self) -> None:
         cache = initial_app_catalog_cache()
         responses = [
-            (True, {"name": "reachy_mini_testbench", "state": "running"}),
-            (True, [{"name": "reachy_mini_testbench", "source": "installed"}]),
+            (True, {"name": "demo_app", "state": "running"}),
+            (True, [{"name": "demo_app", "source": "installed"}]),
             (False, {"error": "current timeout"}),
             (False, {"error": "installed timeout"}),
         ]
@@ -33,8 +33,8 @@ class AppCatalogTests(unittest.IsolatedAsyncioTestCase):
         first = await runtime.app_catalog(object())  # type: ignore[arg-type]
         second = await runtime.app_catalog(object())  # type: ignore[arg-type]
 
-        self.assertEqual(first["installed"][0]["name"], "reachy_mini_testbench")
-        self.assertEqual(second["installed"][0]["name"], "reachy_mini_testbench")
+        self.assertEqual(first["installed"][0]["name"], "demo_app")
+        self.assertEqual(second["installed"][0]["name"], "demo_app")
         self.assertTrue(second["stale"]["current"])
         self.assertTrue(second["stale"]["installed"])
         self.assertEqual(second["meta"]["installed"]["source"], "cache")

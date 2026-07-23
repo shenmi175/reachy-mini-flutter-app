@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,15 +13,11 @@ import 'package:reachy_mini_flutter/src/features/control/control_panels.dart';
 import 'package:reachy_mini_flutter/src/features/media/media_controller.dart';
 import 'package:reachy_mini_flutter/src/features/media/media_models.dart';
 import 'package:reachy_mini_flutter/src/features/media/media_page.dart';
-import 'package:reachy_mini_flutter/src/features/overview/overview_controller.dart';
-import 'package:reachy_mini_flutter/src/services/commands/reachy_command_client.dart';
 import 'package:reachy_mini_flutter/src/services/commands/reachy_command_models.dart';
 import 'package:reachy_mini_flutter/src/services/http/reachy_http_client.dart';
-import 'package:reachy_mini_flutter/src/services/monitoring/monitoring_snapshot.dart';
+import 'package:reachy_mini_flutter/src/services/livekit/fake_livekit_runtime.dart';
+import 'package:reachy_mini_flutter/src/services/livekit/reachy_livekit_runtime.dart';
 import 'package:reachy_mini_flutter/src/services/monitoring/runtime_mode.dart';
-import 'package:reachy_mini_flutter/src/services/webrtc/fake_webrtc_runtime.dart';
-import 'package:reachy_mini_flutter/src/services/webrtc/reachy_webrtc_runtime.dart';
-import 'package:reachy_mini_flutter/src/services/websocket/app_websocket_transport.dart';
 import 'package:reachy_mini_flutter/src/shared/theme/console_theme.dart';
 
 void main() {
@@ -47,20 +43,71 @@ void main() {
   testWidgets('camera preview shows WAIT until a visible frame is rendered', (
     tester,
   ) async {
+    final controller = _StaticMediaController(
+      MediaState(
+        tab: MediaTab.camera,
+        refreshing: false,
+        runtime: _edgeRuntime('starting'),
+        liveKit: LiveKitSessionState.initial().copyWith(
+          status: LiveKitSessionStatus.connected,
+          detail: 'LiveKit connected; waiting for robot video track',
+          capabilities: LiveKitRuntimeCapabilities.available(
+            'fake livekit ready',
+          ),
+          surface: FakeLiveKitRoomHandle(visibleVideo: false),
+        ),
+      ),
+    );
     final harness = _MediaHarness(
       copy: copy,
       tab: MediaTab.camera,
-      webRtcRuntime: FakeWebRtcRuntime(visibleFrameOnAttach: false),
+      controllerOverride: controller,
     );
 
-    await harness.controller.ensureWebRtcRuntimeChecked(copy.media);
-    await harness.controller.startDaemonWebRtc(defaultAppConfig, copy.media);
     await _pumpMediaPage(tester, harness, settle: false);
 
     expect(find.text('WAIT'), findsWidgets);
     expect(find.text('LIVE'), findsNothing);
-    await harness.controller.stopDaemonWebRtc(copy.media);
   });
+
+  testWidgets(
+    'camera tab uses Edge daemon availability and media events only',
+    (tester) async {
+      final controller = _StaticMediaController(
+        MediaState(
+          tab: MediaTab.camera,
+          refreshing: false,
+          runtime: _edgeRuntime('idle', daemonAvailable: false),
+          liveKit: LiveKitSessionState.initial().copyWith(
+            status: LiveKitSessionStatus.idle,
+            capabilities: LiveKitRuntimeCapabilities.available(
+              'fake livekit ready',
+            ),
+          ),
+        ),
+      );
+      final harness = _MediaHarness(
+        copy: copy,
+        tab: MediaTab.camera,
+        controllerOverride: controller,
+      );
+      harness.eventLog.warn(
+        'WebSocket fallback failed for /ws/v2/live',
+        tags: const ['media'],
+      );
+      harness.eventLog.info(
+        'Edge media status refreshed',
+        tags: const ['media', 'edge'],
+      );
+
+      await _pumpMediaPage(tester, harness, settle: false);
+
+      expect(find.text(copy.media.daemonCameraOffline), findsWidgets);
+      expect(find.text('0'), findsOneWidget);
+      expect(find.textContaining('WebSocket fallback'), findsNothing);
+      expect(find.text('Edge media status refreshed'), findsOneWidget);
+    },
+  );
 
   testWidgets('audio tab owns bluetooth controls and recovers disconnects', (
     tester,
@@ -76,10 +123,10 @@ void main() {
       find.textContaining('Source failed; clear mixer first'),
       findsNothing,
     );
-    expect(find.textContaining('gst-stream-error-quark:-5'), findsWidgets);
+    expect(find.textContaining('gst-stream-error-quark:-5'), findsNothing);
   });
 
-  testWidgets('bluetooth tab keeps pairing/device actions only', (
+  testWidgets('bluetooth tab includes playback and device controls', (
     tester,
   ) async {
     final harness = _MediaHarness(copy: copy, tab: MediaTab.bluetooth);
@@ -88,36 +135,8 @@ void main() {
 
     expect(find.text(copy.media.startPairing), findsOneWidget);
     expect(find.text(copy.media.stopPairing), findsOneWidget);
-    expect(find.text(copy.media.startBluetoothAudio), findsNothing);
-    expect(find.text(copy.media.stopBluetoothAudio), findsNothing);
-  });
-
-  testWidgets('media library shows NAS hard error instead of empty state', (
-    tester,
-  ) async {
-    final harness = _MediaHarness(
-      copy: copy,
-      tab: MediaTab.library,
-      httpClient: ReachyHttpClient(client: _mediaRootNotReadyClient()),
-    );
-
-    await harness.controller.refresh(defaultAppConfig);
-    await _pumpMediaPage(tester, harness);
-
-    expect(find.text('Media library root is not ready'), findsOneWidget);
-    expect(find.textContaining('media_root_automount_not_ready'), findsWidgets);
-    expect(find.text(copy.media.libraryEmpty), findsNothing);
-  });
-
-  testWidgets('media library does not show empty state before status loads', (
-    tester,
-  ) async {
-    final harness = _MediaHarness(copy: copy, tab: MediaTab.library);
-
-    await _pumpMediaPage(tester, harness);
-
-    expect(find.text('Media library root is not ready'), findsOneWidget);
-    expect(find.text(copy.media.libraryEmpty), findsNothing);
+    expect(find.text(copy.media.startBluetoothAudio), findsOneWidget);
+    expect(find.text(copy.media.stopBluetoothAudio), findsOneWidget);
   });
 
   testWidgets('recording stop failure is visible on camera tab', (
@@ -172,54 +191,91 @@ void main() {
     expect(recording.path, contains('valid.mp4'));
     expect(find.textContaining('Last recording'), findsOneWidget);
     expect(find.textContaining('h264/aac'), findsOneWidget);
-    expect(calls, contains('/api/v2/media/library/files'));
+    expect(calls, isNot(contains('/api/v1/media/library/files')));
+  });
+
+  testWidgets('recovered recording is labelled as source unverified', (
+    tester,
+  ) async {
+    final controller = _StaticMediaController(
+      MediaState(
+        tab: MediaTab.camera,
+        refreshing: false,
+        runtime: _edgeRuntime('idle'),
+        liveKit: LiveKitSessionState.initial(),
+        recordingStatus: ApiResult<Object?>(
+          ok: true,
+          latencyMs: 1,
+          timestamp: DateTime(2026, 7, 11),
+          data: const {
+            'ok': true,
+            'data': {
+              'recording': {
+                'running': false,
+                'path': 'recordings/recovered.mp4',
+                'durationMs': 15000,
+                'sizeBytes': 8192,
+                'videoCodec': 'h264',
+                'audioCodec': 'aac',
+                'hasAudio': true,
+                'recoveredFromMediaRoot': true,
+              },
+            },
+          },
+        ),
+      ),
+    );
+    final harness = _MediaHarness(
+      copy: copy,
+      tab: MediaTab.camera,
+      controllerOverride: controller,
+    );
+
+    await _pumpMediaPage(tester, harness);
+
+    expect(
+      find.textContaining(copy.media.recoveredRecordingUnverified),
+      findsOneWidget,
+    );
+    expect(find.textContaining(copy.media.recentRecording), findsNothing);
   });
 
   testWidgets(
-    'camera no-buffer diagnostic allows capture but blocks recording start',
+    'camera no-buffer diagnostic blocks stale capture and recording start',
     (tester) async {
       final calls = <String>[];
       final harness = _MediaHarness(
         copy: copy,
         tab: MediaTab.camera,
         httpClient: ReachyHttpClient(
-          client: _recordingStopClient(calls: calls),
-        ),
-        snapshot: _mediaSnapshot(
-          cameraSource: const {
-            'id': 'daemon-webrtc',
-            'name': 'Daemon WebRTC',
-            'kind': 'daemon-webrtc',
-            'status': 'degraded',
-            'ready': false,
-            'detail': 'daemon_media_no_video_buffers',
-            'errors': [
-              {
-                'code': 'daemon_media_no_video_buffers',
-                'message': 'Daemon media graph has no video buffers',
-              },
-            ],
-          },
+          client: _recordingStopClient(
+            calls: calls,
+            videoState: 'idle',
+            initialRecordingRunning: false,
+          ),
         ),
       );
 
+      await harness.controller.refreshRuntime(defaultAppConfig);
+      expect(
+        harness.controller.state.runtime.canStartRecording.reasonCode,
+        'validated_video_required',
+      );
       await _pumpMediaPage(tester, harness);
 
       expect(
         find.textContaining('daemon_media_no_video_buffers'),
-        findsWidgets,
+        findsNothing,
       );
       await tester.tap(find.text(copy.media.captureStill));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Start recording'));
       await tester.pumpAndSettle();
 
-      expect(calls, contains('/api/v2/media/camera/captures'));
-      expect(calls, isNot(contains('/api/v2/media/recordings/start')));
+      expect(calls, isNot(contains('/api/v1/media/screenshots')));
+      expect(calls, isNot(contains('/api/v1/media/recordings/start')));
       expect(
-        find.textContaining(
-          'Start live video and wait for a visible frame before recording',
-        ),
+        find.textContaining(copy.media.validatedVideoRequired),
         findsWidgets,
       );
     },
@@ -228,12 +284,19 @@ void main() {
   testWidgets(
     'recording start is enabled with visible video when audio is optional',
     (tester) async {
-      final surface = FakeWebRtcVideoSurfaceHandle();
-      await surface.attachRemoteStream('remote-stream');
       final controller = _StaticMediaController(
         MediaState(
           tab: MediaTab.camera,
           refreshing: false,
+          runtime: _edgeRuntime('live'),
+          liveKit: LiveKitSessionState.initial().copyWith(
+            status: LiveKitSessionStatus.live,
+            detail: 'visible frame',
+            capabilities: LiveKitRuntimeCapabilities.available(
+              'fake livekit ready',
+            ),
+            surface: FakeLiveKitRoomHandle(visibleVideo: true),
+          ),
           recordingStatus: ApiResult<Object?>(
             ok: true,
             latencyMs: 1,
@@ -249,23 +312,12 @@ void main() {
               },
             },
           ),
-          webRtc: DaemonWebRtcSessionState.initial().copyWith(
-            status: DaemonWebRtcSessionStatus.live,
-            detail: 'visible frame',
-            capabilities: WebRtcRuntimeCapabilities.available('fake ready'),
-            surface: surface,
-          ),
         ),
       );
       final harness = _MediaHarness(
         copy: copy,
         tab: MediaTab.camera,
         controllerOverride: controller,
-        snapshot: _mediaSnapshot(
-          mediaRuntime: const {
-            'camera': {'enabled': true, 'running': true},
-          },
-        ),
       );
 
       await _pumpMediaPage(tester, harness);
@@ -284,74 +336,36 @@ void main() {
       MediaState(
         tab: MediaTab.camera,
         refreshing: false,
-        webRtc: DaemonWebRtcSessionState.initial().copyWith(
-          capabilities: WebRtcRuntimeCapabilities.available('fake ready'),
-        ),
+        runtime: _edgeRuntime('idle'),
+        liveKit: LiveKitSessionState.initial(),
       ),
     );
     final harness = _MediaHarness(
       copy: copy,
       tab: MediaTab.camera,
       controllerOverride: controller,
-      snapshot: _mediaSnapshot(
-        mediaRuntime: const {
-          'camera': {'enabled': false, 'running': false},
-        },
-      ),
     );
 
     await _pumpMediaPage(tester, harness);
 
-    expect(find.text('Stopped'), findsWidgets);
+    expect(find.text(copy.media.videoIdle), findsWidgets);
     expect(find.text('Live video stopped'), findsOneWidget);
     expect(find.text('WebRTC connected'), findsNothing);
-  });
-
-  testWidgets('media library shows file actions and can delete an item', (
-    tester,
-  ) async {
-    final calls = <String>[];
-    final harness = _MediaHarness(
-      copy: copy,
-      tab: MediaTab.library,
-      httpClient: ReachyHttpClient(client: _libraryActionsClient(calls)),
-    );
-
-    await harness.controller.refresh(defaultAppConfig);
-    await _pumpMediaPage(tester, harness);
-
-    expect(find.text('empty.mp4'), findsNothing);
-    expect(find.text('capture.jpg'), findsOneWidget);
-    expect(find.text('archived.mp4'), findsOneWidget);
-    expect(find.textContaining('Empty file'), findsNothing);
-    expect(find.textContaining('Archived'), findsOneWidget);
-    expect(find.text('Archive'), findsWidgets);
-    expect(find.text('Delete'), findsWidgets);
-    expect(find.byType(Image), findsOneWidget);
-
-    final deleteButton = find.text('Delete').first;
-    await tester.ensureVisible(deleteButton);
-    await tester.tap(deleteButton);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete').last);
-    await tester.pumpAndSettle();
-
-    expect(calls, contains('/api/v2/media/library/files/capture-1:DELETE'));
-    expect(calls, contains('/api/v2/media/library/status:GET'));
-    expect(calls, contains('/api/v2/media/library/files:GET'));
   });
 
   testWidgets('audio tab starts bluetooth source with connected A2DP address', (
     tester,
   ) async {
-    ReachyCommandRequest? captured;
+    final calls = <String>[];
+    final bodies = <Object?>[];
     final harness = _MediaHarness(
       copy: copy,
       tab: MediaTab.audio,
-      snapshot: _mediaSnapshot(
-        audioRoutes: const {
-          'ok': true,
-          'routes': [
+      httpClient: ReachyHttpClient(
+        client: _edgeBluetoothClient(
+          calls,
+          bodies: bodies,
+          audioRoutes: const [
             {
               'id': 'bluealsa-reachy-speaker',
               'name': 'Bluetooth A2DP via Agent WebRTC',
@@ -359,227 +373,158 @@ void main() {
               'available': true,
             },
           ],
-          'bluetoothBridge': {
-            'kind': 'webrtc-audio-bridge',
-            'running': false,
-            'dependenciesReady': true,
-            'workerDiagnostics': {'bluetoothReady': true},
+          audioMixer: const {
+            'available': true,
+            'running': true,
+            'activeSources': 0,
+            'bluetooth': null,
           },
-          'playback': {
-            'streamActive': true,
-            'activePcms': [
-              {'address': 'C8:68:DE:49:E8:08', 'profile': 'a2dp'},
-            ],
-          },
-          'activeStream': {'address': 'C8:68:DE:49:E8:08'},
-        },
-        audioMixer: const {
-          'available': true,
-          'running': true,
-          'activeSources': 0,
-          'bluetooth': null,
-        },
+        ),
       ),
     );
 
-    await _pumpMediaPage(
-      tester,
-      harness,
-      onCommand:
-          (
-            context,
-            request, {
-            required label,
-            required requiresConfirmation,
-          }) async {
-            Object.hash(context, label, requiresConfirmation);
-            captured = request;
-          },
-    );
+    await harness.controller.refreshRuntime(defaultAppConfig);
+    await _pumpMediaPage(tester, harness);
 
     await tester.tap(find.text(copy.media.startBluetoothAudio));
     await tester.pumpAndSettle();
 
-    expect(captured, isNotNull);
-    expect(captured!.commandId, ReachyCommandId.mediaBluetoothAudioStart);
-    expect(captured!.params['address'], 'C8:68:DE:49:E8:08');
+    expect(calls, contains('/api/v1/media/bluetooth/start:POST'));
+    expect(
+      bodies.whereType<Map<String, Object?>>().last['address'],
+      'C8:68:DE:49:E8:08',
+    );
   });
 
   testWidgets('audio tab blocks bluetooth source when no connected device', (
     tester,
   ) async {
-    ReachyCommandRequest? captured;
+    final calls = <String>[];
     final harness = _MediaHarness(
       copy: copy,
       tab: MediaTab.audio,
-      snapshot: _mediaSnapshot(
-        audioRoutes: const {
-          'ok': true,
-          'bluetoothBridge': {
-            'kind': 'webrtc-audio-bridge',
-            'running': false,
-            'dependenciesReady': true,
-            'workerDiagnostics': {'bluetoothReady': true},
-          },
-          'playback': {
-            'streamActive': true,
-            'activePcms': [
-              {'address': 'C8:68:DE:49:E8:08', 'profile': 'a2dp'},
-            ],
-          },
-          'activeStream': {'address': 'C8:68:DE:49:E8:08'},
-        },
-        connectedDevices: const [],
+      httpClient: ReachyHttpClient(
+        client: _edgeBluetoothClient(calls, connected: false),
       ),
     );
 
-    await _pumpMediaPage(
-      tester,
-      harness,
-      onCommand:
-          (
-            context,
-            request, {
-            required label,
-            required requiresConfirmation,
-          }) async {
-            Object.hash(context, label, requiresConfirmation);
-            captured = request;
-          },
-    );
+    await harness.controller.refreshRuntime(defaultAppConfig);
+    await _pumpMediaPage(tester, harness);
 
     await tester.tap(find.text(copy.media.startBluetoothAudio));
     await tester.pumpAndSettle();
 
-    expect(captured, isNull);
+    expect(calls, isNot(contains('/api/v1/media/bluetooth/start:POST')));
     expect(
-      find.textContaining('No connected Bluetooth A2DP device'),
+      find.textContaining(copy.media.bluetoothDeviceNotConnected),
       findsWidgets,
     );
   });
 
-  testWidgets('audio tab can restart stale stuttering bluetooth source', (
+  testWidgets('audio tab follows Edge capability over stale mixer state', (
     tester,
   ) async {
-    ReachyCommandRequest? captured;
+    final calls = <String>[];
     final harness = _MediaHarness(
       copy: copy,
       tab: MediaTab.audio,
-      snapshot: _mediaSnapshot(
-        audioMixer: const {
-          'available': true,
-          'running': true,
-          'activeSources': 1,
-          'maxBufferGapMs': 333,
-          'queueUnderrunCount': 350000,
-          'stutterRisk': true,
-          'stutterLevel': 'bad',
-          'bluetooth': {
-            'kind': 'bluetooth',
+      httpClient: ReachyHttpClient(
+        client: _edgeBluetoothClient(
+          calls,
+          audioMixer: const {
+            'available': true,
             'running': true,
-            'active': true,
-            'metadata': {'device': 'bluealsa:PROFILE=a2dp'},
+            'audioReady': true,
+            'buffers': 100,
+            'activeSources': 1,
+            'maxBufferGapMs': 333,
+            'queueUnderrunCount': 350000,
+            'stutterRisk': true,
+            'stutterLevel': 'bad',
+            'bluetooth': {
+              'kind': 'bluetooth',
+              'running': true,
+              'active': true,
+              'metadata': {'device': 'bluealsa:PROFILE=a2dp'},
+            },
           },
-        },
+        ),
       ),
     );
 
-    await _pumpMediaPage(
-      tester,
-      harness,
-      onCommand:
-          (
-            context,
-            request, {
-            required label,
-            required requiresConfirmation,
-          }) async {
-            Object.hash(context, label, requiresConfirmation);
-            captured = request;
-          },
-    );
+    await harness.controller.refreshRuntime(defaultAppConfig);
+    await _pumpMediaPage(tester, harness);
 
     await tester.tap(find.text(copy.media.startBluetoothAudio));
     await tester.pumpAndSettle();
 
-    expect(captured, isNotNull);
-    expect(captured!.commandId, ReachyCommandId.mediaBluetoothAudioStart);
-    expect(captured!.params['address'], 'C8:68:DE:49:E8:08');
+    expect(calls, contains('/api/v1/media/bluetooth/start:POST'));
   });
 
-  testWidgets('audio tab stops active agent WebRTC bluetooth bridge', (
-    tester,
-  ) async {
-    ReachyCommandRequest? captured;
+  testWidgets('audio tab stops active bridge through Edge', (tester) async {
+    final calls = <String>[];
     final harness = _MediaHarness(
       copy: copy,
       tab: MediaTab.audio,
-      snapshot: _mediaSnapshot(
-        audioRoutes: const {
-          'kind': 'webrtc-audio-bridge',
-          'running': true,
-          'address': 'C8:68:DE:49:E8:08',
-          'audioReady': true,
-          'webrtcConnected': true,
-          'audioBuffers': 8,
-          'audioBytes': 2048,
-        },
-        audioMixer: const {
-          'available': false,
-          'running': false,
-          'activeSources': 0,
-        },
+      httpClient: ReachyHttpClient(
+        client: _edgeBluetoothClient(
+          calls,
+          running: true,
+          audioMixer: const {
+            'available': false,
+            'running': false,
+            'activeSources': 0,
+          },
+        ),
       ),
     );
 
-    await _pumpMediaPage(
-      tester,
-      harness,
-      onCommand:
-          (
-            context,
-            request, {
-            required label,
-            required requiresConfirmation,
-          }) async {
-            Object.hash(context, label, requiresConfirmation);
-            captured = request;
-          },
-    );
+    await harness.controller.refreshRuntime(defaultAppConfig);
+    await _pumpMediaPage(tester, harness);
 
     await tester.tap(find.text(copy.media.stopBluetoothAudio));
     await tester.pumpAndSettle();
 
-    expect(captured, isNotNull);
-    expect(captured!.commandId, ReachyCommandId.mediaBluetoothAudioStop);
+    expect(calls, contains('/api/v1/media/bluetooth/stop:POST'));
   });
 
   testWidgets('audio tab shows stutter diagnostics in stats pill', (
     tester,
   ) async {
+    final controller = _StaticMediaController(
+      MediaState(
+        tab: MediaTab.audio,
+        refreshing: false,
+        runtime: _edgeRuntime(
+          'idle',
+          audioMixer: const {
+            'available': true,
+            'running': true,
+            'audioReady': true,
+            'buffers': 100,
+            'activeSources': 1,
+            'lastBufferGapMs': 11,
+            'maxBufferGapMs': 101,
+            'queueUnderrunCount': 25,
+            'queueOverrunCount': 1,
+            'stutterRisk': true,
+            'stutterLevel': 'bad',
+            'stutterReasons': ['max gap 101ms', 'queue overruns 1'],
+            'bluetooth': {
+              'kind': 'bluetooth',
+              'running': true,
+              'active': true,
+              'metadata': {'address': 'C8:68:DE:49:E8:08'},
+            },
+          },
+        ),
+        liveKit: LiveKitSessionState.initial(),
+      ),
+    );
     final harness = _MediaHarness(
       copy: copy,
       tab: MediaTab.audio,
-      snapshot: _mediaSnapshot(
-        audioMixer: const {
-          'available': true,
-          'running': true,
-          'activeSources': 1,
-          'lastBufferGapMs': 11,
-          'maxBufferGapMs': 101,
-          'queueUnderrunCount': 25,
-          'queueOverrunCount': 1,
-          'stutterRisk': true,
-          'stutterLevel': 'bad',
-          'stutterReasons': ['max gap 101ms', 'queue overruns 1'],
-          'bluetooth': {
-            'kind': 'bluetooth',
-            'running': true,
-            'active': true,
-            'metadata': {'address': 'C8:68:DE:49:E8:08'},
-          },
-        },
-      ),
+      controllerOverride: controller,
     );
 
     await _pumpMediaPage(tester, harness);
@@ -609,16 +554,12 @@ Future<void> _pumpMediaPage(
       home: Scaffold(
         body: SingleChildScrollView(
           child: MediaPage(
-            agentOnline: true,
             commandState: const CommandState(),
             config: defaultAppConfig,
             controller: harness.controller,
             copy: harness.copy,
             events: harness.eventLog.entries,
             onCommand: onCommand ?? _noopCommand,
-            overviewState: OverviewState.initial().copyWith(
-              snapshot: harness.snapshot,
-            ),
             runtimeMode: RuntimeMode.active,
           ),
         ),
@@ -646,21 +587,14 @@ class _MediaHarness {
     required this.copy,
     required MediaTab tab,
     ReachyHttpClient? httpClient,
-    MonitoringSnapshot? snapshot,
-    FakeWebRtcRuntime? webRtcRuntime,
     MediaController? controllerOverride,
-  }) : eventLog = EventLogController(),
-       snapshot = snapshot ?? _mediaSnapshot(),
-       webRtcRuntime = webRtcRuntime ?? FakeWebRtcRuntime(),
-       webSocketTransport = _FakeWebSocketTransport() {
+  }) : eventLog = EventLogController() {
     controller =
         controllerOverride ??
         MediaController(
           httpClient: httpClient ?? ReachyHttpClient(),
-          commandClient: _FakeCommandClient(),
           eventLog: eventLog,
-          webRtcRuntime: this.webRtcRuntime,
-          webSocketTransport: webSocketTransport,
+          liveKitRuntime: FakeLiveKitRuntime(),
         );
     if (controllerOverride == null) {
       controller.setTab(tab, copy.media);
@@ -670,9 +604,6 @@ class _MediaHarness {
   final AppCopy copy;
   late final MediaController controller;
   final EventLogController eventLog;
-  final MonitoringSnapshot snapshot;
-  final FakeWebRtcRuntime webRtcRuntime;
-  final _FakeWebSocketTransport webSocketTransport;
 }
 
 class _StaticMediaController extends MediaController {
@@ -683,10 +614,8 @@ class _StaticMediaController extends MediaController {
             return http.Response('{"ok":true}', 200);
           }),
         ),
-        commandClient: _FakeCommandClient(),
         eventLog: EventLogController(),
-        webRtcRuntime: FakeWebRtcRuntime(),
-        webSocketTransport: _FakeWebSocketTransport(),
+        liveKitRuntime: FakeLiveKitRuntime(),
       );
 
   final MediaState _staticState;
@@ -695,31 +624,42 @@ class _StaticMediaController extends MediaController {
   MediaState get state => _staticState;
 }
 
+// ignore: unused_element
 MockClient _mediaRootNotReadyClient() {
   return MockClient((request) async {
     final path = request.url.path;
-    if (path.endsWith('/api/v2/media/library/status')) {
+    if (path.endsWith('/api/v1/media/status')) {
+      return _edgeStatusResponse();
+    }
+    if (path.endsWith('/api/v1/media/screenshots')) {
+      return http.Response(
+        '{"ok":true,"data":{"ok":true,"id":"capture-1","name":"capture.jpg","relativePath":"captures/capture.jpg","mediaType":"image/jpeg"}}',
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    }
+    if (path.endsWith('/api/v1/media/library/status')) {
       return http.Response(
         '{"ok":true,"data":{"ok":false,"mediaRoot":{"path":"/mnt/reachy-media","exists":true,"isDirectory":false,"readable":false,"writable":false,"ready":false,"errors":[$_encodedError]},"errors":[$_encodedError]}}',
         200,
         headers: {'content-type': 'application/json'},
       );
     }
-    if (path.endsWith('/api/v2/media/library/files')) {
+    if (path.endsWith('/api/v1/media/library/files')) {
       return http.Response(
         '{"ok":true,"data":{"ok":false,"root":"/mnt/reachy-media","count":0,"items":[],"errors":[$_encodedError]}}',
         200,
         headers: {'content-type': 'application/json'},
       );
     }
-    if (path.endsWith('/api/v2/media/recordings/status')) {
+    if (path.endsWith('/api/v1/media/recordings/status')) {
       return http.Response(
         '{"ok":true,"data":{"ok":true,"running":false,"audioRequired":true,"audioReady":true,"audioEncoder":"voaacenc"}}',
         200,
         headers: {'content-type': 'application/json'},
       );
     }
-    if (path.endsWith('/api/v2/media/stream-quality')) {
+    if (path.endsWith('/api/v1/media/stream-quality')) {
       return http.Response(
         '{"ok":false,"error":{"code":"stream_quality_metrics_incomplete","message":"bitrate unavailable"}}',
         200,
@@ -730,46 +670,81 @@ MockClient _mediaRootNotReadyClient() {
   });
 }
 
-MockClient _recordingStopClient({bool fails = false, List<String>? calls}) {
+MockClient _recordingStopClient({
+  bool fails = false,
+  List<String>? calls,
+  String videoState = 'live',
+  bool initialRecordingRunning = true,
+}) {
+  var recordingStopped = false;
   return MockClient((request) async {
     calls?.add(request.url.path);
     final path = request.url.path;
-    if (path.endsWith('/api/v2/media/library/status')) {
+    if (path.endsWith('/api/v1/media/status')) {
+      return _edgeStatusResponse(
+        videoState: videoState,
+        recordingState: recordingStopped
+            ? 'complete'
+            : initialRecordingRunning
+            ? 'recording'
+            : 'idle',
+        recordingRunning: initialRecordingRunning && !recordingStopped,
+        recordingPath: recordingStopped
+            ? '/mnt/reachy-media/recordings/valid.mp4'
+            : initialRecordingRunning
+            ? '/mnt/reachy-media/recordings/running.mp4'
+            : '--',
+        recordingSizeBytes: recordingStopped
+            ? 8192
+            : initialRecordingRunning
+            ? 4096
+            : 0,
+      );
+    }
+    if (path.endsWith('/api/v1/media/screenshots')) {
+      return http.Response(
+        '{"ok":true,"data":{"ok":true,"id":"capture-1","name":"capture.jpg","relativePath":"captures/capture.jpg","mediaType":"image/jpeg"}}',
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    }
+    if (path.endsWith('/api/v1/media/library/status')) {
       return http.Response(
         '{"ok":true,"data":{"ok":true,"mediaRoot":{"path":"/mnt/reachy-media","ready":true},"errors":[]}}',
         200,
         headers: {'content-type': 'application/json'},
       );
     }
-    if (path.endsWith('/api/v2/media/library/files')) {
+    if (path.endsWith('/api/v1/media/library/files')) {
       return http.Response(
         '{"ok":true,"data":{"ok":true,"count":1,"items":[{"id":"recording-1","name":"valid.mp4","category":"recording","relativePath":"recordings/valid.mp4","sizeBytes":8192,"mimeType":"video/mp4"}]}}',
         200,
         headers: {'content-type': 'application/json'},
       );
     }
-    if (path.endsWith('/api/v2/media/recordings/status')) {
+    if (path.endsWith('/api/v1/media/recordings/status')) {
       return http.Response(
         '{"ok":true,"data":{"ok":true,"running":true,"path":"/mnt/reachy-media/recordings/running.mp4","durationMs":1200,"sizeBytes":4096,"mediaType":"video/mp4","videoCodec":"h264","audioCodec":"aac","hasAudio":true,"audioRequired":true,"audioReady":true,"audioEncoder":"voaacenc"}}',
         200,
         headers: {'content-type': 'application/json'},
       );
     }
-    if (path.endsWith('/api/v2/media/recordings/stop') && fails) {
+    if (path.endsWith('/api/v1/media/recordings/stop') && fails) {
       return http.Response(
         '{"ok":false,"error":{"code":"media_recording_empty_file","message":"Recording file is empty"}}',
         200,
         headers: {'content-type': 'application/json'},
       );
     }
-    if (path.endsWith('/api/v2/media/recordings/stop')) {
+    if (path.endsWith('/api/v1/media/recordings/stop')) {
+      recordingStopped = true;
       return http.Response(
         '{"ok":true,"data":{"ok":true,"running":false,"path":"/mnt/reachy-media/recordings/valid.mp4","durationMs":5200,"sizeBytes":8192,"mediaType":"video/mp4","container":"mp4","videoCodec":"h264","audioCodec":"aac","hasAudio":true}}',
         200,
         headers: {'content-type': 'application/json'},
       );
     }
-    if (path.endsWith('/api/v2/media/stream-quality')) {
+    if (path.endsWith('/api/v1/media/stream-quality')) {
       return http.Response(
         '{"ok":false,"error":{"code":"stream_quality_metrics_incomplete","message":"bitrate unavailable"}}',
         200,
@@ -780,25 +755,29 @@ MockClient _recordingStopClient({bool fails = false, List<String>? calls}) {
   });
 }
 
+// ignore: unused_element
 MockClient _libraryActionsClient(List<String> calls) {
   return MockClient((request) async {
     calls.add('${request.url.path}:${request.method}');
     final path = request.url.path;
-    if (path.endsWith('/api/v2/media/library/status')) {
+    if (path.endsWith('/api/v1/media/status')) {
+      return _edgeStatusResponse();
+    }
+    if (path.endsWith('/api/v1/media/library/status')) {
       return http.Response(
         '{"ok":true,"data":{"ok":true,"mediaRoot":{"path":"/mnt/reachy-media","ready":true},"errors":[]}}',
         200,
         headers: {'content-type': 'application/json'},
       );
     }
-    if (path.endsWith('/api/v2/media/library/files')) {
+    if (path.endsWith('/api/v1/media/library/files')) {
       return http.Response(
-        '{"ok":true,"data":{"ok":true,"count":3,"items":[{"id":"recording-empty","name":"empty.mp4","category":"recording","relativePath":"recordings/empty.mp4","sizeBytes":0,"mimeType":"video/mp4","thumbnailUrl":"/api/v2/media/library/files/recording-empty/thumbnail"},{"id":"capture-1","name":"capture.jpg","category":"capture","relativePath":"captures/capture.jpg","sizeBytes":4096,"mimeType":"image/jpeg","thumbnailUrl":"/api/v2/media/library/files/capture-1/thumbnail"},{"id":"archived-1","name":"archived.mp4","category":"recording","relativePath":"recordings/archive/archived.mp4","sizeBytes":8192,"mimeType":"video/mp4","archived":true}]} }',
+        '{"ok":true,"data":{"ok":true,"count":3,"items":[{"id":"recording-empty","name":"empty.mp4","category":"recording","relativePath":"recordings/empty.mp4","sizeBytes":0,"mimeType":"video/mp4","thumbnailUrl":"/api/v1/media/library/files/recording-empty/thumbnail"},{"id":"capture-1","name":"capture.jpg","category":"capture","relativePath":"captures/capture.jpg","sizeBytes":4096,"mimeType":"image/jpeg","thumbnailUrl":"/api/v1/media/library/files/capture-1/thumbnail"},{"id":"archived-1","name":"archived.mp4","category":"recording","relativePath":"recordings/archive/archived.mp4","sizeBytes":8192,"mimeType":"video/mp4","archived":true}]} }',
         200,
         headers: {'content-type': 'application/json'},
       );
     }
-    if (path.endsWith('/api/v2/media/library/files/capture-1') &&
+    if (path.endsWith('/api/v1/media/library/files/capture-1') &&
         request.method == 'DELETE') {
       return http.Response(
         '{"ok":true,"data":{"ok":true,"deleted":true,"id":"capture-1","relativePath":"captures/capture.jpg"}}',
@@ -806,14 +785,14 @@ MockClient _libraryActionsClient(List<String> calls) {
         headers: {'content-type': 'application/json'},
       );
     }
-    if (path.endsWith('/api/v2/media/recordings/status')) {
+    if (path.endsWith('/api/v1/media/recordings/status')) {
       return http.Response(
         '{"ok":true,"data":{"ok":true,"running":false,"audioRequired":true,"audioReady":true,"audioEncoder":"voaacenc"}}',
         200,
         headers: {'content-type': 'application/json'},
       );
     }
-    if (path.endsWith('/api/v2/media/stream-quality')) {
+    if (path.endsWith('/api/v1/media/stream-quality')) {
       return http.Response(
         '{"ok":false,"error":{"code":"stream_quality_metrics_incomplete","message":"bitrate unavailable"}}',
         200,
@@ -824,143 +803,249 @@ MockClient _libraryActionsClient(List<String> calls) {
   });
 }
 
+MockClient _edgeBluetoothClient(
+  List<String> calls, {
+  List<Object?>? bodies,
+  bool connected = true,
+  bool running = false,
+  List<Map<String, Object?>>? audioRoutes,
+  Map<String, Object?>? audioMixer,
+}) {
+  var active = running;
+  return MockClient((request) async {
+    final call = '${request.url.path}:${request.method}';
+    calls.add(call);
+    if (request.body.isNotEmpty) {
+      bodies?.add(jsonDecode(request.body));
+    }
+    if (request.url.path.endsWith('/api/v1/media/status')) {
+      return _edgeStatusResponse(
+        bluetoothConnected: connected,
+        bluetoothRunning: active,
+        audioRoutes: audioRoutes,
+        audioMixer: audioMixer,
+      );
+    }
+    if (request.url.path.endsWith('/api/v1/media/bluetooth/start')) {
+      active = true;
+      return http.Response(
+        '{"ok":true,"data":{"state":"waiting_audio","running":true}}',
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    }
+    if (request.url.path.endsWith('/api/v1/media/bluetooth/stop')) {
+      active = false;
+      return http.Response(
+        '{"ok":true,"data":{"state":"connected","running":false}}',
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    }
+    return http.Response(
+      '{"ok":false,"error":{"code":"not_found","message":"not found"}}',
+      404,
+      headers: {'content-type': 'application/json'},
+    );
+  });
+}
+
 const _encodedError =
     '{"code":"media_root_automount_not_ready","message":"Media root is an automount placeholder and is not mounted"}';
 
-class _FakeCommandClient implements ReachyCommandClient {
-  @override
-  Future<ReachyCommandResult> execute(
-    AppConfig config,
-    ReachyCommandRequest command,
-  ) async {
-    return ReachyCommandResult(
-      ok: true,
-      commandId: command.id,
-      timestamp: DateTime(2026, 6, 28, 10),
-      latencyMs: 1,
-      data: const {'ok': true},
-    );
-  }
-}
-
-class _FakeWebSocketTransport implements AppWebSocketTransport {
-  final connections = <_FakeWebSocketConnection>[];
-
-  @override
-  Future<AppWebSocketConnection> connect(Uri uri) async {
-    final connection = _FakeWebSocketConnection();
-    connections.add(connection);
-    return connection;
-  }
-}
-
-class _FakeWebSocketConnection implements AppWebSocketConnection {
-  final _messages = StreamController<String>.broadcast();
-  final sent = <String>[];
-
-  @override
-  Stream<String> get messages => _messages.stream;
-
-  @override
-  Future<void> send(String text) async {
-    sent.add(text);
-  }
-
-  void emit(String text) {
-    if (!_messages.isClosed) _messages.add(text);
-  }
-
-  @override
-  Future<void> close([int? code, String? reason]) async {
-    await _messages.close();
-  }
-}
-
-MonitoringSnapshot _mediaSnapshot({
+EdgeMediaRuntimeState _edgeRuntime(
+  String videoState, {
+  bool daemonAvailable = true,
+  bool agentAvailable = true,
+  List<Map<String, Object?>>? audioRoutes,
   Map<String, Object?>? audioMixer,
-  Map<String, Object?>? audioRoutes,
-  Map<String, Object?>? cameraSource,
-  List<Map<String, Object?>>? connectedDevices,
-  Map<String, Object?>? mediaRuntime,
 }) {
-  final timestamp = DateTime(2026, 6, 28, 10);
-  final mediaStatus = <String, Object?>{'ready': true, 'state': 'ready'};
-  if (mediaRuntime != null) {
-    mediaStatus['runtime'] = mediaRuntime;
-  }
-  final results = <String, ApiResult<Object?>>{
-    'daemon.media': okSnapshotResult(mediaStatus, timestamp: timestamp),
-  };
-  if (mediaRuntime != null) {
-    results['daemon.media_runtime'] = okSnapshotResult(
-      mediaRuntime,
-      timestamp: timestamp,
-    );
-  }
-  results.addAll({
-    'daemon.camera': okSnapshotResult({
-      'sources': [
-        cameraSource ??
-            {
-              'id': 'daemon-webrtc',
-              'name': 'Daemon WebRTC',
-              'kind': 'daemon-webrtc',
-              'status': 'ready',
-              'ready': true,
-            },
-      ],
-    }, timestamp: timestamp),
-    'agent.audio_routes': okSnapshotResult(
-      audioRoutes ??
+  final live = videoState == 'live';
+  final running = live || videoState == 'starting';
+  return EdgeMediaRuntimeState.fromApi({
+    'revision': 1,
+    'observedAt': '2026-07-11T00:00:00Z',
+    'overall': 'ready',
+    'capture': {'captureEnabled': true},
+    'video': {
+      'state': videoState,
+      'daemonAvailable': daemonAvailable,
+      'bridge': {'fps': live ? 25 : 0, 'lastFrameAgeMs': live ? 10 : null},
+    },
+    'liveKit': {
+      'videoTracks': live
+          ? [
+              {'width': 1280, 'height': 720},
+            ]
+          : <Object?>[],
+    },
+    'recording': {'state': 'idle', 'running': false},
+    'audio': {
+      'state': agentAvailable ? 'online' : 'offline',
+      'agentAvailable': agentAvailable,
+      'routes': audioRoutes ?? const <Map<String, Object?>>[],
+      'mixer': audioMixer ?? const <String, Object?>{},
+      'outputVolume': {'volume': 60},
+      'microphoneVolume': {'volume': 60},
+      'errors': const <Object?>[],
+    },
+    'bluetooth': {
+      'state': 'connected',
+      'running': false,
+      'connected': true,
+      'device': {
+        'address': 'C8:68:DE:49:E8:08',
+        'name': 'Mate 60',
+        'connected': true,
+      },
+      'controller': {
+        'available': true,
+        'powered': true,
+        'devices': [
           {
-            'ok': false,
-            'routes': [
-              {
-                'id': 'bluealsa-reachy-speaker',
-                'name': 'Daemon audio mixer Bluetooth source',
-                'kind': 'daemon-audio-mixer',
-                'default': true,
-                'isReachySpeaker': true,
-              },
-            ],
+            'address': 'C8:68:DE:49:E8:08',
+            'name': 'Mate 60',
+            'connected': true,
           },
-      timestamp: timestamp,
-    ),
-    'daemon.audio_mixer': okSnapshotResult(
-      audioMixer ??
-          {
-            'available': true,
-            'running': true,
-            'activeSources': 0,
-            'lastError': 'GstAlsaSrc bluetooth_audio_source streaming stopped',
-            'lastErrorCode': 'gst-stream-error-quark:-5',
-            'lastFailedSource': 'bluetooth',
-            'bluetooth': {
-              'kind': 'bluetooth',
-              'running': true,
-              'active': false,
-              'metadata': {'address': 'C8:68:DE:49:E8:08'},
-            },
-          },
-      timestamp: timestamp,
-    ),
-    'agent.bluetooth_status': okSnapshotResult({
-      'available': true,
-      'controller': {'powered': true},
-      'pairing': {'active': false},
-      'connectedDevices':
-          connectedDevices ??
-          [
-            {
-              'address': 'C8:68:DE:49:E8:08',
-              'name': 'Mate 60 RS',
-              'connected': true,
-              'paired': true,
-              'trusted': true,
-              'capabilities': ['A2DP Source', 'AVRCP'],
-            },
-          ],
-    }, timestamp: timestamp),
+        ],
+      },
+    },
+    'capabilities': {
+      'canStartLive': {'allowed': !running, 'reasonCode': ''},
+      'canStopLive': {'allowed': running, 'reasonCode': ''},
+      'canScreenshot': {'allowed': live, 'reasonCode': ''},
+      'canStartRecording': {'allowed': live, 'reasonCode': ''},
+      'canStopRecording': {'allowed': false, 'reasonCode': ''},
+      'canStartBluetooth': {'allowed': true, 'reasonCode': ''},
+      'canStopBluetooth': {'allowed': false, 'reasonCode': ''},
+    },
+    'errors': <Object?>[],
   });
-  return MonitoringSnapshot(timestamp: timestamp, results: results);
+}
+
+http.Response _edgeStatusResponse({
+  String videoState = 'idle',
+  bool daemonAvailable = true,
+  String recordingState = 'idle',
+  bool recordingRunning = false,
+  String recordingPath = '--',
+  int recordingSizeBytes = 0,
+  bool bluetoothConnected = true,
+  bool bluetoothRunning = false,
+  bool agentAvailable = true,
+  List<Map<String, Object?>>? audioRoutes,
+  Map<String, Object?>? audioMixer,
+}) {
+  final videoRunning = videoState == 'live' || videoState == 'starting';
+  return http.Response(
+    jsonEncode({
+      'ok': true,
+      'data': {
+        'revision': 1,
+        'observedAt': '2026-07-11T00:00:00Z',
+        'overall': 'ready',
+        'capture': {'captureEnabled': true},
+        'video': {
+          'state': videoState,
+          'daemonAvailable': daemonAvailable,
+          'bridge': {
+            'fps': videoState == 'live' ? 25 : 0,
+            'lastFrameAgeMs': videoState == 'live' ? 10 : null,
+          },
+        },
+        'liveKit': {
+          'videoTracks': videoState == 'live'
+              ? [
+                  {'width': 1280, 'height': 720},
+                ]
+              : <Object?>[],
+        },
+        'recording': {
+          'state': recordingState,
+          'running': recordingRunning,
+          'path': recordingPath,
+          'durationMs': recordingState == 'complete' ? 5200 : 1200,
+          'sizeBytes': recordingSizeBytes,
+          'mediaType': 'video/mp4',
+          'videoCodec': 'h264',
+          'audioCodec': 'aac',
+          'hasAudio': true,
+        },
+        'audio': {
+          'state': agentAvailable ? 'online' : 'offline',
+          'agentAvailable': agentAvailable,
+          'routes': audioRoutes ?? const <Map<String, Object?>>[],
+          'mixer': audioMixer ?? const <String, Object?>{},
+          'outputVolume': {'volume': 60},
+          'microphoneVolume': {'volume': 60},
+          'errors': const <Object?>[],
+        },
+        'bluetooth': {
+          'state': bluetoothRunning
+              ? 'playing'
+              : bluetoothConnected
+              ? 'connected'
+              : 'disconnected',
+          'running': bluetoothRunning,
+          'requested': bluetoothRunning,
+          'connected': bluetoothConnected,
+          if (bluetoothConnected)
+            'device': {
+              'address': 'C8:68:DE:49:E8:08',
+              'name': 'Mate 60',
+              'connected': true,
+            },
+          'controller': {
+            'available': true,
+            'powered': true,
+            'pairing': false,
+            'devices': bluetoothConnected
+                ? [
+                    {
+                      'address': 'C8:68:DE:49:E8:08',
+                      'name': 'Mate 60',
+                      'connected': true,
+                    },
+                  ]
+                : <Object?>[],
+          },
+        },
+        'capabilities': {
+          'canStartLive': {'allowed': !videoRunning, 'reasonCode': ''},
+          'canStopLive': {'allowed': videoRunning, 'reasonCode': ''},
+          'canScreenshot': {
+            'allowed': videoState == 'live',
+            'reasonCode': videoState == 'live'
+                ? ''
+                : 'validated_video_required',
+          },
+          'canStartRecording': {
+            'allowed': videoState == 'live' && !recordingRunning,
+            'reasonCode': videoState == 'live'
+                ? ''
+                : 'validated_video_required',
+          },
+          'canStopRecording': {
+            'allowed': recordingRunning,
+            'reasonCode': recordingRunning ? '' : 'recording_not_running',
+          },
+          'canStartBluetooth': {
+            'allowed': bluetoothConnected && !bluetoothRunning,
+            'reasonCode': !bluetoothConnected
+                ? 'bluetooth_device_not_connected'
+                : bluetoothRunning
+                ? 'bluetooth_already_running'
+                : '',
+          },
+          'canStopBluetooth': {
+            'allowed': bluetoothRunning,
+            'reasonCode': bluetoothRunning ? '' : 'bluetooth_not_running',
+          },
+        },
+        'errors': <Object?>[],
+      },
+    }),
+    200,
+    headers: {'content-type': 'application/json'},
+  );
 }

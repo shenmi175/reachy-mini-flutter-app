@@ -235,6 +235,40 @@ class MediaCopy {
     required this.audio,
     required this.bluetooth,
     required this.manualTraffic,
+    required this.edgeServiceOffline,
+    required this.captureMaster,
+    required this.captureOnDemand,
+    required this.captureDisabled,
+    required this.videoIdle,
+    required this.videoStarting,
+    required this.videoLiveState,
+    required this.videoFaulted,
+    required this.validatedVideoRequired,
+    required this.edgeMediaRuntime,
+    required this.currentResolution,
+    required this.mediaOperationFailed,
+    required this.recentRecording,
+    required this.recoveredRecordingUnverified,
+    required this.startRecording,
+    required this.stopRecording,
+    required this.imageSaved,
+    required this.recordingStarting,
+    required this.recordingStarted,
+    required this.recordingEnding,
+    required this.recordingEnded,
+    required this.recordingSaved,
+    required this.recording,
+    required this.cameraControl,
+    required this.streamSource,
+    required this.statusOverview,
+    required this.edgeServiceOnline,
+    required this.liveVideoVisible,
+    required this.liveVideoStopped,
+    required this.localVideoRendered,
+    required this.recentEvents,
+    required this.mediaControlErrors,
+    required this.daemonCameraOffline,
+    required this.liveKitReadyHint,
     required this.webRtcPath,
     required this.webRtcRuntimeUnavailable,
     required this.webRtcRuntimeStatus,
@@ -323,6 +357,17 @@ class MediaCopy {
     required this.issues,
     required this.noKnownDevices,
     required this.commandUnavailable,
+    required this.edgeOperationBusy,
+    required this.bluetoothDeviceNotConnected,
+    required this.bluetoothAlreadyRunning,
+    required this.bluetoothOfficialPathUnsupported,
+    required this.bluetoothDisconnected,
+    required this.bluetoothWaitingAudio,
+    required this.bluetoothPlaying,
+    required this.bluetoothDegraded,
+    required this.bluetoothFaulted,
+    required this.bluetoothMetricsIdle,
+    required this.bluetoothDecoderUnexpected,
     required this.blockedDeepStandby,
     required this.refreshMedia,
     required this.noPayload,
@@ -333,6 +378,40 @@ class MediaCopy {
   final String audio;
   final String bluetooth;
   final String manualTraffic;
+  final String edgeServiceOffline;
+  final String captureMaster;
+  final String captureOnDemand;
+  final String captureDisabled;
+  final String videoIdle;
+  final String videoStarting;
+  final String videoLiveState;
+  final String videoFaulted;
+  final String validatedVideoRequired;
+  final String edgeMediaRuntime;
+  final String currentResolution;
+  final String mediaOperationFailed;
+  final String recentRecording;
+  final String recoveredRecordingUnverified;
+  final String startRecording;
+  final String stopRecording;
+  final String imageSaved;
+  final String recordingStarting;
+  final String recordingStarted;
+  final String recordingEnding;
+  final String recordingEnded;
+  final String recordingSaved;
+  final String recording;
+  final String cameraControl;
+  final String streamSource;
+  final String statusOverview;
+  final String edgeServiceOnline;
+  final String liveVideoVisible;
+  final String liveVideoStopped;
+  final String localVideoRendered;
+  final String recentEvents;
+  final String mediaControlErrors;
+  final String daemonCameraOffline;
+  final String liveKitReadyHint;
   final String webRtcPath;
   final String webRtcRuntimeUnavailable;
   final String webRtcRuntimeStatus;
@@ -421,6 +500,17 @@ class MediaCopy {
   final String issues;
   final String noKnownDevices;
   final String commandUnavailable;
+  final String edgeOperationBusy;
+  final String bluetoothDeviceNotConnected;
+  final String bluetoothAlreadyRunning;
+  final String bluetoothOfficialPathUnsupported;
+  final String bluetoothDisconnected;
+  final String bluetoothWaitingAudio;
+  final String bluetoothPlaying;
+  final String bluetoothDegraded;
+  final String bluetoothFaulted;
+  final String bluetoothMetricsIdle;
+  final String bluetoothDecoderUnexpected;
   final String blockedDeepStandby;
   final String refreshMedia;
   final String noPayload;
@@ -434,6 +524,7 @@ class AppCopy {
     required this.diagnostics,
     required this.control,
     required this.media,
+    required this.settings,
     required this.appTitle,
     required this.windowsControl,
     required this.privateNote,
@@ -444,6 +535,12 @@ class AppCopy {
     required this.refresh,
     required this.refreshLocalMessage,
     required this.refreshProbeMessage,
+    required this.startEdgeService,
+    required this.startingEdgeService,
+    required this.edgeServiceRecoveryDetail,
+    required this.edgeServiceRecoveryUnsupported,
+    required this.edgeServiceStarted,
+    required this.edgeServiceStartFailed,
     required this.themeLight,
     required this.themeDark,
     required this.languageToggle,
@@ -484,6 +581,7 @@ class AppCopy {
   final DiagnosticsCopy diagnostics;
   final ControlCopy control;
   final MediaCopy media;
+  final SettingsCopy settings;
   final String appTitle;
   final String windowsControl;
   final String privateNote;
@@ -494,6 +592,12 @@ class AppCopy {
   final String refresh;
   final String refreshLocalMessage;
   final String refreshProbeMessage;
+  final String startEdgeService;
+  final String startingEdgeService;
+  final String edgeServiceRecoveryDetail;
+  final String edgeServiceRecoveryUnsupported;
+  final String edgeServiceStarted;
+  final String edgeServiceStartFailed;
   final String themeLight;
   final String themeDark;
   final String languageToggle;
@@ -534,6 +638,136 @@ class AppCopy {
   String groupLabel(DesktopRouteGroup group) {
     return groupLabels[group] ?? group.name;
   }
+}
+
+class SettingsCopy {
+  const SettingsCopy({
+    required this.deviceAndConnection,
+    required this.audio,
+    required this.motors,
+    required this.deviceInfo,
+    required this.serviceStatus,
+    required this.robotName,
+    required this.hardwareId,
+    required this.wlanIp,
+    required this.version,
+    required this.endpoint,
+    required this.edge,
+    required this.agent,
+    required this.daemon,
+    required this.state,
+    required this.latency,
+    required this.observedAt,
+    required this.readOnly,
+    required this.liveData,
+    required this.outputVolume,
+    required this.microphoneVolume,
+    required this.testSound,
+    required this.testingSound,
+    required this.testSoundHint,
+    required this.volumeApplyHint,
+    required this.motorMode,
+    required this.enableMotors,
+    required this.disableMotors,
+    required this.motorSafetyHint,
+    required this.motorSelfTest,
+    required this.motorSelfTesting,
+    required this.motorSelfTestHint,
+    required this.stopMotorSelfTest,
+    required this.commandBlocked,
+    required this.activeApp,
+    required this.runningMove,
+    required this.controlLock,
+    required this.testSoundSuccess,
+    required this.connectionChecking,
+    required this.connectionConnected,
+    required this.connectionDegraded,
+    required this.connectionDisconnected,
+    required this.connectionFaulted,
+    required this.lastConfirmed,
+    required this.lastResult,
+    required this.backendDisconnectedDiscovery,
+    required this.reachyBackendProcesses,
+    required this.externalRuntimeProcesses,
+    required this.developmentProcesses,
+    required this.backendProcessesStopped,
+    required this.backendProcessesHint,
+    required this.externalProcessesHint,
+    required this.developmentProcessesHint,
+    required this.noProcesses,
+    required this.liveKitServiceRole,
+    required this.liveKitRuntimeRole,
+    required this.edgeServiceRole,
+    required this.edgeRuntimeRole,
+    required this.externalRuntimeRole,
+    required this.developmentToolRole,
+    required this.managedByReachy,
+    required this.notManagedByReachy,
+    required this.developmentOnly,
+  });
+
+  final String deviceAndConnection;
+  final String audio;
+  final String motors;
+  final String deviceInfo;
+  final String serviceStatus;
+  final String robotName;
+  final String hardwareId;
+  final String wlanIp;
+  final String version;
+  final String endpoint;
+  final String edge;
+  final String agent;
+  final String daemon;
+  final String state;
+  final String latency;
+  final String observedAt;
+  final String readOnly;
+  final String liveData;
+  final String outputVolume;
+  final String microphoneVolume;
+  final String testSound;
+  final String testingSound;
+  final String testSoundHint;
+  final String volumeApplyHint;
+  final String motorMode;
+  final String enableMotors;
+  final String disableMotors;
+  final String motorSafetyHint;
+  final String motorSelfTest;
+  final String motorSelfTesting;
+  final String motorSelfTestHint;
+  final String stopMotorSelfTest;
+  final String commandBlocked;
+  final String activeApp;
+  final String runningMove;
+  final String controlLock;
+  final String testSoundSuccess;
+  final String connectionChecking;
+  final String connectionConnected;
+  final String connectionDegraded;
+  final String connectionDisconnected;
+  final String connectionFaulted;
+  final String lastConfirmed;
+  final String lastResult;
+  final String backendDisconnectedDiscovery;
+  final String reachyBackendProcesses;
+  final String externalRuntimeProcesses;
+  final String developmentProcesses;
+  final String backendProcessesStopped;
+  final String backendProcessesHint;
+  final String externalProcessesHint;
+  final String developmentProcessesHint;
+  final String noProcesses;
+  final String liveKitServiceRole;
+  final String liveKitRuntimeRole;
+  final String edgeServiceRole;
+  final String edgeRuntimeRole;
+  final String externalRuntimeRole;
+  final String developmentToolRole;
+  final String managedByReachy;
+  final String notManagedByReachy;
+  final String developmentOnly;
 }
 
 const appCopyZh = AppCopy(
@@ -645,12 +879,46 @@ const appCopyZh = AppCopy(
     raw: '原始',
   ),
   media: MediaCopy(
+    edgeServiceOffline: 'Edge 服务未运行',
+    captureMaster: '实时视频主开关',
+    captureOnDemand: '按需启用；没有观看端时不取流',
+    captureDisabled: '已禁用实时取流',
+    videoIdle: '实时视频空闲',
+    videoStarting: '正在启动实时视频',
+    videoLiveState: '实时视频已连接',
+    videoFaulted: '实时视频故障',
+    validatedVideoRequired: '需要已验证的实时视频画面',
+    edgeMediaRuntime: 'Edge 媒体运行时',
+    currentResolution: '当前分辨率',
+    mediaOperationFailed: '媒体操作失败',
+    recentRecording: '最近录制',
+    recoveredRecordingUnverified: '已恢复录像 · 来源未验证',
+    startRecording: '开始录制',
+    stopRecording: '停止录制',
+    imageSaved: '已经保存图像',
+    recordingStarting: '正在开始录像',
+    recordingStarted: '开始录像',
+    recordingEnding: '正在结束录像',
+    recordingEnded: '结束录像',
+    recordingSaved: '录像已保存',
+    recording: '录像',
+    cameraControl: '摄像头控制',
+    streamSource: '流媒体源',
+    statusOverview: '状态概览',
+    edgeServiceOnline: 'Edge 服务在线',
+    liveVideoVisible: '实时视频状态',
+    liveVideoStopped: '实时画面已停止',
+    localVideoRendered: '本地渲染状态',
+    recentEvents: '最近事件',
+    mediaControlErrors: '媒体控制与后端错误',
+    daemonCameraOffline: 'Reachy daemon 摄像头当前离线',
+    liveKitReadyHint: 'LiveKit 已就绪，启动后将等待机器人视频轨道',
     camera: '摄像头',
     library: '媒体库',
     audio: '音频',
     bluetooth: '蓝牙',
     manualTraffic: '视频流量只会在手动点击“启动实时画面”后建立。',
-    webRtcPath: 'Control Agent /api/v2/media/camera/frame',
+    webRtcPath: 'Edge 原生 LiveKit 视频发布',
     webRtcRuntimeUnavailable: 'Flutter Windows 当前尚未接入 WebRTC 播放运行时。',
     webRtcRuntimeStatus: 'WebRTC 运行时',
     webRtcRuntimeChecking: '正在检查 Flutter WebRTC 运行时',
@@ -661,7 +929,7 @@ const appCopyZh = AppCopy(
     webRtcSession: 'WebRTC 会话已请求',
     webRtcLive: 'WebRTC 实时视频已启动',
     webRtcClosed: 'WebRTC 连接已关闭',
-    webRtcError: 'WebRTC 视频错误',
+    webRtcError: '实时视频错误',
     webRtcNoProducer: 'daemon 未上报 WebRTC 视频生产者',
     webRtcAudio: 'WebRTC 双向语音',
     webRtcAudioReady: '麦克风已接入，默认保持静音',
@@ -704,8 +972,7 @@ const appCopyZh = AppCopy(
     knownDevices: '已知设备',
     compatibility: '兼容性',
     readOnlyNotice: '本阶段只读展示状态，不执行配对、连接、修复或音频测试动作。',
-    controlNotice:
-        '本页通过 Control Agent /api/v2/commands 执行明确的音频和蓝牙操作，不直接调用系统命令。',
+    controlNotice: '蓝牙播放由 Edge 统一编排；配对和设备管理命令由 Control Agent 执行。',
     currentVolume: '当前音量',
     volumeNotReported: '暂未上报',
     apply: '应用',
@@ -739,13 +1006,88 @@ const appCopyZh = AppCopy(
     issues: '问题',
     noKnownDevices: '暂无已知蓝牙设备',
     commandUnavailable: 'Agent 命令不可用',
+    edgeOperationBusy: 'Edge 媒体操作执行中',
+    bluetoothDeviceNotConnected: '没有已连接的蓝牙 A2DP 设备',
+    bluetoothAlreadyRunning: '蓝牙音频已在播放',
+    bluetoothOfficialPathUnsupported: '官方 daemon 暂不支持纯音频 WebRTC，蓝牙扬声器功能已停用',
+    bluetoothDisconnected: '未连接',
+    bluetoothWaitingAudio: '等待手机音频',
+    bluetoothPlaying: '播放中',
+    bluetoothDegraded: '播放质量下降',
+    bluetoothFaulted: '蓝牙音频故障',
+    bluetoothMetricsIdle: '音频桥未运行',
+    bluetoothDecoderUnexpected: '检测到不应运行的视频解码器',
     blockedDeepStandby: '深度待机下不可执行此操作',
     refreshMedia: '刷新媒体',
     noPayload: '暂无数据',
   ),
+  settings: SettingsCopy(
+    deviceAndConnection: '设备与连接',
+    audio: '音频',
+    motors: '电机',
+    deviceInfo: '机器人信息',
+    serviceStatus: '服务状态',
+    robotName: '机器人名称',
+    hardwareId: '硬件 ID',
+    wlanIp: 'WLAN 地址',
+    version: '版本',
+    endpoint: '只读地址',
+    edge: 'Windows Edge',
+    agent: 'Control Agent',
+    daemon: '官方 daemon',
+    state: '状态',
+    latency: '延迟',
+    observedAt: '更新时间',
+    readOnly: '只读',
+    liveData: '数据来自 Edge 统一状态，页面不会直连机器人。',
+    outputVolume: '机器人扬声器音量',
+    microphoneVolume: '机器人麦克风音量',
+    testSound: '播放测试声音',
+    testingSound: '正在播放测试声音…',
+    testSoundHint: 'Edge 会临时协调媒体所有权，并调用官方 daemon 播放测试音。',
+    volumeApplyHint: '松开滑块后立即通过官方 daemon 应用。',
+    motorMode: '当前电机模式',
+    enableMotors: '启用电机',
+    disableMotors: '禁用电机',
+    motorSafetyHint: '启用会让机器人保持当前位置；请确认机器人周围安全。',
+    motorSelfTest: '运行轻量自检',
+    motorSelfTesting: '正在运行轻量自检…',
+    motorSelfTestHint: '约 6–10 秒：身体、头部和两根天线会依次进行小幅平滑运动，正常结束后恢复原姿态和原电机模式。',
+    stopMotorSelfTest: '立即停止并禁用电机',
+    commandBlocked: '当前状态不允许执行机器人设置。',
+    activeApp: '官方 App 正在占用机器人',
+    runningMove: '机器人已有运动正在执行',
+    controlLock: '机器人控制锁已被占用',
+    testSoundSuccess: '测试声音请求已完成',
+    connectionChecking: '检查中',
+    connectionConnected: '已连接',
+    connectionDegraded: '连接降级',
+    connectionDisconnected: '连接断开',
+    connectionFaulted: '连接异常',
+    lastConfirmed: '上次确认',
+    lastResult: '上次结果',
+    backendDisconnectedDiscovery: '电脑后端连接断开，启动后可扫描机器人。',
+    reachyBackendProcesses: 'Reachy 后端进程',
+    externalRuntimeProcesses: '外部运行环境',
+    developmentProcesses: '开发工具',
+    backendProcessesStopped: 'Reachy 后端进程已全部停止',
+    backendProcessesHint: '这些进程由 Reachy 电脑后端启动、停止和管理。',
+    externalProcessesHint: 'Docker 与 WSL 独立运行，不受 Reachy 管理，也不代表 Reachy 后端在线。',
+    developmentProcessesHint: 'Dart 与 Flutter 工具仅用于开发调试，不受 Reachy 后端操作影响。',
+    noProcesses: '没有发现此类进程。',
+    liveKitServiceRole: 'LiveKit 服务',
+    liveKitRuntimeRole: 'LiveKit 运行时',
+    edgeServiceRole: 'Edge 服务',
+    edgeRuntimeRole: 'Edge 运行时',
+    externalRuntimeRole: '外部运行环境',
+    developmentToolRole: '开发工具',
+    managedByReachy: 'Reachy 管理',
+    notManagedByReachy: '不受 Reachy 管理',
+    developmentOnly: '仅用于开发',
+  ),
   appTitle: 'Reachy Mini',
   windowsControl: 'Windows 控制台',
-  privateNote: '仅限 LAN/VPN。不要公开 8000、8042、8044 或 8443 端口。',
+  privateNote: '仅限 LAN/VPN。不要公开 8000、8044 或 8443 端口。',
   pollingPaused: '未连接',
   phaseOne: '阶段 1 壳体',
   phaseTwo: '阶段 2 服务',
@@ -753,6 +1095,12 @@ const appCopyZh = AppCopy(
   refresh: '刷新',
   refreshLocalMessage: '本地刷新已记录。第 1 阶段不请求 Reachy。',
   refreshProbeMessage: '正在重新探测 Reachy 只读状态。',
+  startEdgeService: '启动电脑后端',
+  startingEdgeService: '正在启动电脑后端',
+  edgeServiceRecoveryDetail: '电脑后端由原生 LiveKit 和 Edge 组成；只有全部健康后机器人状态和媒体控制才会启用。',
+  edgeServiceRecoveryUnsupported: '当前平台不能控制 Windows 电脑后端。',
+  edgeServiceStarted: '电脑后端已开启，正在刷新机器人状态。',
+  edgeServiceStartFailed: '电脑后端操作失败',
   themeLight: '切换到亮色主题',
   themeDark: '切换到暗色主题',
   languageToggle: '切换语言',
@@ -776,7 +1124,7 @@ const appCopyZh = AppCopy(
   noNetworkTitle: '没有网络请求',
   noNetworkDetail: '当前阶段只搭建 Windows 应用壳、路由和共享组件。',
   servicesReadyTitle: '核心服务已接入',
-  servicesReadyDetail: '启动时会读取本地配置，并对 Agent、Daemon、Testbench 做只读探测。',
+  servicesReadyDetail: '启动时会读取本地配置，并对 Edge、Agent 和 Daemon 做只读探测。',
   eventLogTitle: '事件日志',
   eventLogEmpty: '暂无事件',
   lastProbe: '上次探测',
@@ -789,11 +1137,11 @@ const appCopyZh = AppCopy(
     DesktopRouteId.diagnostics: '监控 · 诊断和端点检查',
     DesktopRouteId.motors: '控制 · 电机和运行状态',
     DesktopRouteId.moves: '控制 · 动作库和播放控制',
-    DesktopRouteId.media: '控制 · 摄像头、媒体库、音频和蓝牙',
-    DesktopRouteId.files: '资源 · 远程文件浏览',
+    DesktopRouteId.media: '控制 · 摄像头、实时音频和蓝牙',
+    DesktopRouteId.files: '资源 · 本地媒体文件与归档管理',
     DesktopRouteId.apps: '资源 · App 管理',
     DesktopRouteId.nas: '资源 · NAS 配置',
-    DesktopRouteId.settings: '系统 · 连接、主题和桌面设置',
+    DesktopRouteId.settings: '系统 · 设备连接、音频和电机设置',
   },
   groupLabels: {
     DesktopRouteGroup.monitor: '监控',
@@ -921,19 +1269,54 @@ const appCopyEn = AppCopy(
     audio: 'Audio',
     bluetooth: 'Bluetooth',
     manualTraffic: 'Video traffic starts only after an explicit Start action.',
-    webRtcPath: 'Control Agent /api/v2/media/camera/frame',
-    webRtcRuntimeUnavailable: 'Agent camera preview is unavailable.',
-    webRtcRuntimeStatus: 'Agent camera runtime',
-    webRtcRuntimeChecking: 'Checking Agent camera worker',
-    webRtcRuntimeAvailable: 'Agent camera worker is available',
+    edgeServiceOffline: 'Edge service is not running',
+    captureMaster: 'Live capture master switch',
+    captureOnDemand: 'On demand; no capture without an active viewer',
+    captureDisabled: 'Live capture is disabled',
+    videoIdle: 'Live video idle',
+    videoStarting: 'Starting live video',
+    videoLiveState: 'Live video connected',
+    videoFaulted: 'Live video faulted',
+    validatedVideoRequired: 'A validated live video frame is required',
+    edgeMediaRuntime: 'Edge media runtime',
+    currentResolution: 'Current resolution',
+    mediaOperationFailed: 'Media operation failed',
+    recentRecording: 'Last recording',
+    recoveredRecordingUnverified: 'Recovered recording · source unverified',
+    startRecording: 'Start recording',
+    stopRecording: 'Stop recording',
+    imageSaved: 'Image saved',
+    recordingStarting: 'Starting recording',
+    recordingStarted: 'Recording started',
+    recordingEnding: 'Ending recording',
+    recordingEnded: 'Recording ended',
+    recordingSaved: 'Recording saved',
+    recording: 'Recording',
+    cameraControl: 'Camera control',
+    streamSource: 'Stream source',
+    statusOverview: 'Status overview',
+    edgeServiceOnline: 'Edge service online',
+    liveVideoVisible: 'Live video status',
+    liveVideoStopped: 'Live video stopped',
+    localVideoRendered: 'Local renderer status',
+    recentEvents: 'Recent events',
+    mediaControlErrors: 'Media control and backend errors',
+    daemonCameraOffline: 'Reachy daemon camera is offline',
+    liveKitReadyHint:
+        'LiveKit is ready and will wait for the robot video track after start',
+    webRtcPath: 'Edge native LiveKit video publishing',
+    webRtcRuntimeUnavailable: 'LiveKit preview is unavailable.',
+    webRtcRuntimeStatus: 'LiveKit runtime',
+    webRtcRuntimeChecking: 'Checking LiveKit runtime',
+    webRtcRuntimeAvailable: 'LiveKit runtime is available',
     webRtcDeferred: 'Video starts after you click Start live video.',
-    webRtcConnecting: 'Starting Agent camera',
-    webRtcSignalling: 'Starting Agent camera session',
-    webRtcSession: 'Agent camera session requested',
-    webRtcLive: 'Agent live preview is active',
-    webRtcClosed: 'Agent camera preview stopped',
-    webRtcError: 'Agent camera preview error',
-    webRtcNoProducer: 'Agent camera worker did not report video frames',
+    webRtcConnecting: 'Starting Edge media bridge',
+    webRtcSignalling: 'Connecting LiveKit room',
+    webRtcSession: 'LiveKit room connected',
+    webRtcLive: 'LiveKit video is active',
+    webRtcClosed: 'LiveKit preview stopped',
+    webRtcError: 'LiveKit preview error',
+    webRtcNoProducer: 'Edge media bridge did not report video frames',
     webRtcAudio: 'WebRTC two-way voice',
     webRtcAudioReady: 'Microphone is attached and muted by default',
     webRtcAudioError: 'WebRTC audio error',
@@ -980,7 +1363,7 @@ const appCopyEn = AppCopy(
     readOnlyNotice:
         'This phase is read-only: no pairing, connect, repair, or audio test action is executed.',
     controlNotice:
-        'This page sends explicit audio and Bluetooth actions through Control Agent /api/v2/commands and does not call host system commands directly.',
+        'Edge orchestrates Bluetooth playback; Control Agent handles pairing and device management commands.',
     currentVolume: 'Current volume',
     volumeNotReported: 'Not reported yet',
     apply: 'Apply',
@@ -1014,14 +1397,99 @@ const appCopyEn = AppCopy(
     issues: 'Issues',
     noKnownDevices: 'No known Bluetooth devices',
     commandUnavailable: 'Agent commands unavailable',
+    edgeOperationBusy: 'Edge media operation in progress',
+    bluetoothDeviceNotConnected: 'No connected Bluetooth A2DP device',
+    bluetoothAlreadyRunning: 'Bluetooth audio is already playing',
+    bluetoothOfficialPathUnsupported:
+        'The official daemon does not yet support audio-only WebRTC; Bluetooth speaker playback is disabled',
+    bluetoothDisconnected: 'Disconnected',
+    bluetoothWaitingAudio: 'Waiting for phone audio',
+    bluetoothPlaying: 'Playing',
+    bluetoothDegraded: 'Playback degraded',
+    bluetoothFaulted: 'Bluetooth audio faulted',
+    bluetoothMetricsIdle: 'Audio bridge is idle',
+    bluetoothDecoderUnexpected: 'Unexpected video decoder detected',
     blockedDeepStandby: 'This action is blocked in deep standby',
     refreshMedia: 'Refresh media',
     noPayload: 'No payload',
   ),
+  settings: SettingsCopy(
+    deviceAndConnection: 'Device & connection',
+    audio: 'Audio',
+    motors: 'Motors',
+    deviceInfo: 'Robot information',
+    serviceStatus: 'Service status',
+    robotName: 'Robot name',
+    hardwareId: 'Hardware ID',
+    wlanIp: 'WLAN address',
+    version: 'Version',
+    endpoint: 'Read-only endpoint',
+    edge: 'Windows Edge',
+    agent: 'Control Agent',
+    daemon: 'Official daemon',
+    state: 'State',
+    latency: 'Latency',
+    observedAt: 'Observed at',
+    readOnly: 'Read only',
+    liveData:
+        'Data comes from the Edge unified status; this page never connects to the robot directly.',
+    outputVolume: 'Robot speaker volume',
+    microphoneVolume: 'Robot microphone volume',
+    testSound: 'Play test sound',
+    testingSound: 'Playing test sound…',
+    testSoundHint:
+        'Edge temporarily coordinates media ownership, then asks the official daemon to play the test sound.',
+    volumeApplyHint:
+        'Applied through the official daemon when the slider is released.',
+    motorMode: 'Current motor mode',
+    enableMotors: 'Enable motors',
+    disableMotors: 'Disable motors',
+    motorSafetyHint:
+        'Enabling holds the current pose. Make sure the robot has clear space.',
+    motorSelfTest: 'Run gentle self-test',
+    motorSelfTesting: 'Running gentle self-test…',
+    motorSelfTestHint:
+        'About 6–10 seconds: the body, head, and both antennas move gently in sequence. Normal completion restores the original pose and motor mode.',
+    stopMotorSelfTest: 'Stop now and disable motors',
+    commandBlocked: 'Robot settings are blocked by the current runtime state.',
+    activeApp: 'An official app currently owns the robot',
+    runningMove: 'Another robot move is already running',
+    controlLock: 'The robot control lock is occupied',
+    testSoundSuccess: 'Test sound request completed',
+    connectionChecking: 'Checking',
+    connectionConnected: 'Connected',
+    connectionDegraded: 'Connection degraded',
+    connectionDisconnected: 'Connection disconnected',
+    connectionFaulted: 'Connection fault',
+    lastConfirmed: 'Last confirmed',
+    lastResult: 'Previous result',
+    backendDisconnectedDiscovery:
+        'The computer backend is disconnected. Start it to scan for robots.',
+    reachyBackendProcesses: 'Reachy backend processes',
+    externalRuntimeProcesses: 'External runtime environment',
+    developmentProcesses: 'Development tools',
+    backendProcessesStopped: 'All Reachy backend processes are stopped',
+    backendProcessesHint:
+        'These processes are started, stopped, and managed by the Reachy computer backend.',
+    externalProcessesHint:
+        'Docker and WSL run independently. Reachy does not manage them, and their presence does not mean the backend is online.',
+    developmentProcessesHint:
+        'Dart and Flutter tools are for development only and are not affected by backend operations.',
+    noProcesses: 'No processes in this group were found.',
+    liveKitServiceRole: 'LiveKit service',
+    liveKitRuntimeRole: 'LiveKit runtime',
+    edgeServiceRole: 'Edge service',
+    edgeRuntimeRole: 'Edge runtime',
+    externalRuntimeRole: 'External runtime',
+    developmentToolRole: 'Development tool',
+    managedByReachy: 'Managed by Reachy',
+    notManagedByReachy: 'Not managed by Reachy',
+    developmentOnly: 'Development only',
+  ),
   appTitle: 'Reachy Mini',
   windowsControl: 'Windows console',
   privateNote:
-      'LAN/VPN only. Do not expose ports 8000, 8042, 8044, or 8443 publicly.',
+      'LAN/VPN only. Do not expose ports 8000, 8044, or 8443 publicly.',
   pollingPaused: 'Disconnected',
   phaseOne: 'Phase 1 shell',
   phaseTwo: 'Phase 2 services',
@@ -1030,6 +1498,15 @@ const appCopyEn = AppCopy(
   refreshLocalMessage:
       'Local refresh recorded. Phase 1 does not request Reachy.',
   refreshProbeMessage: 'Refreshing read-only Reachy probe.',
+  startEdgeService: 'Start computer backend',
+  startingEdgeService: 'Starting computer backend',
+  edgeServiceRecoveryDetail:
+      'The computer backend includes native LiveKit and Edge. Robot status and media controls are enabled only when both components are healthy.',
+  edgeServiceRecoveryUnsupported:
+      'This platform cannot control the Windows computer backend.',
+  edgeServiceStarted:
+      'The computer backend is online. Refreshing robot status.',
+  edgeServiceStartFailed: 'Computer backend operation failed',
   themeLight: 'Switch to light theme',
   themeDark: 'Switch to dark theme',
   languageToggle: 'Switch language',
@@ -1058,7 +1535,7 @@ const appCopyEn = AppCopy(
       'This phase only builds the Windows shell, routes, and shared components.',
   servicesReadyTitle: 'Core services are connected',
   servicesReadyDetail:
-      'Startup loads local config and probes Agent, Daemon, and Testbench with read-only requests.',
+      'Startup loads local config and probes Edge, Agent, and Daemon with read-only requests.',
   eventLogTitle: 'Event log',
   eventLogEmpty: 'No events yet',
   lastProbe: 'Last probe',
@@ -1073,12 +1550,11 @@ const appCopyEn = AppCopy(
     DesktopRouteId.diagnostics: 'Monitor · diagnostics and endpoint checks',
     DesktopRouteId.motors: 'Control · motors and runtime state',
     DesktopRouteId.moves: 'Control · move library and playback controls',
-    DesktopRouteId.media:
-        'Control · camera, media library, audio, and Bluetooth',
-    DesktopRouteId.files: 'Resources · remote file browser',
+    DesktopRouteId.media: 'Control · camera, live audio, and Bluetooth',
+    DesktopRouteId.files: 'Resources · local media files and archives',
     DesktopRouteId.apps: 'Resources · app manager',
     DesktopRouteId.nas: 'Resources · NAS setup',
-    DesktopRouteId.settings: 'System · connection, theme, and desktop settings',
+    DesktopRouteId.settings: 'System · device, audio, and motor settings',
   },
   groupLabels: {
     DesktopRouteGroup.monitor: 'Monitor',

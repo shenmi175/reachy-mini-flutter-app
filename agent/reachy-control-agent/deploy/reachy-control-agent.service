@@ -6,16 +6,19 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=pollen
-WorkingDirectory=/opt/reachy-control-agent
+SupplementaryGroups=adm systemd-journal
+WorkingDirectory=/var/lib/reachy-control-agent
 Environment=REACHY_DAEMON_URL=http://127.0.0.1:8000
-Environment=REACHY_TESTBENCH_URL=http://127.0.0.1:8042
 Environment=REACHY_CONTROL_AGENT_HOST=0.0.0.0
 Environment=REACHY_CONTROL_AGENT_PORT=8044
 Environment=XDG_RUNTIME_DIR=/run/user/1000
 Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+Environment=PYTHONNOUSERSITE=1
 ExecStart=/opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app
 Restart=on-failure
 RestartSec=2
+KillMode=control-group
+TimeoutStopSec=15
 
 [Install]
 WantedBy=multi-user.target

@@ -1,0 +1,156 @@
+2026-07-12T13:58:03+01:00
+Device 4C:2E:B4:4F:7D:F7 (public)
+	Name: ÕÔ±b²©µÄiPad
+	Alias: ÕÔ±b²©µÄiPad
+	Class: 0x006a0110 (6947088)
+	Icon: computer
+	Paired: yes
+	Bonded: yes
+	Trusted: no
+	Blocked: no
+	Connected: yes
+	LegacyPairing: no
+	UUID: Vendor specific           (00000000-deca-fade-deca-deafdecacafe)
+	UUID: Service Discovery Serve.. (00001000-0000-1000-8000-00805f9b34fb)
+	UUID: Audio Source              (0000110a-0000-1000-8000-00805f9b34fb)
+	UUID: A/V Remote Control Target (0000110c-0000-1000-8000-00805f9b34fb)
+	UUID: Advanced Audio Distribu.. (0000110d-0000-1000-8000-00805f9b34fb)
+	UUID: A/V Remote Control        (0000110e-0000-1000-8000-00805f9b34fb)
+	UUID: NAP                       (00001116-0000-1000-8000-00805f9b34fb)
+	UUID: Handsfree Audio Gateway   (0000111f-0000-1000-8000-00805f9b34fb)
+	UUID: Message Access Server     (00001132-0000-1000-8000-00805f9b34fb)
+	UUID: PnP Information           (00001200-0000-1000-8000-00805f9b34fb)
+	UUID: Generic Access Profile    (00001800-0000-1000-8000-00805f9b34fb)
+	UUID: Generic Attribute Profile (00001801-0000-1000-8000-00805f9b34fb)
+	UUID: Current Time Service      (00001805-0000-1000-8000-00805f9b34fb)
+	UUID: Device Information        (0000180a-0000-1000-8000-00805f9b34fb)
+	UUID: Battery Service           (0000180f-0000-1000-8000-00805f9b34fb)
+	UUID: Vendor specific           (02030302-1d19-415f-86f2-22a2106a0a77)
+	UUID: Vendor specific           (1ff31936-572e-4b36-a2bf-b2409b1aa6f4)
+	UUID: Vendor specific           (7905f431-b5ce-4e99-a40f-4b1e122d00d0)
+	UUID: Vendor specific           (89d3502b-0f36-433a-8ef4-c502ad55f8dc)
+	UUID: Vendor specific           (9fa480e0-4967-4542-9390-d343dc5d04ae)
+	UUID: Vendor specific           (d0611e78-bbb4-4591-a5f8-487910ae4366)
+	Modalias: bluetooth:v004Cp760Ed1A50
+	Battery Percentage: 0x41 (65)
+/org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source
+    PID    PPID %CPU %MEM COMMAND
+  21561   21557  100  0.0 ps -eo pid,ppid,pcpu,pmem,args --sort=-pcpu
+    997     981 75.1  5.7 python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start
+  21528       1 46.9  0.3 /usr/lib/systemd/systemd --user
+  21549   21528 17.3  0.0 /usr/bin/mpris-proxy
+    980       1 11.1  2.1 /opt/reachy-control-agent/.venv/bin/python -m reachy_control_agent.app
+  21554   21528 10.0  0.0 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+    762       1  9.1  0.1 /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+  21517     965  3.3  0.2 sshd-session: pollen [priv]
+   1495    1010  2.1  0.1 /usr/libexec/netdata/plugins.d/apps.plugin 1
+    979       1  1.1  1.2 /usr/sbin/netdata -P /run/netdata/netdata.pid -D
+    760       1  1.1  0.1 /usr/libexec/bluetooth/bluetoothd
+    793       1  0.6  0.2 /usr/bin/bluealsa -S -p a2dp-source -p a2dp-sink
+     47       2  0.6  0.0 [kworker/u17:1-events_unbound]
+  20407       2  0.6  0.0 [kworker/u17:0-events_unbound]
+     88       2  0.5  0.0 [vchiq-slot/0]
+   4165       2  0.5  0.0 [kworker/u17:6-events_unbound]
+  12223       2  0.4  0.0 [kworker/u17:5-events_unbound]
+   1923       2  0.4  0.0 [kworker/u17:4-events_unbound]
+     54       2  0.3  0.0 [kworker/u17:2-events_unbound]
+Jul 12 13:56:04 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:56:04 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:44098 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:56:06 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:56:06 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:59653 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:56:10 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:56:10 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:44102 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:56:12 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:56:12 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:59668 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:56:15 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:56:15 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:49916 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:56:16 reachy-mini launcher.sh[997]: 2026-07-12T12:56:16.117577Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Pong(b""))
+Jul 12 13:56:18 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:56:18 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:59675 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:56:21 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:56:21 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:49928 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:56:23 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:56:23 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:59682 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:56:27 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:56:27 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:46338 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:56:27 reachy-mini launcher.sh[997]: 2026-07-12T12:56:27.811854Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Pong(b""))
+Jul 12 13:56:29 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:56:29 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:59693 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:56:32 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:56:32 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:45256 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:56:35 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:56:35 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:59700 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:56:38 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:56:38 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:45268 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:56:40 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:56:40 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:59708 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:56:44 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:56:44 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:47510 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:56:46 reachy-mini launcher.sh[997]: 2026-07-12T12:56:46.119017Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Pong(b""))
+Jul 12 13:56:46 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:56:46 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:59716 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:56:50 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:56:50 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:47514 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:56:52 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:56:52 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:59723 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:56:55 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:56:55 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:56826 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:56:57 reachy-mini launcher.sh[997]: 2026-07-12T12:56:57.813202Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Pong(b""))
+Jul 12 13:56:57 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:56:57 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:59731 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:57:01 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:57:01 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:56842 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:57:03 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:57:03 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:57569 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:57:06 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:57:06 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:36614 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:57:09 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:57:09 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:57580 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:57:12 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:57:12 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:40150 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:57:14 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:57:14 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:57590 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:57:16 reachy-mini launcher.sh[997]: 2026-07-12T12:57:16.120447Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Pong(b""))
+Jul 12 13:57:18 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:57:18 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:40162 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:57:20 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:57:20 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:57602 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:57:23 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:57:23 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:50970 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:57:26 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:57:26 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:57610 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:57:27 reachy-mini launcher.sh[997]: 2026-07-12T12:57:27.813847Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Pong(b""))
+Jul 12 13:57:29 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:57:29 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:50974 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:57:31 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:57:31 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:57620 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:57:31 reachy-mini launcher.sh[997]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+Jul 12 13:57:35 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:57:35 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:55678 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:57:37 reachy-mini launcher.sh[997]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+Jul 12 13:57:37 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:57:37 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:57626 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:57:40 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:57:40 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:55682 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:57:42 reachy-mini launcher.sh[997]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+Jul 12 13:57:42 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:57:42 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:57637 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:57:46 reachy-mini launcher.sh[997]: 2026-07-12T12:57:46.122804Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Pong(b""))
+Jul 12 13:57:46 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:57:46 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:54058 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:57:47 reachy-mini launcher.sh[997]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+Jul 12 13:57:48 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:57:48 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:57644 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:57:52 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:57:52 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:46284 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:57:53 reachy-mini launcher.sh[997]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+Jul 12 13:57:54 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:57:54 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:57651 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:57:57 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:57:57 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:46296 - "GET /api/daemon/status HTTP/1.1" 200
+Jul 12 13:57:57 reachy-mini launcher.sh[997]: 2026-07-12T12:57:57.814203Z  INFO ThreadId(01) gst_plugin_webrtc_signalling::server: Received message Ok(Pong(b""))
+Jul 12 13:57:58 reachy-mini launcher.sh[997]: reachy_mini.media.central_signaling_relay - INFO - [Central Relay] _send_to_central OK type=setPeerStatus
+Jul 12 13:57:59 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/volume/current HTTP/1.1" 200
+Jul 12 13:57:59 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:57658 - "GET /api/volume/microphone/current HTTP/1.1" 200
+Jul 12 13:58:03 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 192.168.1.106:55262 - "GET /api/media/status HTTP/1.1" 200
+Jul 12 13:58:03 reachy-mini launcher.sh[997]: uvicorn.access - INFO - 127.0.0.1:36252 - "GET /api/daemon/status HTTP/1.1" 200

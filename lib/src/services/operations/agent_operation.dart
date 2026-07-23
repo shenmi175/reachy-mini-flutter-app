@@ -77,7 +77,20 @@ class AgentOperationStatus {
     final root = _record(value);
     if (root == null || root['ok'] == false) return null;
     final data = _record(root['data']);
-    if (data == null || data['operationId'] == null) return null;
+    if (data == null) return null;
+    final operationId = _string(data['operationId']);
+    final status = _string(data['status']);
+    const taskStatuses = {'queued', 'running', 'succeeded', 'failed'};
+    // Edge media controls also return an operationId, but they are synchronous
+    // control acknowledgements rather than Agent background tasks. Requiring an
+    // explicit task status prevents those responses from being reported as the
+    // fabricated "queued/unknown" state.
+    if (operationId == null ||
+        operationId.isEmpty ||
+        status == null ||
+        !taskStatuses.contains(status)) {
+      return null;
+    }
     return AgentOperationStatus.fromData(data);
   }
 

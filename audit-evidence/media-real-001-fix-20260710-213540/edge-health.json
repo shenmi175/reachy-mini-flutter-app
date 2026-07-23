@@ -1,0 +1,18 @@
+﻿{
+    "ok":  true,
+    "request_id":  "c85f6bf5d1f148f1b48477236da0aa38",
+    "data":  {
+                 "service":  "windows-edge-backend",
+                 "version":  "0.1.0",
+                 "status":  "ok",
+                 "uptimeSeconds":  15,
+                 "checks":  {
+                                "config":  "ok",
+                                "logs":  "ok",
+                                "liveKit":  "configured",
+                                "mediaPipeline":  "configured",
+                                "recorder":  "configured"
+                            }
+             },
+    "error":  null
+}

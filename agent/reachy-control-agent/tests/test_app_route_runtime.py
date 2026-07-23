@@ -47,21 +47,21 @@ class AppRouteRuntimeTests(unittest.TestCase):
         runtime = ControlAgentRouteRuntime(version="unit", state=state)
         move_cache = {"moves": []}
         app_cache = {"apps": []}
-        media_library = object()
+        nas = object()
 
         runtime.MOVE_CATALOG_CACHE = move_cache
         runtime.APP_CATALOG_CACHE = app_cache
-        runtime.media_library = media_library
+        runtime.nas = nas
 
         self.assertIs(runtime.APP_RUNTIME_STATE, state)
         self.assertIs(state.move_catalog_cache, move_cache)
         self.assertIs(state.app_catalog_cache, app_cache)
-        self.assertIs(state.media_library, media_library)
+        self.assertIs(state.nas, nas)
 
     def test_runtime_calls_health_service_by_default(self) -> None:
         runtime = ControlAgentRouteRuntime(version="unit", state=create_runtime_state())
 
-        async def fake_health(_client: object, _get_json: object, _daemon_url: str, _testbench_url: str, _version: str, _timestamp: int) -> dict[str, object]:
+        async def fake_health(_client: object, _get_json: object, _daemon_url: str, _version: str, _timestamp: int) -> dict[str, object]:
             return {"owner": "core"}
 
         with patch.object(app_route_runtime_core, "build_health_payload", side_effect=fake_health) as health_call:
@@ -70,8 +70,7 @@ class AppRouteRuntimeTests(unittest.TestCase):
         health_call.assert_called_once()
         health_args = health_call.call_args.args
         self.assertEqual(health_args[2], "http://127.0.0.1:8000")
-        self.assertEqual(health_args[3], "http://127.0.0.1:8042")
-        self.assertEqual(health_args[4], "unit")
+        self.assertEqual(health_args[3], "unit")
 
     def test_runtime_calls_move_catalog_services_by_default(self) -> None:
         runtime = ControlAgentRouteRuntime(version="unit", state=create_runtime_state())
@@ -135,15 +134,12 @@ class AppRouteRuntimeTests(unittest.TestCase):
             patch.object(app_route_runtime_resources, "json_from_client_provider", side_effect=fake_json_provider) as json_call,
             patch.object(app_route_runtime_resources, "model_urdf_response", side_effect=fake_model_urdf) as model_call,
         ):
-            self.assertEqual(asyncio.run(runtime.cameras()), {"owner": "camera_catalog"})
             self.assertEqual(asyncio.run(runtime.moves()), {"owner": "move_catalog"})
             self.assertEqual(asyncio.run(runtime.model_urdf("robot.urdf")), {"owner": "model"})
 
-        self.assertEqual(json_call.call_count, 2)
+        self.assertEqual(json_call.call_count, 1)
         self.assertIs(json_call.call_args_list[0].args[0].__self__, runtime)
-        self.assertEqual(json_call.call_args_list[0].args[0].__name__, "camera_catalog")
-        self.assertIs(json_call.call_args_list[1].args[0].__self__, runtime)
-        self.assertEqual(json_call.call_args_list[1].args[0].__name__, "move_catalog")
+        self.assertEqual(json_call.call_args_list[0].args[0].__name__, "move_catalog")
         model_call.assert_called_once()
         self.assertIs(model_call.call_args.args[0].__self__, runtime)
         self.assertEqual(model_call.call_args.args[1].__name__, "safe_child_path")
@@ -170,24 +166,21 @@ class AppRouteRuntimeTests(unittest.TestCase):
         self.assertEqual(dispatch_call.call_args.args[3].daemon_url, "http://127.0.0.1:8000")
         action_call.assert_called_once_with({"name": "ignored"})
 
-    def test_runtime_calls_live_services_and_webrtc_service_by_default(self) -> None:
+    def test_runtime_calls_live_services_by_default(self) -> None:
         runtime = ControlAgentRouteRuntime(version="unit", state=create_runtime_state())
 
         with (
             patch.object(app_route_runtime_live, "normalize_live_topic_from_service", return_value="system") as topic_call,
             patch.object(app_route_runtime_live, "live_topic_payload_from_service", return_value={"owner": "live"}) as payload_call,
-            patch.object(app_route_runtime_live, "daemon_webrtc_url_from_service", return_value="ws://owner") as webrtc_call,
         ):
             self.assertEqual(runtime.normalize_live_topic("System"), "system")
             self.assertEqual(runtime.live_topic_payload({"system": {}}, "system"), {"owner": "live"})
-            self.assertEqual(runtime.daemon_webrtc_url(), "ws://owner")
 
         topic_call.assert_called_once()
         self.assertEqual(topic_call.call_args.args[0], "System")
         payload_call.assert_called_once()
         self.assertEqual(payload_call.call_args.args[0], {"system": {}})
         self.assertEqual(payload_call.call_args.args[1], "system")
-        webrtc_call.assert_called_once_with("http://127.0.0.1:8000", "")
 
     def test_runtime_calls_app_catalog_service_and_system_owner_by_default(self) -> None:
         runtime = ControlAgentRouteRuntime(version="unit", state=create_runtime_state())
@@ -231,7 +224,7 @@ class AppRouteRuntimeTests(unittest.TestCase):
     def test_app_module_uses_explicit_route_runtime(self) -> None:
         self.assertIsInstance(app_module.APP_ROUTE_RUNTIME, ControlAgentRouteRuntime)
         self.assertIsNot(app_module.APP_ROUTE_RUNTIME, app_module)
-        self.assertIs(app_module.route_services().media_library_provider(), app_module.APP_ROUTE_RUNTIME.media_library)
+        self.assertIs(app_module.route_services().bluetooth_audio_provider(), app_module.APP_ROUTE_RUNTIME.bluetooth_audio)
 
 
 if __name__ == "__main__":

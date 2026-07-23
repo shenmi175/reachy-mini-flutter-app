@@ -1,0 +1,93 @@
+[
+    {
+        "capturedAt":  "2026-07-10T14:42:31.0088054Z",
+        "running":  true,
+        "ready":  true,
+        "fps":  25.17,
+        "frames":  1793,
+        "lastFrameAt":  "2026-07-10T14:42:30.644+00:00",
+        "contentState":  "healthy",
+        "lumaRange":  215,
+        "activeLeaseCount":  1,
+        "workingSetMB":  124.63,
+        "cpuSeconds":  62.28
+    },
+    {
+        "capturedAt":  "2026-07-10T14:42:41.1015717Z",
+        "running":  true,
+        "ready":  true,
+        "fps":  25.23,
+        "frames":  2043,
+        "lastFrameAt":  "2026-07-10T14:42:40.646+00:00",
+        "contentState":  "healthy",
+        "lumaRange":  215,
+        "activeLeaseCount":  1,
+        "workingSetMB":  124.67,
+        "cpuSeconds":  70.12
+    },
+    {
+        "capturedAt":  "2026-07-10T14:42:51.1438472Z",
+        "running":  true,
+        "ready":  true,
+        "fps":  25.22,
+        "frames":  2293,
+        "lastFrameAt":  "2026-07-10T14:42:50.646+00:00",
+        "contentState":  "healthy",
+        "lumaRange":  215,
+        "activeLeaseCount":  1,
+        "workingSetMB":  124.71,
+        "cpuSeconds":  80.58
+    },
+    {
+        "capturedAt":  "2026-07-10T14:43:01.2300619Z",
+        "running":  true,
+        "ready":  true,
+        "fps":  25.19,
+        "frames":  2543,
+        "lastFrameAt":  "2026-07-10T14:43:00.642+00:00",
+        "contentState":  "healthy",
+        "lumaRange":  215,
+        "activeLeaseCount":  1,
+        "workingSetMB":  124.71,
+        "cpuSeconds":  88.94
+    },
+    {
+        "capturedAt":  "2026-07-10T14:43:11.2663977Z",
+        "running":  true,
+        "ready":  true,
+        "fps":  25.1,
+        "frames":  2793,
+        "lastFrameAt":  "2026-07-10T14:43:10.652+00:00",
+        "contentState":  "healthy",
+        "lumaRange":  215,
+        "activeLeaseCount":  1,
+        "workingSetMB":  123.69,
+        "cpuSeconds":  98.38
+    },
+    {
+        "capturedAt":  "2026-07-10T14:43:21.3013743Z",
+        "running":  true,
+        "ready":  true,
+        "fps":  24.81,
+        "frames":  3043,
+        "lastFrameAt":  "2026-07-10T14:43:20.641+00:00",
+        "contentState":  "healthy",
+        "lumaRange":  215,
+        "activeLeaseCount":  1,
+        "workingSetMB":  123.71,
+        "cpuSeconds":  108.78
+    },
+    {
+        "capturedAt":  "2026-07-10T14:43:31.3372709Z",
+        "running":  true,
+        "ready":  true,
+        "fps":  24.82,
+        "frames":  3293,
+        "lastFrameAt":  "2026-07-10T14:43:30.638+00:00",
+        "contentState":  "healthy",
+        "lumaRange":  215,
+        "activeLeaseCount":  1,
+        "workingSetMB":  123.7,
+        "cpuSeconds":  118.14
+    }
+]

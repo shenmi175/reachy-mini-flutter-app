@@ -3,6 +3,7 @@ import '../features/overview/overview_controller.dart';
 import '../services/monitoring/live_models.dart';
 import '../services/monitoring/monitoring_snapshot.dart';
 import '../services/monitoring/runtime_mode.dart';
+import '../services/runtime/connection_attempt_controller.dart';
 import '../shared/widgets/widgets.dart';
 
 enum ConnectionOverallStatus {
@@ -12,6 +13,7 @@ enum ConnectionOverallStatus {
   probing,
   recovering,
   fallback,
+  timedOut,
 }
 
 enum ConnectionSourceId { agentApi, liveStream, runtime }
@@ -22,6 +24,7 @@ enum ConnectionDisplayPhase {
   serviceRecovery,
   degraded,
   disconnected,
+  timedOut,
 }
 
 enum ConnectionEndpointState {
@@ -127,6 +130,8 @@ ConnectionSummary buildConnectionSummary({
   required LiveMonitoringState liveState,
   required RuntimeMode runtimeMode,
   bool initializing = false,
+  bool backendReady = true,
+  ConnectionAttemptSnapshot? connectionAttempt,
 }) {
   final criticalRecovery = _criticalRecoveryActive(overviewState);
   final api = _apiSource(overviewState, initializing);
@@ -149,11 +154,14 @@ ConnectionSummary buildConnectionSummary({
     runtime: runtime,
     runtimeMode: runtimeMode,
     initializing: initializing,
+    backendReady: backendReady,
   );
   final display = _displayState(
     overviewState: overviewState,
     authority: authority,
     initializing: initializing,
+    backendReady: backendReady,
+    connectionAttempt: connectionAttempt,
   );
 
   return ConnectionSummary(
@@ -226,8 +234,45 @@ ConnectionDisplayState _displayState({
   required OverviewState overviewState,
   required ConnectionAuthoritySnapshot authority,
   required bool initializing,
+  required bool backendReady,
+  ConnectionAttemptSnapshot? connectionAttempt,
 }) {
   final diagnosticText = authority.diagnostics;
+  if (connectionAttempt?.manualRetryRequired == true) {
+    return ConnectionDisplayState(
+      phase: ConnectionDisplayPhase.timedOut,
+      overallStatus: ConnectionOverallStatus.timedOut,
+      tone: StatusTone.bad,
+      controlsLocked: true,
+      commandReady: false,
+      sourceRows: authority.sourceRows,
+      diagnosticText: connectionAttempt?.errorCode ?? diagnosticText,
+    );
+  }
+  if (connectionAttempt?.active == true) {
+    return ConnectionDisplayState(
+      phase: ConnectionDisplayPhase.reconnecting,
+      overallStatus: ConnectionOverallStatus.recovering,
+      tone: StatusTone.info,
+      controlsLocked: true,
+      commandReady: false,
+      sourceRows: authority.sourceRows,
+      diagnosticText: diagnosticText,
+    );
+  }
+  if (!backendReady &&
+      (connectionAttempt == null ||
+          connectionAttempt.status == ConnectionAttemptStatus.idle)) {
+    return ConnectionDisplayState(
+      phase: ConnectionDisplayPhase.disconnected,
+      overallStatus: ConnectionOverallStatus.offline,
+      tone: StatusTone.bad,
+      controlsLocked: true,
+      commandReady: false,
+      sourceRows: authority.sourceRows,
+      diagnosticText: 'computer backend stopped',
+    );
+  }
   final serviceRecovery =
       overviewState.recoveryMode == OverviewRecoveryMode.daemonRestart ||
       overviewState.recoveryMode == OverviewRecoveryMode.agentRestart;
@@ -271,17 +316,43 @@ ConnectionDisplayState _displayState({
 }
 
 bool _agentHealthOk(OverviewState state) {
+  final edge = _edgeStatus(state);
+  final connections = _record(edge?['connections']);
+  final machineAgent = _record(connections?['machineAgent']);
+  if (machineAgent != null) return machineAgent['state'] == 'online';
   final agentHealth = state.snapshot?.result('agent.health');
   if (agentHealth != null) return agentHealth.ok;
   return state.status == OverviewPollingStatus.ready ||
       state.status == OverviewPollingStatus.error;
 }
 
-String? _diagnosticText(
-  OverviewState state,
-  ConnectionSourceSummary api,
-  ConnectionSourceSummary live,
-) {
+String? _diagnosticText(OverviewState state, ConnectionSourceSummary api) {
+  final edge = _edgeStatus(state);
+  final issues = edge?['issues'];
+  if (issues is List) {
+    for (final value in issues) {
+      final issue = _record(value);
+      if (issue == null) continue;
+      final code = issue['code']?.toString();
+      final summary = issue['summary']?.toString();
+      final blocking = issue['blockingCapabilities'];
+      final blocksVideo =
+          blocking is List &&
+          blocking.any((value) => value.toString().contains('video'));
+      if (blocksVideo ||
+          code == 'edge_native_video_publish_failed' ||
+          code == 'edge_livekit_track_missing') {
+        final detail = [
+          if (code != null && code.isNotEmpty) code,
+          if (summary != null && summary.isNotEmpty) summary,
+        ].join(': ');
+        return 'Control online; live video publishing failed${detail.isEmpty ? '' : ': $detail'}';
+      }
+      if (code != null && code.isNotEmpty) {
+        return summary == null || summary.isEmpty ? code : '$code: $summary';
+      }
+    }
+  }
   if (state.confirmedFailedEndpointIds.isNotEmpty) {
     final endpoints = state.confirmedFailedEndpointIds.toList(growable: false)
       ..sort();
@@ -290,7 +361,7 @@ String? _diagnosticText(
   if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
     return state.errorMessage;
   }
-  return _overallDetail(api, live);
+  return api.detail;
 }
 
 ConnectionAuthoritySnapshot _authoritySnapshot({
@@ -300,6 +371,7 @@ ConnectionAuthoritySnapshot _authoritySnapshot({
   required ConnectionSourceSummary runtime,
   required RuntimeMode runtimeMode,
   required bool initializing,
+  required bool backendReady,
 }) {
   final agentApi = _endpointStateFor(api.status);
   final daemonApi = _daemonEndpointState(overviewState, runtimeMode);
@@ -310,24 +382,29 @@ ConnectionAuthoritySnapshot _authoritySnapshot({
   final criticalRecovery = _criticalRecoveryActive(overviewState);
   final degradedRecovery =
       overviewState.isRecovering && !serviceRecovery && !criticalRecovery;
-  final controlsLocked = initializing || serviceRecovery || criticalRecovery;
+  final controlsLocked =
+      initializing || !backendReady || serviceRecovery || criticalRecovery;
   final commandReady = _agentHealthOk(overviewState) && !controlsLocked;
   final daemonStartAvailable =
       commandReady &&
       daemonApi == ConnectionEndpointState.unreachable &&
       runtimeMode == RuntimeMode.daemonUnreachable;
-  final sourceRows = [api, live, runtime];
-  final overall = _authorityOverall(
-    overviewState: overviewState,
-    api: api,
-    live: live,
-    runtime: runtime,
-    agentApi: agentApi,
-    daemonApi: daemonApi,
-    initializing: initializing,
-    criticalRecovery: serviceRecovery || criticalRecovery,
-    degradedRecovery: degradedRecovery,
-  );
+  // Edge is the authority for robot connectivity. The optional telemetry
+  // WebSocket must never appear as a third, conflicting connection source.
+  final sourceRows = [api, runtime];
+  final overall = !backendReady
+      ? ConnectionOverallStatus.offline
+      : _authorityOverall(
+          overviewState: overviewState,
+          api: api,
+          live: live,
+          runtime: runtime,
+          agentApi: agentApi,
+          daemonApi: daemonApi,
+          initializing: initializing,
+          criticalRecovery: serviceRecovery || criticalRecovery,
+          degradedRecovery: degradedRecovery,
+        );
   return ConnectionAuthoritySnapshot(
     agentApi: agentApi,
     daemonApi: daemonApi,
@@ -340,7 +417,7 @@ ConnectionAuthoritySnapshot _authoritySnapshot({
     criticalRecovery: serviceRecovery || criticalRecovery,
     degradedRecovery: degradedRecovery,
     sourceRows: sourceRows,
-    diagnostics: _diagnosticText(overviewState, api, live),
+    diagnostics: _diagnosticText(overviewState, api),
   );
 }
 
@@ -352,6 +429,7 @@ ConnectionEndpointState _endpointStateFor(ConnectionOverallStatus status) {
     ConnectionOverallStatus.probing => ConnectionEndpointState.probing,
     ConnectionOverallStatus.recovering => ConnectionEndpointState.recovering,
     ConnectionOverallStatus.fallback => ConnectionEndpointState.degraded,
+    ConnectionOverallStatus.timedOut => ConnectionEndpointState.unreachable,
   };
 }
 
@@ -362,6 +440,14 @@ ConnectionEndpointState _daemonEndpointState(
   if (state.recoveryMode == OverviewRecoveryMode.daemonRestart ||
       state.recoveringEndpointIds.contains('daemon.status')) {
     return ConnectionEndpointState.recovering;
+  }
+  final edge = _edgeStatus(state);
+  final connections = _record(edge?['connections']);
+  final robotDaemon = _record(connections?['robotDaemon']);
+  if (robotDaemon != null) {
+    return robotDaemon['state'] == 'online'
+        ? ConnectionEndpointState.online
+        : ConnectionEndpointState.unreachable;
   }
   final daemonStatus = state.snapshot?.result('daemon.status');
   if (daemonStatus != null) {
@@ -398,30 +484,38 @@ ConnectionOverallStatus _authorityOverall({
 }) {
   if (initializing) return ConnectionOverallStatus.probing;
   if (criticalRecovery) return ConnectionOverallStatus.recovering;
-  if (live.status == ConnectionOverallStatus.fallback &&
-      agentApi != ConnectionEndpointState.unreachable) {
-    return ConnectionOverallStatus.fallback;
-  }
-  if (agentApi == ConnectionEndpointState.unreachable &&
-      live.status == ConnectionOverallStatus.offline) {
+  final edgeOverall = _edgeOverallStatus(overviewState);
+  if (edgeOverall != null) return edgeOverall;
+  if (agentApi == ConnectionEndpointState.unreachable) {
     return ConnectionOverallStatus.offline;
   }
   if (api.status == ConnectionOverallStatus.probing ||
-      live.status == ConnectionOverallStatus.probing ||
       runtime.status == ConnectionOverallStatus.probing) {
     return ConnectionOverallStatus.probing;
   }
   if (agentApi == ConnectionEndpointState.online &&
       daemonApi == ConnectionEndpointState.online &&
-      live.status == ConnectionOverallStatus.online &&
       overviewState.status != OverviewPollingStatus.error &&
       !degradedRecovery) {
     return ConnectionOverallStatus.online;
   }
-  if (live.status == ConnectionOverallStatus.fallback) {
-    return ConnectionOverallStatus.fallback;
-  }
   return ConnectionOverallStatus.degraded;
+}
+
+ConnectionOverallStatus? _edgeOverallStatus(OverviewState state) {
+  final value = _edgeStatus(state)?['overall']?.toString().toLowerCase();
+  return switch (value) {
+    'ready' => ConnectionOverallStatus.online,
+    'degraded' || 'faulted' => ConnectionOverallStatus.degraded,
+    'offline' => ConnectionOverallStatus.offline,
+    _ => null,
+  };
+}
+
+Map<String, Object?>? _edgeStatus(OverviewState state) {
+  final result = state.snapshot?.result('edge.status');
+  if (result == null || result.failed) return null;
+  return _record(result.data);
 }
 
 bool _criticalRecoveryActive(OverviewState state) {
@@ -430,6 +524,13 @@ bool _criticalRecoveryActive(OverviewState state) {
     return true;
   }
   if (state.recoveryMode == OverviewRecoveryMode.automaticReconnect) {
+    final edge = _edgeStatus(state);
+    final connections = _record(edge?['connections']);
+    final agent = _record(connections?['machineAgent']);
+    final daemon = _record(connections?['robotDaemon']);
+    if (agent?['state'] == 'online' && daemon?['state'] == 'online') {
+      return false;
+    }
     return _hasCriticalEndpoint(state.recoveringEndpointIds) ||
         _hasCriticalEndpoint(state.confirmedFailedEndpointIds);
   }
@@ -477,6 +578,7 @@ ConnectionSourceSummary _liveSource(LiveMonitoringState state) {
     LiveConnectionStatus.fallback => ConnectionOverallStatus.fallback,
     LiveConnectionStatus.offline => ConnectionOverallStatus.offline,
     LiveConnectionStatus.error => ConnectionOverallStatus.degraded,
+    LiveConnectionStatus.timedOut => ConnectionOverallStatus.timedOut,
   };
   return ConnectionSourceSummary(
     id: ConnectionSourceId.liveStream,
@@ -496,22 +598,12 @@ ConnectionSourceSummary _runtimeSource(
           RuntimeMode.active => ConnectionOverallStatus.online,
           RuntimeMode.deepStandby => ConnectionOverallStatus.degraded,
           RuntimeMode.daemonUnreachable => ConnectionOverallStatus.offline,
-          RuntimeMode.testbenchOffline => ConnectionOverallStatus.degraded,
         };
   return ConnectionSourceSummary(
     id: ConnectionSourceId.runtime,
     status: status,
     tone: _toneFor(status),
   );
-}
-
-String? _overallDetail(
-  ConnectionSourceSummary api,
-  ConnectionSourceSummary live,
-) {
-  if (api.detail != null && api.detail!.isNotEmpty) return api.detail;
-  if (live.detail != null && live.detail!.isNotEmpty) return live.detail;
-  return null;
 }
 
 StatusTone _toneFor(ConnectionOverallStatus status) {
@@ -522,6 +614,7 @@ StatusTone _toneFor(ConnectionOverallStatus status) {
     ConnectionOverallStatus.probing => StatusTone.info,
     ConnectionOverallStatus.recovering => StatusTone.info,
     ConnectionOverallStatus.fallback => StatusTone.warn,
+    ConnectionOverallStatus.timedOut => StatusTone.bad,
   };
 }
 

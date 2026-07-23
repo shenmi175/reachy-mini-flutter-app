@@ -23,7 +23,6 @@ from ..clients.daemon import (
     stop_move,
     stop_sound,
 )
-from ..clients.testbench import stop_continuous_move
 
 JsonGetter = Callable[[httpx.AsyncClient, str], Awaitable[tuple[bool, Any]]]
 JsonPoster = Callable[[httpx.AsyncClient, str, Any | None], Awaitable[tuple[bool, Any]]]
@@ -37,7 +36,6 @@ SleepPolicyHandler = Callable[[httpx.AsyncClient, dict[str, Any]], Awaitable[tup
 @dataclass(frozen=True)
 class CommandActionDependencies:
     daemon_url: str
-    testbench_url: str
     get_json: JsonGetter
     post_json: JsonPoster
     stop_look_mode: StopLookHandler
@@ -95,7 +93,6 @@ async def stop_running_moves(
         stop_ok, _ = await stop_move(client, deps.daemon_url, str(uuid), deps.post_json)
         if stop_ok:
             stopped.append(str(uuid))
-    await stop_continuous_move(client, deps.testbench_url, deps.post_json)
     clear_ok, clear_payload = await clear_incoming_audio(client, deps.daemon_url, deps.post_json)
     return True and clear_ok, {
         "running_count": len(running) if isinstance(running, list) else 0,
@@ -115,13 +112,12 @@ async def apply_sleep_policy(
     details["moves"] = move_payload
 
     stop_current = bool(params.get("stopCurrentApp"))
-    stop_testbench = bool(params.get("stopTestbench"))
     stop_names = {str(item) for item in params.get("stopAppNames") or [] if str(item)}
     current_hint = str(params.get("currentAppName") or "")
     current_ok, current_payload = await current_app_status(client, deps.daemon_url, deps.get_json)
     current_name = current_hint or current_app_name(current_payload if current_ok else None)
     should_stop_current = bool(current_name) and (
-        stop_current or current_name in stop_names or (stop_testbench and current_name == "reachy_mini_testbench")
+        stop_current or current_name in stop_names
     )
     details["current_app"] = current_name or None
     if should_stop_current:

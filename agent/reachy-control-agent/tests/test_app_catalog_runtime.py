@@ -23,8 +23,8 @@ class AppCatalogRuntimeTests(unittest.IsolatedAsyncioTestCase):
     async def test_app_catalog_reads_runtime_getter_and_cache(self) -> None:
         cache = initial_app_catalog_cache()
         responses = [
-            (True, {"name": "reachy_mini_testbench"}),
-            (True, [{"name": "reachy_mini_testbench"}]),
+            (True, {"name": "demo_app"}),
+            (True, [{"name": "demo_app"}]),
             (False, {"error": "current timeout"}),
             (False, {"detail": "installed timeout"}),
         ]
@@ -40,10 +40,10 @@ class AppCatalogRuntimeTests(unittest.IsolatedAsyncioTestCase):
         first = await runtime.app_catalog(object())  # type: ignore[arg-type]
         second = await runtime.app_catalog(object())  # type: ignore[arg-type]
 
-        self.assertEqual(first["current"]["name"], "reachy_mini_testbench")
-        self.assertEqual(second["current"]["name"], "reachy_mini_testbench")
+        self.assertEqual(first["current"]["name"], "demo_app")
+        self.assertEqual(second["current"]["name"], "demo_app")
         self.assertTrue(second["stale"]["current"])
-        self.assertEqual(runtime.APP_CATALOG_CACHE["current"]["value"]["name"], "reachy_mini_testbench")
+        self.assertEqual(runtime.APP_CATALOG_CACHE["current"]["value"]["name"], "demo_app")
         self.assertEqual(
             urls,
             [

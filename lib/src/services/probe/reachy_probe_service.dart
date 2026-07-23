@@ -82,7 +82,6 @@ class HttpReachyProbeService implements ReachyProbeService {
   static final startupEndpointIds = <String>[
     'agent.health',
     'daemon.status',
-    'testbench.connection',
   ];
 
   @override

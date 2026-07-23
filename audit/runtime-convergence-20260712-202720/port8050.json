@@ -1,0 +1,122 @@
+[
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  7,
+        "OwningProcess":  47320
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  7,
+        "OwningProcess":  47320
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  7,
+        "OwningProcess":  47320
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  11,
+        "OwningProcess":  0
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  11,
+        "OwningProcess":  0
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  7,
+        "OwningProcess":  47320
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  7,
+        "OwningProcess":  47320
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  11,
+        "OwningProcess":  0
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  5,
+        "OwningProcess":  47320
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  11,
+        "OwningProcess":  0
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  7,
+        "OwningProcess":  47320
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  7,
+        "OwningProcess":  47320
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  7,
+        "OwningProcess":  47320
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  5,
+        "OwningProcess":  47320
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  5,
+        "OwningProcess":  47320
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  11,
+        "OwningProcess":  0
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  7,
+        "OwningProcess":  47320
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  7,
+        "OwningProcess":  47320
+    },
+    {
+        "LocalAddress":  "127.0.0.1",
+        "LocalPort":  8050,
+        "State":  7,
+        "OwningProcess":  47320
+    },
+    {
+        "LocalAddress":  "0.0.0.0",
+        "LocalPort":  8050,
+        "State":  2,
+        "OwningProcess":  47320
+    }
+]

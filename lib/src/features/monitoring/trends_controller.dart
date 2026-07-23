@@ -14,7 +14,11 @@ class TrendsState {
     this.payloads = const <MetricsView, MetricsPayload>{},
     this.loading = false,
     this.error,
+    this.errorCode,
     this.updatedAt,
+    this.stale = false,
+    this.lastSuccessfulAt,
+    this.consecutiveFailures = 0,
   });
 
   factory TrendsState.initial() {
@@ -29,7 +33,11 @@ class TrendsState {
   final Map<MetricsView, MetricsPayload> payloads;
   final bool loading;
   final String? error;
+  final String? errorCode;
   final DateTime? updatedAt;
+  final bool stale;
+  final DateTime? lastSuccessfulAt;
+  final int consecutiveFailures;
 
   MetricsPayload? get activePayload => payloads[view];
 
@@ -39,8 +47,12 @@ class TrendsState {
     Map<MetricsView, MetricsPayload>? payloads,
     bool? loading,
     String? error,
+    String? errorCode,
     bool clearError = false,
     DateTime? updatedAt,
+    bool? stale,
+    DateTime? lastSuccessfulAt,
+    int? consecutiveFailures,
   }) {
     return TrendsState(
       view: view ?? this.view,
@@ -48,7 +60,11 @@ class TrendsState {
       payloads: payloads ?? this.payloads,
       loading: loading ?? this.loading,
       error: clearError ? null : error ?? this.error,
+      errorCode: clearError ? null : errorCode ?? this.errorCode,
       updatedAt: updatedAt ?? this.updatedAt,
+      stale: stale ?? this.stale,
+      lastSuccessfulAt: lastSuccessfulAt ?? this.lastSuccessfulAt,
+      consecutiveFailures: consecutiveFailures ?? this.consecutiveFailures,
     );
   }
 }
@@ -57,8 +73,8 @@ class TrendsController extends ChangeNotifier {
   TrendsController({
     required this.repository,
     this.eventLog,
-    this.pollInterval = const Duration(seconds: 2),
-    this.degradedPollInterval = const Duration(seconds: 15),
+    this.pollInterval = const Duration(seconds: 5),
+    this.degradedPollInterval = const Duration(seconds: 2),
   });
 
   final MetricsRepository repository;
@@ -70,6 +86,7 @@ class TrendsController extends ChangeNotifier {
   Timer? _timer;
   bool _disposed = false;
   bool _inFlight = false;
+  bool _refreshPending = false;
   bool _running = false;
   TrendsState _state = TrendsState.initial();
 
@@ -90,7 +107,15 @@ class TrendsController extends ChangeNotifier {
 
   void setView(MetricsView view) {
     if (_state.view == view) return;
-    _setState(_state.copyWith(view: view, clearError: true));
+    _setState(
+      _state.copyWith(
+        view: view,
+        loading: _state.payloads[view] == null,
+        clearError: true,
+        stale: false,
+        consecutiveFailures: 0,
+      ),
+    );
     unawaited(refresh());
   }
 
@@ -108,7 +133,11 @@ class TrendsController extends ChangeNotifier {
   }
 
   Future<void> refresh() async {
-    if (_disposed || _inFlight) return;
+    if (_disposed) return;
+    if (_inFlight) {
+      _refreshPending = true;
+      return;
+    }
     _timer?.cancel();
     _inFlight = true;
     final showInitialLoading =
@@ -129,8 +158,13 @@ class TrendsController extends ChangeNotifier {
       );
       if (_disposed) return;
       final currentPayload = _state.payloads[view];
+      final responseIsActive = _state.view == view && _state.range == range;
       final preserveLastGood =
           currentPayload != null && currentPayload.hasData && !payload.hasData;
+      final failed = payload.error != null;
+      final successfulAt = payload.hasData && !failed
+          ? DateTime.now()
+          : _state.lastSuccessfulAt;
       final nextPayloads = Map<MetricsView, MetricsPayload>.from(
         _state.payloads,
       );
@@ -140,9 +174,18 @@ class TrendsController extends ChangeNotifier {
       _setState(
         _state.copyWith(
           payloads: nextPayloads,
-          loading: false,
-          error: payload.error,
+          loading: responseIsActive ? false : _state.loading,
+          error: responseIsActive ? payload.error : null,
+          errorCode: responseIsActive ? payload.errorCode : null,
+          clearError: responseIsActive && !failed,
           updatedAt: DateTime.now(),
+          stale: responseIsActive && failed && preserveLastGood,
+          lastSuccessfulAt: successfulAt,
+          consecutiveFailures: responseIsActive
+              ? failed
+                    ? _state.consecutiveFailures + 1
+                    : 0
+              : _state.consecutiveFailures,
         ),
       );
       if (payload.error != null) {
@@ -153,21 +196,37 @@ class TrendsController extends ChangeNotifier {
       }
     } catch (error) {
       if (_disposed) return;
-      _setState(_state.copyWith(loading: false, error: error.toString()));
+      _setState(
+        _state.copyWith(
+          loading: false,
+          error: error.toString(),
+          errorCode: 'metrics_request_exception',
+          stale: _state.activePayload?.hasData == true,
+          consecutiveFailures: _state.consecutiveFailures + 1,
+        ),
+      );
       eventLog?.warn(
         'Netdata metrics request failed: $error',
         tags: const ['metrics'],
       );
     } finally {
       _inFlight = false;
-      _scheduleNextRefresh();
+      if (_refreshPending && !_disposed) {
+        _refreshPending = false;
+        unawaited(refresh());
+      } else {
+        _scheduleNextRefresh();
+      }
     }
   }
 
   void _scheduleNextRefresh() {
     if (_disposed || !_running) return;
     final payload = _state.activePayload;
-    final degraded = payload != null && !payload.hasData;
+    final degraded =
+        _state.stale ||
+        _state.error != null ||
+        (payload != null && !payload.hasData);
     _timer?.cancel();
     _timer = Timer(
       degraded ? degradedPollInterval : pollInterval,

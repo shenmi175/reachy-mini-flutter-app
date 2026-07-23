@@ -25,7 +25,6 @@ Current integration target:
 - Reachy Mini host: `192.168.1.108`
 - Control Agent: `http://192.168.1.108:8044`
 - Daemon REST: `http://192.168.1.108:8000`
-- Testbench: `http://192.168.1.108:8042`
 
 Desktop-only by default:
 

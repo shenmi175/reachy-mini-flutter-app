@@ -1,0 +1,118 @@
+﻿{
+    "ok":  true,
+    "request_id":  "996db800d8934870a9a76fe1cb8edfd9",
+    "data":  {
+                 "liveKit":  {
+                                 "url":  "ws://127.0.0.1:7880",
+                                 "apiUrl":  "http://127.0.0.1:7880",
+                                 "room":  "reachy-mini-lan",
+                                 "apiKey":  "devkey",
+                                 "apiSecretConfigured":  true,
+                                 "tokenTtlSeconds":  3600
+                             },
+                 "ingress":  {
+                                 "configured":  false,
+                                 "room":  "",
+                                 "ingressId":  "",
+                                 "whipEndpoint":  "",
+                                 "streamKey":  "",
+                                 "authToken":  "",
+                                 "participantIdentity":  "edge-media-gateway",
+                                 "participantName":  "Reachy Edge Media Gateway",
+                                 "enabled":  false,
+                                 "updatedAt":  null,
+                                 "lastError":  "",
+                                 "raw":  null
+                             },
+                 "mediaBridge":  {
+                                     "kind":  "media_bridge",
+                                     "configured":  true,
+                                     "running":  false,
+                                     "pid":  null,
+                                     "uptimeMs":  0,
+                                     "source":  "",
+                                     "ingressId":  "",
+                                     "latestFramePath":  "",
+                                     "fps":  0.0,
+                                     "frames":  0,
+                                     "lastFrameAt":  "",
+                                     "stdoutTail":  [
+
+                                                    ],
+                                     "stderrTail":  [
+
+                                                    ],
+                                     "metrics":  {
+
+                                                 },
+                                     "state":  "configured",
+                                     "startedAt":  null,
+                                     "lastExitCode":  null,
+                                     "lastError":  "",
+                                     "blockedReason":  ""
+                                 },
+                 "audioBridge":  {
+                                     "kind":  "audio_bridge",
+                                     "configured":  true,
+                                     "running":  false,
+                                     "pid":  null,
+                                     "uptimeMs":  0,
+                                     "source":  "",
+                                     "ingressId":  "",
+                                     "latestFramePath":  "",
+                                     "fps":  0.0,
+                                     "frames":  0,
+                                     "lastFrameAt":  "",
+                                     "stdoutTail":  [
+
+                                                    ],
+                                     "stderrTail":  [
+
+                                                    ],
+                                     "metrics":  {
+
+                                                 },
+                                     "state":  "configured",
+                                     "startedAt":  null,
+                                     "lastExitCode":  null,
+                                     "lastError":  "",
+                                     "blockedReason":  ""
+                                 },
+                 "recording":  {
+                                   "ok":  true,
+                                   "running":  false,
+                                   "egressId":  "",
+                                   "room":  "",
+                                   "path":  "--",
+                                   "durationMs":  0,
+                                   "sizeBytes":  0,
+                                   "mediaType":  "video/mp4",
+                                   "videoCodec":  "h264",
+                                   "audioCodec":  "aac",
+                                   "hasAudio":  true,
+                                   "audioRequired":  false,
+                                   "audioReady":  true,
+                                   "audioEncoder":  "livekit-egress",
+                                   "egressMode":  "room_composite",
+                                   "blockedReason":  "",
+                                   "detail":  "idle",
+                                   "raw":  null
+                               },
+                 "library":  {
+                                 "ok":  true,
+                                 "mediaRoot":  {
+                                                   "path":  "E:\\develop\\reachy_mini_flutter\\edge-media",
+                                                   "exists":  true,
+                                                   "isDirectory":  true,
+                                                   "readable":  true,
+                                                   "writable":  true,
+                                                   "ready":  true
+                                               },
+                                 "errors":  [
+
+                                            ]
+                             },
+                 "fallbackJpeg":  "screenshot_only"
+             },
+    "error":  null
+}

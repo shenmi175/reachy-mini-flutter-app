@@ -36,7 +36,7 @@ void main() {
 
     final result = await controller.execute(
       defaultAppConfig,
-      buildDeepStandbyCommand(buildSleepPolicyParams(defaultAppConfig)),
+      buildDeepStandbyCommand(buildSleepPolicyParams()),
     );
 
     expect(result?.ok, isFalse);

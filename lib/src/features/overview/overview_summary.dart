@@ -61,14 +61,9 @@ List<OverviewSummaryItem> summarizeOverview(
 
   final agentHealth = snapshot.result('agent.health');
   final agentSnapshot = snapshot.result('agent.snapshot');
-  final daemon =
-      _dataRecord(snapshot.result('daemon.status')?.data) ??
-      _dataRecord(snapshot.result('testbench.daemon')?.data);
+  final daemon = _dataRecord(snapshot.result('daemon.status')?.data);
   final media = _dataRecord(snapshot.result('daemon.media')?.data);
   final audioMixer = _dataRecord(snapshot.result('daemon.audio_mixer')?.data);
-  final continuous = _dataRecord(
-    snapshot.result('testbench.continuous_move')?.data,
-  );
   final runningMoves = snapshot.result('daemon.running_moves')?.data;
   final daemonRunning =
       _booleanish(daemon, const ['running', 'started', 'is_running']) ||
@@ -82,10 +77,6 @@ List<OverviewSummaryItem> summarizeOverview(
       _boolValue(media, const ['available']) == false ||
       _boolValue(audioMixer, const ['audiblePathReady']) == false ||
       _boolValue(audioMixer, const ['audible_path_ready']) == false;
-  final continuousRunning = _booleanish(continuous, const [
-    'running',
-    'active',
-  ]);
   final runningMoveCount = runningMoves is List ? runningMoves.length : 0;
   final agentStale = _isStale('agent.health', staleEndpointIds);
   final agentRecovering = _isRecovering('agent.health', recoveringEndpointIds);
@@ -96,13 +87,10 @@ List<OverviewSummaryItem> summarizeOverview(
   );
   final controlRecovering = agentRecovering || daemonRecovering;
   final controlStale = agentStale || daemonStale;
-  final daemonStatusResult =
-      snapshot.result('daemon.status') ?? snapshot.result('testbench.daemon');
+  final daemonStatusResult = snapshot.result('daemon.status');
   final mediaStale = _isStale('daemon.media', staleEndpointIds);
   final mediaRecovering = _isRecovering('daemon.media', recoveringEndpointIds);
-  final safetyEndpointId = snapshot.result('daemon.running_moves') != null
-      ? 'daemon.running_moves'
-      : 'testbench.continuous_move';
+  const safetyEndpointId = 'daemon.running_moves';
   final safetyStale = _isStale(safetyEndpointId, staleEndpointIds);
   final safetyRecovering = _isRecovering(
     safetyEndpointId,
@@ -184,22 +172,20 @@ List<OverviewSummaryItem> summarizeOverview(
       label: 'Safety',
       value: safetyRecovering
           ? 'Confirming'
-          : continuousRunning || runningMoveCount > 0
+          : runningMoveCount > 0
           ? 'Motion active'
           : 'No active move',
       detail: safetyRecovering
           ? _lastStableOr(
               'confirming safety status',
-              snapshot.result('daemon.running_moves') ??
-                  snapshot.result('testbench.continuous_move'),
+              snapshot.result('daemon.running_moves'),
             )
-          : runningMoveCount > 0 ||
-                snapshot.result('daemon.running_moves')?.ok == true
+          : snapshot.result('daemon.running_moves')?.ok == true
           ? '$runningMoveCount daemon move(s)'
-          : _briefForDisplay(snapshot.result('testbench.continuous_move')),
+          : 'daemon move status unavailable',
       tone: safetyRecovering
           ? OverviewSummaryTone.info
-          : continuousRunning || runningMoveCount > 0
+          : runningMoveCount > 0
           ? OverviewSummaryTone.warn
           : OverviewSummaryTone.good,
       endpointId: safetyEndpointId,

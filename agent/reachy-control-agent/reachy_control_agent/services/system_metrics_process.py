@@ -35,8 +35,6 @@ def process_identity(name: str | None, cmdline: list[str]) -> dict[str, str]:
         return {"display_name": "Reachy daemon launcher", "owner_kind": "reachy-daemon-launcher"}
     if "reachy_mini.daemon.app.main" in command:
         return {"display_name": "Reachy daemon", "owner_kind": "reachy-daemon"}
-    if "reachy_control_agent.workers.official_webrtc_media_worker" in command:
-        return {"display_name": "Agent WebRTC worker", "owner_kind": "agent-webrtc-worker"}
     if "reachy_control_agent.app" in command or "/opt/reachy-control-agent" in command:
         return {"display_name": "Control Agent API", "owner_kind": "control-agent"}
     return {}

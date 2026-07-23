@@ -7,7 +7,7 @@ from typing import Any
 
 import httpx
 
-from ..clients.daemon import daemon_status, full_state, media_status
+from ..clients.daemon import daemon_status, full_state
 from .live_topics import LiveCollector, LiveTopicState, build_live_topic_registry
 
 JsonGetter = Callable[[httpx.AsyncClient, str], Awaitable[tuple[bool, Any]]]
@@ -25,7 +25,6 @@ class LiveCollectorDependencies:
     get_json: JsonGetter
     normalize_robot: RobotNormalizer
     look_status_payload: ClientCollector
-    camera_catalog: ClientCollector
     move_catalog: ClientCollector
     app_catalog: ClientCollector
     bluetooth_status: AsyncCollector
@@ -43,8 +42,6 @@ class LiveCollectors:
         collectors: dict[str, LiveCollector] = {
             "robot": self.collect_robot,
             "look": self.collect_look,
-            "media": self.collect_media,
-            "camera": self.collect_camera,
             "moves": self.collect_moves,
             "apps": self.collect_apps,
             "bluetooth": self.collect_bluetooth,
@@ -70,15 +67,6 @@ class LiveCollectors:
     async def collect_look(self) -> dict[str, Any]:
         async with httpx.AsyncClient(timeout=self.deps.timeout) as client:
             return await self.deps.look_status_payload(client)
-
-    async def collect_media(self) -> Any:
-        async with httpx.AsyncClient(timeout=self.deps.timeout) as client:
-            ok, payload = await media_status(client, self.deps.daemon_url, self.deps.get_json)
-        return self.require_payload(ok, payload, "media")
-
-    async def collect_camera(self) -> dict[str, Any]:
-        async with httpx.AsyncClient(timeout=self.deps.timeout) as client:
-            return await self.deps.camera_catalog(client)
 
     async def collect_moves(self) -> dict[str, Any]:
         async with httpx.AsyncClient(timeout=self.deps.timeout) as client:

@@ -212,13 +212,21 @@ class NetdataMetricsServiceTests(unittest.IsolatedAsyncioTestCase):
         ):
             async with httpx.AsyncClient(transport=netdata_transport()) as client:
                 payload = await metrics_recent(client, BASE, view="disk", range_id="live", step="auto")
+                network_payload = await metrics_recent(
+                    client,
+                    BASE,
+                    view="network",
+                    range_id="live",
+                    step="auto",
+                )
 
         disks = payload["tables"]["diskMounts"]
         self.assertEqual(disks[0]["filesystem"], "ext4")
         self.assertEqual(disks[0]["totalGb"], 100.0)
         self.assertEqual(disks[-1]["mount"], "/mnt/nas")
         self.assertTrue(disks[-1]["isNas"])
-        iface = payload["tables"]["networkInterfaces"][0]
+        self.assertEqual(payload["source"]["components"], ["netdata_history", "host_mount_snapshot"])
+        iface = network_payload["tables"]["networkInterfaces"][0]
         self.assertEqual(iface["ip"], "192.168.1.108")
         self.assertEqual(iface["ssid"], "Reachy-Mini")
         self.assertEqual(iface["latencyMs"], 3.0)

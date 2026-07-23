@@ -176,11 +176,18 @@ async def audio_diagnostics(
 
 
 def _output_busy(output_users: list[dict[str, Any]]) -> bool:
-    return any(str(user.get("ownerKind") or "") != "daemon-media" for user in output_users)
+    return any(
+        str(user.get("ownerKind") or "") not in {"daemon-media", "bluetooth-player"}
+        for user in output_users
+    )
 
 
 def _output_busy_errors(output_users: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    blocking = [user for user in output_users if str(user.get("ownerKind") or "") != "daemon-media"]
+    blocking = [
+        user
+        for user in output_users
+        if str(user.get("ownerKind") or "") not in {"daemon-media", "bluetooth-player"}
+    ]
     if not blocking:
         return []
     holders = ", ".join(

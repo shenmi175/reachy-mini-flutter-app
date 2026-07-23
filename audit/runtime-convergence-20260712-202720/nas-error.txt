@@ -1,0 +1,8 @@
+Invoke-RestMethod : {"detail":"Not Found"}
+At line:20 char:7
++ try { Invoke-RestMethod http://192.168.1.108:8000/api/v2/nas/status - ...
++       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (System.Net.HttpWebRequest:HttpWebRequest) [Invoke-RestMethod], WebExc 
+   eption
+    + FullyQualifiedErrorId : WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeRestMethodCommand
+

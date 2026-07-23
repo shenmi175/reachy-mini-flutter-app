@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app/app_copy.dart';
@@ -9,6 +11,7 @@ import '../../features/control/command_controller.dart';
 import '../../features/control/control_panels.dart';
 import '../../services/monitoring/monitoring_snapshot.dart';
 import '../../services/monitoring/runtime_mode.dart';
+import '../../services/runtime/connection_attempt_controller.dart';
 import '../../shared/theme/console_theme.dart';
 import '../../shared/widgets/widgets.dart';
 import 'overview_controller.dart';
@@ -21,6 +24,7 @@ class OverviewPage extends StatelessWidget {
     required this.commandState,
     required this.config,
     required this.connectionSummary,
+    required this.connectionAttempt,
     required this.controlsLocked,
     required this.copy,
     required this.daemonStartAvailable,
@@ -28,6 +32,7 @@ class OverviewPage extends StatelessWidget {
     required this.machineLog,
     required this.onCommand,
     required this.onNavigate,
+    required this.onRetryConnection,
     required this.onViewLogs,
     required this.runtimeMode,
     required this.state,
@@ -37,6 +42,7 @@ class OverviewPage extends StatelessWidget {
   final CommandState commandState;
   final AppConfig config;
   final ConnectionSummary connectionSummary;
+  final ConnectionAttemptSnapshot connectionAttempt;
   final bool controlsLocked;
   final AppCopy copy;
   final bool daemonStartAvailable;
@@ -44,6 +50,7 @@ class OverviewPage extends StatelessWidget {
   final List<EventLogEntry> machineLog;
   final CommandIntentHandler onCommand;
   final ValueChanged<DesktopRouteId> onNavigate;
+  final VoidCallback onRetryConnection;
   final VoidCallback onViewLogs;
   final RuntimeMode runtimeMode;
   final OverviewState state;
@@ -58,6 +65,12 @@ class OverviewPage extends StatelessWidget {
           copy: copy,
           onNavigate: onNavigate,
           state: state,
+        ),
+        const SizedBox(height: 14),
+        ConnectionProgressTimeline(
+          attempt: connectionAttempt,
+          copy: copy,
+          onRetry: onRetryConnection,
         ),
         const SizedBox(height: 14),
         SafetyControlsPanel(
@@ -82,6 +95,241 @@ class OverviewPage extends StatelessWidget {
     );
   }
 }
+
+class ConnectionProgressTimeline extends StatefulWidget {
+  const ConnectionProgressTimeline({
+    super.key,
+    required this.attempt,
+    required this.copy,
+    required this.onRetry,
+  });
+
+  final ConnectionAttemptSnapshot attempt;
+  final AppCopy copy;
+  final VoidCallback onRetry;
+
+  @override
+  State<ConnectionProgressTimeline> createState() =>
+      _ConnectionProgressTimelineState();
+}
+
+class _ConnectionProgressTimelineState
+    extends State<ConnectionProgressTimeline> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncTicker();
+  }
+
+  @override
+  void didUpdateWidget(ConnectionProgressTimeline oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncTicker();
+  }
+
+  void _syncTicker() {
+    _ticker?.cancel();
+    if (widget.attempt.active) {
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final attempt = widget.attempt;
+    final zh = widget.copy.language == AppLanguage.zh;
+    final headline = switch (attempt.status) {
+      ConnectionAttemptStatus.idle =>
+        zh ? '等待手动启动' : 'Waiting for manual start',
+      ConnectionAttemptStatus.active || ConnectionAttemptStatus.recovering =>
+        '${zh ? '连接中' : 'Connecting'} ${attempt.completedStages}/5',
+      ConnectionAttemptStatus.succeeded =>
+        zh ? '控制链路在线' : 'Control connection online',
+      ConnectionAttemptStatus.timedOut =>
+        '${zh ? '连接超时' : 'Connection timed out'}：${_stageLabel(attempt.failedStage, zh)}',
+      ConnectionAttemptStatus.blocked =>
+        zh ? '等待选择机器人' : 'Robot selection required',
+      ConnectionAttemptStatus.failed =>
+        '${zh ? '连接失败' : 'Connection failed'}：${_stageLabel(attempt.failedStage, zh)}',
+    };
+    final deadline = attempt.recoveryDeadlineAt ?? attempt.deadlineAt;
+    final remaining = deadline?.difference(DateTime.now());
+    final seconds = remaining == null || remaining.isNegative
+        ? 0
+        : remaining.inSeconds;
+    final subtitle = attempt.active
+        ? '${zh ? '剩余' : 'Remaining'} ${seconds}s · ${zh ? '总上限 90 秒；在线断线恢复上限 30 秒' : '90s total; 30s online recovery limit'}'
+        : attempt.manualRetryRequired
+        ? '${attempt.errorCode ?? 'connection_manual_retry_required'} · ${zh ? '刷新不会重连' : 'Refresh will not reconnect'}'
+        : zh
+        ? '视频发布为非阻塞能力，不影响控制链路判定。'
+        : 'Video publishing is non-blocking and does not affect control readiness.';
+
+    return AppPanel(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      headline,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: context.consoleColors.textMuted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (attempt.manualRetryRequired)
+                FilledButton.icon(
+                  key: const ValueKey('connection-manual-retry'),
+                  onPressed: widget.onRetry,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(_retryLabel(attempt.failedStage, zh)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final compact = constraints.maxWidth < 720;
+              final nodes = [
+                for (final stage in attempt.stages)
+                  _ConnectionStageNode(stage: stage, zh: zh),
+              ];
+              return compact
+                  ? Column(
+                      children: [
+                        for (var index = 0; index < nodes.length; index++) ...[
+                          nodes[index],
+                          if (index != nodes.length - 1)
+                            const SizedBox(height: 8),
+                        ],
+                      ],
+                    )
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (var index = 0; index < nodes.length; index++) ...[
+                          Expanded(child: nodes[index]),
+                          if (index != nodes.length - 1)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 17),
+                              child: Icon(
+                                Icons.chevron_right_rounded,
+                                color: context.consoleColors.textDim,
+                              ),
+                            ),
+                        ],
+                      ],
+                    );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ConnectionStageNode extends StatelessWidget {
+  const _ConnectionStageNode({required this.stage, required this.zh});
+
+  final ConnectionStageSnapshot stage;
+  final bool zh;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (stage.status) {
+      ConnectionStageStatus.succeeded => const Color(0xFF35D98B),
+      ConnectionStageStatus.active => const Color(0xFF6F78FF),
+      ConnectionStageStatus.timedOut ||
+      ConnectionStageStatus.failed => const Color(0xFFFF5470),
+      ConnectionStageStatus.blocked => const Color(0xFF8D96AA),
+      ConnectionStageStatus.pending => context.consoleColors.textDim,
+    };
+    final icon = switch (stage.status) {
+      ConnectionStageStatus.succeeded => Icons.check_rounded,
+      ConnectionStageStatus.timedOut => Icons.timer_off_rounded,
+      ConnectionStageStatus.failed => Icons.close_rounded,
+      ConnectionStageStatus.blocked => Icons.lock_rounded,
+      ConnectionStageStatus.pending => Icons.circle_outlined,
+      ConnectionStageStatus.active => null,
+    };
+    return Semantics(
+      label: '${_stageLabel(stage.id, zh)} ${stage.status.name}',
+      readOnly: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.10),
+          border: Border.all(color: color.withValues(alpha: 0.45)),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon == null)
+              SizedBox(
+                width: 17,
+                height: 17,
+                child: CircularProgressIndicator(strokeWidth: 2, color: color),
+              )
+            else
+              Icon(icon, size: 18, color: color),
+            const SizedBox(width: 7),
+            Flexible(
+              child: Text(
+                _stageLabel(stage.id, zh),
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: color, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _stageLabel(ConnectionStageId? stage, bool zh) => switch (stage) {
+  ConnectionStageId.livekit => 'LiveKit',
+  ConnectionStageId.edge => 'Edge',
+  ConnectionStageId.robotDiscovery => zh ? '机器人发现' : 'Robot discovery',
+  ConnectionStageId.agent => 'Agent',
+  ConnectionStageId.daemon => 'Daemon',
+  null => zh ? '未知阶段' : 'Unknown stage',
+};
+
+String _retryLabel(ConnectionStageId? stage, bool zh) => switch (stage) {
+  ConnectionStageId.edge => zh ? '重试 Edge' : 'Retry Edge',
+  ConnectionStageId.robotDiscovery => zh ? '重新发现机器人' : 'Rediscover robot',
+  ConnectionStageId.agent => zh ? '重试 Agent' : 'Retry Agent',
+  ConnectionStageId.daemon => zh ? '启动 Daemon' : 'Start Daemon',
+  _ => zh ? '重试 LiveKit' : 'Retry LiveKit',
+};
 
 class _OverviewStatusDeck extends StatelessWidget {
   const _OverviewStatusDeck({
@@ -705,6 +953,11 @@ String _localizedConnectionValue(AppCopy copy, ConnectionOverallStatus status) {
     ConnectionOverallStatus.probing => copy.probing,
     ConnectionOverallStatus.recovering => copy.recovering,
     ConnectionOverallStatus.fallback => copy.status.pollingFallback,
+    ConnectionOverallStatus.timedOut => _localizedText(
+      copy,
+      '连接超时',
+      'Connection timed out',
+    ),
   };
 }
 
@@ -722,6 +975,8 @@ String _connectionDetail(
     ConnectionOverallStatus.recovering => 'Recovering core services.',
     ConnectionOverallStatus.probing => 'Confirming Agent and daemon status.',
     ConnectionOverallStatus.offline => copy.status.apiOffline,
+    ConnectionOverallStatus.timedOut =>
+      'Connection timed out; manual stage retry is required.',
   };
 }
 
@@ -959,6 +1214,7 @@ StatusTone _statusToneForConnection(ConnectionOverallStatus status) {
     ConnectionOverallStatus.probing => StatusTone.info,
     ConnectionOverallStatus.recovering => StatusTone.info,
     ConnectionOverallStatus.fallback => StatusTone.warn,
+    ConnectionOverallStatus.timedOut => StatusTone.bad,
   };
 }
 

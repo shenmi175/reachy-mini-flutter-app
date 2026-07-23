@@ -37,7 +37,6 @@
 | Reachy target | `192.168.1.108` | 所有实机读数必须标注目标 IP |
 | Control Agent | `http://192.168.1.108:8044` | 命令与 snapshot 的主要入口 |
 | Daemon REST | `http://192.168.1.108:8000` | daemon/media/mixer 权威读数 |
-| Testbench | `http://192.168.1.108:8042` | 若不可达，记录为 degraded，不阻塞媒体审查 |
 | WebRTC signaling | `ws://192.168.1.108:8044/ws/v2/daemon-webrtc` | 摄像头/语音链路审查 |
 | 手机蓝牙设备 | `C8:68:DE:49:E8:08` | 蓝牙专项审查默认设备 |
 | Windows 代理 | `127.0.0.1:10808` | 只影响依赖下载，不作为 Reachy LAN 访问路径 |
@@ -107,7 +106,7 @@ ssh -i $key pollen@192.168.1.108 "ps -eo pid,pcpu,pmem,stat,comm,args --sort=-pc
 
 1. 记录 git 状态和最近修改文件。
 2. 截图当前所有页面：总览、趋势、诊断、电机、动作、媒体、文件、应用、NAS、设置。
-3. 记录当前 Agent/daemon/Testbench/live WebSocket 状态。
+3. 记录当前 Agent/daemon/live WebSocket 状态。
 4. 记录点击“停止全部”后的 2 分钟状态变化曲线，重点是“正常 / 离线”来回变化。
 5. 记录“无法连接机器但摄像头仍有画面”的完整状态组合。
 

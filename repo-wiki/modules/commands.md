@@ -19,6 +19,7 @@
 
 - `motors.enable`
 - `motors.disable`
+- `motors.self_test`
 
 ### Audio controls
 
@@ -57,6 +58,7 @@ ReachyCommandRequest(commandId, params: {...})
 
 - `buildSleepPolicyParams(config)` for deep standby.
 - `buildMotorModeCommand(ReachyMotorMode.enabled|disabled)`
+- `buildMotorSelfTestCommand()`; fixed empty params, 30-second Flutter timeout
 - `buildAudioVolumeCommand(AudioVolumeTarget.output|microphone, volume)`
 - `buildBluetoothDeviceCommand(action, address)`
 - `buildWebRtcPttCommand(active: bool)`
@@ -65,4 +67,3 @@ ReachyCommandRequest(commandId, params: {...})
 
 - All command requests are sent to `/api/v2/commands` as POST body.
 - `ReachyCommandClient` maps response payloads and exposes `ReachyCommandResult`.
-

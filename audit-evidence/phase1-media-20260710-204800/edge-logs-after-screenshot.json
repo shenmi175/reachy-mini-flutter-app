@@ -1,0 +1,241 @@
+﻿{
+    "ok":  true,
+    "request_id":  "e17c9be8fdd2489bb635fefa6e7d78c2",
+    "data":  {
+                 "events":  [
+                                {
+                                    "id":  "bc699cb6f2664994b70a699277f741b9",
+                                    "timestamp":  "2026-07-10T12:59:12.750Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/library/files completed",
+                                    "requestId":  "7547a73e137347fe83dbcbe33a7bf358",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/library/files",
+                                                   "statusCode":  200,
+                                                   "durationMs":  13
+                                               }
+                                },
+                                {
+                                    "id":  "37803667ec1340af87a3a19c6360d364",
+                                    "timestamp":  "2026-07-10T12:59:12.736Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/library/status completed",
+                                    "requestId":  "82e333a204b649439470887f60002a76",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/library/status",
+                                                   "statusCode":  200,
+                                                   "durationMs":  6
+                                               }
+                                },
+                                {
+                                    "id":  "99332401d7bd40ca98d9834549a70b31",
+                                    "timestamp":  "2026-07-10T12:59:12.688Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "POST /api/v1/media/screenshots completed",
+                                    "requestId":  "2d01d113922247af9ad4e540180e7c94",
+                                    "detail":  {
+                                                   "method":  "POST",
+                                                   "path":  "/api/v1/media/screenshots",
+                                                   "statusCode":  200,
+                                                   "durationMs":  6
+                                               }
+                                },
+                                {
+                                    "id":  "2cf02de7d01445a4a5e7308048849f5f",
+                                    "timestamp":  "2026-07-10T12:59:12.688Z",
+                                    "level":  "INFO",
+                                    "module":  "media",
+                                    "event":  "screenshot_captured",
+                                    "message":  "Screenshot captured from latest decoded frame",
+                                    "requestId":  "2d01d113922247af9ad4e540180e7c94",
+                                    "detail":  {
+                                                   "ok":  true,
+                                                   "id":  "Y2FwdHVyZXMvMjAyNi0wNy0xMC9yZWFjaHktc2NyZWVuc2hvdC0yMDI2MDcxMC0yMDU5MTIuanBn",
+                                                   "name":  "reachy-screenshot-20260710-205912.jpg",
+                                                   "relativePath":  "captures/2026-07-10/reachy-screenshot-20260710-205912.jpg",
+                                                   "mediaType":  "image/jpeg",
+                                                   "capture":  {
+                                                                   "source":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+                                                                   "path":  "E:\\develop\\reachy_mini_flutter\\edge-media\\captures\\2026-07-10\\reachy-screenshot-20260710-205912.jpg"
+                                                               }
+                                               }
+                                },
+                                {
+                                    "id":  "25d88f26d04643abaf127a543ec20875",
+                                    "timestamp":  "2026-07-10T12:56:34.001Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/logs completed",
+                                    "requestId":  "996ec6d8afbb4901afbcbaa88309e0d6",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/logs",
+                                                   "statusCode":  200,
+                                                   "durationMs":  2
+                                               }
+                                },
+                                {
+                                    "id":  "8619eb1f46a04b5eac0ec70574157960",
+                                    "timestamp":  "2026-07-10T12:54:45.215Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/bridge/status completed",
+                                    "requestId":  "d570dacff2b34d24b2207662f140b9fd",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/bridge/status",
+                                                   "statusCode":  200,
+                                                   "durationMs":  1
+                                               }
+                                },
+                                {
+                                    "id":  "dfd69ae24dcb45a8b6b8c244aab4f21d",
+                                    "timestamp":  "2026-07-10T12:54:18.588Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/bridge/status completed",
+                                    "requestId":  "c2537aeeb0094145b168189e5c643202",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/bridge/status",
+                                                   "statusCode":  200,
+                                                   "durationMs":  1
+                                               }
+                                },
+                                {
+                                    "id":  "b023658060f6464fa35bec9eff87aee8",
+                                    "timestamp":  "2026-07-10T12:54:06.600Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "POST /api/v1/media/bridge/start completed",
+                                    "requestId":  "3d697148830942558473c2753c0af2b4",
+                                    "detail":  {
+                                                   "method":  "POST",
+                                                   "path":  "/api/v1/media/bridge/start",
+                                                   "statusCode":  200,
+                                                   "durationMs":  3807
+                                               }
+                                },
+                                {
+                                    "id":  "6fb1af9526bd4752922dc2ec4f2fbfac",
+                                    "timestamp":  "2026-07-10T12:54:06.600Z",
+                                    "level":  "INFO",
+                                    "module":  "media",
+                                    "event":  "media_bridge_start",
+                                    "message":  "Media bridge start requested",
+                                    "requestId":  "3d697148830942558473c2753c0af2b4",
+                                    "detail":  {
+                                                   "kind":  "media_bridge",
+                                                   "configured":  true,
+                                                   "running":  true,
+                                                   "pid":  42992,
+                                                   "uptimeMs":  1,
+                                                   "source":  "daemon",
+                                                   "ingressId":  "IN_Ay6ekaXiabG8",
+                                                   "latestFramePath":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+                                                   "fps":  0.0,
+                                                   "frames":  0,
+                                                   "lastFrameAt":  "",
+                                                   "stdoutTail":  [
+
+                                                                  ],
+                                                   "stderrTail":  [
+
+                                                                  ],
+                                                   "metrics":  {
+
+                                                               },
+                                                   "state":  "running",
+                                                   "startedAt":  1783688046.598597,
+                                                   "lastExitCode":  null,
+                                                   "lastError":  "",
+                                                   "blockedReason":  "",
+                                                   "whipEndpoint":  "http://127.0.0.1:8080/whip"
+                                               }
+                                },
+                                {
+                                    "id":  "d8d8fc7c0ff14730b87f475ee0a8f633",
+                                    "timestamp":  "2026-07-10T12:54:02.784Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "POST /api/v1/livekit/token completed",
+                                    "requestId":  "3cc183409e994eed8b344a888dee6d57",
+                                    "detail":  {
+                                                   "method":  "POST",
+                                                   "path":  "/api/v1/livekit/token",
+                                                   "statusCode":  200,
+                                                   "durationMs":  93
+                                               }
+                                },
+                                {
+                                    "id":  "0e6f3a0339374b9fb985e1d8ebe69bc3",
+                                    "timestamp":  "2026-07-10T12:54:02.783Z",
+                                    "level":  "INFO",
+                                    "module":  "livekit",
+                                    "event":  "token_issued",
+                                    "message":  "LiveKit room token issued",
+                                    "requestId":  "3cc183409e994eed8b344a888dee6d57",
+                                    "detail":  {
+                                                   "room":  "reachy-mini-lan",
+                                                   "identity":  "flutter-1783688042678"
+                                               }
+                                },
+                                {
+                                    "id":  "ff3faab975494ae59e3e0907fd0f8315",
+                                    "timestamp":  "2026-07-10T12:53:53.320Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/status completed",
+                                    "requestId":  "996db800d8934870a9a76fe1cb8edfd9",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/status",
+                                                   "statusCode":  200,
+                                                   "durationMs":  13
+                                               }
+                                },
+                                {
+                                    "id":  "758a6629d69c424cbf52f7c631320771",
+                                    "timestamp":  "2026-07-10T12:50:56.508Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/health completed",
+                                    "requestId":  "b4e2d46e4dea48f9ba2444f05b581fa6",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/health",
+                                                   "statusCode":  200,
+                                                   "durationMs":  2
+                                               }
+                                },
+                                {
+                                    "id":  "c99dc6eb4eb54639a61cfedd518c1638",
+                                    "timestamp":  "2026-07-10T12:50:45.296Z",
+                                    "level":  "INFO",
+                                    "module":  "edge",
+                                    "event":  "service_started",
+                                    "message":  "Windows Edge Backend foundation started",
+                                    "detail":  {
+                                                   "version":  "0.1.0"
+                                               }
+                                }
+                            ],
+                 "retentionLimit":  200
+             },
+    "error":  null
+}

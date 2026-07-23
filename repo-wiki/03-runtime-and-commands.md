@@ -12,7 +12,6 @@
 
 - **Core loop**: 2000ms (default) for main state (`agent.snapshot`, health, status).
 - **Daemon loop**: 2000ms (default).
-- **Testbench loop**: 5000ms (default).
 - **Inventory loop**: 30000ms (default) for catalog-like payloads (modules, routes, versions, NAS data).
 - Polling kind is centrally controlled by endpoint specs and controller config.
 
@@ -26,18 +25,17 @@
 
 ### Base path
 - All control actions are sent through `ReachyCommandClient.execute`.
-- Transport endpoint: **POST `agentBaseUrl + /api/v2/commands`**.
+- Transport endpoint: **POST `edgeBaseUrl + /api/v1/robot/agent/api/v2/commands`**.
 
 ### Commands enum (`ReachyCommandId`)
 
 - Safety/生命周期: `safety.stop_all`, `robot.deep_standby`, `robot.resume`, `daemon.restart`, `daemon.start`, `agent.restart`.
-- Motor controls: `motors.enable`, `motors.disable`.
+- Motor controls: `motors.enable`, `motors.disable`, `motors.self_test` (fixed Agent-owned sequence through official daemon `POST /api/move/goto`).
 - Audio controls: `audio.read_output_volume`, `audio.set_output_volume`, `audio.set_microphone_volume`, `audio.route_default`, `audio.repair_restart_user_audio`.
 - Bluetooth controls: `bluetooth.pairing_start`, `bluetooth.pairing_stop`, `bluetooth.device_trust/connect/disconnect/forget`.
-- Media controls:
-  - `media.bluetooth_audio.start`, `media.bluetooth_audio.stop`, `media.bluetooth_audio.status`
-  - `media.webrtc_ptt.start`, `media.webrtc_ptt.stop`
-  - `media.clear_incoming_audio`, `media.audio_mixer.clear`
+- Bluetooth device management remains in the Control Agent. Bluetooth speaker
+  playback is explicitly unavailable until the official daemon exposes a
+  maintained audio-only input contract.
 
 ### Command envelope
 
@@ -59,4 +57,3 @@
 
 - Base timeout: 15s.
 - `daemonRestart`: 210s (special case).
-

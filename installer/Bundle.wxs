@@ -1,0 +1,20 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle Name="Reachy Mini Control"
+          Manufacturer="Reachy Mini Control"
+          Version="$(var.SuiteVersion)"
+          UpgradeCode="7A41F2C3-0350-45BB-A898-8EE9530E7F0A"
+          Compressed="yes">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication
+          Theme="hyperlinkLicense"
+          LicenseUrl=""
+          SuppressOptionsUI="no" />
+    </BootstrapperApplication>
+    <Chain>
+      <MsiPackage SourceFile="$(var.PayloadRoot)\ReachyMiniControl.msi"
+                  Visible="no"
+                  Vital="yes" />
+    </Chain>
+  </Bundle>
+</Wix>

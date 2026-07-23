@@ -23,21 +23,6 @@ def daemon_diagnostics(data: SnapshotCollectedData, deps: SnapshotDependencies) 
     }
 
 
-def testbench_diagnostics(data: SnapshotCollectedData, deps: SnapshotDependencies) -> dict[str, Any]:
-    return {
-        "reachable": data.testbench_ok,
-        "payload": data.testbench,
-        "daemon_status": deps.diagnostic_payload(data.testbench_daemon_ok, data.testbench_daemon),
-        "status": deps.diagnostic_payload(data.testbench_status_ok, data.testbench_status_payload),
-        "robot_info": deps.diagnostic_payload(data.testbench_robot_info_ok, data.testbench_robot_info),
-        "camera_list": deps.diagnostic_payload(data.testbench_camera_list_ok, data.testbench_camera_list_payload),
-        "audio_list": deps.diagnostic_payload(data.testbench_audio_list_ok, data.testbench_audio_list_payload),
-        "rotation_result": deps.diagnostic_payload(data.testbench_rotation_ok, data.testbench_rotation),
-        "motor_serial": deps.diagnostic_payload(data.testbench_motor_serial_ok, data.testbench_motor_serial),
-        "motor_presets": deps.diagnostic_payload(data.testbench_motor_presets_ok, data.testbench_motor_presets),
-    }
-
-
 def _format_error(value: BaseException) -> str:
     return str(value) or value.__class__.__name__
 
@@ -49,9 +34,6 @@ def diagnostics_payload(
 ) -> dict[str, Any]:
     return {
         "daemon": daemon_diagnostics(data, deps),
-        "testbench": testbench_diagnostics(data, deps),
-        "continuous_move": deps.diagnostic_payload(data.continuous_ok, data.continuous),
-        "motors": deps.diagnostic_payload(data.motors_ok, data.motors),
         "collectors": collector_diagnostics or data.collector_diagnostics,
     }
 
@@ -65,7 +47,6 @@ def compose_snapshot_payload(data: SnapshotCollectedData, deps: SnapshotDependen
         "agent": data.agent,
         "robot": robot,
         "media": data.media,
-        "camera": data.camera,
         "moves": data.moves,
         "look": data.look,
         "apps": data.apps,

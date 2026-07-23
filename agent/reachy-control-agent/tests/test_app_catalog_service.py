@@ -19,9 +19,9 @@ class AppCatalogServiceTests(unittest.IsolatedAsyncioTestCase):
         cache = initial_app_catalog_cache()
         first = build_app_catalog_from_payloads(
             True,
-            {"name": "reachy_mini_testbench", "state": "running"},
+            {"name": "demo_app", "state": "running"},
             True,
-            [{"name": "reachy_mini_testbench"}],
+            [{"name": "demo_app"}],
             cache,
             now_ms=1000,
         )
@@ -35,7 +35,7 @@ class AppCatalogServiceTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertEqual(first["meta"]["current"]["source"], "daemon")
-        self.assertEqual(second["current"]["name"], "reachy_mini_testbench")
+        self.assertEqual(second["current"]["name"], "demo_app")
         self.assertEqual(second["meta"]["current"]["source"], "cache")
         self.assertEqual(second["meta"]["current"]["ageMs"], 750)
         self.assertEqual([error["code"] for error in second["errors"]], ["current_app_unavailable", "installed_apps_unavailable"])
@@ -43,8 +43,8 @@ class AppCatalogServiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_build_app_catalog_falls_back_to_cache_with_stale_meta(self) -> None:
         cache = initial_app_catalog_cache()
         responses = [
-            (True, {"name": "reachy_mini_testbench", "state": "running"}),
-            (True, [{"name": "reachy_mini_testbench"}]),
+            (True, {"name": "demo_app", "state": "running"}),
+            (True, [{"name": "demo_app"}]),
             (False, {"error": "current timeout"}),
             (False, {"detail": "installed timeout"}),
         ]
@@ -57,8 +57,8 @@ class AppCatalogServiceTests(unittest.IsolatedAsyncioTestCase):
         first = await build_app_catalog(object(), "http://daemon", fake_get_json, cache)  # type: ignore[arg-type]
         second = await build_app_catalog(object(), "http://daemon", fake_get_json, cache)  # type: ignore[arg-type]
 
-        self.assertEqual(first["current"]["name"], "reachy_mini_testbench")
-        self.assertEqual(second["current"]["name"], "reachy_mini_testbench")
+        self.assertEqual(first["current"]["name"], "demo_app")
+        self.assertEqual(second["current"]["name"], "demo_app")
         self.assertTrue(second["stale"]["current"])
         self.assertEqual(second["meta"]["current"]["source"], "cache")
         self.assertEqual([error["message"] for error in second["errors"]], ["current timeout", "installed timeout"])

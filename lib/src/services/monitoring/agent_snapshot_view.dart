@@ -187,7 +187,6 @@ MonitoringSnapshot agentSnapshotToMonitoringSnapshot(
     );
   }
 
-  final testbench = _record(snapshot.diagnostics?['testbench']);
   final daemonDiagnostics = _record(snapshot.diagnostics?['daemon']);
   final outputVolume = daemonDiagnostics?['output_volume'];
   if (outputVolume != null) {
@@ -200,30 +199,6 @@ MonitoringSnapshot agentSnapshotToMonitoringSnapshot(
   if (microphoneVolume != null) {
     results['daemon.microphone_volume'] = okSnapshotResult(
       microphoneVolume,
-      timestamp: timestamp,
-    );
-  }
-
-  if (testbench != null) {
-    final reachable = _readBool(testbench, const [
-      'reachable',
-      'ok',
-      'success',
-    ]);
-    results['testbench.connection'] = reachable == false
-        ? failedSnapshotResult(
-            _readString(testbench, const ['message', 'error', 'detail']) ??
-                'testbench diagnostics unavailable',
-            timestamp: timestamp,
-          )
-        : okSnapshotResult(testbench, timestamp: timestamp);
-  }
-
-  final continuousMove =
-      snapshot.diagnostics?['continuous_move'] ?? testbench?['continuous_move'];
-  if (continuousMove != null) {
-    results['testbench.continuous_move'] = okSnapshotResult(
-      continuousMove,
       timestamp: timestamp,
     );
   }

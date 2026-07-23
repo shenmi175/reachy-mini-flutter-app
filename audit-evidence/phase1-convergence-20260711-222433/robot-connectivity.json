@@ -1,0 +1,25 @@
+﻿{
+    "observedAt":  "2026-07-11T22:26:04.8790521+08:00",
+    "localAddress":  "192.168.1.106",
+    "robotAddress":  "192.168.1.108",
+    "wlanNeighbor":  {
+                         "IPAddress":  "192.168.1.108",
+                         "LinkLayerAddress":  "00-00-00-00-00-00",
+                         "State":  0
+                     },
+    "edgeRobotDaemon":  {
+                            "url":  "http://192.168.1.108:8000",
+                            "state":  "offline",
+                            "latencyMs":  756,
+                            "media":  null,
+                            "error":  "TimeoutError"
+                        },
+    "edgeMachineAgent":  {
+                             "url":  "http://192.168.1.108:8044",
+                             "state":  "offline",
+                             "latencyMs":  755,
+                             "health":  null,
+                             "error":  "TimeoutError"
+                         },
+    "verdict":  "unavailable"
+}

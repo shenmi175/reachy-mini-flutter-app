@@ -61,8 +61,14 @@ void main() {
 
     expect(controller.state.busy, isFalse);
     expect(controller.state.status?.mounted, isTrue);
-    expect(calls, contains('/api/v2/nas/mount:POST'));
-    expect(calls, contains('/api/v2/operations/op-mount:GET'));
+    expect(
+      calls,
+      contains('/api/v1/robot/agent/api/v2/nas/mount:POST'),
+    );
+    expect(
+      calls,
+      contains('/api/v1/robot/agent/api/v2/operations/op-mount:GET'),
+    );
   });
 
   test('read write test operation failure surfaces final error', () async {
@@ -104,7 +110,10 @@ void main() {
         ),
       );
 
-      expect(calls, ['/api/v2/nas/config:PUT', '/api/v2/nas/discover:POST']);
+      expect(calls, [
+        '/api/v1/robot/agent/api/v2/nas/config:PUT',
+        '/api/v1/robot/agent/api/v2/nas/discover:POST',
+      ]);
       expect(controller.state.status?.mounted, isTrue);
       expect(controller.state.status?.config.host, 'nas.local');
     },
@@ -141,7 +150,11 @@ MockClient _nasClient({
 }) {
   return MockClient((request) async {
     calls?.add('${request.url.path}:${request.method}');
-    if (request.url.path == '/api/v2/nas/config') {
+    final upstreamPath = request.url.path.replaceFirst(
+      '/api/v1/robot/agent',
+      '',
+    );
+    if (upstreamPath == '/api/v2/nas/config') {
       if (request.method == 'PUT') {
         return http.Response(
           _ok(
@@ -152,13 +165,13 @@ MockClient _nasClient({
       }
       return http.Response(_ok(_config()), 200);
     }
-    if (request.url.path == '/api/v2/nas/status') {
+    if (upstreamPath == '/api/v2/nas/status') {
       return http.Response(
         _ok(mounted ? _mountedStatus() : _blockedStatus()),
         200,
       );
     }
-    if (request.url.path == '/api/v2/nas/discover') {
+    if (upstreamPath == '/api/v2/nas/discover') {
       return http.Response(
         _ok(
           _mountedStatus(
@@ -170,7 +183,7 @@ MockClient _nasClient({
         200,
       );
     }
-    if (request.url.path == '/api/v2/nas/test') {
+    if (upstreamPath == '/api/v2/nas/test') {
       if (testOperationFails) {
         return http.Response(
           _ok(
@@ -186,16 +199,16 @@ MockClient _nasClient({
         200,
       );
     }
-    if (request.url.path == '/api/v2/nas/unmount') {
+    if (upstreamPath == '/api/v2/nas/unmount') {
       return http.Response(_ok(_mountedStatus(mounted: false)), 200);
     }
-    if (request.url.path == '/api/v2/nas/mount' && mountFails) {
+    if (upstreamPath == '/api/v2/nas/mount' && mountFails) {
       return http.Response(
         '{"ok":false,"error":{"code":"nas_export_not_authorized","message":"blocked"},"meta":{"ts":1,"module":"nas","source":"control-agent","version":"test"}}',
         200,
       );
     }
-    if (request.url.path == '/api/v2/nas/mount' && mountOperation) {
+    if (upstreamPath == '/api/v2/nas/mount' && mountOperation) {
       return http.Response(
         _ok(
           '{"operationId":"op-mount","module":"nas","kind":"nas.mount","resourceKey":"mount:/mnt/reachy-media","status":"queued","pollUrl":"/api/v2/operations/op-mount","accepted":true}',
@@ -203,7 +216,7 @@ MockClient _nasClient({
         200,
       );
     }
-    if (request.url.path == '/api/v2/operations/op-mount') {
+    if (upstreamPath == '/api/v2/operations/op-mount') {
       return http.Response(
         _ok(
           '{"operationId":"op-mount","module":"nas","kind":"nas.mount","resourceKey":"mount:/mnt/reachy-media","status":"succeeded","result":${_mountedStatus()}}',
@@ -211,7 +224,7 @@ MockClient _nasClient({
         200,
       );
     }
-    if (request.url.path == '/api/v2/operations/op-test') {
+    if (upstreamPath == '/api/v2/operations/op-test') {
       return http.Response(
         _ok(
           '{"operationId":"op-test","module":"nas","kind":"nas.read_write_test","resourceKey":"mount:/mnt/reachy-media","status":"failed","error":{"code":"nas_not_mounted","message":"NAS is not mounted"}}',

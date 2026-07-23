@@ -6,9 +6,10 @@ import 'package:reachy_mini_flutter/src/features/overview/overview_controller.da
 import 'package:reachy_mini_flutter/src/services/monitoring/live_models.dart';
 import 'package:reachy_mini_flutter/src/services/monitoring/monitoring_snapshot.dart';
 import 'package:reachy_mini_flutter/src/services/monitoring/runtime_mode.dart';
+import 'package:reachy_mini_flutter/src/services/runtime/connection_attempt_controller.dart';
 
 void main() {
-  test('reports online only when API and live stream are online', () {
+  test('reports online from Edge API and runtime authority', () {
     final summary = buildConnectionSummary(
       overviewState: _overview(OverviewPollingStatus.ready),
       liveState: _live(LiveConnectionStatus.live),
@@ -21,41 +22,131 @@ void main() {
       ConnectionOverallStatus.online,
     );
     expect(
-      summary.source(ConnectionSourceId.liveStream).status,
-      ConnectionOverallStatus.online,
+      summary.sources.map((source) => source.id),
+      isNot(contains(ConnectionSourceId.liveStream)),
     );
   });
 
-  test('keeps live and API states separate when one side is offline', () {
+  test('locks controls when the computer backend is not fully ready', () {
+    final summary = buildConnectionSummary(
+      overviewState: _overview(OverviewPollingStatus.ready),
+      liveState: _live(LiveConnectionStatus.live),
+      runtimeMode: RuntimeMode.daemonUnreachable,
+      backendReady: false,
+    );
+
+    expect(summary.overall, ConnectionOverallStatus.offline);
+    expect(summary.authority.controlsLocked, isTrue);
+    expect(summary.authority.commandReady, isFalse);
+  });
+
+  test('reports API offline regardless of optional telemetry state', () {
     final summary = buildConnectionSummary(
       overviewState: _overview(OverviewPollingStatus.offline),
       liveState: _live(LiveConnectionStatus.live),
       runtimeMode: RuntimeMode.active,
     );
 
-    expect(summary.overall, ConnectionOverallStatus.degraded);
+    expect(summary.overall, ConnectionOverallStatus.offline);
     expect(
       summary.source(ConnectionSourceId.agentApi).status,
       ConnectionOverallStatus.offline,
     );
-    expect(
-      summary.source(ConnectionSourceId.liveStream).status,
-      ConnectionOverallStatus.online,
+    expect(summary.authority.liveStream, ConnectionEndpointState.online);
+  });
+
+  test('uses Edge unified status as authority over telemetry transport', () {
+    final timestamp = DateTime(2026, 7, 12, 23);
+    final summary = buildConnectionSummary(
+      overviewState: OverviewState(
+        status: OverviewPollingStatus.ready,
+        pollInFlight: false,
+        summaries: const [],
+        snapshot: MonitoringSnapshot(
+          timestamp: timestamp,
+          results: {
+            'edge.status': ApiResult<Object?>(
+              ok: true,
+              data: {
+                'overall': 'ready',
+                'connections': {
+                  'machineAgent': {'state': 'online'},
+                  'robotDaemon': {'state': 'online'},
+                },
+              },
+              latencyMs: 2,
+              timestamp: timestamp,
+            ),
+          },
+        ),
+      ),
+      liveState: _live(LiveConnectionStatus.offline),
+      runtimeMode: RuntimeMode.active,
     );
+
+    expect(summary.overall, ConnectionOverallStatus.online);
+    expect(summary.authority.agentApi, ConnectionEndpointState.online);
+    expect(summary.authority.daemonApi, ConnectionEndpointState.online);
+    expect(summary.authority.commandReady, isTrue);
   });
 
   test(
-    'uses fallback overall state when live stream falls back to polling',
+    'reports the exact media publisher issue while control stays online',
     () {
+      final timestamp = DateTime(2026, 7, 20, 10);
       final summary = buildConnectionSummary(
-        overviewState: _overview(OverviewPollingStatus.ready),
-        liveState: _live(LiveConnectionStatus.fallback),
+        overviewState: OverviewState(
+          status: OverviewPollingStatus.ready,
+          pollInFlight: false,
+          summaries: const [],
+          snapshot: MonitoringSnapshot(
+            timestamp: timestamp,
+            results: {
+              'edge.status': ApiResult<Object?>(
+                ok: true,
+                data: {
+                  'overall': 'degraded',
+                  'connections': {
+                    'machineAgent': {'state': 'online'},
+                    'robotDaemon': {'state': 'online'},
+                  },
+                  'issues': [
+                    {
+                      'severity': 'error',
+                      'code': 'edge_native_video_publish_failed',
+                      'summary': 'Video publishing timed out',
+                      'blockingCapabilities': ['live_video'],
+                    },
+                  ],
+                },
+                latencyMs: 2,
+                timestamp: timestamp,
+              ),
+            },
+          ),
+        ),
+        liveState: _live(LiveConnectionStatus.offline),
         runtimeMode: RuntimeMode.active,
       );
 
-      expect(summary.overall, ConnectionOverallStatus.fallback);
+      expect(summary.overall, ConnectionOverallStatus.degraded);
+      expect(summary.authority.agentApi, ConnectionEndpointState.online);
+      expect(summary.authority.daemonApi, ConnectionEndpointState.online);
+      expect(summary.detail, contains('edge_native_video_publish_failed'));
+      expect(summary.detail, contains('live video publishing failed'));
     },
   );
+
+  test('ignores optional telemetry fallback for overall state', () {
+    final summary = buildConnectionSummary(
+      overviewState: _overview(OverviewPollingStatus.ready),
+      liveState: _live(LiveConnectionStatus.fallback),
+      runtimeMode: RuntimeMode.active,
+    );
+
+    expect(summary.overall, ConnectionOverallStatus.online);
+    expect(summary.authority.liveStream, ConnectionEndpointState.degraded);
+  });
 
   test('keeps previous API state while a background poll is in flight', () {
     final summary = buildConnectionSummary(
@@ -71,7 +162,7 @@ void main() {
       summary.source(ConnectionSourceId.agentApi).status,
       ConnectionOverallStatus.online,
     );
-    expect(summary.overall, ConnectionOverallStatus.fallback);
+    expect(summary.overall, ConnectionOverallStatus.online);
   });
 
   test('keeps automatic reconnect display above live fallback state', () {
@@ -97,10 +188,7 @@ void main() {
       summary.source(ConnectionSourceId.agentApi).status,
       ConnectionOverallStatus.online,
     );
-    expect(
-      summary.source(ConnectionSourceId.liveStream).status,
-      ConnectionOverallStatus.fallback,
-    );
+    expect(summary.authority.liveStream, ConnectionEndpointState.degraded);
     expect(
       summary.source(ConnectionSourceId.runtime).status,
       ConnectionOverallStatus.recovering,
@@ -215,6 +303,39 @@ void main() {
     expect(summary.display.controlsLocked, isFalse);
     expect(summary.display.commandReady, isTrue);
     expect(summary.authority.daemonStartAvailable, isTrue);
+  });
+
+  test('persistent timeout is never presented as recovering', () {
+    final attempt = ConnectionAttemptSnapshot(
+      status: ConnectionAttemptStatus.timedOut,
+      failedStage: ConnectionStageId.edge,
+      manualRetryRequired: true,
+      errorCode: 'backend_edge_connection_timeout',
+      stages: [
+        const ConnectionStageSnapshot(
+          id: ConnectionStageId.livekit,
+          status: ConnectionStageStatus.succeeded,
+        ),
+        const ConnectionStageSnapshot(
+          id: ConnectionStageId.edge,
+          status: ConnectionStageStatus.timedOut,
+        ),
+        for (final id in ConnectionStageId.values.skip(2))
+          ConnectionStageSnapshot(id: id),
+      ],
+    );
+    final summary = buildConnectionSummary(
+      overviewState: _overview(OverviewPollingStatus.recovering),
+      liveState: _live(LiveConnectionStatus.fallback),
+      runtimeMode: RuntimeMode.daemonUnreachable,
+      backendReady: false,
+      connectionAttempt: attempt,
+    );
+
+    expect(summary.overall, ConnectionOverallStatus.timedOut);
+    expect(summary.display.phase, ConnectionDisplayPhase.timedOut);
+    expect(summary.display.busy, isFalse);
+    expect(summary.display.diagnosticText, 'backend_edge_connection_timeout');
   });
 }
 

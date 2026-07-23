@@ -32,6 +32,8 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+.venv/
+.reachy-edge/
 
 # Symbolication related
 app.*.symbols
@@ -49,6 +51,7 @@ agent/**/.venv/
 agent/**/__pycache__/
 agent/**/.pytest_cache/
 agent/**/*.pyc
+agent/**/dist/*.whl
 
 # External SDK/reference repositories
 external/reachy_mini/

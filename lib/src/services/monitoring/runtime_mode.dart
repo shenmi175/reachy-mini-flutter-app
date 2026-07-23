@@ -1,14 +1,10 @@
 import 'agent_snapshot_view.dart';
 import 'monitoring_snapshot.dart';
 
-enum RuntimeMode { active, deepStandby, daemonUnreachable, testbenchOffline }
+enum RuntimeMode { active, deepStandby, daemonUnreachable }
 
 RuntimeMode inferRuntimeMode(MonitoringSnapshot? snapshot) {
   if (snapshot == null || snapshot.results.isEmpty) return RuntimeMode.active;
-
-  if (_snapshotHasReleasedMedia(snapshot)) {
-    return RuntimeMode.deepStandby;
-  }
 
   final agentHealth = snapshot.result('agent.health');
   if (agentHealth != null && agentHealth.failed) {
@@ -28,34 +24,7 @@ RuntimeMode inferRuntimeMode(MonitoringSnapshot? snapshot) {
   );
   if (snapshotMode != null) return snapshotMode;
 
-  final media = _record(snapshot.result('daemon.media')?.data);
-  if (_readBool(media, const ['released', 'media_released']) == true) {
-    return RuntimeMode.deepStandby;
-  }
-
-  final testbench = snapshot.result('testbench.connection');
-  if (testbench != null && testbench.failed) {
-    return RuntimeMode.testbenchOffline;
-  }
-
   return RuntimeMode.active;
-}
-
-bool _snapshotHasReleasedMedia(MonitoringSnapshot snapshot) {
-  for (final endpointId in const [
-    'agent.snapshot',
-    'agent.health',
-    'daemon.status',
-    'daemon.media',
-  ]) {
-    final result = snapshot.result(endpointId);
-    if (result == null || result.failed) continue;
-    final mediaContext = endpointId == 'daemon.media';
-    if (_hasReleasedMediaSignal(result.data, mediaContext: mediaContext)) {
-      return true;
-    }
-  }
-  return false;
 }
 
 RuntimeMode? _modeFromAgentSnapshot(Object? value) {
@@ -115,58 +84,6 @@ bool _isActiveText(String value) {
       value.contains('active') ||
       value.contains('ready') ||
       value.contains('connected');
-}
-
-bool _hasReleasedMediaSignal(
-  Object? value, {
-  bool mediaContext = false,
-  int depth = 0,
-}) {
-  if (depth > 8) return false;
-  if (value is AgentSnapshotView) {
-    return _hasReleasedMediaSignal(
-          value.media,
-          mediaContext: true,
-          depth: depth + 1,
-        ) ||
-        _hasReleasedMediaSignal(value.raw, depth: depth + 1);
-  }
-  final record = _record(value);
-  if (record == null) return false;
-
-  if (_readBool(record, const ['media_released', 'mediaReleased']) == true) {
-    return true;
-  }
-  if (mediaContext && _readBool(record, const ['released']) == true) {
-    return true;
-  }
-
-  for (final key in const [
-    'media',
-    'daemonMedia',
-    'daemon_media',
-    'data',
-    'payload',
-    'snapshot',
-    'sources',
-    'daemon',
-    'status',
-  ]) {
-    if (!record.containsKey(key)) continue;
-    final childMediaContext =
-        mediaContext ||
-        key == 'media' ||
-        key == 'daemonMedia' ||
-        key == 'daemon_media';
-    if (_hasReleasedMediaSignal(
-      record[key],
-      mediaContext: childMediaContext,
-      depth: depth + 1,
-    )) {
-      return true;
-    }
-  }
-  return false;
 }
 
 String? _readString(Map<String, Object?>? record, List<String> keys) {

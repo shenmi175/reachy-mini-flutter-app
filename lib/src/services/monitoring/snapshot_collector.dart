@@ -23,7 +23,6 @@ class HttpSnapshotCollector implements SnapshotCollector {
     return switch (bucket) {
       PollBucket.agent => collectAgentSnapshot(config),
       PollBucket.daemon ||
-      PollBucket.testbench ||
       PollBucket.inventory => collectEndpointBucket(config, bucket),
     };
   }
@@ -55,49 +54,70 @@ class HttpSnapshotCollector implements SnapshotCollector {
   }
 
   Future<MonitoringSnapshot> collectAgentSnapshot(AppConfig config) async {
-    final healthSpec = endpointById('agent.health');
-    final healthResult = await httpClient.requestEndpoint(
+    const statusSpec = EndpointSpec(
+      id: 'edge.status',
+      source: EndpointSource.edge,
+      method: HttpVerb.get,
+      path: '/api/v1/status',
+      label: 'Edge unified status',
+      group: 'Edge',
+      risk: EndpointRisk.read,
+      poll: PollKind.core,
+    );
+    final statusResult = await httpClient.requestEndpoint(
       config,
-      healthSpec,
+      statusSpec,
       timeout: agentTimeout,
     );
-    if (!healthResult.ok) {
-      return MonitoringSnapshot(
-        timestamp: DateTime.now(),
-        results: {'agent.health': healthResult, 'agent.snapshot': healthResult},
-      );
-    }
-
-    final snapshotSpec = endpointById('agent.snapshot');
-    final result = await httpClient.requestEndpoint(
-      config,
-      snapshotSpec,
-      timeout: agentTimeout,
-    );
-    if (!result.ok) {
+    if (!statusResult.ok) {
       return MonitoringSnapshot(
         timestamp: DateTime.now(),
         results: {
-          'agent.health': _resultWithData(
-            healthResult,
-            _unwrapEnvelope(healthResult.data),
-          ),
-          'agent.snapshot': result,
+          'agent.health': statusResult,
+          'agent.snapshot': statusResult,
+          'edge.status': statusResult,
         },
       );
     }
-
-    final agentSnapshot = normalizeAgentSnapshot(result.data);
+    final edge = _record(_unwrapEnvelope(statusResult.data));
+    final connections = _record(edge?['connections']);
+    final machineAgent = _record(connections?['machineAgent']);
+    final health = machineAgent?['health'];
+    final snapshotPayload = machineAgent?['snapshot'];
+    final agentOnline = machineAgent?['state'] == 'online';
+    final snapshotReachable = machineAgent?['snapshotReachable'] == true;
+    final timestamp =
+        DateTime.tryParse(edge?['observedAt']?.toString() ?? '') ??
+        DateTime.now();
+    final healthResult = _resultWithData(statusResult, health);
+    if (!agentOnline || !snapshotReachable || snapshotPayload == null) {
+      final failure = ApiResult<Object?>(
+        ok: false,
+        status: statusResult.status,
+        error:
+            machineAgent?['snapshotError']?.toString() ??
+            'edge_agent_snapshot_unavailable',
+        latencyMs: statusResult.latencyMs,
+        timestamp: timestamp,
+      );
+      return MonitoringSnapshot(
+        timestamp: timestamp,
+        results: {
+          'agent.health': agentOnline ? healthResult : failure,
+          'agent.snapshot': failure,
+          'edge.status': _resultWithData(statusResult, edge),
+        },
+      );
+    }
+    final agentSnapshot = normalizeAgentSnapshot(snapshotPayload);
     final snapshot = agentSnapshotToMonitoringSnapshot(agentSnapshot);
     return MonitoringSnapshot(
-      timestamp: snapshot.timestamp,
+      timestamp: timestamp,
       results: {
         ...snapshot.results,
-        'agent.health': _resultWithData(
-          healthResult,
-          _unwrapEnvelope(healthResult.data),
-        ),
-        'agent.snapshot': _resultWithData(result, agentSnapshot),
+        'agent.health': healthResult,
+        'agent.snapshot': _resultWithData(statusResult, agentSnapshot),
+        'edge.status': _resultWithData(statusResult, edge),
       },
     );
   }
@@ -125,8 +145,6 @@ bool _collectsEndpoint(PollBucket bucket, EndpointSpec spec) {
     PollBucket.agent => false,
     PollBucket.daemon =>
       spec.source == EndpointSource.daemon && spec.poll == PollKind.core,
-    PollBucket.testbench =>
-      spec.source == EndpointSource.testbench && spec.poll == PollKind.core,
     PollBucket.inventory =>
       spec.poll == PollKind.inventory ||
           (spec.poll == PollKind.manual && spec.risk == EndpointRisk.read),

@@ -3,23 +3,154 @@ import 'package:reachy_mini_flutter/src/core/result/api_result.dart';
 import 'package:reachy_mini_flutter/src/features/media/media_models.dart';
 
 void main() {
-  test('normalizes camera sources from agent envelope', () {
-    final sources = normalizeCameraSources({
-      'payload': {
-        'sources': [
-          {
-            'id': 'daemon-webrtc',
-            'name': 'Daemon WebRTC',
-            'kind': 'daemon-webrtc',
-            'status': 'ready',
-          },
-        ],
+  test('normalizes canonical Edge Bluetooth device and latency metrics', () {
+    final runtime = EdgeMediaRuntimeState.fromApi({
+      'revision': 9,
+      'observedAt': '2026-07-11T13:00:00Z',
+      'overall': 'ready',
+      'capture': {'captureEnabled': true},
+      'video': {
+        'state': 'idle',
+        'daemonAvailable': true,
+        'bridge': {'fps': 0},
       },
+      'recording': {'state': 'idle', 'running': false},
+      'audio': {
+        'state': 'online',
+        'agentAvailable': true,
+        'routes': <Object?>[],
+        'mixer': {'available': true},
+      },
+      'bluetooth': {
+        'state': 'playing',
+        'running': true,
+        'address': 'C8:68:DE:49:E8:08',
+        'device': {'address': 'C8:68:DE:49:E8:08', 'name': 'Mate 60'},
+        'controller': {'available': true, 'powered': true},
+        'queueLevelMs': 12.5,
+        'maxGapMs': 18.2,
+        'droppedBuffers': 3,
+        'cpuPercent': 4.5,
+        'rssBytes': 1048576,
+        'videoDecoderActive': false,
+      },
+      'liveKit': {'videoTracks': <Object?>[]},
+      'capabilities': {
+        'canStartLive': {'allowed': true, 'reasonCode': ''},
+        'canStopLive': {'allowed': false, 'reasonCode': 'video_not_running'},
+        'canScreenshot': {
+          'allowed': false,
+          'reasonCode': 'validated_video_required',
+        },
+        'canStartRecording': {
+          'allowed': false,
+          'reasonCode': 'validated_video_required',
+        },
+        'canStopRecording': {
+          'allowed': false,
+          'reasonCode': 'recording_not_running',
+        },
+        'canStartBluetooth': {
+          'allowed': false,
+          'reasonCode': 'bluetooth_already_running',
+        },
+        'canStopBluetooth': {'allowed': true, 'reasonCode': ''},
+      },
+      'errors': <Object?>[],
     });
 
-    expect(sources, hasLength(1));
-    expect(sources.single.id, 'daemon-webrtc');
-    expect(sources.single.status, 'ready');
+    expect(runtime.bluetoothAddress, 'C8:68:DE:49:E8:08');
+    expect(runtime.bluetoothDeviceName, 'Mate 60');
+    expect(runtime.bluetoothQueueLevelMs, 12.5);
+    expect(runtime.bluetoothMaxGapMs, 18.2);
+    expect(runtime.bluetoothDroppedBuffers, 3);
+    expect(runtime.bluetoothCpuPercent, 4.5);
+    expect(runtime.bluetoothRssBytes, 1048576);
+    expect(runtime.bluetoothVideoDecoderActive, isFalse);
+    expect(runtime.daemonAvailable, isTrue);
+    expect(runtime.agentAvailable, isTrue);
+    expect(runtime.audioStatus, isA<Map<String, Object?>>());
+    expect(runtime.canStartBluetooth.reasonCode, 'bluetooth_already_running');
+  });
+
+  test('treats the daemon camera as unavailable unless Edge reports it', () {
+    final runtime = EdgeMediaRuntimeState.fromApi({
+      'revision': 10,
+      'observedAt': '2026-07-11T13:01:00Z',
+      'overall': 'degraded',
+      'capture': {'captureEnabled': true},
+      'video': {
+        'state': 'idle',
+        'daemonAvailable': false,
+        'bridge': {'fps': 0},
+      },
+      'recording': {'state': 'idle', 'running': false},
+      'bluetooth': {'state': 'disconnected', 'running': false},
+      'liveKit': {'videoTracks': <Object?>[]},
+      'capabilities': <String, Object?>{},
+      'errors': <Object?>[],
+    });
+
+    expect(runtime.available, isTrue);
+    expect(runtime.daemonAvailable, isFalse);
+  });
+
+  test('does not expose stopped bridge metrics as current video state', () {
+    final runtime = EdgeMediaRuntimeState.fromApi({
+      'revision': 11,
+      'observedAt': '2026-07-11T13:02:00Z',
+      'overall': 'ready',
+      'capture': {'captureEnabled': true},
+      'video': {
+        'state': 'idle',
+        'daemonAvailable': true,
+        'bridge': {
+          'running': false,
+          'fps': 24.9,
+          'lastFrameAgeMs': 17000,
+        },
+      },
+      'recording': {'state': 'idle', 'running': false},
+      'bluetooth': {'state': 'disconnected', 'running': false},
+      'liveKit': {
+        'videoTracks': [
+          {'width': 1280, 'height': 720},
+        ],
+      },
+      'capabilities': <String, Object?>{},
+      'errors': <Object?>[],
+    });
+
+    expect(runtime.videoFps, 0);
+    expect(runtime.videoWidth, 0);
+    expect(runtime.videoHeight, 0);
+    expect(runtime.lastFrameAgeMs, isNull);
+  });
+
+  test('marks filesystem-recovered recording provenance as unverified', () {
+    final summary = normalizeRecordingStatus(
+      ApiResult<Object?>(
+        ok: true,
+        latencyMs: 1,
+        timestamp: DateTime(2026, 7, 11),
+        data: const {
+          'ok': true,
+          'data': {
+            'recording': {
+              'running': false,
+              'path': 'recordings/recovered.mp4',
+              'durationMs': 15000,
+              'sizeBytes': 4096,
+              'videoCodec': 'h264',
+              'audioCodec': 'aac',
+              'recoveredFromMediaRoot': true,
+            },
+          },
+        },
+      ),
+    );
+
+    expect(summary.recoveredFromMediaRoot, isTrue);
   });
 
   test('normalizes media library status and files', () {
@@ -62,18 +193,7 @@ void main() {
     expect(items.single.sizeLabel, '2.0 KB');
   });
 
-  test('normalizes media runtime and library archive metadata', () {
-    final media = normalizeMediaSnapshot({
-      'ready': true,
-      'runtime': {
-        'camera': {
-          'enabled': false,
-          'running': false,
-          'lastReason': 'user-stop',
-        },
-        'bluetoothAudio': {'enabled': true, 'running': true},
-      },
-    });
+  test('normalizes media library archive metadata', () {
     final items = normalizeMediaLibraryItems(
       ApiResult<Object?>(
         ok: true,
@@ -108,11 +228,6 @@ void main() {
       ),
     );
 
-    expect(media.available, isTrue);
-    expect(media.cameraRuntime.known, isTrue);
-    expect(media.cameraRuntime.enabled, isFalse);
-    expect(media.cameraRuntime.running, isFalse);
-    expect(media.bluetoothAudioRuntime.running, isTrue);
     expect(items, hasLength(1));
     expect(items.first.id, 'capture-1');
     expect(items.first.sizeBytes, 4096);
@@ -155,29 +270,6 @@ void main() {
     expect(status.ready, isFalse);
     expect(status.rootPath, '/mnt/reachy-media');
     expect(status.errors, contains('not mounted'));
-  });
-
-  test('normalizes failed stream quality without fallback estimates', () {
-    final timestamp = DateTime(2026, 6, 27, 10);
-    final quality = normalizeStreamQuality(
-      ApiResult<Object?>(
-        ok: true,
-        latencyMs: 5,
-        timestamp: timestamp,
-        data: const {
-          'ok': false,
-          'error': {
-            'code': 'stream_quality_metrics_incomplete',
-            'message': 'bitrate unavailable',
-          },
-        },
-      ),
-    );
-
-    expect(quality.available, isFalse);
-    expect(quality.bitrateKbps, isNull);
-    expect(quality.qualityScore, isNull);
-    expect(quality.detail, contains('bitrate unavailable'));
   });
 
   test('normalizes audio routes and bluetooth devices', () {

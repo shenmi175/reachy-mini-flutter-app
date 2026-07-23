@@ -1,0 +1,138 @@
+﻿{
+    "ok":  true,
+    "request_id":  "e1582e742e9046139f19f7534b53b41c",
+    "data":  {
+                 "liveKit":  {
+                                 "url":  "ws://127.0.0.1:7880",
+                                 "apiUrl":  "http://127.0.0.1:7880",
+                                 "room":  "reachy-mini-lan",
+                                 "apiKey":  "devkey",
+                                 "apiSecretConfigured":  true,
+                                 "tokenTtlSeconds":  3600
+                             },
+                 "ingress":  {
+                                 "configured":  true,
+                                 "room":  "reachy-mini-lan",
+                                 "ingressId":  "IN_Ay6ekaXiabG8",
+                                 "whipEndpoint":  "http://127.0.0.1:8080/whip",
+                                 "streamKey":  "74XE...KrS4",
+                                 "authToken":  "74XE...KrS4",
+                                 "participantIdentity":  "edge-media-gateway",
+                                 "participantName":  "Reachy Edge Media Gateway",
+                                 "enabled":  true,
+                                 "updatedAt":  1783688046.572621,
+                                 "lastError":  "",
+                                 "raw":  null
+                             },
+                 "mediaBridge":  {
+                                     "kind":  "media_bridge",
+                                     "configured":  true,
+                                     "running":  true,
+                                     "pid":  42992,
+                                     "uptimeMs":  479879,
+                                     "source":  "daemon",
+                                     "ingressId":  "IN_Ay6ekaXiabG8",
+                                     "latestFramePath":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+                                     "fps":  8.8,
+                                     "frames":  2,
+                                     "lastFrameAt":  "2026-07-10T12:54:24.041+00:00",
+                                     "stdoutTail":  [
+                                                        "{\"event\":\"bridge.starting\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"whipEndpoint\":\"http://127.0.0.1:8080/whip\",\"latestFramePath\":\"E:\\\\develop\\\\reachy_mini_flutter\\\\edge-media\\\\latest-frame.jpg\"}",
+                                                        "{\"event\":\"bridge.stats\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"frames\":0,\"fps\":0.0,\"lastFrameAt\":\"\",\"latestFramePath\":\"E:\\\\develop\\\\reachy_mini_flutter\\\\edge-media\\\\latest-frame.jpg\",\"error\":\"\"}",
+                                                        "{\"event\":\"bridge.stats\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"frames\":2,\"fps\":8.8,\"lastFrameAt\":\"2026-07-10T12:54:24.041+00:00\",\"latestFramePath\":\"E:\\\\develop\\\\reachy_mini_flutter\\\\edge-media\\\\latest-frame.jpg\",\"error\":\"livekit_whip: gst-stream-error-quark: There is no codec present that can handle the stream\u0027s type. (6)\"}"
+                                                    ],
+                                     "stderrTail":  [
+                                                        "\u0027D:/Anaconda3/Lib/site-packages/gstreamer_plugins_libs/lib/gio/modules\\giolibproxy.dll\u0027: æ¾ä¸å°æå®çæ¨¡åã",
+                                                        "Failed to load module: D:/Anaconda3/Lib/site-packages/gstreamer_plugins_libs/lib/gio/modules\\giolibproxy.dll",
+                                                        "{\"event\":\"bridge.error\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"error\":\"livekit_whip: gst-stream-error-quark: There is no codec present that can handle the stream\u0027s type. (6)\",\"debug\":\"net\\\\webrtc\\\\src\\\\webrtcsink\\\\imp.rs(4908): gstrswebrtc::webrtcsink::imp::BaseWebRTCSink::start_stream_discovery_if_needed::{{closure}} (): /GstPipeline:reachy-livekit-whip-media-bridge/GstWhipWebRTCSink:livekit_whip:\\nFailed to look up output caps: Unsupported caps: video/x-h264, codec_data=(buffer)0164001fffe1001d6764001facb402802dd80b50101014000003000400000300ca3c60ca8001000468ef3cb0fdf8f800, stream-format=(string)avc, alignment=(string)au, level=(string)3.1, profile=(string)high, width=(int)1280, height=(int)720, pixel-aspect-ratio=(fraction)1/1, framerate=(fraction)25/1, interlace-mode=(string)progressive, colorimetry=(string)bt709, chroma-site=(string)mpeg2, multiview-mode=(string)mono, multiview-flags=(GstVideoMultiviewFlagsSet)0:ffffffff:/right-view-first/left-flipped/left-flopped/right-flipped/right-flopped/half-aspect/mixed-mono, coded-picture-structure=(string)frame, chroma-format=(string)4:2:0, bit-depth-luma=(uint)8, bit-depth-chroma=(uint)8, parsed=(boolean)true, lcevc=(boolean)false\"}"
+                                                    ],
+                                     "metrics":  {
+                                                     "event":  "bridge.stats",
+                                                     "source":  "daemon",
+                                                     "ingressId":  "IN_Ay6ekaXiabG8",
+                                                     "frames":  2,
+                                                     "fps":  8.8,
+                                                     "lastFrameAt":  "2026-07-10T12:54:24.041+00:00",
+                                                     "latestFramePath":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+                                                     "error":  "livekit_whip: gst-stream-error-quark: There is no codec present that can handle the stream\u0027s type. (6)"
+                                                 },
+                                     "state":  "running",
+                                     "startedAt":  1783688046.598597,
+                                     "lastExitCode":  null,
+                                     "lastError":  "livekit_whip: gst-stream-error-quark: There is no codec present that can handle the stream\u0027s type. (6)",
+                                     "blockedReason":  ""
+                                 },
+                 "audioBridge":  {
+                                     "kind":  "audio_bridge",
+                                     "configured":  true,
+                                     "running":  true,
+                                     "pid":  32096,
+                                     "uptimeMs":  88865,
+                                     "source":  "daemon",
+                                     "ingressId":  "",
+                                     "latestFramePath":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+                                     "fps":  0.0,
+                                     "frames":  0,
+                                     "lastFrameAt":  "",
+                                     "stdoutTail":  [
+                                                        "Daemon WebRTC client started; waiting for audio send chain",
+                                                        "Starting audio bridge: ws://127.0.0.1:7880/reachy-mini-lan -\u003e ws://192.168.1.108:8443"
+                                                    ],
+                                     "stderrTail":  [
+                                                        "\u0027D:/Anaconda3/Lib/site-packages/gstreamer_plugins_libs/lib/gio/modules\\giolibproxy.dll\u0027: æ¾ä¸å°æå®çæ¨¡åã",
+                                                        "Failed to load module: D:/Anaconda3/Lib/site-packages/gstreamer_plugins_libs/lib/gio/modules\\giolibproxy.dll",
+                                                        "No Reachy Mini Audio USB device found!",
+                                                        "No camera_specs provided ï¿½ï¿½ defaulting to ReachyMiniLiteCamSpecs.",
+                                                        "Error: gst-stream-error-quark: GStreamer encountered a general stream error. (1) net\\webrtc\\src\\webrtcsrc\\imp.rs(1735): gstrswebrtc::webrtcsrc::imp::BaseWebRTCSrc::connect_signaller::{{closure}}::{{closure}} (): /GstPipeline:audio_recorder/GstWebRTCSrc:webrtcsrc0:",
+                                                        "Signalling error: Error message from server: Peer with ID \u0027\u0027 not found",
+                                                        "Daemon audio send chain was not ready after 15s; LiveKit audio will be dropped until it appears",
+                                                        "GStreamer error from livekit_audio: gst-stream-error-quark: GStreamer encountered a general stream error. (1) net\\webrtc\\src\\webrtcsrc\\imp.rs(1735): gstrswebrtc::webrtcsrc::imp::BaseWebRTCSrc::connect_signaller::{{closure}}::{{closure}} (): /GstPipeline:reachy-livekit-audio-bridge/GstLiveKitWebRTCSrc:livekit_audio:",
+                                                        "Signalling error: Error: client error: 401 Unauthorized - no permissions to access the room"
+                                                    ],
+                                     "metrics":  {
+
+                                                 },
+                                     "state":  "running",
+                                     "startedAt":  1783688437.6127787,
+                                     "lastExitCode":  null,
+                                     "lastError":  "",
+                                     "blockedReason":  ""
+                                 },
+                 "recording":  {
+                                   "ok":  true,
+                                   "running":  false,
+                                   "egressId":  "",
+                                   "room":  "",
+                                   "path":  "--",
+                                   "durationMs":  0,
+                                   "sizeBytes":  0,
+                                   "mediaType":  "video/mp4",
+                                   "videoCodec":  "h264",
+                                   "audioCodec":  "aac",
+                                   "hasAudio":  true,
+                                   "audioRequired":  false,
+                                   "audioReady":  true,
+                                   "audioEncoder":  "livekit-egress",
+                                   "egressMode":  "room_composite",
+                                   "blockedReason":  "",
+                                   "detail":  "idle",
+                                   "raw":  null
+                               },
+                 "library":  {
+                                 "ok":  true,
+                                 "mediaRoot":  {
+                                                   "path":  "E:\\develop\\reachy_mini_flutter\\edge-media",
+                                                   "exists":  true,
+                                                   "isDirectory":  true,
+                                                   "readable":  true,
+                                                   "writable":  true,
+                                                   "ready":  true
+                                               },
+                                 "errors":  [
+
+                                            ]
+                             },
+                 "fallbackJpeg":  "screenshot_only"
+             },
+    "error":  null
+}

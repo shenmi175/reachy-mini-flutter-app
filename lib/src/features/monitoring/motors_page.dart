@@ -5,7 +5,6 @@ import '../../app/connection_summary.dart';
 import '../../features/control/command_controller.dart';
 import '../../features/control/control_panels.dart';
 import '../../services/commands/reachy_command_models.dart';
-import '../../services/monitoring/runtime_mode.dart';
 import '../../services/monitoring/telemetry_models.dart';
 import '../../shared/theme/console_theme.dart';
 import '../../shared/widgets/widgets.dart';
@@ -21,7 +20,6 @@ class MotorsPage extends StatelessWidget {
     required this.copy,
     required this.liveState,
     required this.onCommand,
-    required this.runtimeMode,
   });
 
   final bool agentOnline;
@@ -31,7 +29,6 @@ class MotorsPage extends StatelessWidget {
   final AppCopy copy;
   final LiveMonitoringState liveState;
   final CommandIntentHandler onCommand;
-  final RuntimeMode runtimeMode;
 
   @override
   Widget build(BuildContext context) {
@@ -74,15 +71,6 @@ class MotorsPage extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 14),
-        MotorModeControls(
-          agentOnline: agentOnline,
-          commandState: commandState,
-          controlsLocked: controlsLocked,
-          copy: copy,
-          onCommand: onCommand,
-          runtimeMode: runtimeMode,
         ),
         const SizedBox(height: 14),
         AppPanel(
@@ -192,6 +180,8 @@ String _connectionStatusLabel(AppCopy copy, ConnectionOverallStatus status) {
     ConnectionOverallStatus.probing => copy.probing,
     ConnectionOverallStatus.recovering => copy.recovering,
     ConnectionOverallStatus.fallback => copy.status.pollingFallback,
+    ConnectionOverallStatus.timedOut =>
+      copy.language == AppLanguage.zh ? '连接超时' : 'Connection timed out',
   };
 }
 

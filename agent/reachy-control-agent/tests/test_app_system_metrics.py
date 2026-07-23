@@ -25,10 +25,9 @@ class AppSystemMetricsFacadeTests(unittest.TestCase):
         self.assertEqual(rows, expected)
         call.assert_called_once_with(runtime_state, net_pernic, 1.5, 1.0, 2.0)
 
-    def test_system_and_disk_metrics_use_runtime_media_config_provider(self) -> None:
+    def test_system_and_disk_metrics_do_not_depend_on_machine_media_library(self) -> None:
         runtime_state = object()
-        media_library = SimpleNamespace(get_config=lambda: {"mediaRoot": "M:/reachy"})
-        runtime = SimpleNamespace(SYSTEM_METRICS_RUNTIME=runtime_state, media_library=media_library)
+        runtime = SimpleNamespace(SYSTEM_METRICS_RUNTIME=runtime_state)
 
         with (
             patch.object(app_system_metrics, "system_metrics_from_service", return_value={"ok": True}) as system_call,
@@ -39,8 +38,8 @@ class AppSystemMetricsFacadeTests(unittest.TestCase):
 
         self.assertEqual(system, {"ok": True})
         self.assertEqual(disks, [{"name": "media"}])
-        system_call.assert_called_once_with(runtime_state, media_library.get_config)
-        disk_call.assert_called_once_with(12.3, 45.6, media_library.get_config)
+        system_call.assert_called_once_with(runtime_state)
+        disk_call.assert_called_once_with(12.3, 45.6)
 
     def test_system_metrics_helpers_are_retired_from_app_module_lazy_exports(self) -> None:
         assert_app_module_names_absent(

@@ -6,8 +6,6 @@ from pathlib import Path
 import httpx
 
 DAEMON_URL = os.getenv("REACHY_DAEMON_URL", "http://127.0.0.1:8000").rstrip("/")
-DAEMON_WEBRTC_URL = os.getenv("REACHY_DAEMON_WEBRTC_URL", "").rstrip("/")
-TESTBENCH_URL = os.getenv("REACHY_TESTBENCH_URL", "http://127.0.0.1:8042").rstrip("/")
 NETDATA_URL = os.getenv("REACHY_NETDATA_URL", "http://127.0.0.1:19999").rstrip("/")
 HOST = os.getenv("REACHY_CONTROL_AGENT_HOST", "0.0.0.0")
 PORT = int(os.getenv("REACHY_CONTROL_AGENT_PORT", "8044"))
@@ -37,8 +35,6 @@ LIVE_TOPIC_ALIASES = {}
 LIVE_TOPIC_INTERVALS = {
     "robot": 1.0,
     "look": 1.0,
-    "media": 2.0,
-    "camera": 5.0,
     "moves": 5.0,
     "apps": 5.0,
     "bluetooth": 2.0,

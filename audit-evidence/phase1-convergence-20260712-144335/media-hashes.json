@@ -1,0 +1,17 @@
+﻿[
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "8A56D47E2F920EFAB62416CE13EE874C0A6DEB9A473D081AECAC167C0A3B6B72",
+        "Path":  "E:\\develop\\reachy_mini_flutter\\edge-media\\captures\\2026-07-12\\reachy-screenshot-20260712-144007.jpg"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "B0EB96CC4501AA823B1C9D6500363B9460DABD8FAF077AC3F41CF5AB5AFB6E73",
+        "Path":  "E:\\develop\\reachy_mini_flutter\\edge-media\\captures\\2026-07-12\\reachy-screenshot-20260712-144019.jpg"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "F4C2F6700CEC874509BD93B64B99489BF8821C2C4FF6235BF590CA3E8A09337A",
+        "Path":  "E:\\develop\\reachy_mini_flutter\\edge-media\\recordings\\2026-07-12\\reachy-mini-lan-20260712-144010.mp4"
+    }
+]

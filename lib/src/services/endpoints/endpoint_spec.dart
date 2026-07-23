@@ -1,6 +1,6 @@
 enum EndpointSource {
   agent,
-  testbench,
+  edge,
   daemon;
 
   String get value => name;

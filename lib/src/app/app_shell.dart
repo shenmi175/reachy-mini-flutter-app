@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../core/config/app_config.dart';
 import '../core/logging/event_log.dart';
+import '../core/result/api_result.dart';
 import '../features/control/command_controller.dart';
 import '../features/control/control_panels.dart';
 import '../features/diagnostics/diagnostics_controller.dart';
 import '../features/diagnostics/diagnostics_page.dart';
+import '../features/files/files_controller.dart';
+import '../features/files/files_page.dart';
 import '../features/media/media_controller.dart';
 import '../features/media/media_page.dart';
 import '../features/nas/nas_controller.dart';
@@ -17,7 +20,12 @@ import '../features/monitoring/trends_page.dart';
 import '../features/overview/overview_controller.dart';
 import '../features/overview/overview_page.dart';
 import '../features/placeholders/route_placeholder_page.dart';
+import '../features/settings/settings_controller.dart';
+import '../features/settings/settings_page.dart';
 import '../services/monitoring/runtime_mode.dart';
+import '../services/monitoring/monitoring_snapshot.dart';
+import '../services/runtime/edge_runtime_controller.dart';
+import '../services/runtime/connection_attempt_controller.dart';
 import '../shared/theme/console_theme.dart';
 import '../shared/widgets/widgets.dart';
 import 'app_copy.dart';
@@ -32,13 +40,18 @@ class AppShell extends StatelessWidget {
     required this.config,
     required this.copy,
     required this.diagnosticsController,
+    required this.connectionAttempt,
+    required this.edgeRuntimeState,
+    required this.edgeRecoverySupported,
     required this.eventLog,
     required this.initializing,
     required this.isDarkMode,
     required this.language,
     required this.liveState,
     required this.mediaController,
+    required this.filesController,
     required this.nasController,
+    required this.settingsController,
     required this.trendsController,
     required this.machineLog,
     required this.onCommand,
@@ -49,6 +62,10 @@ class AppShell extends StatelessWidget {
     required this.onThemeToggle,
     required this.onLanguageToggle,
     required this.onRefresh,
+    required this.onStartEdgeService,
+    required this.onRestartEdgeService,
+    required this.onRepairStartupPolicy,
+    required this.onRetryConnection,
   });
 
   final DesktopRouteId activeRoute;
@@ -56,13 +73,18 @@ class AppShell extends StatelessWidget {
   final AppConfig config;
   final AppCopy copy;
   final DiagnosticsController diagnosticsController;
+  final ConnectionAttemptSnapshot connectionAttempt;
+  final EdgeRuntimeState edgeRuntimeState;
+  final bool edgeRecoverySupported;
   final List<EventLogEntry> eventLog;
   final bool initializing;
   final bool isDarkMode;
   final AppLanguage language;
   final LiveMonitoringState liveState;
   final MediaController mediaController;
+  final FilesController filesController;
   final NasController nasController;
+  final SettingsController settingsController;
   final TrendsController trendsController;
   final List<EventLogEntry> machineLog;
   final CommandIntentHandler onCommand;
@@ -73,17 +95,25 @@ class AppShell extends StatelessWidget {
   final VoidCallback onThemeToggle;
   final VoidCallback onLanguageToggle;
   final VoidCallback onRefresh;
+  final VoidCallback onStartEdgeService;
+  final VoidCallback onRestartEdgeService;
+  final VoidCallback onRepairStartupPolicy;
+  final VoidCallback onRetryConnection;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.consoleColors;
     final activeDefinition = desktopRouteById(activeRoute);
-    final runtimeMode = inferRuntimeMode(overviewState.snapshot);
+    final runtimeMode = edgeRuntimeState.online
+        ? inferRuntimeMode(overviewState.snapshot)
+        : RuntimeMode.daemonUnreachable;
     final connectionSummary = buildConnectionSummary(
       overviewState: overviewState,
       liveState: liveState,
       runtimeMode: runtimeMode,
       initializing: initializing,
+      backendReady: edgeRuntimeState.online,
+      connectionAttempt: connectionAttempt,
     );
 
     return Scaffold(
@@ -118,7 +148,22 @@ class AppShell extends StatelessWidget {
                       onRouteSelected: onRouteSelected,
                       onThemeToggle: onThemeToggle,
                       connectionSummary: connectionSummary,
+                      connectionAttempt: connectionAttempt,
+                      edgeRuntimeState: edgeRuntimeState,
+                      edgeRecoverySupported: edgeRecoverySupported,
+                      onStartEdgeService: onStartEdgeService,
                     ),
+                    if (!edgeRuntimeState.online)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                        child: _EdgeServiceRecoveryBanner(
+                          copy: copy,
+                          connectionAttempt: connectionAttempt,
+                          state: edgeRuntimeState,
+                          recoverySupported: edgeRecoverySupported,
+                          onStart: onStartEdgeService,
+                        ),
+                      ),
                     Expanded(
                       child: _MainContent(
                         activeDefinition: activeDefinition,
@@ -126,17 +171,26 @@ class AppShell extends StatelessWidget {
                         config: config,
                         copy: copy,
                         diagnosticsController: diagnosticsController,
+                        connectionAttempt: connectionAttempt,
                         eventLog: eventLog,
                         connectionSummary: connectionSummary,
                         liveState: liveState,
                         mediaController: mediaController,
+                        filesController: filesController,
                         nasController: nasController,
+                        settingsController: settingsController,
                         trendsController: trendsController,
                         machineLog: machineLog,
                         onCommand: onCommand,
                         onRouteSelected: onRouteSelected,
                         overviewState: overviewState,
                         runtimeMode: runtimeMode,
+                        edgeRuntimeState: edgeRuntimeState,
+                        edgeRecoverySupported: edgeRecoverySupported,
+                        onStartEdgeService: onStartEdgeService,
+                        onRestartEdgeService: onRestartEdgeService,
+                        onRepairStartupPolicy: onRepairStartupPolicy,
+                        onRetryConnection: onRetryConnection,
                       ),
                     ),
                   ],
@@ -170,10 +224,24 @@ class AppShell extends StatelessWidget {
                             isDarkMode: isDarkMode,
                             language: language,
                             connectionSummary: connectionSummary,
+                            connectionAttempt: connectionAttempt,
+                            edgeRuntimeState: edgeRuntimeState,
+                            edgeRecoverySupported: edgeRecoverySupported,
                             onLanguageToggle: onLanguageToggle,
                             onRefresh: onRefresh,
+                            onStartEdgeService: onStartEdgeService,
                             onThemeToggle: onThemeToggle,
                           ),
+                          if (!edgeRuntimeState.online) ...[
+                            const SizedBox(height: 10),
+                            _EdgeServiceRecoveryBanner(
+                              copy: copy,
+                              connectionAttempt: connectionAttempt,
+                              state: edgeRuntimeState,
+                              recoverySupported: edgeRecoverySupported,
+                              onStart: onStartEdgeService,
+                            ),
+                          ],
                           const SizedBox(height: 14),
                           Expanded(
                             child: _MainContent(
@@ -182,17 +250,26 @@ class AppShell extends StatelessWidget {
                               config: config,
                               copy: copy,
                               diagnosticsController: diagnosticsController,
+                              connectionAttempt: connectionAttempt,
                               eventLog: eventLog,
                               connectionSummary: connectionSummary,
                               liveState: liveState,
                               mediaController: mediaController,
+                              filesController: filesController,
                               nasController: nasController,
+                              settingsController: settingsController,
                               trendsController: trendsController,
                               machineLog: machineLog,
                               onCommand: onCommand,
                               onRouteSelected: onRouteSelected,
                               overviewState: overviewState,
                               runtimeMode: runtimeMode,
+                              edgeRuntimeState: edgeRuntimeState,
+                              edgeRecoverySupported: edgeRecoverySupported,
+                              onStartEdgeService: onStartEdgeService,
+                              onRestartEdgeService: onRestartEdgeService,
+                              onRepairStartupPolicy: onRepairStartupPolicy,
+                              onRetryConnection: onRetryConnection,
                             ),
                           ),
                         ],
@@ -444,29 +521,47 @@ class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.activeDefinition,
     required this.connectionSummary,
+    required this.connectionAttempt,
     required this.copy,
+    required this.edgeRuntimeState,
+    required this.edgeRecoverySupported,
     required this.initializing,
     required this.isDarkMode,
     required this.language,
     required this.onLanguageToggle,
     required this.onRefresh,
+    required this.onStartEdgeService,
     required this.onThemeToggle,
   });
 
   final DesktopRouteDefinition activeDefinition;
   final ConnectionSummary connectionSummary;
+  final ConnectionAttemptSnapshot connectionAttempt;
   final AppCopy copy;
+  final EdgeRuntimeState edgeRuntimeState;
+  final bool edgeRecoverySupported;
   final bool initializing;
   final bool isDarkMode;
   final AppLanguage language;
   final VoidCallback onLanguageToggle;
   final VoidCallback onRefresh;
+  final VoidCallback onStartEdgeService;
   final VoidCallback onThemeToggle;
 
   @override
   Widget build(BuildContext context) {
-    final statusBusy = initializing || connectionSummary.display.busy;
-    final statusValue = _connectionStatusLabel(copy, connectionSummary.overall);
+    final statusBusy =
+        initializing || connectionSummary.display.busy || edgeRuntimeState.busy;
+    final statusValue = _edgeAwareConnectionLabel(
+      copy,
+      connectionSummary,
+      edgeRuntimeState,
+      connectionAttempt,
+    );
+    final statusTone = _edgeAwareConnectionTone(
+      connectionSummary,
+      edgeRuntimeState,
+    );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -487,8 +582,20 @@ class _TopBar extends StatelessWidget {
             StatusPill(
               label: copy.status.connection,
               value: statusValue,
-              tone: statusBusy ? StatusTone.info : connectionSummary.tone,
+              tone: statusBusy ? StatusTone.info : statusTone,
               busy: statusBusy,
+            ),
+            ActionButton(
+              key: const ValueKey('edge-service-start'),
+              icon: edgeRuntimeState.online
+                  ? Icons.power_settings_new_rounded
+                  : Icons.play_arrow_rounded,
+              label: _backendActionLabel(copy, edgeRuntimeState),
+              onPressed:
+                  edgeRecoverySupported &&
+                      _backendToggleEnabled(edgeRuntimeState)
+                  ? onStartEdgeService
+                  : null,
             ),
             ActionButton(
               icon: Icons.refresh_rounded,
@@ -525,32 +632,50 @@ class _MobileHeader extends StatelessWidget {
   const _MobileHeader({
     required this.activeRoute,
     required this.connectionSummary,
+    required this.connectionAttempt,
     required this.copy,
+    required this.edgeRuntimeState,
+    required this.edgeRecoverySupported,
     required this.initializing,
     required this.isDarkMode,
     required this.language,
     required this.onLanguageToggle,
     required this.onRefresh,
+    required this.onStartEdgeService,
     required this.onRouteSelected,
     required this.onThemeToggle,
   });
 
   final DesktopRouteId activeRoute;
   final ConnectionSummary connectionSummary;
+  final ConnectionAttemptSnapshot connectionAttempt;
   final AppCopy copy;
+  final EdgeRuntimeState edgeRuntimeState;
+  final bool edgeRecoverySupported;
   final bool initializing;
   final bool isDarkMode;
   final AppLanguage language;
   final VoidCallback onLanguageToggle;
   final VoidCallback onRefresh;
+  final VoidCallback onStartEdgeService;
   final ValueChanged<DesktopRouteId> onRouteSelected;
   final VoidCallback onThemeToggle;
 
   @override
   Widget build(BuildContext context) {
     final activeDefinition = desktopRouteById(activeRoute);
-    final statusBusy = initializing || connectionSummary.display.busy;
-    final statusValue = _connectionStatusLabel(copy, connectionSummary.overall);
+    final statusBusy =
+        initializing || connectionSummary.display.busy || edgeRuntimeState.busy;
+    final statusValue = _edgeAwareConnectionLabel(
+      copy,
+      connectionSummary,
+      edgeRuntimeState,
+      connectionAttempt,
+    );
+    final statusTone = _edgeAwareConnectionTone(
+      connectionSummary,
+      edgeRuntimeState,
+    );
 
     return Padding(
       padding: const EdgeInsets.all(12),
@@ -603,8 +728,22 @@ class _MobileHeader extends StatelessWidget {
                 StatusPill(
                   label: copy.status.connection,
                   value: statusValue,
-                  tone: statusBusy ? StatusTone.info : connectionSummary.tone,
+                  tone: statusBusy ? StatusTone.info : statusTone,
                   busy: statusBusy,
+                ),
+                ActionChip(
+                  key: const ValueKey('edge-service-start'),
+                  avatar: Icon(
+                    edgeRuntimeState.online
+                        ? Icons.power_settings_new_rounded
+                        : Icons.play_arrow_rounded,
+                  ),
+                  label: Text(_backendActionLabel(copy, edgeRuntimeState)),
+                  onPressed:
+                      edgeRecoverySupported &&
+                          _backendToggleEnabled(edgeRuntimeState)
+                      ? onStartEdgeService
+                      : null,
                 ),
                 for (final route in desktopRoutes)
                   ChoiceChip(
@@ -628,6 +767,104 @@ class _MobileHeader extends StatelessWidget {
   }
 }
 
+class _EdgeServiceRecoveryBanner extends StatelessWidget {
+  const _EdgeServiceRecoveryBanner({
+    required this.copy,
+    required this.connectionAttempt,
+    required this.state,
+    required this.recoverySupported,
+    required this.onStart,
+  });
+
+  final AppCopy copy;
+  final ConnectionAttemptSnapshot connectionAttempt;
+  final EdgeRuntimeState state;
+  final bool recoverySupported;
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.consoleColors;
+    final transitioning = state.busy;
+    final timedOut =
+        connectionAttempt.manualRetryRequired &&
+        connectionAttempt.status == ConnectionAttemptStatus.timedOut;
+    final timedOutStage = connectionAttempt.failedStage?.wireName ?? 'unknown';
+    final operationDetail = _backendOperationDetail(copy, state);
+    final detail = timedOut
+        ? (copy.language == AppLanguage.zh
+              ? '$timedOutStage 连接已超过允许时间；自动重连已停止，只能手动重试该阶段。'
+              : '$timedOutStage exceeded its connection deadline. Automatic reconnect is stopped; retry this stage manually.')
+        : !recoverySupported
+        ? copy.edgeServiceRecoveryUnsupported
+        : operationDetail ??
+              (state.status == EdgeRuntimeStatus.faulted &&
+                      state.message != null &&
+                      state.message!.isNotEmpty
+                  ? '${copy.edgeServiceRecoveryDetail} ${state.message}'
+                  : '${copy.edgeServiceRecoveryDetail} ${_backendComponentDetail(copy, state)}');
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: colors.bad.withValues(alpha: 0.10),
+        border: Border.all(color: colors.bad.withValues(alpha: 0.45)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Wrap(
+        spacing: 14,
+        runSpacing: 12,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Icon(
+            transitioning
+                ? Icons.sync_rounded
+                : Icons.power_settings_new_rounded,
+            color: transitioning ? colors.accent : colors.bad,
+          ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  timedOut
+                      ? '${copy.language == AppLanguage.zh ? '连接超时' : 'Connection timed out'}: $timedOutStage'
+                      : _backendStatusLabel(copy, state),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: colors.text,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  detail,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: colors.textMuted),
+                ),
+              ],
+            ),
+          ),
+          ActionButton(
+            key: const ValueKey('edge-service-banner-start'),
+            icon: state.online
+                ? Icons.power_settings_new_rounded
+                : Icons.play_arrow_rounded,
+            label: timedOut
+                ? '${copy.language == AppLanguage.zh ? '重试' : 'Retry'} $timedOutStage'
+                : _backendActionLabel(copy, state),
+            onPressed: !recoverySupported || !_backendToggleEnabled(state)
+                ? null
+                : onStart,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _MainContent extends StatelessWidget {
   const _MainContent({
     required this.activeDefinition,
@@ -636,16 +873,25 @@ class _MainContent extends StatelessWidget {
     required this.connectionSummary,
     required this.copy,
     required this.diagnosticsController,
+    required this.connectionAttempt,
     required this.eventLog,
     required this.liveState,
     required this.mediaController,
+    required this.filesController,
     required this.nasController,
+    required this.settingsController,
     required this.trendsController,
     required this.machineLog,
     required this.onCommand,
     required this.onRouteSelected,
     required this.overviewState,
     required this.runtimeMode,
+    required this.edgeRuntimeState,
+    required this.edgeRecoverySupported,
+    required this.onStartEdgeService,
+    required this.onRestartEdgeService,
+    required this.onRepairStartupPolicy,
+    required this.onRetryConnection,
   });
 
   final DesktopRouteDefinition activeDefinition;
@@ -654,23 +900,30 @@ class _MainContent extends StatelessWidget {
   final ConnectionSummary connectionSummary;
   final AppCopy copy;
   final DiagnosticsController diagnosticsController;
+  final ConnectionAttemptSnapshot connectionAttempt;
   final List<EventLogEntry> eventLog;
   final LiveMonitoringState liveState;
   final MediaController mediaController;
+  final FilesController filesController;
   final NasController nasController;
+  final SettingsController settingsController;
   final TrendsController trendsController;
   final List<EventLogEntry> machineLog;
   final CommandIntentHandler onCommand;
   final ValueChanged<DesktopRouteId> onRouteSelected;
   final OverviewState overviewState;
   final RuntimeMode runtimeMode;
+  final EdgeRuntimeState edgeRuntimeState;
+  final bool edgeRecoverySupported;
+  final VoidCallback onStartEdgeService;
+  final VoidCallback onRestartEdgeService;
+  final VoidCallback onRepairStartupPolicy;
+  final VoidCallback onRetryConnection;
 
   @override
   Widget build(BuildContext context) {
     final authority = connectionSummary.authority;
     final agentOnline = authority.commandReady;
-    final agentApiOnline =
-        overviewState.snapshot?.result('agent.health')?.ok == true;
     final controlsLocked = authority.controlsLocked;
     final runtimeMode = authority.runtimeMode;
     final page = switch (activeDefinition.id) {
@@ -679,6 +932,7 @@ class _MainContent extends StatelessWidget {
         commandState: commandState,
         config: config,
         connectionSummary: connectionSummary,
+        connectionAttempt: connectionAttempt,
         controlsLocked: controlsLocked,
         copy: copy,
         daemonStartAvailable: authority.daemonStartAvailable,
@@ -690,6 +944,7 @@ class _MainContent extends StatelessWidget {
           diagnosticsController.setTab(DiagnosticsTab.logs);
           onRouteSelected(DesktopRouteId.diagnostics);
         },
+        onRetryConnection: onRetryConnection,
         runtimeMode: runtimeMode,
         state: overviewState,
       ),
@@ -702,7 +957,11 @@ class _MainContent extends StatelessWidget {
         controller: diagnosticsController,
         copy: copy,
         events: eventLog,
-        snapshot: overviewState.latestProbeSnapshot ?? overviewState.snapshot,
+        snapshot: _withHostBackend(
+          overviewState.latestProbeSnapshot ?? overviewState.snapshot,
+          edgeRuntimeState,
+          connectionAttempt,
+        ),
       ),
       DesktopRouteId.motors => MotorsPage(
         agentOnline: agentOnline,
@@ -712,18 +971,20 @@ class _MainContent extends StatelessWidget {
         copy: copy,
         liveState: liveState,
         onCommand: onCommand,
-        runtimeMode: runtimeMode,
       ),
       DesktopRouteId.media => MediaPage(
-        agentOnline: agentApiOnline,
         commandState: commandState,
         config: config,
         controller: mediaController,
         copy: copy,
         events: eventLog,
         onCommand: onCommand,
-        overviewState: overviewState,
         runtimeMode: runtimeMode,
+      ),
+      DesktopRouteId.files => FilesPage(
+        config: config,
+        controller: filesController,
+        copy: copy,
       ),
       DesktopRouteId.nas => NasPage(
         config: config,
@@ -731,10 +992,69 @@ class _MainContent extends StatelessWidget {
         copy: copy,
         events: eventLog,
       ),
+      DesktopRouteId.settings => SettingsPage(
+        commandState: commandState,
+        config: config,
+        connectionSummary: connectionSummary,
+        controller: settingsController,
+        copy: copy,
+        onCommand: onCommand,
+        overviewState: overviewState,
+        runtimeMode: runtimeMode,
+        edgeRuntimeState: edgeRuntimeState,
+        edgeRecoverySupported: edgeRecoverySupported,
+        onBackendToggle: onStartEdgeService,
+        onBackendRestart: onRestartEdgeService,
+        onRepairStartupPolicy: onRepairStartupPolicy,
+      ),
       _ => RoutePlaceholderPage(copy: copy, route: activeDefinition),
     };
     return ClipRect(child: SingleChildScrollView(child: page));
   }
+}
+
+MonitoringSnapshot? _withHostBackend(
+  MonitoringSnapshot? snapshot,
+  EdgeRuntimeState runtime,
+  ConnectionAttemptSnapshot connectionAttempt,
+) {
+  final timestamp = snapshot?.timestamp ?? DateTime.now();
+  return MonitoringSnapshot(
+    timestamp: timestamp,
+    results: {
+      ...?snapshot?.results,
+      'host.backend.controller': ApiResult<Object?>(
+        ok: runtime.status != EdgeRuntimeStatus.faulted,
+        status: runtime.status == EdgeRuntimeStatus.faulted ? 503 : 200,
+        latencyMs: 0,
+        timestamp: timestamp,
+        data: {
+          'runtimeProvider': runtime.runtimeProvider,
+          'state': runtime.status.name,
+          'phase': runtime.phase,
+          'components': runtime.components,
+          'startupPolicy': runtime.startupPolicy,
+          'processes': runtime.processes,
+          'retryFromStage': runtime.retryFromStage,
+          'controllerConnectionAttempt': runtime.connectionAttempt,
+          'connectionAttempt': connectionAttempt.toJson(),
+          'operation': runtime.operation == null
+              ? null
+              : {
+                  'id': runtime.operation!.id,
+                  'command': runtime.operation!.command,
+                  'state': runtime.operation!.state,
+                  'phase': runtime.operation!.phase,
+                  'ownerPid': runtime.operation!.ownerPid,
+                  'startedAt': runtime.operation!.startedAt?.toIso8601String(),
+                  'deadlineAt': runtime.operation!.deadlineAt
+                      ?.toIso8601String(),
+                },
+        },
+        error: runtime.code,
+      ),
+    },
+  );
 }
 
 class _BrandMark extends StatelessWidget {
@@ -788,5 +1108,136 @@ String _connectionStatusLabel(AppCopy copy, ConnectionOverallStatus status) {
     ConnectionOverallStatus.probing => copy.probing,
     ConnectionOverallStatus.recovering => copy.recovering,
     ConnectionOverallStatus.fallback => copy.status.pollingFallback,
+    ConnectionOverallStatus.timedOut =>
+      copy.language == AppLanguage.zh ? '连接超时' : 'Connection timed out',
   };
+}
+
+String _edgeAwareConnectionLabel(
+  AppCopy copy,
+  ConnectionSummary connectionSummary,
+  EdgeRuntimeState edgeRuntimeState,
+  ConnectionAttemptSnapshot connectionAttempt,
+) {
+  if (connectionAttempt.active) {
+    return '${copy.language == AppLanguage.zh ? '连接中' : 'Connecting'} '
+        '${connectionAttempt.completedStages}/5';
+  }
+  if (connectionAttempt.manualRetryRequired) {
+    final stage = connectionAttempt.failedStage?.wireName ?? 'unknown';
+    return '${copy.language == AppLanguage.zh ? '连接超时' : 'Connection timed out'}: $stage';
+  }
+  return switch (edgeRuntimeState.status) {
+    EdgeRuntimeStatus.offline ||
+    EdgeRuntimeStatus.faulted => _backendStatusLabel(copy, edgeRuntimeState),
+    EdgeRuntimeStatus.partial => _backendStatusLabel(copy, edgeRuntimeState),
+    EdgeRuntimeStatus.startingRuntime ||
+    EdgeRuntimeStatus.startingLiveKit ||
+    EdgeRuntimeStatus.startingEdge ||
+    EdgeRuntimeStatus.stopping => _backendStatusLabel(copy, edgeRuntimeState),
+    EdgeRuntimeStatus.checking => copy.probing,
+    EdgeRuntimeStatus.degraded =>
+      copy.language == AppLanguage.zh ? 'Edge 响应暂时延迟' : 'Edge response delayed',
+    EdgeRuntimeStatus.online => _connectionStatusLabel(
+      copy,
+      connectionSummary.overall,
+    ),
+  };
+}
+
+StatusTone _edgeAwareConnectionTone(
+  ConnectionSummary connectionSummary,
+  EdgeRuntimeState edgeRuntimeState,
+) {
+  return switch (edgeRuntimeState.status) {
+    EdgeRuntimeStatus.offline || EdgeRuntimeStatus.faulted => StatusTone.bad,
+    EdgeRuntimeStatus.partial => StatusTone.warn,
+    EdgeRuntimeStatus.degraded => StatusTone.warn,
+    EdgeRuntimeStatus.startingRuntime ||
+    EdgeRuntimeStatus.startingLiveKit ||
+    EdgeRuntimeStatus.startingEdge ||
+    EdgeRuntimeStatus.stopping ||
+    EdgeRuntimeStatus.checking => StatusTone.info,
+    EdgeRuntimeStatus.online => connectionSummary.tone,
+  };
+}
+
+String _backendActionLabel(AppCopy copy, EdgeRuntimeState state) {
+  if (state.busy) return _backendStatusLabel(copy, state);
+  if (state.online) {
+    return copy.language == AppLanguage.zh ? '关闭电脑后端' : 'Stop computer backend';
+  }
+  if (state.desiredOn) {
+    return copy.language == AppLanguage.zh ? '重试启动' : 'Retry startup';
+  }
+  return copy.language == AppLanguage.zh ? '启动电脑后端' : 'Start computer backend';
+}
+
+bool _backendToggleEnabled(EdgeRuntimeState state) => !state.busy;
+
+String? _backendOperationDetail(AppCopy copy, EdgeRuntimeState state) {
+  final operation = state.operation;
+  if (operation?.active != true) return null;
+  final now = DateTime.now();
+  final startedAt = operation!.startedAt?.toLocal();
+  final elapsed = startedAt == null ? null : now.difference(startedAt);
+  final deadlineAt = operation.deadlineAt?.toLocal();
+  final remaining = deadlineAt?.difference(now);
+  final elapsedText = elapsed == null
+      ? '--'
+      : '${elapsed.inMinutes}:${(elapsed.inSeconds % 60).toString().padLeft(2, '0')}';
+  final remainingSeconds = remaining == null || remaining.isNegative
+      ? 0
+      : remaining.inSeconds;
+  final remainingText = remaining == null
+      ? '--'
+      : '${remainingSeconds ~/ 60}:${(remainingSeconds % 60).toString().padLeft(2, '0')}';
+  final waiting = operation.attached
+      ? (copy.language == AppLanguage.zh
+            ? '正在等待现有恢复'
+            : 'Waiting for existing recovery')
+      : (copy.language == AppLanguage.zh ? '正在执行恢复' : 'Recovery in progress');
+  final phase = operation.phase ?? state.phase;
+  return copy.language == AppLanguage.zh
+      ? '$waiting · 阶段 $phase · 已运行 $elapsedText · 剩余 $remainingText'
+      : '$waiting · phase $phase · elapsed $elapsedText · remaining $remainingText';
+}
+
+String _backendStatusLabel(AppCopy copy, EdgeRuntimeState state) {
+  final zh = copy.language == AppLanguage.zh;
+  return switch (state.status) {
+    EdgeRuntimeStatus.checking => zh ? '正在检查电脑后端' : 'Checking backend',
+    EdgeRuntimeStatus.online => zh ? '电脑后端已开启' : 'Computer backend online',
+    EdgeRuntimeStatus.degraded => zh ? 'Edge 响应暂时延迟' : 'Edge response delayed',
+    EdgeRuntimeStatus.offline => zh ? '电脑后端已关闭' : 'Computer backend stopped',
+    EdgeRuntimeStatus.startingRuntime =>
+      zh ? '正在启动电脑后端' : 'Starting computer backend',
+    EdgeRuntimeStatus.startingLiveKit =>
+      zh ? '正在启动 LiveKit' : 'Starting LiveKit',
+    EdgeRuntimeStatus.startingEdge => zh ? '正在启动 Edge' : 'Starting Edge',
+    EdgeRuntimeStatus.stopping => zh ? '正在关闭电脑后端' : 'Stopping backend',
+    EdgeRuntimeStatus.partial => zh ? '电脑后端部分运行' : 'Backend partially running',
+    EdgeRuntimeStatus.faulted => zh ? '电脑后端启动失败' : 'Backend startup failed',
+  };
+}
+
+String _backendComponentDetail(AppCopy copy, EdgeRuntimeState state) {
+  final liveKitService = state.components['livekitService'];
+  final liveKitRuntime = state.components['livekitRuntime'];
+  final edge = state.components['edge'];
+  final liveKitServiceMap = liveKitService is Map
+      ? liveKitService
+      : const <Object?, Object?>{};
+  final liveKitRuntimeMap = liveKitRuntime is Map
+      ? liveKitRuntime
+      : const <Object?, Object?>{};
+  final edgeMap = edge is Map ? edge : const <Object?, Object?>{};
+
+  final ready = copy.language == AppLanguage.zh ? '正常' : 'ready';
+  final stopped = copy.language == AppLanguage.zh ? '未运行' : 'stopped';
+  return [
+    'LiveKit Service: ${liveKitServiceMap['state'] == 'running' ? ready : stopped}',
+    'LiveKit Runtime: ${liveKitRuntimeMap['ready'] == true ? ready : stopped}',
+    'Edge: ${edgeMap['apiHealthy'] == true ? ready : stopped}',
+  ].join(' · ');
 }

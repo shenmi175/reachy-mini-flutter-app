@@ -1,0 +1,28 @@
+schema_version = 2
+
+[edge]
+backend_mode = "windows_edge_backend"
+bind_host = "0.0.0.0"
+bind_port = 8050
+status_probe_timeout_ms = 3000
+runtime_state_path = '.reachy-edge\runtime.json'
+log_retention_limit = 200
+log_level = "INFO"
+
+[livekit]
+port = 7880
+api_key = "example-key"
+api_secret = "example-secret"
+room = "reachy-mini-lan"
+token_ttl_seconds = 3600
+
+[media]
+root = "edge-media"
+latest_frame_path = 'edge-media\latest-frame.jpg'
+bridge_command = '.venv\Scripts\python.exe tools\edge_media_bridge_gst.py'
+bridge_source = "daemon"
+working_directory = "."
+stdio_tail_lines = 200
+lease_ttl_seconds = 45
+lease_reap_interval_seconds = 5
+latest_frame_max_age_seconds = 2

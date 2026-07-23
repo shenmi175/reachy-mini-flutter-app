@@ -25,7 +25,7 @@ void main() {
     await _flushAsync();
 
     expect(controller.state.connection.status, LiveConnectionStatus.connecting);
-    expect(transport.uris.single.path, '/ws/v2/live');
+    expect(transport.uris.single.path, '/api/v1/robot/agent/ws/v2/live');
     expect(
       transport.uris.single.queryParameters['topics'],
       'robot,media,moves',
@@ -192,6 +192,35 @@ void main() {
     await _flushAsync();
 
     expect(controller.state.connection.status, LiveConnectionStatus.fallback);
+    controller.dispose();
+  });
+
+  test('reconnect window becomes terminal and stops new sockets', () async {
+    final transport = _FakeTransport();
+    var timedOut = 0;
+    final controller = LiveMonitoringController(
+      transport: transport,
+      reconnectDelay: const Duration(milliseconds: 5),
+      recoveryTimeout: const Duration(milliseconds: 25),
+      onReconnectTimedOut: () => timedOut += 1,
+    );
+
+    controller.start(defaultAppConfig, DesktopRouteId.overview);
+    await _flushAsync();
+    await transport.connections.single.complete();
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    await _flushAsync();
+
+    final countAtTimeout = transport.connections.length;
+    expect(controller.state.connection.status, LiveConnectionStatus.timedOut);
+    expect(
+      controller.state.connection.errorDetail,
+      'live_stream_reconnect_timeout',
+    );
+    expect(timedOut, 1);
+
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    expect(transport.connections, hasLength(countAtTimeout));
     controller.dispose();
   });
 }

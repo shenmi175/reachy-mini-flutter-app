@@ -1,12 +1,10 @@
 from __future__ import annotations
 
-import asyncio
 from typing import Any, Awaitable, Callable
 
 import httpx
 
 from ..clients.daemon import daemon_status
-from ..clients.testbench import connection_status
 
 JsonGetter = Callable[[httpx.AsyncClient, str], Awaitable[tuple[bool, Any]]]
 
@@ -33,14 +31,10 @@ async def build_health_payload(
     client: httpx.AsyncClient,
     get_json: JsonGetter,
     daemon_url: str,
-    testbench_url: str,
     version: str,
     timestamp: int,
 ) -> dict[str, Any]:
-    daemon_task = asyncio.create_task(_safe_probe("daemon", daemon_status(client, daemon_url, get_json)))
-    testbench_task = asyncio.create_task(_safe_probe("testbench", connection_status(client, testbench_url, get_json)))
-    daemon_ok, daemon = await daemon_task
-    testbench_ok, testbench = await testbench_task
+    daemon_ok, daemon = await _safe_probe("daemon", daemon_status(client, daemon_url, get_json))
     mode = "active"
     if daemon_ok and _daemon_status_is_deep_standby(daemon):
         mode = "deep_standby"
@@ -49,8 +43,6 @@ async def build_health_payload(
     issues: list[dict[str, Any]] = []
     if not daemon_ok:
         issues.append({"source": "daemon", "error": _format_error(daemon), "critical": True})
-    if not testbench_ok:
-        issues.append({"source": "testbench", "error": _format_error(testbench), "critical": False})
     return {
         "ok": True,
         "degraded": bool(issues),
@@ -58,11 +50,9 @@ async def build_health_payload(
         "version": version,
         "mode": mode,
         "daemonReachable": daemon_ok,
-        "testbenchReachable": testbench_ok,
         "timestamp": timestamp,
         "sources": {
             "daemon": {"url": daemon_url, "status": daemon},
-            "testbench": {"url": testbench_url, "status": testbench},
         },
     }
 
@@ -72,13 +62,5 @@ def _daemon_status_is_deep_standby(daemon: Any) -> bool:
         return False
     state = str(daemon.get("state") or daemon.get("status") or "").strip().lower()
     if state in {"stopped", "standby", "deep_standby"} or "standby" in state:
-        return True
-    media_released = daemon.get("media_released")
-    if media_released is True:
-        return True
-    if isinstance(media_released, str) and media_released.strip().lower() in {"true", "yes", "1"}:
-        return True
-    media = daemon.get("media")
-    if isinstance(media, dict) and media.get("released") is True:
         return True
     return False

@@ -1,0 +1,1 @@
+MEDIA-LIVE, MEDIA-SCREENSHOT, MEDIA-RECORDING, AUDIO-BT-A2DP; awaiting user physical observation

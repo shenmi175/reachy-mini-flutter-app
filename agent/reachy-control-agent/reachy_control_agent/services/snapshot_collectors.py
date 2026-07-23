@@ -16,19 +16,6 @@ from ..clients.daemon import (
     output_volume,
     robot_app_lock_status,
 )
-from ..clients.testbench import (
-    audio_list as testbench_audio_list,
-    camera_list as testbench_camera_list,
-    connection_status as testbench_connection_status,
-    continuous_move_status,
-    daemon_status as testbench_daemon_status,
-    last_rotation_result,
-    motor_presets,
-    motor_serial_info,
-    motor_status as testbench_motor_status,
-    robot_info,
-    status as testbench_status,
-)
 from .official_capabilities import official_daemon_audio_mixer_gap
 from .snapshot_model import CollectorResult, SnapshotCollectedData, SnapshotDependencies, SnapshotTasks
 
@@ -104,7 +91,6 @@ def create_snapshot_tasks(client: httpx.AsyncClient, deps: SnapshotDependencies)
         daemon_status=asyncio.create_task(daemon_status(client, deps.daemon_url, deps.get_json)),
         daemon_state=asyncio.create_task(full_state(client, deps.daemon_url, deps.get_json)),
         media=asyncio.create_task(media_status(client, deps.daemon_url, deps.get_json)),
-        camera=asyncio.create_task(deps.camera_catalog(client)),
         moves=asyncio.create_task(deps.move_catalog(client)),
         look=asyncio.create_task(deps.look_status_payload(client)),
         apps=asyncio.create_task(deps.app_catalog(client)),
@@ -112,17 +98,6 @@ def create_snapshot_tasks(client: httpx.AsyncClient, deps: SnapshotDependencies)
         bluetooth_devices=asyncio.create_task(deps.bluetooth_devices()),
         audio_routes=asyncio.create_task(deps.audio_routes()),
         audio_mixer=asyncio.create_task(official_audio_mixer_status()),
-        testbench=asyncio.create_task(testbench_connection_status(client, deps.testbench_url, deps.get_json)),
-        testbench_daemon=asyncio.create_task(testbench_daemon_status(client, deps.testbench_url, deps.get_json)),
-        testbench_status=asyncio.create_task(testbench_status(client, deps.testbench_url, deps.get_json)),
-        testbench_robot_info=asyncio.create_task(robot_info(client, deps.testbench_url, deps.get_json)),
-        testbench_camera_list=asyncio.create_task(testbench_camera_list(client, deps.testbench_url, deps.get_json)),
-        testbench_audio_list=asyncio.create_task(testbench_audio_list(client, deps.testbench_url, deps.get_json)),
-        testbench_rotation=asyncio.create_task(last_rotation_result(client, deps.testbench_url, deps.get_json)),
-        testbench_motor_serial=asyncio.create_task(motor_serial_info(client, deps.testbench_url, deps.get_json)),
-        testbench_motor_presets=asyncio.create_task(motor_presets(client, deps.testbench_url, deps.get_json)),
-        continuous=asyncio.create_task(continuous_move_status(client, deps.testbench_url, deps.get_json)),
-        motors=asyncio.create_task(testbench_motor_status(client, deps.testbench_url, deps.get_json)),
         daemon_motors=asyncio.create_task(daemon_motors_status(client, deps.daemon_url, deps.get_json)),
         daemon_app_lock=asyncio.create_task(robot_app_lock_status(client, deps.daemon_url, deps.get_json)),
         daemon_output_volume=asyncio.create_task(output_volume(client, deps.daemon_url, deps.get_json)),
@@ -144,7 +119,6 @@ async def collect_snapshot_data(
         ("daemon_status", tasks.daemon_status, False),
         ("daemon_state", tasks.daemon_state, False),
         ("media", tasks.media, True),
-        ("camera", tasks.camera, True),
         ("moves", tasks.moves, True),
         ("look", tasks.look, True),
         ("apps", tasks.apps, True),
@@ -152,17 +126,6 @@ async def collect_snapshot_data(
         ("bluetooth_devices", tasks.bluetooth_devices, True),
         ("audio_routes", tasks.audio_routes, True),
         ("audio_mixer", tasks.audio_mixer, True),
-        ("testbench", tasks.testbench, True),
-        ("testbench_daemon", tasks.testbench_daemon, True),
-        ("testbench_status", tasks.testbench_status, True),
-        ("testbench_robot_info", tasks.testbench_robot_info, True),
-        ("testbench_camera_list", tasks.testbench_camera_list, True),
-        ("testbench_audio_list", tasks.testbench_audio_list, True),
-        ("testbench_rotation", tasks.testbench_rotation, True),
-        ("testbench_motor_serial", tasks.testbench_motor_serial, True),
-        ("testbench_motor_presets", tasks.testbench_motor_presets, True),
-        ("continuous", tasks.continuous, True),
-        ("motors", tasks.motors, True),
         ("daemon_motors", tasks.daemon_motors, False),
         ("daemon_app_lock", tasks.daemon_app_lock, True),
         ("daemon_output_volume", tasks.daemon_output_volume, True),
@@ -179,7 +142,6 @@ async def collect_snapshot_data(
     daemon_status_result = results["daemon_status"]
     daemon_state_result = results["daemon_state"]
     media_result = results["media"]
-    camera_result = results["camera"]
     moves_result = results["moves"]
     look_result = results["look"]
     apps_result = results["apps"]
@@ -187,17 +149,6 @@ async def collect_snapshot_data(
     bluetooth_devices_result = results["bluetooth_devices"]
     audio_routes_result = results["audio_routes"]
     audio_mixer_result = results["audio_mixer"]
-    testbench_result = results["testbench"]
-    testbench_daemon_result = results["testbench_daemon"]
-    testbench_status_result = results["testbench_status"]
-    testbench_robot_info_result = results["testbench_robot_info"]
-    testbench_camera_list_result = results["testbench_camera_list"]
-    testbench_audio_list_result = results["testbench_audio_list"]
-    testbench_rotation_result = results["testbench_rotation"]
-    testbench_motor_serial_result = results["testbench_motor_serial"]
-    testbench_motor_presets_result = results["testbench_motor_presets"]
-    continuous_result = results["continuous"]
-    motors_result = results["motors"]
     daemon_motors_result = results["daemon_motors"]
     daemon_app_lock_result = results["daemon_app_lock"]
     daemon_output_volume_result = results["daemon_output_volume"]
@@ -208,7 +159,6 @@ async def collect_snapshot_data(
         daemon_status_payload=_payload_or_diagnostic(daemon_status_result),
         daemon_state=daemon_state_result.payload if daemon_state_result.ok else {},
         media=_payload_or_diagnostic(media_result),
-        camera=_payload_or_diagnostic(camera_result),
         moves=_payload_or_diagnostic(moves_result),
         look=_payload_or_diagnostic(look_result),
         apps=_payload_or_diagnostic(apps_result),
@@ -216,28 +166,6 @@ async def collect_snapshot_data(
         bluetooth_devices_payload=_payload_or_diagnostic(bluetooth_devices_result),
         audio=_payload_or_diagnostic(audio_routes_result),
         audio_mixer=_payload_or_diagnostic(audio_mixer_result),
-        testbench_ok=testbench_result.ok,
-        testbench=_payload_or_diagnostic(testbench_result),
-        testbench_daemon_ok=testbench_daemon_result.ok,
-        testbench_daemon=_payload_or_diagnostic(testbench_daemon_result),
-        testbench_status_ok=testbench_status_result.ok,
-        testbench_status_payload=_payload_or_diagnostic(testbench_status_result),
-        testbench_robot_info_ok=testbench_robot_info_result.ok,
-        testbench_robot_info=_payload_or_diagnostic(testbench_robot_info_result),
-        testbench_camera_list_ok=testbench_camera_list_result.ok,
-        testbench_camera_list_payload=_payload_or_diagnostic(testbench_camera_list_result),
-        testbench_audio_list_ok=testbench_audio_list_result.ok,
-        testbench_audio_list_payload=_payload_or_diagnostic(testbench_audio_list_result),
-        testbench_rotation_ok=testbench_rotation_result.ok,
-        testbench_rotation=_payload_or_diagnostic(testbench_rotation_result),
-        testbench_motor_serial_ok=testbench_motor_serial_result.ok,
-        testbench_motor_serial=_payload_or_diagnostic(testbench_motor_serial_result),
-        testbench_motor_presets_ok=testbench_motor_presets_result.ok,
-        testbench_motor_presets=_payload_or_diagnostic(testbench_motor_presets_result),
-        continuous_ok=continuous_result.ok,
-        continuous=_payload_or_diagnostic(continuous_result),
-        motors_ok=motors_result.ok,
-        motors=_payload_or_diagnostic(motors_result),
         daemon_motors_ok=daemon_motors_result.ok,
         daemon_motors=_payload_or_diagnostic(daemon_motors_result),
         daemon_app_lock_ok=daemon_app_lock_result.ok,

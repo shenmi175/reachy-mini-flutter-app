@@ -126,8 +126,14 @@ void main() {
     await tester.tap(find.text('Rescan'));
     await tester.pumpAndSettle();
 
-    expect(calls, contains('/api/v2/nas/config:PUT'));
-    expect(calls, contains('/api/v2/nas/discover:POST'));
+    expect(
+      calls,
+      contains('/api/v1/robot/agent/api/v2/nas/config:PUT'),
+    );
+    expect(
+      calls,
+      contains('/api/v1/robot/agent/api/v2/nas/discover:POST'),
+    );
     expect(controller.state.status?.mounted, isTrue);
     expect(find.text('Mounted'), findsWidgets);
     expect(find.text('Read/write test'), findsOneWidget);
@@ -141,7 +147,11 @@ MockClient _nasClient({
 }) {
   return MockClient((request) async {
     calls?.add('${request.url.path}:${request.method}');
-    if (request.url.path == '/api/v2/nas/config') {
+    final upstreamPath = request.url.path.replaceFirst(
+      '/api/v1/robot/agent',
+      '',
+    );
+    if (upstreamPath == '/api/v2/nas/config') {
       if (request.method == 'PUT') {
         return http.Response(_ok(mounted ? _mountedConfig() : _config()), 200);
       }
@@ -153,13 +163,13 @@ MockClient _nasClient({
       }
       return http.Response(_ok(_config()), 200);
     }
-    if (request.url.path == '/api/v2/nas/status' && empty) {
+    if (upstreamPath == '/api/v2/nas/status' && empty) {
       return http.Response(_ok(_emptyStatus()), 200);
     }
-    if (request.url.path == '/api/v2/nas/status' && mounted) {
+    if (upstreamPath == '/api/v2/nas/status' && mounted) {
       return http.Response(_ok(_mountedStatus()), 200);
     }
-    if (request.url.path == '/api/v2/nas/discover' && mounted) {
+    if (upstreamPath == '/api/v2/nas/discover' && mounted) {
       return http.Response(_ok(_mountedStatus()), 200);
     }
     return http.Response(_ok(_blockedStatus()), 200);

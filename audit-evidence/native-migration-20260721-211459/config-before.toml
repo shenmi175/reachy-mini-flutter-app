@@ -1,0 +1,38 @@
+[robot]
+daemon_url = "http://192.168.1.108:8000"
+agent_url = "http://192.168.1.108:8044"
+bind_address = "192.168.1.106"
+
+[edge]
+backend_mode = "windows_edge_backend"
+bind_host = "0.0.0.0"
+bind_port = 8050
+status_probe_timeout_ms = 3000
+runtime_state_path = '.reachy-edge\runtime.json'
+log_retention_limit = 200
+log_level = "INFO"
+
+[livekit]
+api_url = "http://127.0.0.1:7880"
+ws_url = "ws://192.168.1.106:7880"
+api_key = "devkey"
+api_secret = "devsecretdevsecretdevsecretdev12"
+room = "reachy-mini-lan"
+whip_base_url = "http://127.0.0.1:8080/whip"
+rtmp_base_url = "rtmp://127.0.0.1:1935/live"
+token_ttl_seconds = 3600
+
+[media]
+root = "edge-media"
+egress_root = "/data/reachy-media"
+latest_frame_path = 'edge-media\latest-frame.jpg'
+bridge_command = 'E:\develop\reachy_mini_flutter\.venv\Scripts\python.exe tools\edge_media_bridge_gst.py'
+bridge_source = "daemon"
+daemon_ice_policy = "route_pinned"
+daemon_ice_local_address = "192.168.1.106"
+working_directory = "."
+stdio_tail_lines = 200
+lease_ttl_seconds = 45
+lease_reap_interval_seconds = 5
+latest_frame_max_age_seconds = 2
+

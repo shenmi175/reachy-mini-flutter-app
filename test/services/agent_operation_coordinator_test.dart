@@ -5,9 +5,23 @@ import 'package:reachy_mini_flutter/src/core/config/app_config.dart';
 import 'package:reachy_mini_flutter/src/core/logging/event_log.dart';
 import 'package:reachy_mini_flutter/src/core/result/api_result.dart';
 import 'package:reachy_mini_flutter/src/services/http/reachy_http_client.dart';
+import 'package:reachy_mini_flutter/src/services/operations/agent_operation.dart';
 import 'package:reachy_mini_flutter/src/services/operations/agent_operation_coordinator.dart';
 
 void main() {
+  test('does not parse synchronous Edge operationId as Agent task status', () {
+    final status = AgentOperationStatus.fromEnvelope({
+      'ok': true,
+      'data': {
+        'operationId': 'record-123',
+        'state': 'recording',
+        'firstSampleAt': '2026-07-15T10:00:00Z',
+      },
+    });
+
+    expect(status, isNull);
+  });
+
   test('returns old synchronous response without polling', () async {
     final calls = <String>[];
     final events = EventLogController();
@@ -169,7 +183,9 @@ void main() {
 
     expect(outcomes.every((outcome) => outcome.succeeded), isTrue);
     expect(
-      calls.where((path) => path == '/api/v2/operations/op-4'),
+      calls.where(
+        (path) => path == '/api/v1/robot/agent/api/v2/operations/op-4',
+      ),
       hasLength(1),
     );
   });

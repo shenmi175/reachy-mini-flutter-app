@@ -4,8 +4,8 @@
 
 1. App startup loads config.
 2. OverviewController starts polling with current config.
-3. SnapshotCollector fetches Agent snapshot and core endpoints.
-4. Health summary merges Agent/Daemon/Testbench status.
+3. SnapshotCollector fetches the cached Edge unified snapshot.
+4. Edge reconciles Agent, daemon, LiveKit and media component status.
 5. UI renders:
    - connection summary
    - quick actions
@@ -20,21 +20,18 @@
 5. Event log and overview state update based on result.
 6. If command has recovery mode, the controller updates UI prompts and retry guidance.
 
-## 3) Media camera stream startup (WebRTC)
+## 3) Media camera stream startup
 
 1. User opens `media` route, selects camera source.
 2. User taps **Start**.
-3. Media controller:
-   - fetches daemon/media status if needed,
-   - opens Control Agent websocket `/ws/v2/daemon-webrtc`,
-   - performs offer/answer state machine.
-4. `flutter_webrtc` is initialized and render surface is attached.
-5. User can stop explicitly; audio track gating/cleanup is handled on stop/dispose.
+3. Edge grants a media lease and starts the host GStreamer bridge on demand.
+4. The bridge decodes daemon H.264 to I420 and publishes through the LiveKit Python RTC SDK.
+5. Flutter renders the LiveKit track and renews the lease until Stop/dispose.
 
 ## 4) Safety deep standby + wake
 
 1. User triggers **Deep standby**.
-2. App builds stop policy from config (current app + testbench kill list).
+2. App builds the stop policy from the current managed application set.
 3. Command `robot.deep_standby` is sent with stop policy params.
 4. Safety recovery mode indicates wake action is available in Overview.
 5. User triggers **Wake/resume** via dedicated control action.
@@ -46,4 +43,3 @@
 2. Trends controller starts poll + stream adaptation.
 3. Data is plotted and KPI tables update.
 4. Switching away stops trends polling.
-

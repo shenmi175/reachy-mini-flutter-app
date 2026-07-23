@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:reachy_mini_flutter/src/core/config/app_config.dart';
 import 'package:reachy_mini_flutter/src/core/result/api_result.dart';
 import 'package:reachy_mini_flutter/src/services/commands/reachy_command_models.dart';
 
@@ -30,6 +29,10 @@ void main() {
       buildMotorModeCommand(ReachyMotorMode.disabled).id,
       'motors.disable',
     );
+    expect(buildMotorSelfTestCommand().toJson(), {
+      'id': 'motors.self_test',
+      'params': <String, Object?>{},
+    });
     expect(buildAudioVolumeCommand(AudioVolumeTarget.output, 150).toJson(), {
       'id': 'audio.set_output_volume',
       'params': {'volume': 100},
@@ -87,23 +90,14 @@ void main() {
       'id': 'media.clear_incoming_audio',
       'params': <String, Object?>{},
     });
-    expect(buildCameraRuntimeCommand(active: true).toJson(), {
-      'id': 'media.camera_runtime.start',
-      'params': <String, Object?>{},
-    });
-    expect(buildCameraRuntimeCommand(active: false).toJson(), {
-      'id': 'media.camera_runtime.stop',
-      'params': <String, Object?>{},
-    });
   });
 
   test('sleep policy defaults match source app defaults', () {
-    final params = buildSleepPolicyParams(defaultAppConfig);
+    final params = buildSleepPolicyParams();
 
     expect(params.toJson(), {
       'stopCurrentApp': true,
-      'stopAppNames': ['reachy_mini_testbench'],
-      'stopTestbench': true,
+      'stopAppNames': <String>[],
       'stopProcessPatterns': <String>[],
     });
   });
@@ -112,8 +106,7 @@ void main() {
     final command = buildDeepStandbyCommand(
       const SleepPolicyParams(
         stopCurrentApp: true,
-        stopAppNames: ['reachy_mini_testbench'],
-        stopTestbench: true,
+        stopAppNames: ['demo'],
         stopProcessPatterns: ['python', 'ffmpeg'],
         currentAppName: 'demo',
       ),
@@ -123,8 +116,7 @@ void main() {
       'id': 'robot.deep_standby',
       'params': {
         'stopCurrentApp': true,
-        'stopAppNames': ['reachy_mini_testbench'],
-        'stopTestbench': true,
+        'stopAppNames': ['demo'],
         'stopProcessPatterns': ['python', 'ffmpeg'],
         'currentAppName': 'demo',
       },

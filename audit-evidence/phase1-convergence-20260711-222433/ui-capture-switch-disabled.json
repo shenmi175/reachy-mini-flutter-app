@@ -1,0 +1,256 @@
+﻿{
+    "overall":  "degraded",
+    "capture":  {
+                    "captureEnabled":  false,
+                    "updatedAt":  1783780268.2708008,
+                    "active":  false,
+                    "activeLeaseCount":  0
+                },
+    "video":  {
+                  "state":  "disabled",
+                  "daemonAvailable":  false,
+                  "source":  "daemon",
+                  "room":  "reachy-mini-lan",
+                  "ready":  false,
+                  "bridge":  {
+                                 "kind":  "media_bridge",
+                                 "configured":  true,
+                                 "running":  false,
+                                 "pid":  null,
+                                 "uptimeMs":  0,
+                                 "source":  "",
+                                 "ingressId":  "",
+                                 "latestFramePath":  "",
+                                 "fps":  0.0,
+                                 "frames":  0,
+                                 "lastFrameAt":  "",
+                                 "lastFrameAgeMs":  null,
+                                 "ready":  false,
+                                 "decoder":  "",
+                                 "inputCaps":  "",
+                                 "outputCaps":  "",
+                                 "contentState":  "",
+                                 "lumaRange":  0,
+                                 "latestFrameWriteAt":  "",
+                                 "latestFrameError":  "",
+                                 "stdoutTail":  [
+
+                                                ],
+                                 "stderrTail":  [
+
+                                                ],
+                                 "metrics":  {
+
+                                             },
+                                 "state":  "configured",
+                                 "startedAt":  null,
+                                 "lastExitCode":  null,
+                                 "stopExpected":  false,
+                                 "lastError":  "",
+                                 "blockedReason":  "",
+                                 "room":  "",
+                                 "activeLeaseCount":  0,
+                                 "leaseManaged":  false,
+                                 "captureEnabled":  false
+                             }
+              },
+    "liveKit":  {
+                    "url":  "ws://192.168.1.106:7880",
+                    "room":  "reachy-mini-lan",
+                    "state":  "online",
+                    "participantCount":  0,
+                    "edgeParticipantPresent":  false,
+                    "edgeParticipant":  null,
+                    "videoTrackPresent":  false,
+                    "videoTracks":  [
+
+                                    ]
+                },
+    "ingress":  {
+                    "configured":  false,
+                    "room":  "",
+                    "ingressId":  "",
+                    "whipEndpoint":  "",
+                    "streamKey":  "",
+                    "authToken":  "",
+                    "participantIdentity":  "edge-media-gateway",
+                    "participantName":  "Reachy Edge Media Gateway",
+                    "enabled":  false,
+                    "updatedAt":  null,
+                    "lastError":  "",
+                    "raw":  null
+                },
+    "screenshot":  {
+                       "state":  "blocked",
+                       "lastFrameAt":  "",
+                       "ageMs":  null
+                   },
+    "recording":  {
+                      "ok":  true,
+                      "running":  false,
+                      "state":  "complete",
+                      "egressStatus":  "file_recovered",
+                      "egressId":  "",
+                      "room":  "reachy-mini-lan",
+                      "path":  "E:\\develop\\reachy_mini_flutter\\edge-media\\recordings\\2026-07-11\\reachy-mini-lan-20260711-091029.mp4",
+                      "egressPath":  "--",
+                      "durationMs":  22825,
+                      "sizeBytes":  8833282,
+                      "mediaType":  "video/mp4",
+                      "videoCodec":  "h264",
+                      "audioCodec":  "aac",
+                      "hasAudio":  true,
+                      "videoWidth":  1280,
+                      "videoHeight":  720,
+                      "videoFrameRate":  30.0,
+                      "audioRequired":  false,
+                      "audioReady":  true,
+                      "audioEncoder":  "aac",
+                      "mediaProbeError":  "",
+                      "recoveredFromMediaRoot":  true,
+                      "egressMode":  "room_composite",
+                      "blockedReason":  "",
+                      "detail":  "idle",
+                      "raw":  null
+                  },
+    "bluetooth":  {
+                      "ok":  true,
+                      "state":  "disconnected",
+                      "requested":  false,
+                      "running":  false,
+                      "connected":  false,
+                      "machinePathReady":  false,
+                      "humanAudibleConfirmed":  false,
+                      "lastError":  "TimeoutError",
+                      "observedAt":  1783780284.9741104,
+                      "controller":  {
+
+                                     },
+                      "device":  null,
+                      "agentReachable":  false
+                  },
+    "audio":  {
+                  "state":  "offline",
+                  "agentAvailable":  false,
+                  "outputVolume":  null,
+                  "microphoneVolume":  null,
+                  "errors":  [
+                                 {
+                                     "code":  "edge_audioRoutes_unavailable",
+                                     "component":  "audioRoutes",
+                                     "message":  "TimeoutError"
+                                 },
+                                 {
+                                     "code":  "edge_outputVolume_unavailable",
+                                     "component":  "outputVolume",
+                                     "message":  "TimeoutError"
+                                 },
+                                 {
+                                     "code":  "edge_microphoneVolume_unavailable",
+                                     "component":  "microphoneVolume",
+                                     "message":  "TimeoutError"
+                                 }
+                             ],
+                  "observedAt":  1783780282.965926
+              },
+    "audioBridge":  {
+                        "kind":  "audio_bridge",
+                        "configured":  false,
+                        "running":  false,
+                        "pid":  null,
+                        "uptimeMs":  0,
+                        "source":  "",
+                        "ingressId":  "",
+                        "latestFramePath":  "",
+                        "fps":  0.0,
+                        "frames":  0,
+                        "lastFrameAt":  "",
+                        "lastFrameAgeMs":  null,
+                        "ready":  false,
+                        "decoder":  "",
+                        "inputCaps":  "",
+                        "outputCaps":  "",
+                        "contentState":  "",
+                        "lumaRange":  0,
+                        "latestFrameWriteAt":  "",
+                        "latestFrameError":  "",
+                        "stdoutTail":  [
+
+                                       ],
+                        "stderrTail":  [
+
+                                       ],
+                        "metrics":  {
+
+                                    },
+                        "state":  "blocked",
+                        "startedAt":  null,
+                        "lastExitCode":  null,
+                        "stopExpected":  false,
+                        "lastError":  "",
+                        "blockedReason":  "REACHY_EDGE_AUDIO_BRIDGE_COMMAND is not configured",
+                        "room":  "",
+                        "activeLeaseCount":  0,
+                        "leaseManaged":  false,
+                        "captureEnabled":  true
+                    },
+    "library":  {
+                    "ok":  true,
+                    "mediaRoot":  {
+                                      "path":  "E:\\develop\\reachy_mini_flutter\\edge-media",
+                                      "exists":  true,
+                                      "isDirectory":  true,
+                                      "readable":  true,
+                                      "writable":  true,
+                                      "ready":  true
+                                  },
+                    "errors":  [
+
+                               ]
+                },
+    "capabilities":  {
+                         "canStartLive":  {
+                                              "allowed":  false,
+                                              "reasonCode":  "capture_disabled"
+                                          },
+                         "canStopLive":  {
+                                             "allowed":  false,
+                                             "reasonCode":  "video_not_running"
+                                         },
+                         "canScreenshot":  {
+                                               "allowed":  false,
+                                               "reasonCode":  "validated_video_required"
+                                           },
+                         "canStartRecording":  {
+                                                   "allowed":  false,
+                                                   "reasonCode":  "validated_video_required"
+                                               },
+                         "canStopRecording":  {
+                                                  "allowed":  false,
+                                                  "reasonCode":  "recording_not_running"
+                                              },
+                         "canStartBluetooth":  {
+                                                   "allowed":  false,
+                                                   "reasonCode":  "agent_unavailable"
+                                               },
+                         "canStopBluetooth":  {
+                                                  "allowed":  false,
+                                                  "reasonCode":  "bluetooth_not_running"
+                                              }
+                     },
+    "errors":  [
+                   {
+                       "code":  "edge_robotDaemon_offline",
+                       "component":  "robotDaemon",
+                       "message":  "TimeoutError"
+                   },
+                   {
+                       "code":  "edge_machineAgent_offline",
+                       "component":  "machineAgent",
+                       "message":  "TimeoutError"
+                   }
+               ],
+    "fallbackJpeg":  "screenshot_only",
+    "revision":  20,
+    "observedAt":  "2026-07-11T14:31:24.987+00:00"
+}

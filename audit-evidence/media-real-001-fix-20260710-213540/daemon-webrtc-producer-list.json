@@ -1,0 +1,17 @@
+[
+  {
+    "type": "welcome",
+    "peerId": "03a0a675-e712-4442-884c-3c8c133081a9"
+  },
+  {
+    "type": "list",
+    "producers": [
+      {
+        "id": "17016278-d432-41cd-870b-a15ad8620892",
+        "meta": {
+          "name": "reachymini"
+        }
+      }
+    ]
+  }
+]

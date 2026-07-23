@@ -34,9 +34,6 @@ class SnapshotOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
                 return True, {"pose": {"yaw": 0.1}}
             return True, {"url": url}
 
-        async def camera_catalog(_client: object) -> dict[str, Any]:
-            return {"sources": [{"id": "daemon-webrtc"}]}
-
         async def move_catalog(_client: object) -> dict[str, Any]:
             return {"items": [{"id": "wave"}]}
 
@@ -57,10 +54,8 @@ class SnapshotOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
 
         return snapshot_model.SnapshotDependencies(
             daemon_url="http://daemon",
-            testbench_url="http://testbench",
             health=health,
             get_json=get_json,  # type: ignore[arg-type]
-            camera_catalog=camera_catalog,  # type: ignore[arg-type]
             move_catalog=move_catalog,  # type: ignore[arg-type]
             look_status_payload=look_status_payload,  # type: ignore[arg-type]
             app_catalog=app_catalog,  # type: ignore[arg-type]
@@ -90,7 +85,7 @@ class SnapshotOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(payload["agent"]["version"], "snapshot-owner-test")
         self.assertEqual(payload["robot"]["name"], "Reachy")
-        self.assertEqual(payload["camera"]["sources"][0]["id"], "daemon-webrtc")
+        self.assertNotIn("camera", payload)
         self.assertEqual(payload["bluetooth"]["devices"][0]["name"], "speaker")
         self.assertNotIn("system", payload)
         self.assertNotIn("processes", payload)
@@ -104,11 +99,9 @@ class SnapshotOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(data.agent["version"], "snapshot-owner-test")
         self.assertEqual(data.daemon_status_payload["robot_name"], "Reachy")
-        self.assertEqual(data.camera["sources"][0]["id"], "daemon-webrtc")
         self.assertEqual(data.bluetooth_devices_payload["devices"][0]["name"], "speaker")
         self.assertIn("http://daemon/api/daemon/status", seen_urls)
         self.assertIn("http://daemon/api/state/full", seen_urls)
-        self.assertIn("http://testbench/api/connection_status", seen_urls)
 
     async def test_compose_owner_merges_devices_and_builds_diagnostics(self) -> None:
         seen_urls: list[str] = []
@@ -124,8 +117,6 @@ class SnapshotOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payload["bluetooth"]["devices"][0]["name"], "speaker")
         self.assertEqual(payload["audio"]["routes"][0]["id"], "reachy-speaker")
         self.assertTrue(payload["diagnostics"]["daemon"]["motors"]["ok"])
-        self.assertTrue(payload["diagnostics"]["testbench"]["reachable"])
-        self.assertTrue(payload["diagnostics"]["continuous_move"]["ok"])
         self.assertIn("collectors", payload["diagnostics"])
 
     async def test_snapshot_returns_partial_payload_when_bluetooth_devices_times_out(self) -> None:

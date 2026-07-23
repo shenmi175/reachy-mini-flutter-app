@@ -1,6 +1,6 @@
 import '../../core/result/api_result.dart';
 
-enum PollBucket { agent, daemon, testbench, inventory }
+enum PollBucket { agent, daemon, inventory }
 
 class MonitoringSnapshot {
   const MonitoringSnapshot({required this.timestamp, required this.results});

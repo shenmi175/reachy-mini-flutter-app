@@ -1,0 +1,281 @@
+{
+    "ok":  true,
+    "state":  "connected",
+    "requested":  false,
+    "running":  false,
+    "connected":  true,
+    "machinePathReady":  false,
+    "humanAudibleConfirmed":  false,
+    "lastError":  "",
+    "observedAt":  1783861076.7894657,
+    "controller":  {
+                       "available":  true,
+                       "controller":  {
+                                          "available":  true,
+                                          "powered":  true,
+                                          "discoverable":  false,
+                                          "pairable":  false,
+                                          "address":  "88:A2:9E:8C:F9:CA",
+                                          "label":  "(public)",
+                                          "name":  "reachy-mini",
+                                          "alias":  "reachy-mini",
+                                          "errors":  [
+
+                                                     ]
+                                      },
+                       "backend":  {
+                                       "mode":  "bluealsa",
+                                       "strategy":  "agent-diagnostics-official-daemon",
+                                       "tools":  {
+                                                     "bluetoothctl":  true,
+                                                     "bluealsa":  true,
+                                                     "bluealsaCli":  true,
+                                                     "systemctl":  true
+                                                 },
+                                       "reachySpeaker":  {
+                                                             "alsaDevice":  "reachymini_audio_sink",
+                                                             "hardware":  "Reachy Mini Audio",
+                                                             "alsaDevicePresent":  true
+                                                         },
+                                       "errors":  [
+
+                                                  ],
+                                       "repairActions":  [
+
+                                                         ]
+                                   },
+                       "pairing":  {
+                                       "active":  false,
+                                       "secondsRemaining":  0,
+                                       "timeoutSeconds":  0,
+                                       "agentActive":  false
+                                   },
+                       "connectedDevices":  [
+                                                {
+                                                    "address":  "4C:2E:B4:4F:7D:F7",
+                                                    "name":  "¨¨¦Ì¦Ì?????????iPad",
+                                                    "alias":  "¨¨¦Ì¦Ì?????????iPad",
+                                                    "paired":  true,
+                                                    "trusted":  false,
+                                                    "connected":  true,
+                                                    "blocked":  false,
+                                                    "supportsA2dp":  true,
+                                                    "capabilities":  [
+                                                                         "A2DP",
+                                                                         "A2DP Source",
+                                                                         "AVRCP"
+                                                                     ],
+                                                    "uuids":  [
+                                                                  "00000000-deca-fade-deca-deafdecacafe",
+                                                                  "00001000-0000-1000-8000-00805f9b34fb",
+                                                                  "0000110a-0000-1000-8000-00805f9b34fb",
+                                                                  "0000110c-0000-1000-8000-00805f9b34fb",
+                                                                  "0000110d-0000-1000-8000-00805f9b34fb",
+                                                                  "0000110e-0000-1000-8000-00805f9b34fb",
+                                                                  "00001116-0000-1000-8000-00805f9b34fb",
+                                                                  "0000111f-0000-1000-8000-00805f9b34fb",
+                                                                  "00001132-0000-1000-8000-00805f9b34fb",
+                                                                  "00001200-0000-1000-8000-00805f9b34fb",
+                                                                  "00001800-0000-1000-8000-00805f9b34fb",
+                                                                  "00001801-0000-1000-8000-00805f9b34fb",
+                                                                  "00001805-0000-1000-8000-00805f9b34fb",
+                                                                  "0000180a-0000-1000-8000-00805f9b34fb",
+                                                                  "0000180f-0000-1000-8000-00805f9b34fb",
+                                                                  "02030302-1d19-415f-86f2-22a2106a0a77",
+                                                                  "1ff31936-572e-4b36-a2bf-b2409b1aa6f4",
+                                                                  "7905f431-b5ce-4e99-a40f-4b1e122d00d0",
+                                                                  "89d3502b-0f36-433a-8ef4-c502ad55f8dc",
+                                                                  "9fa480e0-4967-4542-9390-d343dc5d04ae",
+                                                                  "d0611e78-bbb4-4591-a5f8-487910ae4366"
+                                                              ],
+                                                    "battery":  65,
+                                                    "icon":  "computer"
+                                                }
+                                            ],
+                       "devices":  [
+
+                                   ],
+                       "errors":  [
+
+                                  ],
+                       "repairActions":  [
+
+                                         ],
+                       "timestamp":  1783861074637
+                   },
+    "device":  {
+                   "address":  "4C:2E:B4:4F:7D:F7",
+                   "name":  "¨¨¦Ì¦Ì?????????iPad",
+                   "alias":  "¨¨¦Ì¦Ì?????????iPad",
+                   "paired":  true,
+                   "trusted":  false,
+                   "connected":  true,
+                   "blocked":  false,
+                   "supportsA2dp":  true,
+                   "capabilities":  [
+                                        "A2DP",
+                                        "A2DP Source",
+                                        "AVRCP"
+                                    ],
+                   "uuids":  [
+                                 "00000000-deca-fade-deca-deafdecacafe",
+                                 "00001000-0000-1000-8000-00805f9b34fb",
+                                 "0000110a-0000-1000-8000-00805f9b34fb",
+                                 "0000110c-0000-1000-8000-00805f9b34fb",
+                                 "0000110d-0000-1000-8000-00805f9b34fb",
+                                 "0000110e-0000-1000-8000-00805f9b34fb",
+                                 "00001116-0000-1000-8000-00805f9b34fb",
+                                 "0000111f-0000-1000-8000-00805f9b34fb",
+                                 "00001132-0000-1000-8000-00805f9b34fb",
+                                 "00001200-0000-1000-8000-00805f9b34fb",
+                                 "00001800-0000-1000-8000-00805f9b34fb",
+                                 "00001801-0000-1000-8000-00805f9b34fb",
+                                 "00001805-0000-1000-8000-00805f9b34fb",
+                                 "0000180a-0000-1000-8000-00805f9b34fb",
+                                 "0000180f-0000-1000-8000-00805f9b34fb",
+                                 "02030302-1d19-415f-86f2-22a2106a0a77",
+                                 "1ff31936-572e-4b36-a2bf-b2409b1aa6f4",
+                                 "7905f431-b5ce-4e99-a40f-4b1e122d00d0",
+                                 "89d3502b-0f36-433a-8ef4-c502ad55f8dc",
+                                 "9fa480e0-4967-4542-9390-d343dc5d04ae",
+                                 "d0611e78-bbb4-4591-a5f8-487910ae4366"
+                             ],
+                   "battery":  65,
+                   "icon":  "computer"
+               },
+    "agentReachable":  true,
+    "worker":  {
+                   "ok":  true,
+                   "kind":  "webrtc-audio-bridge",
+                   "running":  false,
+                   "address":  null,
+                   "bluealsaPcm":  null,
+                   "webRtcConnected":  false,
+                   "buffers":  0,
+                   "bytes":  0,
+                   "audiblePathReady":  false,
+                   "lastError":  "",
+                   "detail":  "bluetooth_pcm_ready",
+                   "workerRunning":  false,
+                   "dependenciesReady":  null,
+                   "connected":  true,
+                   "connectedDevices":  [
+                                            {
+                                                "address":  "4C:2E:B4:4F:7D:F7",
+                                                "name":  "¨¨¦Ì¦Ì?????????iPad",
+                                                "connected":  true,
+                                                "paired":  true,
+                                                "trusted":  false,
+                                                "blocked":  false,
+                                                "uuids":  [
+                                                              "00000000-deca-fade-deca-deafdecacafe",
+                                                              "00001000-0000-1000-8000-00805f9b34fb",
+                                                              "0000110a-0000-1000-8000-00805f9b34fb",
+                                                              "0000110c-0000-1000-8000-00805f9b34fb",
+                                                              "0000110d-0000-1000-8000-00805f9b34fb",
+                                                              "0000110e-0000-1000-8000-00805f9b34fb",
+                                                              "00001116-0000-1000-8000-00805f9b34fb",
+                                                              "0000111f-0000-1000-8000-00805f9b34fb",
+                                                              "00001132-0000-1000-8000-00805f9b34fb",
+                                                              "00001200-0000-1000-8000-00805f9b34fb",
+                                                              "00001800-0000-1000-8000-00805f9b34fb",
+                                                              "00001801-0000-1000-8000-00805f9b34fb",
+                                                              "00001805-0000-1000-8000-00805f9b34fb",
+                                                              "0000180a-0000-1000-8000-00805f9b34fb",
+                                                              "0000180f-0000-1000-8000-00805f9b34fb",
+                                                              "02030302-1d19-415f-86f2-22a2106a0a77",
+                                                              "1ff31936-572e-4b36-a2bf-b2409b1aa6f4",
+                                                              "7905f431-b5ce-4e99-a40f-4b1e122d00d0",
+                                                              "89d3502b-0f36-433a-8ef4-c502ad55f8dc",
+                                                              "9fa480e0-4967-4542-9390-d343dc5d04ae",
+                                                              "d0611e78-bbb4-4591-a5f8-487910ae4366"
+                                                          ],
+                                                "capabilities":  [
+                                                                     "A2DP",
+                                                                     "A2DP Source",
+                                                                     "AVRCP"
+                                                                 ],
+                                                "battery":  65,
+                                                "alias":  "¨¨¦Ì¦Ì?????????iPad",
+                                                "icon":  "computer",
+                                                "supportsA2dp":  true
+                                            }
+                                        ],
+                   "candidateAddress":  "4C:2E:B4:4F:7D:F7",
+                   "bluealsaPcmActive":  true,
+                   "activePcms":  [
+                                      {
+                                          "id":  "/org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source",
+                                          "profile":  "a2dp",
+                                          "direction":  "source",
+                                          "address":  "4C:2E:B4:4F:7D:F7"
+                                      }
+                                  ],
+                   "machineInputReady":  true,
+                   "machinePathReady":  false,
+                   "humanAudibleConfirmed":  false,
+                   "staleReason":  null,
+                   "playback":  {
+                                    "backend":  "bluealsa",
+                                    "serviceActive":  true,
+                                    "serviceEnabled":  true,
+                                    "playerActive":  false,
+                                    "playerEnabled":  false,
+                                    "playerRetired":  true,
+                                    "outputPcm":  "plughw:CARD=Audio,DEV=0",
+                                    "activePcms":  [
+                                                       {
+                                                           "id":  "/org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source",
+                                                           "profile":  "a2dp",
+                                                           "direction":  "source",
+                                                           "address":  "4C:2E:B4:4F:7D:F7"
+                                                       }
+                                                   ],
+                                    "streamActive":  true,
+                                    "errors":  [
+
+                                               ],
+                                    "commands":  [
+                                                     {
+                                                         "argv":  [
+                                                                      "systemctl",
+                                                                      "is-active",
+                                                                      "bluealsa.service"
+                                                                  ],
+                                                         "returncode":  0,
+                                                         "stdout":  "active\n",
+                                                         "stderr":  "",
+                                                         "timedOut":  false
+                                                     },
+                                                     {
+                                                         "argv":  [
+                                                                      "systemctl",
+                                                                      "is-enabled",
+                                                                      "bluealsa.service"
+                                                                  ],
+                                                         "returncode":  0,
+                                                         "stdout":  "enabled\n",
+                                                         "stderr":  "",
+                                                         "timedOut":  false
+                                                     },
+                                                     {
+                                                         "argv":  [
+                                                                      "bluealsa-cli",
+                                                                      "list-pcms"
+                                                                  ],
+                                                         "returncode":  0,
+                                                         "stdout":  "/org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source\n",
+                                                         "stderr":  "",
+                                                         "timedOut":  false
+                                                     }
+                                                 ]
+                                },
+                   "state":  "connected",
+                   "requested":  false,
+                   "lastAudioAgeMs":  null,
+                   "degradedReasons":  [
+
+                                       ],
+                   "observedAt":  1783861076.7894616
+               }
+}

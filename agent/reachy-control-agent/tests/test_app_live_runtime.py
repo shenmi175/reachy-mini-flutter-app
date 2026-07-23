@@ -48,11 +48,10 @@ class AppLiveOwnerTests(unittest.TestCase):
         self.assertEqual(runtime.normalize_live_topics(["robot", "stats", "bad"]), ["robot"])
         self.assertEqual(runtime.live_subscribe_topics({"subscribe": "stats,bad,robot"}), ["robot"])
 
-    def test_snapshot_and_daemon_webrtc_use_runtime_metadata(self) -> None:
+    def test_snapshot_uses_runtime_metadata(self) -> None:
         runtime = self.make_runtime()
 
         self.assertEqual(runtime.live_initial_snapshot({"robot"})["agent"]["version"], "test-version")
-        self.assertEqual(runtime.daemon_webrtc_url(), "ws://192.168.2.10:8443")
 
     def test_live_topic_helpers_are_retired_from_app_module_lazy_exports(self) -> None:
         assert_app_module_names_absent(
@@ -100,7 +99,6 @@ class AppLiveOwnerTests(unittest.TestCase):
             self.assertEqual(runtime.live_subscribe_topics({"subscribe": "stats,bad,robot"}), ["robot"])
             self.assertEqual(runtime.live_topics(FakeWebSocket("stats,bad,robot")), ["robot"])
             self.assertEqual(runtime.live_initial_snapshot({"robot"})["agent"]["version"], "live-owner-test")
-            self.assertEqual(app_module.APP_ROUTE_RUNTIME.daemon_webrtc_url(), "ws://192.168.2.10:8443")
             self.assertEqual(runtime.live_topic_payload({"robot": {"runtime": True}}, "robot"), {"runtime": True})
             self.assertTrue(callable(runtime.ws_live))
 

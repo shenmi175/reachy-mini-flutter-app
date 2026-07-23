@@ -1,0 +1,16 @@
+﻿{
+    "observedAt":  "2026-07-23T01:10:05.5204398+08:00",
+    "running":  true,
+    "phase":  "publishing",
+    "decodedFrames":  1064,
+    "decodedFps":  25.01,
+    "publisherInputFrames":  1029,
+    "publisherPublishedFrames":  1028,
+    "publisherDroppedFrames":  1,
+    "publisherQueueDepth":  0,
+    "participantSid":  "PA_jrw68CjWnFUu",
+    "videoTrackSid":  "TR_VCUTTqCv2WHVEF",
+    "firstPublishedAt":  "2026-07-22T17:09:22.520+00:00",
+    "lastPublishedAt":  "2026-07-22T17:10:04.349+00:00",
+    "failureCode":  ""
+}

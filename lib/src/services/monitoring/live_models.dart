@@ -32,7 +32,15 @@ enum LiveTopic {
   }
 }
 
-enum LiveConnectionStatus { idle, connecting, live, fallback, offline, error }
+enum LiveConnectionStatus {
+  idle,
+  connecting,
+  live,
+  fallback,
+  offline,
+  error,
+  timedOut,
+}
 
 class LiveConnectionState {
   const LiveConnectionState({

@@ -22,17 +22,8 @@ def build_route_handlers(runtime: Any) -> ControlAgentRouteHandlers:
     async def live_ws(websocket: WebSocket) -> None:
         await runtime.ws_live(websocket)
 
-    async def daemon_webrtc_ws(websocket: WebSocket) -> None:
-        await runtime.ws_daemon_webrtc(websocket)
-
     async def reject_deep_standby(message: str) -> None:
         await runtime.reject_deep_standby(message)
-
-    async def cameras() -> dict[str, Any]:
-        return await runtime.cameras()
-
-    async def camera_stream() -> Any:
-        return await runtime.camera_stream()
 
     async def moves() -> dict[str, Any]:
         return await runtime.moves()
@@ -61,15 +52,15 @@ def build_route_handlers(runtime: Any) -> ControlAgentRouteHandlers:
     async def metrics_recent(view: str, range_id: str, step: str) -> dict[str, Any]:
         return await runtime.metrics_recent(view, range_id, step)
 
+    async def shutdown() -> None:
+        await runtime.close_metrics_client()
+
     return ControlAgentRouteHandlers(
         health=health,
         snapshot=snapshot,
         run_command=run_command,
         live_ws=live_ws,
-        daemon_webrtc_ws=daemon_webrtc_ws,
         reject_deep_standby=reject_deep_standby,
-        cameras=cameras,
-        camera_stream=camera_stream,
         moves=moves,
         move_sim=move_sim,
         move_audio=move_audio,
@@ -79,18 +70,17 @@ def build_route_handlers(runtime: Any) -> ControlAgentRouteHandlers:
         metrics_catalog=metrics_catalog,
         metrics_summary=metrics_summary,
         metrics_recent=metrics_recent,
+        shutdown=shutdown,
     )
 
 
 def build_route_services(runtime: Any) -> ControlAgentServices:
     return ControlAgentServices(
-        media_library_provider=lambda: runtime.media_library,
         bluetooth_audio_provider=lambda: runtime.bluetooth_audio,
         nas_provider=lambda: runtime.nas,
         daemon_url_provider=lambda: runtime_config(runtime, "DAEMON_URL"),
         operation_manager_provider=lambda: runtime.operation_manager,
         resource_locks_provider=lambda: runtime.resource_locks,
-        media_worker_provider=lambda: runtime.bluetooth_audio.media_worker,
     )
 
 

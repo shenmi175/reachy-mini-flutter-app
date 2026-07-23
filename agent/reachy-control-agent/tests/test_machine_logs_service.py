@@ -17,7 +17,7 @@ class FakeRunner:
         self.calls: list[list[str]] = []
 
     def exists(self, command: str) -> bool:
-        return self.exists_value and command == "journalctl"
+        return self.exists_value and command in {"journalctl", "sudo"}
 
     async def run(self, argv: list[str], timeout: float = 5.0) -> CommandOutput:
         self.calls.append(argv)
@@ -40,7 +40,7 @@ class MachineLogServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(body["data"]["entries"][-1]["domain"], "machine")
         self.assertEqual(body["data"]["entries"][-1]["category"], "journal")
         self.assertIn("reachy-mini-daemon.service", body["data"]["entries"][-1]["details"]["raw"])
-        self.assertEqual(runner.calls[0][0], "journalctl")
+        self.assertEqual(runner.calls[0][:3], ["sudo", "-n", "journalctl"])
 
     async def test_recent_logs_degrades_when_journalctl_is_unavailable(self) -> None:
         service = MachineLogService(runner=FakeRunner(exists=False))  # type: ignore[arg-type]
@@ -50,6 +50,26 @@ class MachineLogServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(body["ok"])
         self.assertTrue(body["data"]["degraded"])
         self.assertEqual(body["data"]["errors"][0]["code"], "journalctl_unavailable")
+
+    async def test_recent_logs_filters_its_own_access_log(self) -> None:
+        runner = FakeRunner(
+            output=CommandOutput(
+                ["journalctl"],
+                0,
+                stdout=(
+                    '2026-06-29T12:00:00+00:00 reachy-mini python[1]: '
+                    'INFO: 127.0.0.1 - "GET /api/v2/logs/recent?limit=80 HTTP/1.1" 200 OK\n'
+                    '2026-06-29T12:00:01+00:00 reachy-mini daemon[2]: daemon ready\n'
+                ),
+            )
+        )
+        service = MachineLogService(runner=runner)  # type: ignore[arg-type]
+
+        body = await service.recent(limit=20)
+
+        messages = [entry["message"] for entry in body["data"]["entries"]]
+        self.assertNotIn("/api/v2/logs/recent", " ".join(messages))
+        self.assertIn("daemon ready", messages)
 
 
 if __name__ == "__main__":

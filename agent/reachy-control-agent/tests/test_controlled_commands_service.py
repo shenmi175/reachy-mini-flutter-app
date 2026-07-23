@@ -60,6 +60,20 @@ class ControlledCommandsServiceTests(unittest.TestCase):
             "-o",
             "short-iso",
         ])
+        validate_controlled_command([
+            "sudo",
+            "-n",
+            "journalctl",
+            "-u",
+            "reachy-control-agent.service",
+            "-u",
+            "reachy-mini-daemon.service",
+            "-n",
+            "80",
+            "--no-pager",
+            "-o",
+            "short-iso",
+        ])
 
         with self.assertRaises(ValueError):
             validate_systemctl(["systemctl", "restart", "ssh.service"])

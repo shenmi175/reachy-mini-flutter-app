@@ -53,6 +53,12 @@ class CommandOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
         async def start_look_mode(mode: str, amplitude: float, speed: float) -> dict[str, Any]:
             return {"ok": True, "mode": mode, "amplitude": amplitude, "speed": speed}
 
+        async def run_motor_self_test(_client: object) -> dict[str, Any]:
+            return {"ok": True, "steps": []}
+
+        async def cancel_motor_self_test(_client: object, reason: str) -> dict[str, Any]:
+            return {"ok": True, "reason": reason}
+
         async def runtime_mode() -> str:
             return self.runtime_mode_value
 
@@ -70,7 +76,6 @@ class CommandOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
 
         self.deps = CommandDependencies(
             daemon_url="http://daemon",
-            testbench_url="http://testbench",
             get_json=get_json,  # type: ignore[arg-type]
             post_json=post_json,  # type: ignore[arg-type]
             apply_sleep_policy=passthrough,  # type: ignore[arg-type]
@@ -83,6 +88,8 @@ class CommandOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
             look_target=look_target,
             look_neutral=look_neutral,
             start_look_mode=start_look_mode,
+            run_motor_self_test=run_motor_self_test,  # type: ignore[arg-type]
+            cancel_motor_self_test=cancel_motor_self_test,  # type: ignore[arg-type]
             runtime_mode=runtime_mode,
             start_bluetooth_pairing=start_bluetooth_pairing,
             stop_bluetooth_pairing=stop_bluetooth_pairing,
@@ -151,18 +158,18 @@ class CommandOwnerServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payload["statusCode"], 409)
         self.assertEqual(payload["error"], {"code": "look_blocked"})
 
-    async def test_apps_owner_uses_default_testbench_app_name(self) -> None:
+    async def test_apps_owner_requires_explicit_app_name(self) -> None:
         result = await command_apps.dispatch_apps_diagnostics_command(
             object(),  # type: ignore[arg-type]
-            "apps.start_testbench",
+            "apps.start",
             {},
             self.deps,
         )
 
         self.assertIsNotNone(result)
         ok, payload = result
-        self.assertTrue(ok)
-        self.assertTrue(payload["url"].endswith("/api/apps/start-app/reachy_mini_testbench"))
+        self.assertFalse(ok)
+        self.assertEqual(payload["error"]["code"], "app_name_required")
 
 
 if __name__ == "__main__":

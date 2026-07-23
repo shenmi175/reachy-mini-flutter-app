@@ -1,0 +1,12 @@
+﻿{
+    "ObservedAt":  "2026-07-11T13:03:26.7099156Z",
+    "Path":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+    "LastWriteTimeUtc":  "2026-07-11T01:11:00.1254390Z",
+    "Length":  64658,
+    "BridgeProcessCount":  0,
+    "RobotDaemonReachable":  false,
+    "MachineAgentReachable":  false,
+    "RobotAddress":  "192.168.1.108",
+    "Blocker":  "robot_arp_incomplete_and_ports_timeout",
+    "Acceptance":  "awaiting-user-acceptance"
+}

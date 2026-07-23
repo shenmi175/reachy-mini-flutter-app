@@ -18,8 +18,6 @@ from .services.live_topics import (
     normalize_live_topics as normalize_live_topics_from_service,
     run_live_websocket,
 )
-from .services.webrtc_proxy import daemon_webrtc_url as daemon_webrtc_url_from_service
-from .services.webrtc_proxy import run_daemon_webrtc_proxy
 
 
 def live_error_message(value: Any) -> str:
@@ -43,7 +41,6 @@ def build_live_topic_states(runtime: Any) -> dict[str, LiveTopicState]:
             get_json=runtime.get_json,
             normalize_robot=lambda status, state: runtime.normalize_robot(status, state),
             look_status_payload=lambda client: runtime.look_status_payload(client),
-            camera_catalog=lambda client: runtime.camera_catalog(client),
             move_catalog=lambda client: runtime.move_catalog(client),
             app_catalog=lambda client: runtime.app_catalog(client),
             bluetooth_status=runtime.bluetooth_audio.bluetooth_status,
@@ -69,9 +66,6 @@ class LiveRouteRuntimeMixin:
             error_formatter=self.live_error_message,
         )
 
-    async def ws_daemon_webrtc(self, websocket: WebSocket) -> None:
-        await run_daemon_webrtc_proxy(websocket, self.daemon_webrtc_url())
-
     @staticmethod
     def live_error_message(value: Any) -> str:
         return live_error_message(value)
@@ -95,9 +89,6 @@ class LiveRouteRuntimeMixin:
 
     def live_initial_snapshot(self, subscriptions: set[str]) -> dict[str, Any]:
         return live_initial_snapshot_from_service(self.__version__, subscriptions)
-
-    def daemon_webrtc_url(self) -> str:
-        return daemon_webrtc_url_from_service(runtime_config(self, "DAEMON_URL"), runtime_config(self, "DAEMON_WEBRTC_URL"))
 
     def live_topics(self, websocket: WebSocket) -> list[str]:
         return live_topics_from_query(websocket.query_params, self.LIVE_TOPIC_STATES, runtime_config(self, "LIVE_TOPIC_ALIASES"))

@@ -7,7 +7,7 @@ from typing import Any
 
 REACHY_SPEAKER_KEYS = ("reachymini_audio_sink", "reachy mini audio")
 BLUEALSA_REACHY_ROUTE_ID = "bluealsa-reachy-speaker"
-BLUEALSA_OUTPUT_PCM = "plughw:CARD=Audio,DEV=0"
+BLUEALSA_OUTPUT_PCM = "reachymini_audio_sink"
 REACHY_OUTPUT_DEVICE_PATH = "/dev/snd/pcmC0D0p"
 BLUEALSA_SERVICE = "bluealsa.service"
 
@@ -116,7 +116,10 @@ def audio_path_ready(
         and mixer.get("running")
         and mixer_bluetooth_source_active(mixer)
     )
-    output_busy = any(str(user.get("ownerKind") or "") not in {"daemon-media"} for user in output_users or [])
+    output_busy = any(
+        str(user.get("ownerKind") or "") not in {"daemon-media", "bluetooth-player"}
+        for user in output_users or []
+    )
     return bool(speaker_ready and active_stream and mixer_ready and not output_busy)
 
 
@@ -206,6 +209,8 @@ def _proc_command(pid_dir: Path) -> str:
 
 def _audio_owner_kind(command: str) -> str:
     lower = command.lower()
+    if "bluealsa-aplay" in lower and "reachymini_audio_sink" in lower:
+        return "bluetooth-player"
     if "bluealsa-aplay" in lower or "bluetooth_mixer_worker" in lower:
         return "legacy-direct-speaker"
     if "reachy_mini.daemon" in lower or "gstmediaserver" in lower:
@@ -243,9 +248,9 @@ def build_repair_actions(tools: dict[str, bool], speaker: dict[str, Any]) -> lis
         actions.append(repair_action(
             "install_bluealsa_tools",
             "Install BlueALSA tools",
-            "BlueALSA tools expose Bluetooth A2DP PCMs for Agent diagnostics. The official daemon does not currently expose a Bluetooth-to-speaker mixer path.",
+            "BlueALSA tools expose Bluetooth A2DP PCMs and play them through the shared reachymini_audio_sink.",
             package_hints=["bluez-alsa-utils"],
-            operator_action="Install BlueALSA on Reachy only for diagnostics; keep bluealsa-aplay.service disabled unless explicitly testing outside the official daemon path.",
+            operator_action="Install BlueALSA on Reachy, deploy the managed Bluetooth player unit, then rerun deploy/verify-bluetooth-audio.sh.",
         ))
     if not speaker.get("alsaDevicePresent"):
         actions.append(repair_action(

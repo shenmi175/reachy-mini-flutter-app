@@ -1,0 +1,149 @@
+﻿{
+    "capturedAt":  "2026-07-21T14:27:50.1038845Z",
+    "containers":  [
+                       {
+                           "Name":  "reachy_mini_flutter-egress-1",
+                           "Id":  "2c13775d4e1e327a6b9833520a7c934a6c0a651d094b70412a9a9a1185918461",
+                           "Image":  "livekit/egress@sha256:980ff439431df2c773573721ab6da19e15bdc1f049ab7cb80e87470bf174c12f",
+                           "Project":  "reachy_mini_flutter",
+                           "Service":  "egress",
+                           "State":  "exited"
+                       },
+                       {
+                           "Name":  "reachy_mini_flutter-ingress-1",
+                           "Id":  "4606aea0dfe932ac3c5448dd894e85d75263745572e8b82e9f0a78987d3264f4",
+                           "Image":  "livekit/ingress@sha256:2e1d3fcf10bfaebddaea74dc8b965410cda6377ed154451361b86ab3a9ee9f99",
+                           "Project":  "reachy_mini_flutter",
+                           "Service":  "ingress",
+                           "State":  "running"
+                       },
+                       {
+                           "Name":  "reachy_mini_flutter-livekit-1",
+                           "Id":  "e5630cf6b4d286c1be552ce3e8c85f9e80450411e4b400c4fc75bda41ad6ecc1",
+                           "Image":  "livekit/livekit-server@sha256:483b8b7b5b0654f91f1e8bdc7b46fcd37fd9911612ecf627f97e3185a89825bd",
+                           "Project":  "reachy_mini_flutter",
+                           "Service":  "livekit",
+                           "State":  "exited"
+                       },
+                       {
+                           "Name":  "reachy_mini_flutter-redis-1",
+                           "Id":  "5a272b59f586ca503ff1632672ed677e58e8799da4c342816d28a84484743af9",
+                           "Image":  "redis@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99",
+                           "Project":  "reachy_mini_flutter",
+                           "Service":  "redis",
+                           "State":  "running"
+                       }
+                   ],
+    "network":  {
+                    "Name":  "reachy_mini_flutter_default",
+                    "Id":  "a03c64e7ca0069853160a14ea426f996ed9e671b629a50bacfc8857ee05fa595",
+                    "Driver":  "bridge",
+                    "Labels":  {
+                                   "com.docker.compose.config-hash":  "8c4226a69d90133e907cfdf44246a40623543d173f9d3afa60be18f5073e2263",
+                                   "com.docker.compose.network":  "default",
+                                   "com.docker.compose.project":  "reachy_mini_flutter",
+                                   "com.docker.compose.version":  "5.1.4"
+                               },
+                    "ContainerIds":  [
+                                         "4606aea0dfe932ac3c5448dd894e85d75263745572e8b82e9f0a78987d3264f4",
+                                         "5a272b59f586ca503ff1632672ed677e58e8799da4c342816d28a84484743af9"
+                                     ]
+                },
+    "volume":  {
+                   "Name":  "reachy_mini_flutter_livekit_redis_data",
+                   "Driver":  "local",
+                   "Labels":  {
+                                  "com.docker.compose.config-hash":  "3b08e9fe90b255bf308cf5437f61632c5d40aa9bb652a19c75a3f4dc72424d38",
+                                  "com.docker.compose.project":  "reachy_mini_flutter",
+                                  "com.docker.compose.version":  "5.1.4",
+                                  "com.docker.compose.volume":  "livekit_redis_data"
+                              },
+                   "Mountpoint":  "/var/lib/docker/volumes/reachy_mini_flutter_livekit_redis_data/_data"
+               },
+    "images":  [
+                   {
+                       "Containers":  "1",
+                       "CreatedAt":  "2026-07-03 13:38:58 +0800 CST",
+                       "CreatedSince":  "2 weeks ago",
+                       "Digest":  "\u003cnone\u003e",
+                       "ID":  "483b8b7b5b06",
+                       "Repository":  "livekit/livekit-server",
+                       "SharedSize":  "N/A",
+                       "Size":  "122MB",
+                       "Tag":  "latest",
+                       "UniqueSize":  "N/A"
+                   },
+                   {
+                       "Containers":  "1",
+                       "CreatedAt":  "2026-07-03 13:38:58 +0800 CST",
+                       "CreatedSince":  "2 weeks ago",
+                       "Digest":  "\u003cnone\u003e",
+                       "ID":  "483b8b7b5b06",
+                       "Repository":  "livekit/livekit-server",
+                       "SharedSize":  "N/A",
+                       "Size":  "122MB",
+                       "Tag":  "v1.13.3",
+                       "UniqueSize":  "N/A"
+                   },
+                   {
+                       "Containers":  "1",
+                       "CreatedAt":  "2026-05-29 01:44:34 +0800 CST",
+                       "CreatedSince":  "7 weeks ago",
+                       "Digest":  "\u003cnone\u003e",
+                       "ID":  "980ff439431d",
+                       "Repository":  "livekit/egress",
+                       "SharedSize":  "N/A",
+                       "Size":  "4.31GB",
+                       "Tag":  "latest",
+                       "UniqueSize":  "N/A"
+                   },
+                   {
+                       "Containers":  "1",
+                       "CreatedAt":  "2026-05-29 01:44:34 +0800 CST",
+                       "CreatedSince":  "7 weeks ago",
+                       "Digest":  "\u003cnone\u003e",
+                       "ID":  "980ff439431d",
+                       "Repository":  "livekit/egress",
+                       "SharedSize":  "N/A",
+                       "Size":  "4.31GB",
+                       "Tag":  "v1.13.0",
+                       "UniqueSize":  "N/A"
+                   },
+                   {
+                       "Containers":  "1",
+                       "CreatedAt":  "2026-05-08 01:34:49 +0800 CST",
+                       "CreatedSince":  "2 months ago",
+                       "Digest":  "\u003cnone\u003e",
+                       "ID":  "6ab0b6e73817",
+                       "Repository":  "redis",
+                       "SharedSize":  "N/A",
+                       "Size":  "57.8MB",
+                       "Tag":  "7-alpine",
+                       "UniqueSize":  "N/A"
+                   },
+                   {
+                       "Containers":  "1",
+                       "CreatedAt":  "2026-04-23 06:01:08 +0800 CST",
+                       "CreatedSince":  "2 months ago",
+                       "Digest":  "\u003cnone\u003e",
+                       "ID":  "2e1d3fcf10bf",
+                       "Repository":  "livekit/ingress",
+                       "SharedSize":  "N/A",
+                       "Size":  "1.09GB",
+                       "Tag":  "latest",
+                       "UniqueSize":  "N/A"
+                   },
+                   {
+                       "Containers":  "1",
+                       "CreatedAt":  "2026-04-23 06:01:08 +0800 CST",
+                       "CreatedSince":  "2 months ago",
+                       "Digest":  "\u003cnone\u003e",
+                       "ID":  "2e1d3fcf10bf",
+                       "Repository":  "livekit/ingress",
+                       "SharedSize":  "N/A",
+                       "Size":  "1.09GB",
+                       "Tag":  "v1.5.0",
+                       "UniqueSize":  "N/A"
+                   }
+               ]
+}

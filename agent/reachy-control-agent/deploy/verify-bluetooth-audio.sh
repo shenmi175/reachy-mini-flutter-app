@@ -2,7 +2,7 @@
 set -euo pipefail
 
 AGENT_URL="${REACHY_CONTROL_AGENT_VERIFY_URL:-http://127.0.0.1:8044}"
-MIN_VERSION="${REACHY_CONTROL_AGENT_MIN_VERSION:-0.2.0}"
+MIN_VERSION="${REACHY_CONTROL_AGENT_MIN_VERSION:-0.3.3}"
 
 failures=0
 
@@ -75,6 +75,13 @@ else
   fi
 fi
 
+module_path="$(cd /var/lib/reachy-control-agent && /opt/reachy-control-agent/.venv/bin/python -c 'import reachy_control_agent; print(reachy_control_agent.__file__)' 2>/dev/null || true)"
+note "Control Agent module: ${module_path:-unknown}"
+case "${module_path}" in
+  /opt/reachy-control-agent/.venv/lib/python*/site-packages/reachy_control_agent/__init__.py) ;;
+  *) fail "Control Agent must load from the deployed wheel in site-packages" ;;
+esac
+
 openapi_json="$(fetch "${AGENT_URL}/openapi.json" || true)"
 for path in \
   /api/v2/bluetooth/status \
@@ -100,7 +107,6 @@ done
 
 require_command bluetoothctl
 require_command bluealsa-cli
-optional_command bluealsa-aplay
 optional_command wpctl
 optional_command pw-cli
 optional_command pipewire-pulse
@@ -143,11 +149,40 @@ else
   fail "Reachy ALSA sink reachymini_audio_sink was not found"
 fi
 
+if head -c 17640 /dev/zero | aplay -q -D reachymini_audio_sink -r 44100 -f S16_LE -c 2; then
+  note "Reachy ALSA sink: 44.1 kHz plug conversion ready"
+else
+  fail "Reachy ALSA sink cannot accept the 44.1 kHz A2DP playback format"
+fi
+
 if ps -ef | grep -E 'rpicam-vid|ffmpeg|livekit|gst-launch.*rtmp' | grep -v grep >/dev/null; then
   fail "legacy RTMP/LiveKit camera/audio process appears to be running"
 else
   note "legacy RTMP/LiveKit process check: clear"
 fi
+
+if ps -ef | grep -E 'official_webrtc_media_worker|v4l2h264dec|camera_runtime|camera_worker' | grep -v grep >/dev/null; then
+  fail "retired camera/media worker or video decoder is still running"
+else
+  note "retired camera/media worker check: clear"
+fi
+
+if find /tmp /var/lib/reachy-control-agent -maxdepth 2 -type f \
+  \( -name '*camera-preview*' -o -name '*latest-frame*' \) -print -quit 2>/dev/null | grep -q .; then
+  fail "retired machine-side camera preview files still exist"
+else
+  note "retired machine-side camera preview file check: clear"
+fi
+
+for retired_path in \
+  /api/v2/cameras \
+  /api/v2/media/camera/frame \
+  /api/v2/media/recordings/status
+do
+  if printf '%s' "${openapi_json}" | grep -Fq "\"${retired_path}\""; then
+    fail "retired media route still present: ${retired_path}"
+  fi
+done
 
 if [ "${failures}" -gt 0 ]; then
   fail "Bluetooth audio readiness check failed with ${failures} issue(s)"

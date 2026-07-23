@@ -36,18 +36,27 @@ class MachineLogController extends ChangeNotifier {
   AppConfig? _config;
   String? _sinceId;
   bool _polling = false;
+  bool _enabled = false;
   String? _lastError;
+  String? _lastSourceErrorSignature;
 
   List<EventLogEntry> get entries => eventLog.entries;
 
   void start(AppConfig config) {
+    _enabled = true;
     _config = config;
     _timer?.cancel();
     _schedule(Duration.zero);
   }
 
+  void stop() {
+    _enabled = false;
+    _timer?.cancel();
+    _timer = null;
+  }
+
   Future<void> refresh({AppConfig? config}) async {
-    if (_polling) return;
+    if (_polling || (!_enabled && config == null)) return;
     if (config != null) _config = config;
     final activeConfig = _config;
     if (activeConfig == null) return;
@@ -78,50 +87,62 @@ class MachineLogController extends ChangeNotifier {
         return;
       }
       _lastError = null;
+      var changed = false;
       final data = _record(result.data);
       final payload = _record(data?['data']) ?? data;
       _sinceId = payload?['nextSinceId']?.toString() ?? _sinceId;
       final rawEntries = payload?['entries'];
       if (rawEntries is Iterable) {
         for (final raw in rawEntries) {
-          _addMachineEntry(_record(raw));
+          changed = _addMachineEntry(_record(raw)) || changed;
         }
       }
       final errors = payload?['errors'];
       if (errors is Iterable && errors.isNotEmpty) {
-        eventLog.warn(
-          'Machine log source degraded',
-          domain: EventLogDomain.machine,
-          source: 'control-agent',
-          category: 'logs',
-          tags: const ['machine', 'logs'],
-          details: {'errors': errors.toList()},
-        );
+        final errorList = errors.toList();
+        final signature = errorList.toString();
+        if (_lastSourceErrorSignature != signature) {
+          _lastSourceErrorSignature = signature;
+          eventLog.warn(
+            'Machine log source degraded',
+            domain: EventLogDomain.machine,
+            source: 'control-agent',
+            category: 'logs',
+            tags: const ['machine', 'logs'],
+            details: {'errors': errorList},
+          );
+          changed = true;
+        }
+      } else {
+        _lastSourceErrorSignature = null;
       }
-      notifyListeners();
+      if (changed) notifyListeners();
     } finally {
       _polling = false;
-      _schedule(_lastError == null ? pollInterval : failureInterval);
+      if (_enabled) {
+        _schedule(_lastError == null ? pollInterval : failureInterval);
+      }
     }
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    stop();
     super.dispose();
   }
 
   void _schedule(Duration delay) {
+    if (!_enabled) return;
     _timer?.cancel();
     _timer = Timer(delay, () {
       unawaited(refresh());
     });
   }
 
-  void _addMachineEntry(Map<String, Object?>? raw) {
-    if (raw == null) return;
+  bool _addMachineEntry(Map<String, Object?>? raw) {
+    if (raw == null) return false;
     final serverId = raw['id']?.toString();
-    if (serverId != null && !_seenServerIds.add(serverId)) return;
+    if (serverId != null && !_seenServerIds.add(serverId)) return false;
     final level = _level(raw['level']);
     final source = _string(raw['source']);
     final category = _string(raw['category']);
@@ -145,6 +166,7 @@ class MachineLogController extends ChangeNotifier {
       tags: tags,
       details: entryDetails,
     );
+    return true;
   }
 
   void _recordFailure(String error) {

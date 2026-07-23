@@ -1,0 +1,41 @@
+﻿{
+    "ok":  true,
+    "request_id":  "7ed60ad9cbde4ee69652d7749601ed5b",
+    "data":  {
+                 "kind":  "audio_bridge",
+                 "configured":  true,
+                 "running":  false,
+                 "pid":  null,
+                 "uptimeMs":  0,
+                 "source":  "daemon",
+                 "ingressId":  "",
+                 "latestFramePath":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+                 "fps":  0.0,
+                 "frames":  0,
+                 "lastFrameAt":  "",
+                 "stdoutTail":  [
+                                    "Daemon WebRTC client started; waiting for audio send chain",
+                                    "Starting audio bridge: ws://127.0.0.1:7880/reachy-mini-lan -\u003e ws://192.168.1.108:8443"
+                                ],
+                 "stderrTail":  [
+                                    "\u0027D:/Anaconda3/Lib/site-packages/gstreamer_plugins_libs/lib/gio/modules\\giolibproxy.dll\u0027: æ¾ä¸å°æå®çæ¨¡åã",
+                                    "Failed to load module: D:/Anaconda3/Lib/site-packages/gstreamer_plugins_libs/lib/gio/modules\\giolibproxy.dll",
+                                    "No Reachy Mini Audio USB device found!",
+                                    "No camera_specs provided ï¿½ï¿½ defaulting to ReachyMiniLiteCamSpecs.",
+                                    "Error: gst-stream-error-quark: GStreamer encountered a general stream error. (1) net\\webrtc\\src\\webrtcsrc\\imp.rs(1735): gstrswebrtc::webrtcsrc::imp::BaseWebRTCSrc::connect_signaller::{{closure}}::{{closure}} (): /GstPipeline:audio_recorder/GstWebRTCSrc:webrtcsrc0:",
+                                    "Signalling error: Error message from server: Peer with ID \u0027\u0027 not found",
+                                    "Daemon audio send chain was not ready after 15s; LiveKit audio will be dropped until it appears",
+                                    "GStreamer error from livekit_audio: gst-stream-error-quark: GStreamer encountered a general stream error. (1) net\\webrtc\\src\\webrtcsrc\\imp.rs(1735): gstrswebrtc::webrtcsrc::imp::BaseWebRTCSrc::connect_signaller::{{closure}}::{{closure}} (): /GstPipeline:reachy-livekit-audio-bridge/GstLiveKitWebRTCSrc:livekit_audio:",
+                                    "Signalling error: Error: client error: 401 Unauthorized - no permissions to access the room"
+                                ],
+                 "metrics":  {
+
+                             },
+                 "state":  "exited",
+                 "startedAt":  1783688437.6127787,
+                 "lastExitCode":  0,
+                 "lastError":  "",
+                 "blockedReason":  ""
+             },
+    "error":  null
+}

@@ -1,0 +1,19 @@
+{
+    "ok":  true,
+    "request_id":  "92f97599625e4e53baad1663cdfe3f5f",
+    "data":  {
+                 "configured":  true,
+                 "room":  "reachy-mini-lan",
+                 "ingressId":  "IN_Ay6ekaXiabG8",
+                 "whipEndpoint":  "http://127.0.0.1:8080/whip",
+                 "streamKey":  "74XE...KrS4",
+                 "authToken":  "74XE...KrS4",
+                 "participantIdentity":  "edge-media-gateway",
+                 "participantName":  "Reachy Edge Media Gateway",
+                 "enabled":  true,
+                 "updatedAt":  1783694672.6596239,
+                 "lastError":  "",
+                 "raw":  null
+             },
+    "error":  null
+}

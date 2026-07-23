@@ -1,0 +1,514 @@
+{
+    "ok":  true,
+    "kind":  "webrtc-audio-only-bridge",
+    "running":  true,
+    "requested":  true,
+    "address":  "4C:2E:B4:4F:7D:F7",
+    "bluealsaPcm":  "bluealsa:DEV=4C:2E:B4:4F:7D:F7,PROFILE=a2dp",
+    "webRtcConnected":  true,
+    "audioSendChainReady":  true,
+    "machineInputReady":  true,
+    "candidateAddress":  "4C:2E:B4:4F:7D:F7",
+    "buffers":  2790,
+    "bytes":  1785600,
+    "pushCount":  1328,
+    "firstBufferAtMs":  1783861113014,
+    "lastBufferAgeMs":  33,
+    "firstPushAtMs":  1783861113042,
+    "lastPushAgeMs":  47,
+    "bufferRate":  85.87,
+    "maxGapMs":  73.1,
+    "queueLevelMs":  47.85,
+    "queueLimitMs":  50,
+    "droppedBuffers":  686,
+    "restartCount":  0,
+    "lastRecoveredError":  null,
+    "cpuPercent":  77.09,
+    "rssBytes":  141418496,
+    "videoDecoderActive":  false,
+    "videoSink":  "encoded-h264-fakesink",
+    "videoCaps":  "application/x-rtp, media=(string)video, payload=(int)97, clock-rate=(int)90000, encoding-name=(string)H264, packetization-mode=(string)1, level-asymmetry-allowed=(string)1, rtcp-fb-nack=(boolean)true, rtcp-fb-nack-pli=(boolean)true, rtcp-fb-ccm-fir=(boolean)true, rtcp-fb-transport-cc=(boolean)true, a-setup=(string)actpass, a-ice-ufrag=(string)YUSam18rV/Ph7xesshC9UFi/Sl597V8P, a-ice-pwd=(string)zaMj/C0SIjVlWT5UHSVgh2nFHOMwDPUv, a-bundle-only=(string)\"\", a-rtcp-mux=(string)\"\", a-rtcp-rsize=(string)\"\", a-sendrecv=(string)\"\", a-rtcp-fb=(string)\"97\\ transport-cc\", a-ssrc-group=(string)\"FID\\ 1298525319\\ 974343985\", a-mid=(string)video1, a-fingerprint=(string)\"sha-256\\ 2E:60:8A:F7:06:1A:E7:21:A0:1E:6A:3D:6D:0A:8A:BB:28:35:10:5B:01:65:B3:31:BF:3E:6E:4D:E0:79:6E:11\", a-rtcp-mux-only=(string)\"\", ssrc-1298525319-msid=(string)\"user3264275942\\@host-f2d93979\\ webrtctransceiver5\", ssrc-1298525319-cname=(string)\"user3264275942\\@host-f2d93979\", ssrc=(uint)1298525319",
+    "producerPeerId":  "bc29745e-d9b0-4a0c-afbd-9a010cff9deb",
+    "pipeline":  "bluealsa-\u003ebounded-queue-\u003eofficial-audiomixer-\u003eopusenc-\u003ertpopuspay-\u003edaemon-webrtc",
+    "machinePathReady":  true,
+    "humanAudibleConfirmed":  false,
+    "audiblePathReady":  true,
+    "staleReason":  null,
+    "lastError":  "",
+    "lastErrorCode":  null,
+    "lastErrorDebug":  null,
+    "clearIncomingAudioError":  "",
+    "detail":  "bridging",
+    "timestamp":  1783861141741,
+    "workerIdle":  false,
+    "workerDiagnostics":  {
+                              "ok":  true,
+                              "python":  "/venvs/mini_daemon/bin/python",
+                              "gstPluginPath":  "/opt/gst-plugins-rs/lib/aarch64-linux-gnu/gstreamer-1.0:/usr/local/lib/aarch64-linux-gnu/gstreamer-1.0",
+                              "ldLibraryPath":  "/usr/local/lib/aarch64-linux-gnu",
+                              "elements":  {
+                                               "webrtcsrc":  true,
+                                               "webrtcbin":  true,
+                                               "alsasrc":  true,
+                                               "queue":  true,
+                                               "audioconvert":  true,
+                                               "audioresample":  true,
+                                               "audiotestsrc":  true,
+                                               "audiomixer":  true,
+                                               "capsfilter":  true,
+                                               "opusenc":  true,
+                                               "rtpopuspay":  true,
+                                               "fakesink":  true
+                                           },
+                              "missing":  [
+
+                                          ],
+                              "bluetoothMissing":  [
+
+                                                   ],
+                              "webRtcReady":  true,
+                              "bluetoothReady":  true,
+                              "videoDecoderRequired":  false,
+                              "detail":  "ready",
+                              "stderrTail":  "(python:21750): dconf-CRITICAL **: 13:58:32.635: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.636: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.636: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.636: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.637: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.637: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.637: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.637: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.637: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.637: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n[21767] D: bluealsa-pcm.c:1538: Getting BlueALSA PCM: CAPTURE 4C:2E:B4:4F:7D:F7 a2dp\n[21767] D: bluealsa-pcm.c:1296: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Setting constraints\n[21818] D: bluealsa-pcm.c:566: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Initializing HW\n[21818] D: bluealsa-pcm.c:631: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: FIFO buffer size: 16384 frames\n[21818] D: bluealsa-pcm.c:636: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Selected HW buffer: 4 periods x 1764 bytes == 7056 bytes\n[21818] D: bluealsa-pcm.c:667: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Initializing SW\n[21818] D: bluealsa-pcm.c:667: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Initializing SW\n[21818] D: bluealsa-pcm.c:667: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Initializing SW\n[21818] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21818] D: bluealsa-pcm.c:667: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Initializing SW\n[21818] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:235: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting IO loop: 45\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed"
+                          },
+    "dependenciesReady":  true,
+    "connected":  true,
+    "connectedDevices":  [
+                             {
+                                 "address":  "4C:2E:B4:4F:7D:F7",
+                                 "name":  "¨¨¦Ì¦Ì?????????iPad",
+                                 "connected":  true,
+                                 "paired":  true,
+                                 "trusted":  false,
+                                 "blocked":  false,
+                                 "uuids":  [
+                                               "00000000-deca-fade-deca-deafdecacafe",
+                                               "00001000-0000-1000-8000-00805f9b34fb",
+                                               "0000110a-0000-1000-8000-00805f9b34fb",
+                                               "0000110c-0000-1000-8000-00805f9b34fb",
+                                               "0000110d-0000-1000-8000-00805f9b34fb",
+                                               "0000110e-0000-1000-8000-00805f9b34fb",
+                                               "00001116-0000-1000-8000-00805f9b34fb",
+                                               "0000111f-0000-1000-8000-00805f9b34fb",
+                                               "00001132-0000-1000-8000-00805f9b34fb",
+                                               "00001200-0000-1000-8000-00805f9b34fb",
+                                               "00001800-0000-1000-8000-00805f9b34fb",
+                                               "00001801-0000-1000-8000-00805f9b34fb",
+                                               "00001805-0000-1000-8000-00805f9b34fb",
+                                               "0000180a-0000-1000-8000-00805f9b34fb",
+                                               "0000180f-0000-1000-8000-00805f9b34fb",
+                                               "02030302-1d19-415f-86f2-22a2106a0a77",
+                                               "1ff31936-572e-4b36-a2bf-b2409b1aa6f4",
+                                               "7905f431-b5ce-4e99-a40f-4b1e122d00d0",
+                                               "89d3502b-0f36-433a-8ef4-c502ad55f8dc",
+                                               "9fa480e0-4967-4542-9390-d343dc5d04ae",
+                                               "d0611e78-bbb4-4591-a5f8-487910ae4366"
+                                           ],
+                                 "capabilities":  [
+                                                      "A2DP",
+                                                      "A2DP Source",
+                                                      "AVRCP"
+                                                  ],
+                                 "battery":  66,
+                                 "alias":  "¨¨¦Ì¦Ì?????????iPad",
+                                 "icon":  "computer",
+                                 "supportsA2dp":  true
+                             }
+                         ],
+    "bluealsaPcmActive":  true,
+    "activePcms":  [
+                       {
+                           "id":  "/org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source",
+                           "profile":  "a2dp",
+                           "direction":  "source",
+                           "address":  "4C:2E:B4:4F:7D:F7"
+                       }
+                   ],
+    "playback":  {
+                     "backend":  "bluealsa",
+                     "serviceActive":  true,
+                     "serviceEnabled":  true,
+                     "playerActive":  false,
+                     "playerEnabled":  false,
+                     "playerRetired":  true,
+                     "outputPcm":  "plughw:CARD=Audio,DEV=0",
+                     "activePcms":  [
+                                        {
+                                            "id":  "/org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source",
+                                            "profile":  "a2dp",
+                                            "direction":  "source",
+                                            "address":  "4C:2E:B4:4F:7D:F7"
+                                        }
+                                    ],
+                     "streamActive":  true,
+                     "errors":  [
+
+                                ],
+                     "commands":  [
+                                      {
+                                          "argv":  [
+                                                       "systemctl",
+                                                       "is-active",
+                                                       "bluealsa.service"
+                                                   ],
+                                          "returncode":  0,
+                                          "stdout":  "active\n",
+                                          "stderr":  "",
+                                          "timedOut":  false
+                                      },
+                                      {
+                                          "argv":  [
+                                                       "systemctl",
+                                                       "is-enabled",
+                                                       "bluealsa.service"
+                                                   ],
+                                          "returncode":  0,
+                                          "stdout":  "enabled\n",
+                                          "stderr":  "",
+                                          "timedOut":  false
+                                      },
+                                      {
+                                          "argv":  [
+                                                       "bluealsa-cli",
+                                                       "list-pcms"
+                                                   ],
+                                          "returncode":  0,
+                                          "stdout":  "/org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source\n",
+                                          "stderr":  "",
+                                          "timedOut":  false
+                                      }
+                                  ]
+                 },
+    "state":  "degraded",
+    "lastAudioAgeMs":  47,
+    "degradedReasons":  [
+                            "audio_drops_high"
+                        ],
+    "observedAt":  1783861142.6199062,
+    "controller":  {
+                       "available":  true,
+                       "controller":  {
+                                          "available":  true,
+                                          "powered":  true,
+                                          "discoverable":  false,
+                                          "pairable":  false,
+                                          "address":  "88:A2:9E:8C:F9:CA",
+                                          "label":  "(public)",
+                                          "name":  "reachy-mini",
+                                          "alias":  "reachy-mini",
+                                          "errors":  [
+
+                                                     ]
+                                      },
+                       "backend":  {
+                                       "mode":  "bluealsa",
+                                       "strategy":  "agent-diagnostics-official-daemon",
+                                       "tools":  {
+                                                     "bluetoothctl":  true,
+                                                     "bluealsa":  true,
+                                                     "bluealsaCli":  true,
+                                                     "systemctl":  true
+                                                 },
+                                       "reachySpeaker":  {
+                                                             "alsaDevice":  "reachymini_audio_sink",
+                                                             "hardware":  "Reachy Mini Audio",
+                                                             "alsaDevicePresent":  true
+                                                         },
+                                       "errors":  [
+
+                                                  ],
+                                       "repairActions":  [
+
+                                                         ]
+                                   },
+                       "pairing":  {
+                                       "active":  false,
+                                       "secondsRemaining":  0,
+                                       "timeoutSeconds":  0,
+                                       "agentActive":  false
+                                   },
+                       "connectedDevices":  [
+                                                {
+                                                    "address":  "4C:2E:B4:4F:7D:F7",
+                                                    "name":  "¨¨¦Ì¦Ì?????????iPad",
+                                                    "alias":  "¨¨¦Ì¦Ì?????????iPad",
+                                                    "paired":  true,
+                                                    "trusted":  false,
+                                                    "connected":  true,
+                                                    "blocked":  false,
+                                                    "supportsA2dp":  true,
+                                                    "capabilities":  [
+                                                                         "A2DP",
+                                                                         "A2DP Source",
+                                                                         "AVRCP"
+                                                                     ],
+                                                    "uuids":  [
+                                                                  "00000000-deca-fade-deca-deafdecacafe",
+                                                                  "00001000-0000-1000-8000-00805f9b34fb",
+                                                                  "0000110a-0000-1000-8000-00805f9b34fb",
+                                                                  "0000110c-0000-1000-8000-00805f9b34fb",
+                                                                  "0000110d-0000-1000-8000-00805f9b34fb",
+                                                                  "0000110e-0000-1000-8000-00805f9b34fb",
+                                                                  "00001116-0000-1000-8000-00805f9b34fb",
+                                                                  "0000111f-0000-1000-8000-00805f9b34fb",
+                                                                  "00001132-0000-1000-8000-00805f9b34fb",
+                                                                  "00001200-0000-1000-8000-00805f9b34fb",
+                                                                  "00001800-0000-1000-8000-00805f9b34fb",
+                                                                  "00001801-0000-1000-8000-00805f9b34fb",
+                                                                  "00001805-0000-1000-8000-00805f9b34fb",
+                                                                  "0000180a-0000-1000-8000-00805f9b34fb",
+                                                                  "0000180f-0000-1000-8000-00805f9b34fb",
+                                                                  "02030302-1d19-415f-86f2-22a2106a0a77",
+                                                                  "1ff31936-572e-4b36-a2bf-b2409b1aa6f4",
+                                                                  "7905f431-b5ce-4e99-a40f-4b1e122d00d0",
+                                                                  "89d3502b-0f36-433a-8ef4-c502ad55f8dc",
+                                                                  "9fa480e0-4967-4542-9390-d343dc5d04ae",
+                                                                  "d0611e78-bbb4-4591-a5f8-487910ae4366"
+                                                              ],
+                                                    "battery":  66,
+                                                    "icon":  "computer"
+                                                }
+                                            ],
+                       "devices":  [
+
+                                   ],
+                       "errors":  [
+
+                                  ],
+                       "repairActions":  [
+
+                                         ],
+                       "timestamp":  1783861140087
+                   },
+    "device":  {
+                   "address":  "4C:2E:B4:4F:7D:F7",
+                   "name":  "¨¨¦Ì¦Ì?????????iPad",
+                   "alias":  "¨¨¦Ì¦Ì?????????iPad",
+                   "paired":  true,
+                   "trusted":  false,
+                   "connected":  true,
+                   "blocked":  false,
+                   "supportsA2dp":  true,
+                   "capabilities":  [
+                                        "A2DP",
+                                        "A2DP Source",
+                                        "AVRCP"
+                                    ],
+                   "uuids":  [
+                                 "00000000-deca-fade-deca-deafdecacafe",
+                                 "00001000-0000-1000-8000-00805f9b34fb",
+                                 "0000110a-0000-1000-8000-00805f9b34fb",
+                                 "0000110c-0000-1000-8000-00805f9b34fb",
+                                 "0000110d-0000-1000-8000-00805f9b34fb",
+                                 "0000110e-0000-1000-8000-00805f9b34fb",
+                                 "00001116-0000-1000-8000-00805f9b34fb",
+                                 "0000111f-0000-1000-8000-00805f9b34fb",
+                                 "00001132-0000-1000-8000-00805f9b34fb",
+                                 "00001200-0000-1000-8000-00805f9b34fb",
+                                 "00001800-0000-1000-8000-00805f9b34fb",
+                                 "00001801-0000-1000-8000-00805f9b34fb",
+                                 "00001805-0000-1000-8000-00805f9b34fb",
+                                 "0000180a-0000-1000-8000-00805f9b34fb",
+                                 "0000180f-0000-1000-8000-00805f9b34fb",
+                                 "02030302-1d19-415f-86f2-22a2106a0a77",
+                                 "1ff31936-572e-4b36-a2bf-b2409b1aa6f4",
+                                 "7905f431-b5ce-4e99-a40f-4b1e122d00d0",
+                                 "89d3502b-0f36-433a-8ef4-c502ad55f8dc",
+                                 "9fa480e0-4967-4542-9390-d343dc5d04ae",
+                                 "d0611e78-bbb4-4591-a5f8-487910ae4366"
+                             ],
+                   "battery":  66,
+                   "icon":  "computer"
+               },
+    "agentReachable":  true,
+    "worker":  {
+                   "ok":  true,
+                   "kind":  "webrtc-audio-only-bridge",
+                   "running":  true,
+                   "requested":  true,
+                   "address":  "4C:2E:B4:4F:7D:F7",
+                   "bluealsaPcm":  "bluealsa:DEV=4C:2E:B4:4F:7D:F7,PROFILE=a2dp",
+                   "webRtcConnected":  true,
+                   "audioSendChainReady":  true,
+                   "machineInputReady":  true,
+                   "candidateAddress":  "4C:2E:B4:4F:7D:F7",
+                   "buffers":  2790,
+                   "bytes":  1785600,
+                   "pushCount":  1328,
+                   "firstBufferAtMs":  1783861113014,
+                   "lastBufferAgeMs":  33,
+                   "firstPushAtMs":  1783861113042,
+                   "lastPushAgeMs":  47,
+                   "bufferRate":  85.87,
+                   "maxGapMs":  73.1,
+                   "queueLevelMs":  47.85,
+                   "queueLimitMs":  50,
+                   "droppedBuffers":  686,
+                   "restartCount":  0,
+                   "lastRecoveredError":  null,
+                   "cpuPercent":  77.09,
+                   "rssBytes":  141418496,
+                   "videoDecoderActive":  false,
+                   "videoSink":  "encoded-h264-fakesink",
+                   "videoCaps":  "application/x-rtp, media=(string)video, payload=(int)97, clock-rate=(int)90000, encoding-name=(string)H264, packetization-mode=(string)1, level-asymmetry-allowed=(string)1, rtcp-fb-nack=(boolean)true, rtcp-fb-nack-pli=(boolean)true, rtcp-fb-ccm-fir=(boolean)true, rtcp-fb-transport-cc=(boolean)true, a-setup=(string)actpass, a-ice-ufrag=(string)YUSam18rV/Ph7xesshC9UFi/Sl597V8P, a-ice-pwd=(string)zaMj/C0SIjVlWT5UHSVgh2nFHOMwDPUv, a-bundle-only=(string)\"\", a-rtcp-mux=(string)\"\", a-rtcp-rsize=(string)\"\", a-sendrecv=(string)\"\", a-rtcp-fb=(string)\"97\\ transport-cc\", a-ssrc-group=(string)\"FID\\ 1298525319\\ 974343985\", a-mid=(string)video1, a-fingerprint=(string)\"sha-256\\ 2E:60:8A:F7:06:1A:E7:21:A0:1E:6A:3D:6D:0A:8A:BB:28:35:10:5B:01:65:B3:31:BF:3E:6E:4D:E0:79:6E:11\", a-rtcp-mux-only=(string)\"\", ssrc-1298525319-msid=(string)\"user3264275942\\@host-f2d93979\\ webrtctransceiver5\", ssrc-1298525319-cname=(string)\"user3264275942\\@host-f2d93979\", ssrc=(uint)1298525319",
+                   "producerPeerId":  "bc29745e-d9b0-4a0c-afbd-9a010cff9deb",
+                   "pipeline":  "bluealsa-\u003ebounded-queue-\u003eofficial-audiomixer-\u003eopusenc-\u003ertpopuspay-\u003edaemon-webrtc",
+                   "machinePathReady":  true,
+                   "humanAudibleConfirmed":  false,
+                   "audiblePathReady":  true,
+                   "staleReason":  null,
+                   "lastError":  "",
+                   "lastErrorCode":  null,
+                   "lastErrorDebug":  null,
+                   "clearIncomingAudioError":  "",
+                   "detail":  "bridging",
+                   "timestamp":  1783861141741,
+                   "workerIdle":  false,
+                   "workerDiagnostics":  {
+                                             "ok":  true,
+                                             "python":  "/venvs/mini_daemon/bin/python",
+                                             "gstPluginPath":  "/opt/gst-plugins-rs/lib/aarch64-linux-gnu/gstreamer-1.0:/usr/local/lib/aarch64-linux-gnu/gstreamer-1.0",
+                                             "ldLibraryPath":  "/usr/local/lib/aarch64-linux-gnu",
+                                             "elements":  {
+                                                              "webrtcsrc":  true,
+                                                              "webrtcbin":  true,
+                                                              "alsasrc":  true,
+                                                              "queue":  true,
+                                                              "audioconvert":  true,
+                                                              "audioresample":  true,
+                                                              "audiotestsrc":  true,
+                                                              "audiomixer":  true,
+                                                              "capsfilter":  true,
+                                                              "opusenc":  true,
+                                                              "rtpopuspay":  true,
+                                                              "fakesink":  true
+                                                          },
+                                             "missing":  [
+
+                                                         ],
+                                             "bluetoothMissing":  [
+
+                                                                  ],
+                                             "webRtcReady":  true,
+                                             "bluetoothReady":  true,
+                                             "videoDecoderRequired":  false,
+                                             "detail":  "ready",
+                                             "stderrTail":  "(python:21750): dconf-CRITICAL **: 13:58:32.635: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.636: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.636: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.636: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.637: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.637: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.637: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.637: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.637: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n(python:21750): dconf-CRITICAL **: 13:58:32.637: unable to create directory \u0027/run/user/1000/dconf\u0027: Permission denied.  dconf will not work properly.\n[21767] D: bluealsa-pcm.c:1538: Getting BlueALSA PCM: CAPTURE 4C:2E:B4:4F:7D:F7 a2dp\n[21767] D: bluealsa-pcm.c:1296: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Setting constraints\n[21818] D: bluealsa-pcm.c:566: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Initializing HW\n[21818] D: bluealsa-pcm.c:631: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: FIFO buffer size: 16384 frames\n[21818] D: bluealsa-pcm.c:636: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Selected HW buffer: 4 periods x 1764 bytes == 7056 bytes\n[21818] D: bluealsa-pcm.c:667: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Initializing SW\n[21818] D: bluealsa-pcm.c:667: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Initializing SW\n[21818] D: bluealsa-pcm.c:667: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Initializing SW\n[21818] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21818] D: bluealsa-pcm.c:667: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Initializing SW\n[21818] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:235: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting IO loop: 45\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed\n[21822] D: bluealsa-pcm.c:244: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Pausing IO thread\n[21819] D: bluealsa-pcm.c:717: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Prepared\n[21819] D: bluealsa-pcm.c:392: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: Starting\n[21822] D: bluealsa-pcm.c:258: /org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source: IO thread resumed"
+                                         },
+                   "dependenciesReady":  true,
+                   "connected":  true,
+                   "connectedDevices":  [
+                                            {
+                                                "address":  "4C:2E:B4:4F:7D:F7",
+                                                "name":  "¨¨¦Ì¦Ì?????????iPad",
+                                                "connected":  true,
+                                                "paired":  true,
+                                                "trusted":  false,
+                                                "blocked":  false,
+                                                "uuids":  [
+                                                              "00000000-deca-fade-deca-deafdecacafe",
+                                                              "00001000-0000-1000-8000-00805f9b34fb",
+                                                              "0000110a-0000-1000-8000-00805f9b34fb",
+                                                              "0000110c-0000-1000-8000-00805f9b34fb",
+                                                              "0000110d-0000-1000-8000-00805f9b34fb",
+                                                              "0000110e-0000-1000-8000-00805f9b34fb",
+                                                              "00001116-0000-1000-8000-00805f9b34fb",
+                                                              "0000111f-0000-1000-8000-00805f9b34fb",
+                                                              "00001132-0000-1000-8000-00805f9b34fb",
+                                                              "00001200-0000-1000-8000-00805f9b34fb",
+                                                              "00001800-0000-1000-8000-00805f9b34fb",
+                                                              "00001801-0000-1000-8000-00805f9b34fb",
+                                                              "00001805-0000-1000-8000-00805f9b34fb",
+                                                              "0000180a-0000-1000-8000-00805f9b34fb",
+                                                              "0000180f-0000-1000-8000-00805f9b34fb",
+                                                              "02030302-1d19-415f-86f2-22a2106a0a77",
+                                                              "1ff31936-572e-4b36-a2bf-b2409b1aa6f4",
+                                                              "7905f431-b5ce-4e99-a40f-4b1e122d00d0",
+                                                              "89d3502b-0f36-433a-8ef4-c502ad55f8dc",
+                                                              "9fa480e0-4967-4542-9390-d343dc5d04ae",
+                                                              "d0611e78-bbb4-4591-a5f8-487910ae4366"
+                                                          ],
+                                                "capabilities":  [
+                                                                     "A2DP",
+                                                                     "A2DP Source",
+                                                                     "AVRCP"
+                                                                 ],
+                                                "battery":  66,
+                                                "alias":  "¨¨¦Ì¦Ì?????????iPad",
+                                                "icon":  "computer",
+                                                "supportsA2dp":  true
+                                            }
+                                        ],
+                   "bluealsaPcmActive":  true,
+                   "activePcms":  [
+                                      {
+                                          "id":  "/org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source",
+                                          "profile":  "a2dp",
+                                          "direction":  "source",
+                                          "address":  "4C:2E:B4:4F:7D:F7"
+                                      }
+                                  ],
+                   "playback":  {
+                                    "backend":  "bluealsa",
+                                    "serviceActive":  true,
+                                    "serviceEnabled":  true,
+                                    "playerActive":  false,
+                                    "playerEnabled":  false,
+                                    "playerRetired":  true,
+                                    "outputPcm":  "plughw:CARD=Audio,DEV=0",
+                                    "activePcms":  [
+                                                       {
+                                                           "id":  "/org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source",
+                                                           "profile":  "a2dp",
+                                                           "direction":  "source",
+                                                           "address":  "4C:2E:B4:4F:7D:F7"
+                                                       }
+                                                   ],
+                                    "streamActive":  true,
+                                    "errors":  [
+
+                                               ],
+                                    "commands":  [
+                                                     {
+                                                         "argv":  [
+                                                                      "systemctl",
+                                                                      "is-active",
+                                                                      "bluealsa.service"
+                                                                  ],
+                                                         "returncode":  0,
+                                                         "stdout":  "active\n",
+                                                         "stderr":  "",
+                                                         "timedOut":  false
+                                                     },
+                                                     {
+                                                         "argv":  [
+                                                                      "systemctl",
+                                                                      "is-enabled",
+                                                                      "bluealsa.service"
+                                                                  ],
+                                                         "returncode":  0,
+                                                         "stdout":  "enabled\n",
+                                                         "stderr":  "",
+                                                         "timedOut":  false
+                                                     },
+                                                     {
+                                                         "argv":  [
+                                                                      "bluealsa-cli",
+                                                                      "list-pcms"
+                                                                  ],
+                                                         "returncode":  0,
+                                                         "stdout":  "/org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source\n",
+                                                         "stderr":  "",
+                                                         "timedOut":  false
+                                                     }
+                                                 ]
+                                },
+                   "state":  "degraded",
+                   "lastAudioAgeMs":  47,
+                   "degradedReasons":  [
+                                           "audio_drops_high"
+                                       ],
+                   "observedAt":  1783861142.6199062
+               }
+}

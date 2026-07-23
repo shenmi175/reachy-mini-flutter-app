@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "JA8XED6RtZs=",
+  "success": true,
+  "projectFilePath": "E:\\develop\\reachy_mini_flutter\\installer\\ReachyMiniControl.Package.wixproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\99299\\.nuget\\packages\\wixtoolset.firewall.wixext\\7.0.0\\wixtoolset.firewall.wixext.7.0.0.nupkg.sha512",
+    "C:\\Users\\99299\\.nuget\\packages\\wixtoolset.util.wixext\\7.0.0\\wixtoolset.util.wixext.7.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}

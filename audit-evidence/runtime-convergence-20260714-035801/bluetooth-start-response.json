@@ -1,0 +1,225 @@
+{
+    "ok":  true,
+    "request_id":  "cca396b0a9bd4902a8caacbb076fa250",
+    "data":  {
+                 "bluetooth":  {
+                                   "ok":  true,
+                                   "kind":  "webrtc-audio-only-bridge",
+                                   "running":  true,
+                                   "requested":  true,
+                                   "address":  "4C:2E:B4:4F:7D:F7",
+                                   "bluealsaPcm":  "bluealsa:DEV=4C:2E:B4:4F:7D:F7,PROFILE=a2dp",
+                                   "webRtcConnected":  true,
+                                   "webRtcStates":  {
+                                                        "connection":  "connected",
+                                                        "iceConnection":  "completed",
+                                                        "iceGathering":  "complete",
+                                                        "signaling":  "stable"
+                                                    },
+                                   "audioSendChainReady":  true,
+                                   "machineInputReady":  true,
+                                   "candidateAddress":  "4C:2E:B4:4F:7D:F7",
+                                   "buffers":  0,
+                                   "bytes":  0,
+                                   "pushCount":  0,
+                                   "firstBufferAtMs":  null,
+                                   "lastBufferAgeMs":  null,
+                                   "firstPushAtMs":  null,
+                                   "lastPushAgeMs":  null,
+                                   "bufferRate":  0.0,
+                                   "maxGapMs":  0.0,
+                                   "queueLevelMs":  0.0,
+                                   "queueLimitMs":  50,
+                                   "droppedBuffers":  0,
+                                   "signalDetected":  false,
+                                   "rmsDb":  null,
+                                   "peakDb":  null,
+                                   "restartCount":  0,
+                                   "lastRecoveredError":  null,
+                                   "cpuPercent":  110.45,
+                                   "rssBytes":  139857920,
+                                   "videoDecoderActive":  false,
+                                   "videoSink":  "encoded-h264-leaky-fakesink",
+                                   "videoCaps":  "",
+                                   "outgoingAudioCaps":  null,
+                                   "transceivers":  [
+                                                        {
+                                                            "index":  null,
+                                                            "media":  "unknown",
+                                                            "encoding":  null,
+                                                            "directionBefore":  3,
+                                                            "directionAfter":  4,
+                                                            "caps":  null
+                                                        },
+                                                        {
+                                                            "index":  null,
+                                                            "media":  "unknown",
+                                                            "encoding":  null,
+                                                            "directionBefore":  3,
+                                                            "directionAfter":  4,
+                                                            "caps":  null
+                                                        }
+                                                    ],
+                                   "producerPeerId":  "7fc048e9-6a21-42b1-a78d-795466736380",
+                                   "pipeline":  "bluealsa-\u003ebounded-queue-\u003econvert-resample-\u003eaudiomixer(+live-silence)-\u003elevel-\u003eopusenc-\u003ertpopuspay-\u003edaemon-webrtc",
+                                   "machinePathReady":  false,
+                                   "humanAudibleConfirmed":  false,
+                                   "audiblePathReady":  false,
+                                   "staleReason":  "bluealsa_pcm_inactive",
+                                   "lastError":  "",
+                                   "lastErrorCode":  null,
+                                   "lastErrorDebug":  null,
+                                   "clearIncomingAudioError":  "",
+                                   "detail":  "bluealsa_pcm_inactive",
+                                   "timestamp":  1783973007267,
+                                   "workerDiagnostics":  {
+                                                             "ok":  true,
+                                                             "python":  "/venvs/mini_daemon/bin/python",
+                                                             "gstPluginPath":  "/opt/gst-plugins-rs/lib/aarch64-linux-gnu/gstreamer-1.0:/usr/local/lib/aarch64-linux-gnu/gstreamer-1.0",
+                                                             "ldLibraryPath":  "/usr/local/lib/aarch64-linux-gnu",
+                                                             "elements":  {
+                                                                              "webrtcsrc":  true,
+                                                                              "webrtcbin":  true,
+                                                                              "alsasrc":  true,
+                                                                              "queue":  true,
+                                                                              "audioconvert":  true,
+                                                                              "audioresample":  true,
+                                                                              "audiotestsrc":  true,
+                                                                              "audiomixer":  true,
+                                                                              "capsfilter":  true,
+                                                                              "level":  true,
+                                                                              "opusenc":  true,
+                                                                              "rtpopuspay":  true,
+                                                                              "fakesink":  true
+                                                                          },
+                                                             "missing":  [
+
+                                                                         ],
+                                                             "bluetoothMissing":  [
+
+                                                                                  ],
+                                                             "webRtcReady":  true,
+                                                             "bluetoothReady":  true,
+                                                             "videoDecoderRequired":  false,
+                                                             "detail":  "ready",
+                                                             "stderrTail":  "(python:263426): GStreamer-CRITICAL **: 21:03:27.328: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.328: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.330: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.331: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.356: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.356: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.357: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.357: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.358: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.358: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.424: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.424: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.426: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.426: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.427: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.427: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.485: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.486: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.487: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.487: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.497: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.497: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.554: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.554: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.574: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.574: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.617: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.617: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.622: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.622: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.630: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.630: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.675: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.676: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.681: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.682: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.686: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.686: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.740: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.740: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.741: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.747: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.755: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.755: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.805: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.805: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.807: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.807: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.819: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.819: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.867: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.867: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.873: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.873: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.878: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.878: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.931: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.931: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.934: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.937: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.941: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.941: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.997: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:27.997: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.003: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.003: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.004: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.005: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.062: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.063: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.068: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.069: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.079: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.079: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.125: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.125: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.136: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.136: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.137: gst_pad_probe_info_get_event: assertion \u0027info-\u003etype \u0026 (GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM | GST_PAD_PROBE_TYPE_EVENT_UPSTREAM)\u0027 failed\n(python:263426): GStreamer-CRITICAL **: 21:03:28.137: gst_pad_probe_info_get_buffer_list: assertion \u0027info-\u003etype \u0026 GST_PAD_PROBE_TYPE_BUFFER_LIST\u0027 failed"
+                                                         },
+                                   "dependenciesReady":  true,
+                                   "connected":  true,
+                                   "connectedDevices":  [
+                                                            {
+                                                                "address":  "4C:2E:B4:4F:7D:F7",
+                                                                "name":  "èµµçåçiPad",
+                                                                "connected":  true,
+                                                                "paired":  true,
+                                                                "trusted":  false,
+                                                                "blocked":  false,
+                                                                "uuids":  [
+                                                                              "00000000-deca-fade-deca-deafdecacafe",
+                                                                              "00001000-0000-1000-8000-00805f9b34fb",
+                                                                              "0000110a-0000-1000-8000-00805f9b34fb",
+                                                                              "0000110c-0000-1000-8000-00805f9b34fb",
+                                                                              "0000110d-0000-1000-8000-00805f9b34fb",
+                                                                              "0000110e-0000-1000-8000-00805f9b34fb",
+                                                                              "00001116-0000-1000-8000-00805f9b34fb",
+                                                                              "0000111f-0000-1000-8000-00805f9b34fb",
+                                                                              "00001132-0000-1000-8000-00805f9b34fb",
+                                                                              "00001200-0000-1000-8000-00805f9b34fb",
+                                                                              "00001800-0000-1000-8000-00805f9b34fb",
+                                                                              "00001801-0000-1000-8000-00805f9b34fb",
+                                                                              "00001805-0000-1000-8000-00805f9b34fb",
+                                                                              "0000180a-0000-1000-8000-00805f9b34fb",
+                                                                              "0000180f-0000-1000-8000-00805f9b34fb",
+                                                                              "02030302-1d19-415f-86f2-22a2106a0a77",
+                                                                              "1ff31936-572e-4b36-a2bf-b2409b1aa6f4",
+                                                                              "7905f431-b5ce-4e99-a40f-4b1e122d00d0",
+                                                                              "89d3502b-0f36-433a-8ef4-c502ad55f8dc",
+                                                                              "9fa480e0-4967-4542-9390-d343dc5d04ae",
+                                                                              "d0611e78-bbb4-4591-a5f8-487910ae4366"
+                                                                          ],
+                                                                "capabilities":  [
+                                                                                     "A2DP",
+                                                                                     "A2DP Source",
+                                                                                     "AVRCP"
+                                                                                 ],
+                                                                "battery":  100,
+                                                                "alias":  "èµµçåçiPad",
+                                                                "icon":  "computer",
+                                                                "supportsA2dp":  true
+                                                            }
+                                                        ],
+                                   "bluealsaPcmActive":  true,
+                                   "activePcms":  [
+                                                      {
+                                                          "id":  "/org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source",
+                                                          "profile":  "a2dp",
+                                                          "direction":  "source",
+                                                          "address":  "4C:2E:B4:4F:7D:F7"
+                                                      }
+                                                  ],
+                                   "playback":  {
+                                                    "backend":  "bluealsa",
+                                                    "serviceActive":  true,
+                                                    "serviceEnabled":  true,
+                                                    "playerActive":  false,
+                                                    "playerEnabled":  false,
+                                                    "playerRetired":  true,
+                                                    "outputPcm":  "plughw:CARD=Audio,DEV=0",
+                                                    "activePcms":  [
+                                                                       {
+                                                                           "id":  "/org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source",
+                                                                           "profile":  "a2dp",
+                                                                           "direction":  "source",
+                                                                           "address":  "4C:2E:B4:4F:7D:F7"
+                                                                       }
+                                                                   ],
+                                                    "streamActive":  true,
+                                                    "errors":  [
+
+                                                               ],
+                                                    "commands":  [
+                                                                     {
+                                                                         "argv":  [
+                                                                                      "systemctl",
+                                                                                      "is-active",
+                                                                                      "bluealsa.service"
+                                                                                  ],
+                                                                         "returncode":  0,
+                                                                         "stdout":  "active\n",
+                                                                         "stderr":  "",
+                                                                         "timedOut":  false
+                                                                     },
+                                                                     {
+                                                                         "argv":  [
+                                                                                      "systemctl",
+                                                                                      "is-enabled",
+                                                                                      "bluealsa.service"
+                                                                                  ],
+                                                                         "returncode":  0,
+                                                                         "stdout":  "enabled\n",
+                                                                         "stderr":  "",
+                                                                         "timedOut":  false
+                                                                     },
+                                                                     {
+                                                                         "argv":  [
+                                                                                      "bluealsa-cli",
+                                                                                      "list-pcms"
+                                                                                  ],
+                                                                         "returncode":  0,
+                                                                         "stdout":  "/org/bluealsa/hci0/dev_4C_2E_B4_4F_7D_F7/a2dpsnk/source\n",
+                                                                         "stderr":  "",
+                                                                         "timedOut":  false
+                                                                     }
+                                                                 ]
+                                                },
+                                   "state":  "waiting_audio",
+                                   "lastAudioAgeMs":  null,
+                                   "degradedReasons":  [
+
+                                                       ],
+                                   "observedAt":  1783973011.6872706
+                               },
+                 "revision":  463
+             },
+    "error":  null
+}

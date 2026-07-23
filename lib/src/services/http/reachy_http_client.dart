@@ -22,10 +22,12 @@ class ReachyHttpClient {
   ReachyHttpClient({
     http.Client? client,
     this.defaultTimeout = const Duration(seconds: 5),
+    this.requestAllowed,
   }) : _client = client ?? http.Client();
 
   final http.Client _client;
   final Duration defaultTimeout;
+  final bool Function(EndpointSpec spec)? requestAllowed;
 
   Future<ApiResult<Object?>> requestEndpoint(
     AppConfig config,
@@ -36,6 +38,24 @@ class ReachyHttpClient {
     final effectiveTimeout = timeout ?? defaultTimeout;
     final started = DateTime.now();
     final stopwatch = Stopwatch()..start();
+
+    if (requestAllowed?.call(spec) == false) {
+      stopwatch.stop();
+      return ApiResult<Object?>(
+        ok: false,
+        data: const <String, Object?>{
+          'ok': false,
+          'error': <String, Object?>{
+            'code': 'connection_manual_retry_required',
+            'message':
+                'This connection stage timed out and requires a manual retry.',
+          },
+        },
+        error: 'connection_manual_retry_required',
+        latencyMs: 0,
+        timestamp: started,
+      );
+    }
 
     try {
       final request = http.Request(

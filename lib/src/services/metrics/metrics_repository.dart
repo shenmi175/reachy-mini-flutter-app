@@ -43,7 +43,7 @@ class HttpMetricsRepository implements MetricsRepository {
         risk: EndpointRisk.read,
         poll: PollKind.inventory,
       ),
-      timeout: const Duration(seconds: 8),
+      timeout: const Duration(seconds: 10),
     );
     return _payloadFromResult(result, view: view, range: range);
   }
@@ -62,7 +62,7 @@ class HttpMetricsRepository implements MetricsRepository {
         risk: EndpointRisk.read,
         poll: PollKind.inventory,
       ),
-      timeout: const Duration(seconds: 8),
+      timeout: const Duration(seconds: 10),
     );
     return _payloadFromResult(
       result,
@@ -81,6 +81,7 @@ class HttpMetricsRepository implements MetricsRepository {
       return MetricsPayload.empty(
         view: view,
         range: range,
+        errorCode: _errorCode(result, body),
         error:
             _errorMessage(result, body) ??
             result.error ??
@@ -91,6 +92,7 @@ class HttpMetricsRepository implements MetricsRepository {
       return MetricsPayload.empty(
         view: view,
         range: range,
+        errorCode: _errorCode(result, body),
         error: result.error ?? 'metrics request failed',
       );
     }
@@ -105,9 +107,18 @@ class HttpMetricsRepository implements MetricsRepository {
     return MetricsPayload.empty(
       view: view,
       range: range,
+      errorCode: error?['code']?.toString() ?? 'metrics_upstream_error',
       error: error?['message']?.toString() ?? body['error']?.toString(),
     );
   }
+}
+
+String _errorCode(ApiResult<Object?> result, Map<String, Object?>? body) {
+  final error = _record(body?['error']);
+  final explicit = error?['code']?.toString();
+  if (explicit != null && explicit.isNotEmpty) return explicit;
+  if (result.status != null) return 'metrics_http_${result.status}';
+  return 'metrics_request_failed';
 }
 
 String? _errorMessage(ApiResult<Object?> result, Map<String, Object?>? body) {

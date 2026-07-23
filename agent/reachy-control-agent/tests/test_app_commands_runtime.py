@@ -74,7 +74,6 @@ def _dataset_for_category(category: str) -> str:
 class CommandRuntime(CommandRouteRuntimeMixin):
     def __init__(self) -> None:
         self.DAEMON_URL = "http://daemon"
-        self.TESTBENCH_URL = "http://testbench"
         self.get_json = _get_json
         self.post_json = _post_json
         self.stop_look_mode = _stop_look

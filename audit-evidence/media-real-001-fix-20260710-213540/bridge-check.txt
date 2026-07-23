@@ -1,0 +1,1 @@
+﻿GStreamer WHIP media bridge dependencies are available

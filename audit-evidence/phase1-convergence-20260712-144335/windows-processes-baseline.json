@@ -1,0 +1,30 @@
+﻿[
+    {
+        "ProcessId":  49568,
+        "ParentProcessId":  1504,
+        "Name":  "ReachyEdgeService.exe",
+        "ExecutablePath":  null,
+        "CommandLine":  null
+    },
+    {
+        "ProcessId":  40872,
+        "ParentProcessId":  49568,
+        "Name":  "python.exe",
+        "ExecutablePath":  null,
+        "CommandLine":  null
+    },
+    {
+        "ProcessId":  26680,
+        "ParentProcessId":  40872,
+        "Name":  "python.exe",
+        "ExecutablePath":  null,
+        "CommandLine":  null
+    },
+    {
+        "ProcessId":  49856,
+        "ParentProcessId":  15784,
+        "Name":  "reachy_mini_flutter.exe",
+        "ExecutablePath":  "E:\\develop\\reachy_mini_flutter\\build\\windows\\x64\\runner\\release\\reachy_mini_flutter.exe",
+        "CommandLine":  "\"E:\\develop\\reachy_mini_flutter\\build\\windows\\x64\\runner\\release\\reachy_mini_flutter.exe\" "
+    }
+]

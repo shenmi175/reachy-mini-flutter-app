@@ -1,57 +1,33 @@
 # API Endpoint Table (Curated)
 
-## Agent (primary control plane)
+## Edge (Flutter boundary)
+
+| Method | Path | Note |
+|---|---|---|
+| GET | `/api/v1/status` | Unified immutable status snapshot |
+| GET | `/api/v1/media/status` | Media projection of the same revision |
+| PUT | `/api/v1/media/runtime` | Capture master switch |
+| POST | `/api/v1/media/bridge/start` | Acquire live-video lease |
+| POST | `/api/v1/media/bridge/lease/renew` | Renew live-video lease |
+| POST | `/api/v1/media/bridge/stop` | Release lease or force stop |
+| POST | `/api/v1/media/screenshot` | Capture latest validated bridge frame |
+| POST | `/api/v1/media/recordings/start` | Start local splitmux recording |
+| POST | `/api/v1/media/recordings/stop` | Finalize local MP4 recording |
+| GET | `/api/v1/media/library` | Edge/NAS media library |
+| GET/POST | `/api/v1/robot/agent/*` | Control Agent proxy |
+
+## Control Agent
 
 | Method | Path | Note |
 |---|---|---|
 | GET | `/api/v2/health` | Health check |
-| GET | `/api/v2/snapshot` | Primary snapshot feed |
+| GET | `/api/v2/snapshot` | Primary robot snapshot |
 | GET | `/api/v2/modules` | Module inventory |
-| GET | `/api/v2/commands` | Control-plane endpoint for commands |
+| GET | `/api/v2/metrics/recent` | Netdata-backed metrics |
+| GET | `/api/v2/logs/recent` | Machine and command logs |
 | POST | `/api/v2/commands` | Command execution |
-| GET | `/api/v2/cameras` | Camera catalog |
-| GET | `/api/v2/media/library/status` | Media library status |
-| GET | `/api/v2/media/library/files?limit=100` | Media files list |
-| POST | `/api/v2/media/camera/captures` | Camera capture |
-| POST | `/api/v2/media/recordings/start` | Start recording |
-| POST | `/api/v2/media/recordings/stop` | Stop recording |
-| GET | `/api/v2/media/recordings/status` | Recording status |
-| GET | `/api/v2/media/stream-quality` | Stream quality metrics |
-| GET | `/api/v2/nas/config` | NAS config |
-| GET | `/api/v2/nas/status` | NAS status |
-| POST | `/api/v2/nas/discover` | NAS discover |
-| POST | `/api/v2/nas/mount` | NAS mount |
-| POST | `/api/v2/nas/unmount` | NAS unmount |
-| POST | `/api/v2/nas/test` | NAS test |
-| GET | `/api/v2/operations/{operation_id}` | Long operation status |
-| GET | `/ws/v2/live` | Live monitoring websocket |
-| GET | `/ws/v2/daemon-webrtc` | WebRTC signaling websocket |
+| GET | `/api/v2/bluetooth/status` | Bluetooth controller state |
+| GET | `/api/v2/bluetooth/devices` | Bluetooth device list |
 
-## Daemon
-
-| Method | Path | Note |
-|---|---|---|
-| GET | `/api/daemon/status` | Runtime status |
-| GET | `/api/media/status` | Daemon media status |
-| GET | `/api/camera/specs` | Camera specs |
-| GET | `/api/state/full` | Full robot state |
-| GET | `/api/move/running` | Running move |
-| GET | `/api/motors/status` | Daemon motor status |
-| GET | `/api/apps/current-app-status` | App status |
-| GET | `/api/daemon/robot-app-lock-status` | App lock state |
-| GET | `/api/volume/current` | Output volume |
-| GET | `/api/volume/microphone/current` | Microphone volume |
-
-## Testbench
-
-| Method | Path | Note |
-|---|---|---|
-| GET | `/api/connection_status` | Connection |
-| GET | `/api/system_stats` | System telemetry |
-| GET | `/api/system/metrics` | Detailed metrics |
-| GET | `/api/system_processes` | Processes (legacy) |
-| GET | `/api/system/processes` | Processes (v2) |
-| GET | `/api/daemon_status` | Daemon status |
-| GET | `/api/motor_status` | Motor status |
-| GET | `/api/continuous_move/status` | Continuous movement |
-
+Camera, recording, media library and daemon WebRTC proxy endpoints are not
+part of the Control Agent.

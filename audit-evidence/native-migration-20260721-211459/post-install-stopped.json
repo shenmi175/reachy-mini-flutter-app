@@ -1,0 +1,146 @@
+﻿{
+    "capturedAt":  "2026-07-21T14:01:28.8449723Z",
+    "controller":  {
+                       "schemaVersion":  2,
+                       "runtimeProvider":  "windows_native",
+                       "desiredState":  "off",
+                       "actualState":  "off",
+                       "phase":  "off",
+                       "revision":  9,
+                       "operationId":  null,
+                       "components":  {
+                                          "livekitService":  {
+                                                                 "state":  "stopped",
+                                                                 "pid":  0
+                                                             },
+                                          "livekitRuntime":  {
+                                                                 "ready":  false,
+                                                                 "pid":  0,
+                                                                 "port":  7880,
+                                                                 "portOwner":  0,
+                                                                 "servicePid":  0,
+                                                                 "descendantValid":  false
+                                                             },
+                                          "edgeService":  {
+                                                              "state":  "stopped",
+                                                              "pid":  0
+                                                          },
+                                          "edgeRuntime":  {
+                                                              "ready":  false,
+                                                              "pid":  0,
+                                                              "port":  8050,
+                                                              "portOwner":  0
+                                                          },
+                                          "mediaBridge":  {
+                                                              "state":  "stopped"
+                                                          },
+                                          "edge":  {
+                                                       "serviceState":  "stopped",
+                                                       "apiHealthy":  false,
+                                                       "pid":  0,
+                                                       "portOwner":  0,
+                                                       "healthState":  "offline",
+                                                       "consecutiveFailures":  0,
+                                                       "firstFailureAt":  null,
+                                                       "lastApiSuccessAt":  "2026-07-21T12:52:40.125906Z"
+                                                   },
+                                          "ownership":  {
+                                                            "servicePid":  0,
+                                                            "runtimePid":  0,
+                                                            "runtimeParentPid":  0,
+                                                            "portOwner":  0,
+                                                            "runtimeIdentityValid":  false,
+                                                            "descendantValid":  false,
+                                                            "ready":  false
+                                                        },
+                                          "startupPolicy":  {
+                                                                "mode":  "manual",
+                                                                "compliant":  true,
+                                                                "drift":  [
+
+                                                                          ]
+                                                            },
+                                          "processes":  [
+
+                                                        ]
+                                      },
+                       "edge":  {
+                                    "serviceState":  "stopped",
+                                    "apiHealthy":  false,
+                                    "pid":  0,
+                                    "portOwner":  0,
+                                    "healthState":  "offline",
+                                    "consecutiveFailures":  0,
+                                    "firstFailureAt":  null,
+                                    "lastApiSuccessAt":  "2026-07-21T12:52:40.125906Z"
+                                },
+                       "startupPolicy":  {
+                                             "mode":  "manual",
+                                             "compliant":  true,
+                                             "drift":  [
+
+                                                       ]
+                                         },
+                       "processes":  [
+
+                                     ],
+                       "error":  null,
+                       "warnings":  [
+
+                                    ],
+                       "startedAt":  null,
+                       "completedAt":  "2026-07-21T12:30:43.461689Z",
+                       "accepted":  true,
+                       "completed":  true,
+                       "operation":  {
+                                         "id":  "1784551473993481-2218819201",
+                                         "command":  "start",
+                                         "state":  "completed",
+                                         "phase":  "running",
+                                         "ownerPid":  40916,
+                                         "startedAt":  "2026-07-20T12:44:33.993481Z",
+                                         "lastHeartbeatAt":  "2026-07-20T12:45:08.790230Z",
+                                         "deadlineAt":  "2026-07-20T12:50:33.993481Z",
+                                         "completedAt":  "2026-07-20T12:45:08.790230Z",
+                                         "attached":  false,
+                                         "childProcesses":  [
+
+                                                            ]
+                                     },
+                       "ownership":  {
+                                         "servicePid":  0,
+                                         "runtimePid":  0,
+                                         "runtimeParentPid":  0,
+                                         "portOwner":  0,
+                                         "runtimeIdentityValid":  false,
+                                         "descendantValid":  false,
+                                         "ready":  false
+                                     },
+                       "recovery":  {
+                                        "attempt":  0,
+                                        "maxAttempts":  1,
+                                        "lastExitCode":  null,
+                                        "lastFailureAt":  null
+                                    },
+                       "observedAt":  "2026-07-21T14:01:24.779095Z"
+                   },
+    "services":  [
+                     {
+                         "Name":  "ReachyMiniEdge",
+                         "State":  "Stopped",
+                         "StartMode":  "Manual",
+                         "ProcessId":  0
+                     },
+                     {
+                         "Name":  "ReachyMiniLiveKit",
+                         "State":  "Stopped",
+                         "StartMode":  "Manual",
+                         "ProcessId":  0
+                     }
+                 ],
+    "ports":  [
+
+              ],
+    "resumeTaskExists":  false,
+    "dockerDesktopRun":  null
+}

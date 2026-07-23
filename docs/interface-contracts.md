@@ -22,21 +22,25 @@ This document is the lookup point for app-facing feature interfaces. Any new or 
 
 ## Command Interface
 
-- Flutter sends robot, service, media, audio, Bluetooth, and motor mutations only through `CommandController` and `ReachyCommandClient`.
+- Flutter sends robot, service, pairing, volume, app, and motor mutations through `CommandController` and `ReachyCommandClient`. Phase 1 live video, screenshot, recording, capture policy, and Bluetooth playback mutations go through the Windows Edge API.
 - The Control Agent command endpoint is `POST /api/v2/commands`.
 - Command ids are defined by `ReachyCommandId` and must stay in sync with the Agent command dispatcher allowlist.
-- REST, SSH, daemon REST, Testbench, and Python SDK calls are evidence probes only during audits. They must not become fallback control paths for failed UI commands.
+- REST, SSH, daemon REST, and Python SDK calls are evidence probes only during audits. They must not become fallback control paths for failed UI commands.
 - Recovery commands currently use `daemon.restart` and `agent.restart`. Their UI must require confirmation and lock unsafe controls while recovery is active.
+- `motors.self_test` accepts an empty params object only. Agent owns its fixed safe amplitudes, calls the official daemon `/api/move/goto`, waits on `/api/move/running`, and restores the original pose and motor mode after normal completion. Cancellation through `safety.stop_all` stops the active move and forces motors disabled.
 - No standalone Safety route is exposed. Safety controls are centralized in the Overview quick-control panel and continue to use the existing Control Agent command path.
 
 ## Media and Audio Boundary
 
 - `external/reachy_mini` is an upstream daemon dependency. Flutter and Control Agent code in this workspace must not rely on custom daemon patches or custom daemon wheels.
-- Flutter media, audio, and Bluetooth mutations go through Control Agent command and v2 feature endpoints. Widgets must not call daemon REST, `bluetoothctl`, BlueALSA, PipeWire, Testbench, or the Python SDK directly.
+- Flutter live media and Bluetooth playback mutations go through MediaController and the Edge `/api/v1/media/*` APIs. Pairing, device management, and volume controls continue through Control Agent commands. Widgets must not call daemon REST, `bluetoothctl`, BlueALSA, PipeWire, or the Python SDK directly.
 - Control Agent may call official daemon capabilities such as `/api/media/status`, `/api/media/acquire`, `/api/media/clear_incoming_audio`, `/api/volume/current`, `/api/volume/set`, `/api/volume/microphone/current`, `/api/volume/microphone/set`, and upstream WebRTC/sound APIs.
 - Unsupported official daemon capabilities must return structured `unsupported_official_daemon_capability` results. Do not probe or reintroduce custom daemon routes such as `/api/media/audio-mixer/*`, `/api/media/runtime`, `/api/media/recordings/*`, `/api/media/camera/capture`, or `/api/media/stream-quality`.
-- Agent v2 media routes may remain for UI stability. Capture, recording, stream-quality control, Bluetooth phone-audio speaker routing, and server-side PTT gate/ducking stay deferred until implemented in Agent/Flutter or exposed by official upstream daemon contracts.
-- BlueALSA A2DP PCM presence, mixer counters, and ALSA running state are diagnostics only. They do not prove audible robot speaker output and must not mark Bluetooth audio as migrated without human or official capability evidence.
+- Agent v2 media routes may remain for diagnostics and non-live compatibility. Realtime video uses daemon H.264 -> host GStreamer I420 appsink -> LiveKit Python RTC `VideoSource` -> native LiveKit; screenshot copies the latest decoded frame; recording uses the local Edge GStreamer `splitmuxsink` branch. WHIP, Ingress, Redis and Egress are removed runtime dependencies.
+- The Edge-to-daemon WebRTC leg is always route-pinned. Edge resolves and validates the route-selected local IPv4 address before starting the bridge, and the bridge calls GStreamer's `GstWebRTCICE::add-local-ip-address` before candidate gathering. This does not affect the local Flutter-to-LiveKit connection.
+- `GET /api/v1/media/bridge/status` exposes daemon ICE policy, bound local address, gathered local candidates, gathering/connection state, selected candidate pair when available, and the last ICE state-change timestamp. ICE connection timeout is distinct from an H.264 pad timeout.
+- Bluetooth device management and BlueALSA A2DP PCM presence are diagnostics only. The current official daemon has no documented audio-only WebRTC speaker producer, so Bluetooth-to-speaker playback is explicitly unsupported and no Agent audio worker may run.
+- BlueALSA A2DP PCM presence and ALSA state do not prove audible robot speaker output. Do not mark Bluetooth audio as migrated without a maintained official speaker contract and human physical evidence, and do not use `bluealsa-aplay`, direct ALSA, PipeWire, or a custom WebRTC worker as a fallback.
 
 ## Resource Metrics and Trends
 
@@ -67,21 +71,36 @@ This document is the lookup point for app-facing feature interfaces. Any new or 
 - A control feature is not audited until the real app content-area control is clicked and before/after evidence is captured from UI, Flutter/app logs, Agent/daemon logs, robot state, machine logs, and physical or machine-observation status.
 - Missing human physical observation must be labelled `machine-evidence-only` or `blocked-observation`; it must not be marked as pass.
 
-## Windows Edge Backend Foundation
+## Windows Edge Runtime
 
-- P0-01 adds an independent local backend package at `windows_edge_backend`.
-- P0-01 endpoints are local foundation endpoints only:
+- `windows_edge_backend` is the canonical media runtime and state source on the Windows host. WinSW owns the single Edge process; Windows Job Objects own all host bridge children.
+- Core endpoints include:
   - `GET /api/v1/health`
   - `GET /api/v1/status`
+  - `GET /api/v1/media/status`
+  - `PUT /api/v1/media/runtime`
+  - `POST /api/v1/media/bridge/start|stop`
+  - `POST /api/v1/media/bridge/lease/renew`
+  - `POST /api/v1/media/bluetooth/start|stop`
+  - `POST /api/v1/media/screenshots`
+  - `POST /api/v1/media/recordings/start|stop`
   - `GET /api/v1/config`
   - `PUT /api/v1/config`
   - `GET /api/v1/logs?limit=&level=`
-- All P0-01 responses use the common envelope:
+- All Edge responses use the common envelope:
   - success: `ok=true`, `request_id`, `data`, `error=null`
   - failure: `ok=false`, `request_id`, `data=null`, `error.code`, `error.message`, `error.detail`
 - Incoming `X-Request-ID` is propagated to the response header and response body. When omitted, the backend generates a request ID.
-- `/api/v1/status` reports robot daemon and machine Agent URLs as `configured_not_probed`. P0-01 must not perform robot network probes, start media sessions, or run robot actions.
-- `/api/v1/status` reports `media.pipeline=not_started` and `media.fallback=not_available`. No runnable media or legacy fallback implementation is part of P0-01.
-- `/api/v1/config` returns sanitized local backend configuration only: backend mode, daemon URL, machine Agent URL, bind host/port, log retention, log level, and a disabled media-pipeline descriptor.
+- `GET /api/v1/status` actively reconciles daemon, Agent, native LiveKit room/track, the host bridge and native publisher pipeline, media root, Agent audio routes, daemon volume, and Bluetooth worker state. It returns structured `issues[]`, `media.pipeline[]`, and `media.publisherTransport: "livekit_native"`. `GET /api/v1/media/status` projects the cached media section from the same `revision` and `observedAt`.
+- Removed legacy media routes are absent and return the standard HTTP 404 response.
+- The host controller reports `runtimeProvider: "windows_native"`, permanent manual `startupPolicy`, native LiveKit/Edge components, ownership, and `processes[]`. Reading status never starts a service.
+- Flutter Media status is sourced only from that Edge projection. `media.video.daemonAvailable`, `media.audio.agentAvailable`, `media.bluetooth`, and server-computed capabilities replace Overview/Agent snapshot inference; only the local LiveKit renderer remains client-local state.
+- Video and audio are orthogonal: `videoMode=idle|starting|live|recovering|faulted` and `audioMode=idle|robot_audio|ptt|bluetooth_switching|bluetooth|faulted`. Compatibility `mediaMode` adds `video_bluetooth`.
+- Bluetooth `pcmRunning` is authoritative only when the managed systemd player is active, the A2DP transport is active, and `/proc/<playerPid>/fd` proves that the player opened an ALSA playback device. `transportState`, `playerPid`, `alsaSinkOpen`, and `alsaPcmDevice` must be displayed separately.
+- Bluetooth suspends only bridge audio (`audio.suspend|audio.resume`); it does not stop the video bridge, release the video lease, or release daemon media. PTT and new recording starts remain blocked while Bluetooth audio is active.
+- Media-library list/archive/delete ownership belongs to Resources > Files. MediaController does not refresh the library during screenshot or recording operations.
+- Flutter uses Edge-provided capabilities and reason codes. It must not recompute Start/Stop/Screenshot/Recording/Bluetooth availability from Agent online state.
+- `captureEnabled` is a persistent policy, not an automatic start command. No valid lease means no bridge process, no daemon frame consumption, and no LiveKit publisher.
+- `/api/v1/config` returns schema-v2 sanitized configuration only. Flutter responses must never expose the LiveKit API secret.
 - Invalid config updates return a structured error envelope and produce a structured log event.
 - `/api/v1/logs` returns recent in-memory structured events for the local backend foundation. P0-01 logs are diagnostic runtime data only and are not a replacement for app/Agent machine logs.

@@ -1,0 +1,44 @@
+﻿
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::E:\develop\reachy_mini_flutter\edge-media\latest-frame.jpg
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::E:\develop\reachy_mini_flutter\edge-media
+PSChildName       : latest-frame.jpg
+PSDrive           : E
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : False
+Mode              : -a----
+VersionInfo       : File:             E:\develop\reachy_mini_flutter\edge-media\latest-frame.jpg
+                    InternalName:     
+                    OriginalFilename: 
+                    FileVersion:      
+                    FileDescription:  
+                    Product:          
+                    ProductVersion:   
+                    Debug:            False
+                    Patched:          False
+                    PreRelease:       False
+                    PrivateBuild:     False
+                    SpecialBuild:     False
+                    Language:         
+                    
+BaseName          : latest-frame
+Target            : {}
+LinkType          : 
+Name              : latest-frame.jpg
+Length            : 15030
+DirectoryName     : E:\develop\reachy_mini_flutter\edge-media
+Directory         : E:\develop\reachy_mini_flutter\edge-media
+IsReadOnly        : False
+Exists            : True
+FullName          : E:\develop\reachy_mini_flutter\edge-media\latest-frame.jpg
+Extension         : .jpg
+CreationTime      : 2026/7/10 20:54:24
+CreationTimeUtc   : 2026/7/10 12:54:24
+LastAccessTime    : 2026/7/10 20:56:34
+LastAccessTimeUtc : 2026/7/10 12:56:34
+LastWriteTime     : 2026/7/10 20:54:24
+LastWriteTimeUtc  : 2026/7/10 12:54:24
+Attributes        : Archive
+
+
+

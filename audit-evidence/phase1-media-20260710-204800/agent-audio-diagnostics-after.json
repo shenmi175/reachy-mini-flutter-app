@@ -1,0 +1,413 @@
+﻿{
+    "ok":  true,
+    "data":  {
+                 "ok":  false,
+                 "backend":  {
+                                 "mode":  "bluealsa",
+                                 "strategy":  "agent-diagnostics-official-daemon",
+                                 "tools":  {
+                                               "bluetoothctl":  true,
+                                               "bluealsa":  true,
+                                               "bluealsaCli":  true,
+                                               "systemctl":  true
+                                           },
+                                 "reachySpeaker":  {
+                                                       "alsaDevice":  "reachymini_audio_sink",
+                                                       "hardware":  "Reachy Mini Audio",
+                                                       "alsaDevicePresent":  true
+                                                   },
+                                 "errors":  [
+
+                                            ],
+                                 "repairActions":  [
+
+                                                   ]
+                             },
+                 "playback":  {
+                                  "backend":  "bluealsa",
+                                  "serviceActive":  true,
+                                  "serviceEnabled":  true,
+                                  "playerActive":  false,
+                                  "playerEnabled":  false,
+                                  "playerRetired":  true,
+                                  "outputPcm":  "plughw:CARD=Audio,DEV=0",
+                                  "activePcms":  [
+                                                     {
+                                                         "id":  "/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source",
+                                                         "profile":  "a2dp",
+                                                         "direction":  "source",
+                                                         "address":  "C8:68:DE:49:E8:08"
+                                                     }
+                                                 ],
+                                  "streamActive":  true,
+                                  "errors":  [
+
+                                             ],
+                                  "commands":  [
+                                                   {
+                                                       "argv":  [
+                                                                    "systemctl",
+                                                                    "is-active",
+                                                                    "bluealsa.service"
+                                                                ],
+                                                       "returncode":  0,
+                                                       "stdout":  "active\n",
+                                                       "stderr":  "",
+                                                       "timedOut":  false
+                                                   },
+                                                   {
+                                                       "argv":  [
+                                                                    "systemctl",
+                                                                    "is-enabled",
+                                                                    "bluealsa.service"
+                                                                ],
+                                                       "returncode":  0,
+                                                       "stdout":  "enabled\n",
+                                                       "stderr":  "",
+                                                       "timedOut":  false
+                                                   },
+                                                   {
+                                                       "argv":  [
+                                                                    "bluealsa-cli",
+                                                                    "list-pcms"
+                                                                ],
+                                                       "returncode":  0,
+                                                       "stdout":  "/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source\n",
+                                                       "stderr":  "",
+                                                       "timedOut":  false
+                                                   }
+                                               ]
+                              },
+                 "mixer":  {
+                               "ok":  false,
+                               "available":  false,
+                               "supported":  false,
+                               "error":  "unsupported_official_daemon_capability",
+                               "code":  "unsupported_official_daemon_capability",
+                               "capability":  "media.audio_mixer",
+                               "message":  "The official Reachy Mini daemon does not expose a Bluetooth/WebRTC audio mixer API.",
+                               "statusCode":  501,
+                               "officialDaemon":  true,
+                               "alternatives":  [
+                                                    "Use official daemon WebRTC media for camera/microphone streams.",
+                                                    "Use official daemon /api/media/clear_incoming_audio for queued WebRTC audio cleanup.",
+                                                    "Keep Bluetooth device pairing and diagnostics in the Control Agent."
+                                                ],
+                               "detail":  {
+                                              "backend":  "official-reachy-mini-daemon",
+                                              "managedBy":  "control-agent",
+                                              "running":  false,
+                                              "activeSources":  0
+                                          },
+                               "backend":  "official-reachy-mini-daemon",
+                               "running":  false,
+                               "managedBy":  "control-agent",
+                               "autoStart":  false,
+                               "errors":  [
+                                              {
+                                                  "code":  "unsupported_official_daemon_capability",
+                                                  "message":  "The official Reachy Mini daemon does not expose a Bluetooth/WebRTC audio mixer API.",
+                                                  "severity":  "warn"
+                                              }
+                                          ],
+                               "timestamp":  1783688995304
+                           },
+                 "connectedDevices":  [
+                                          {
+                                              "address":  "C8:68:DE:49:E8:08",
+                                              "name":  "Mate 60 RS | ULTIMATE DESIGN",
+                                              "connected":  true,
+                                              "paired":  true,
+                                              "trusted":  true,
+                                              "blocked":  false,
+                                              "uuids":  [
+                                                            "0000046a-0000-1000-8000-00805f9b34fb",
+                                                            "00001105-0000-1000-8000-00805f9b34fb",
+                                                            "0000110a-0000-1000-8000-00805f9b34fb",
+                                                            "0000110c-0000-1000-8000-00805f9b34fb",
+                                                            "0000110d-0000-1000-8000-00805f9b34fb",
+                                                            "00001112-0000-1000-8000-00805f9b34fb",
+                                                            "00001115-0000-1000-8000-00805f9b34fb",
+                                                            "00001116-0000-1000-8000-00805f9b34fb",
+                                                            "0000111f-0000-1000-8000-00805f9b34fb",
+                                                            "0000112f-0000-1000-8000-00805f9b34fb",
+                                                            "00001132-0000-1000-8000-00805f9b34fb",
+                                                            "00001200-0000-1000-8000-00805f9b34fb",
+                                                            "00001800-0000-1000-8000-00805f9b34fb",
+                                                            "00001801-0000-1000-8000-00805f9b34fb",
+                                                            "0000fe35-0000-1000-8000-00805f9b34fb",
+                                                            "11c8b310-80e4-4276-afc0-f81590b2177f",
+                                                            "8ce255c0-200a-11e0-ac64-0800200c9a66",
+                                                            "9664aa26-d76c-43ad-9775-d310f253a408"
+                                                        ],
+                                              "capabilities":  [
+                                                                   "A2DP",
+                                                                   "A2DP Source",
+                                                                   "AVRCP"
+                                                               ],
+                                              "battery":  null,
+                                              "alias":  "Mate 60 RS | ULTIMATE DESIGN",
+                                              "icon":  "phone",
+                                              "supportsA2dp":  true
+                                          }
+                                      ],
+                 "activeStream":  {
+                                      "id":  "/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source",
+                                      "profile":  "a2dp",
+                                      "direction":  "source",
+                                      "address":  "C8:68:DE:49:E8:08"
+                                  },
+                 "audiblePathReady":  false,
+                 "reachySpeaker":  {
+                                       "alsaDevice":  "reachymini_audio_sink",
+                                       "hardware":  "Reachy Mini Audio",
+                                       "alsaDevicePresent":  true
+                                   },
+                 "alsa":  {
+                              "cards":  [
+                                            {
+                                                "index":  0,
+                                                "id":  "Audio",
+                                                "label":  "USB-Audio - Reachy Mini Audio",
+                                                "detail":  "Pollen Robotics Reachy Mini Audio at usb-fe9c0000.xhci-1.1, high speed"
+                                            },
+                                            {
+                                                "index":  1,
+                                                "id":  "vc4hdmi0",
+                                                "label":  "vc4-hdmi - vc4-hdmi-0",
+                                                "detail":  "vc4-hdmi-0"
+                                            },
+                                            {
+                                                "index":  2,
+                                                "id":  "vc4hdmi1",
+                                                "label":  "vc4-hdmi - vc4-hdmi-1",
+                                                "detail":  "vc4-hdmi-1"
+                                            }
+                                        ],
+                              "pcms":  [
+                                           {
+                                               "card":  0,
+                                               "device":  0,
+                                               "id":  "USB Audio",
+                                               "name":  "USB Audio",
+                                               "capabilities":  "playback 1 : capture 1"
+                                           },
+                                           {
+                                               "card":  1,
+                                               "device":  0,
+                                               "id":  "MAI PCM i2s-hifi-0",
+                                               "name":  "MAI PCM i2s-hifi-0",
+                                               "capabilities":  "playback 1"
+                                           },
+                                           {
+                                               "card":  2,
+                                               "device":  0,
+                                               "id":  "MAI PCM i2s-hifi-0",
+                                               "name":  "MAI PCM i2s-hifi-0",
+                                               "capabilities":  "playback 1"
+                                           }
+                                       ],
+                              "reachySpeaker":  {
+                                                    "alsaDevice":  "reachymini_audio_sink",
+                                                    "hardware":  "Reachy Mini Audio",
+                                                    "alsaDevicePresent":  true
+                                                }
+                          },
+                 "errors":  [
+                                {
+                                    "code":  "unsupported_official_daemon_capability",
+                                    "message":  "The official Reachy Mini daemon does not expose a Bluetooth/WebRTC audio mixer API.",
+                                    "severity":  "warn"
+                                },
+                                {
+                                    "code":  "audio_stream_not_audible",
+                                    "message":  "Bluetooth audio is streaming, but the Reachy speaker path is not ready",
+                                    "severity":  "error"
+                                }
+                            ],
+                 "repairActions":  [
+
+                                   ],
+                 "timestamp":  1783688995632,
+                 "outputUsers":  [
+                                     {
+                                         "pid":  994,
+                                         "path":  "/dev/snd/pcmC0D0p",
+                                         "command":  "python -u -m reachy_mini.daemon.app.main --wireless-version --no-wake-up-on-start",
+                                         "ownerKind":  "daemon-media"
+                                     }
+                                 ],
+                 "outputBusy":  false,
+                 "audioLoadRisk":  {
+                                       "hard":  false,
+                                       "message":  "no current audio load risk",
+                                       "daemonCpuPercent":  53.9,
+                                       "daemonProcess":  {
+                                                             "pid":  994,
+                                                             "name":  "python",
+                                                             "username":  "pollen",
+                                                             "status":  "sleeping",
+                                                             "cpu_percent":  53.9,
+                                                             "memory_percent":  10.09,
+                                                             "memory_rss_mb":  382.9,
+                                                             "threads":  44,
+                                                             "cmdline":  [
+                                                                             "python",
+                                                                             "-u",
+                                                                             "-m",
+                                                                             "reachy_mini.daemon.app.main",
+                                                                             "--wireless-version",
+                                                                             "--no-wake-up-on-start"
+                                                                         ],
+                                                             "display_name":  "Reachy daemon",
+                                                             "owner_kind":  "reachy-daemon"
+                                                         },
+                                       "webrtcActive":  false,
+                                       "bluetoothActive":  false,
+                                       "bluetoothBufferGapCount":  0,
+                                       "bluetoothLastGapMs":  0,
+                                       "bluetoothMaxGapMs":  0,
+                                       "bluetoothXrunCount":  0,
+                                       "bluetoothQueueUnderrunCount":  0,
+                                       "bluetoothQueueOverrunCount":  0,
+                                       "bluetoothStutterRisk":  false,
+                                       "bluetoothStutterLevel":  "none",
+                                       "bluetoothStutterReasons":  [
+
+                                                                   ],
+                                       "bluetoothEventCounts":  {
+
+                                                                }
+                                   },
+                 "bluetoothBridge":  {
+                                         "ok":  true,
+                                         "kind":  "webrtc-audio-bridge",
+                                         "running":  false,
+                                         "address":  null,
+                                         "bluealsaPcm":  null,
+                                         "webRtcConnected":  false,
+                                         "buffers":  0,
+                                         "bytes":  0,
+                                         "audiblePathReady":  false,
+                                         "lastError":  null,
+                                         "detail":  "bluetooth_pcm_ready",
+                                         "workerRunning":  false,
+                                         "dependenciesReady":  null,
+                                         "connected":  true,
+                                         "connectedDevices":  [
+                                                                  {
+                                                                      "address":  "C8:68:DE:49:E8:08",
+                                                                      "name":  "Mate 60 RS | ULTIMATE DESIGN",
+                                                                      "connected":  true,
+                                                                      "paired":  true,
+                                                                      "trusted":  true,
+                                                                      "blocked":  false,
+                                                                      "uuids":  [
+                                                                                    "0000046a-0000-1000-8000-00805f9b34fb",
+                                                                                    "00001105-0000-1000-8000-00805f9b34fb",
+                                                                                    "0000110a-0000-1000-8000-00805f9b34fb",
+                                                                                    "0000110c-0000-1000-8000-00805f9b34fb",
+                                                                                    "0000110d-0000-1000-8000-00805f9b34fb",
+                                                                                    "00001112-0000-1000-8000-00805f9b34fb",
+                                                                                    "00001115-0000-1000-8000-00805f9b34fb",
+                                                                                    "00001116-0000-1000-8000-00805f9b34fb",
+                                                                                    "0000111f-0000-1000-8000-00805f9b34fb",
+                                                                                    "0000112f-0000-1000-8000-00805f9b34fb",
+                                                                                    "00001132-0000-1000-8000-00805f9b34fb",
+                                                                                    "00001200-0000-1000-8000-00805f9b34fb",
+                                                                                    "00001800-0000-1000-8000-00805f9b34fb",
+                                                                                    "00001801-0000-1000-8000-00805f9b34fb",
+                                                                                    "0000fe35-0000-1000-8000-00805f9b34fb",
+                                                                                    "11c8b310-80e4-4276-afc0-f81590b2177f",
+                                                                                    "8ce255c0-200a-11e0-ac64-0800200c9a66",
+                                                                                    "9664aa26-d76c-43ad-9775-d310f253a408"
+                                                                                ],
+                                                                      "capabilities":  [
+                                                                                           "A2DP",
+                                                                                           "A2DP Source",
+                                                                                           "AVRCP"
+                                                                                       ],
+                                                                      "battery":  null,
+                                                                      "alias":  "Mate 60 RS | ULTIMATE DESIGN",
+                                                                      "icon":  "phone",
+                                                                      "supportsA2dp":  true
+                                                                  }
+                                                              ],
+                                         "candidateAddress":  "C8:68:DE:49:E8:08",
+                                         "bluealsaPcmActive":  true,
+                                         "activePcms":  [
+                                                            {
+                                                                "id":  "/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source",
+                                                                "profile":  "a2dp",
+                                                                "direction":  "source",
+                                                                "address":  "C8:68:DE:49:E8:08"
+                                                            }
+                                                        ],
+                                         "machineInputReady":  true,
+                                         "machinePathReady":  false,
+                                         "humanAudibleConfirmed":  false,
+                                         "staleReason":  null,
+                                         "playback":  {
+                                                          "backend":  "bluealsa",
+                                                          "serviceActive":  true,
+                                                          "serviceEnabled":  true,
+                                                          "playerActive":  false,
+                                                          "playerEnabled":  false,
+                                                          "playerRetired":  true,
+                                                          "outputPcm":  "plughw:CARD=Audio,DEV=0",
+                                                          "activePcms":  [
+                                                                             {
+                                                                                 "id":  "/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source",
+                                                                                 "profile":  "a2dp",
+                                                                                 "direction":  "source",
+                                                                                 "address":  "C8:68:DE:49:E8:08"
+                                                                             }
+                                                                         ],
+                                                          "streamActive":  true,
+                                                          "errors":  [
+
+                                                                     ],
+                                                          "commands":  [
+                                                                           {
+                                                                               "argv":  [
+                                                                                            "systemctl",
+                                                                                            "is-active",
+                                                                                            "bluealsa.service"
+                                                                                        ],
+                                                                               "returncode":  0,
+                                                                               "stdout":  "active\n",
+                                                                               "stderr":  "",
+                                                                               "timedOut":  false
+                                                                           },
+                                                                           {
+                                                                               "argv":  [
+                                                                                            "systemctl",
+                                                                                            "is-enabled",
+                                                                                            "bluealsa.service"
+                                                                                        ],
+                                                                               "returncode":  0,
+                                                                               "stdout":  "enabled\n",
+                                                                               "stderr":  "",
+                                                                               "timedOut":  false
+                                                                           },
+                                                                           {
+                                                                               "argv":  [
+                                                                                            "bluealsa-cli",
+                                                                                            "list-pcms"
+                                                                                        ],
+                                                                               "returncode":  0,
+                                                                               "stdout":  "/org/bluealsa/hci0/dev_C8_68_DE_49_E8_08/a2dpsnk/source\n",
+                                                                               "stderr":  "",
+                                                                               "timedOut":  false
+                                                                           }
+                                                                       ]
+                                                      }
+                                     }
+             },
+    "meta":  {
+                 "ts":  1783688995633,
+                 "module":  "audio",
+                 "source":  "control-agent",
+                 "version":  "0.3.1"
+             }
+}

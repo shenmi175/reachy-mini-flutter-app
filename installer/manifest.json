@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "suiteVersion": "1.1.0",
+  "flutterVersion": "1.1.0+2",
+  "edgeVersion": "0.2.0",
+  "agentVersionValidated": "0.3.45",
+  "agentProtocol": {
+    "minimum": "2.0",
+    "maximum": "2.x"
+  },
+  "gstreamerVersion": "1.28.5",
+  "configSchemaVersion": 2,
+  "runtimeProvider": "windows_native",
+  "livekit": {
+    "version": "1.13.3",
+    "archive": "livekit_1.13.3_windows_amd64.zip",
+    "archiveSha256": "d29786e63a11de390fb8051191a30520cfb687d8f6cb5063b6ef0f748f029727"
+  },
+  "startupPolicy": "manual",
+  "dataRoots": {
+    "machine": "%ProgramData%\\ReachyMini",
+    "user": "%LocalAppData%\\ReachyMini"
+  }
+}

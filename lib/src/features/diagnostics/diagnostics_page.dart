@@ -4,7 +4,6 @@ import '../../app/app_copy.dart';
 import '../../app/connection_summary.dart';
 import '../../core/logging/event_log.dart';
 import '../../core/result/api_result.dart';
-import '../../services/endpoints/endpoint_catalog.dart';
 import '../../services/monitoring/monitoring_snapshot.dart';
 import '../../shared/theme/console_theme.dart';
 import '../../shared/widgets/widgets.dart';
@@ -81,6 +80,8 @@ class _HealthTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sources = connectionSummary.sources;
+    final issues = diagnosticIssues(snapshot);
+    final components = diagnosticComponentRows(snapshot);
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = constraints.maxWidth > 980
@@ -88,32 +89,63 @@ class _HealthTab extends StatelessWidget {
             : constraints.maxWidth > 640
             ? 2
             : 1;
-        return GridView.count(
-          crossAxisCount: columns,
-          crossAxisSpacing: 14,
-          mainAxisSpacing: 14,
-          childAspectRatio: columns == 1 ? 2.8 : 1.7,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
+        return Column(
           children: [
-            MetricCard(
-              icon: Icons.monitor_heart_outlined,
-              label: copy.status.connection,
-              value: _connectionStatusLabel(copy, connectionSummary.overall),
-              detail: connectionSummary.detail ?? copy.lastUpdated,
-              tone: connectionSummary.tone,
-              busy: _isBusyStatus(connectionSummary.overall),
+            GridView.count(
+              crossAxisCount: columns,
+              crossAxisSpacing: 14,
+              mainAxisSpacing: 14,
+              childAspectRatio: columns == 1 ? 2.8 : 1.7,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                MetricCard(
+                  icon: Icons.monitor_heart_outlined,
+                  label: copy.status.connection,
+                  value: _connectionStatusLabel(
+                    copy,
+                    connectionSummary.overall,
+                  ),
+                  detail: connectionSummary.detail ?? copy.lastUpdated,
+                  tone: connectionSummary.tone,
+                  busy: _isBusyStatus(connectionSummary.overall),
+                ),
+                for (final source in sources)
+                  MetricCard(
+                    icon: _sourceIcon(source.id),
+                    label: _sourceLabel(copy, source.id),
+                    value: _connectionStatusLabel(copy, source.status),
+                    detail:
+                        source.detail ??
+                        _snapshotDetail(snapshot, source.id, copy),
+                    tone: source.tone,
+                    busy: _isBusyStatus(source.status),
+                  ),
+                for (final component in components)
+                  MetricCard(
+                    icon: Icons.memory_rounded,
+                    label: component.label,
+                    value: component.ok == true
+                        ? copy.online
+                        : component.ok == false
+                        ? copy.offline
+                        : copy.unknown,
+                    detail: component.detail ?? component.id,
+                    tone: component.ok == true
+                        ? StatusTone.good
+                        : component.ok == false
+                        ? StatusTone.bad
+                        : StatusTone.idle,
+                  ),
+              ],
             ),
-            for (final source in sources)
-              MetricCard(
-                icon: _sourceIcon(source.id),
-                label: _sourceLabel(copy, source.id),
-                value: _connectionStatusLabel(copy, source.status),
-                detail:
-                    source.detail ?? _snapshotDetail(snapshot, source.id, copy),
-                tone: source.tone,
-                busy: _isBusyStatus(source.status),
-              ),
+            if (issues.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              for (final issue in issues) ...[
+                _IssueCard(issue: issue),
+                const SizedBox(height: 10),
+              ],
+            ],
           ],
         );
       },
@@ -130,6 +162,12 @@ class _InterfacesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = endpointChecklistRows(snapshot);
+    final modules = snapshot?.result('agent.modules');
+    if (modules == null) {
+      return AppPanel(
+        child: _EndpointTable(copy: copy, rows: rows),
+      );
+    }
     return _ResponsiveTwoColumn(
       left: AppPanel(
         child: _EndpointTable(copy: copy, rows: rows),
@@ -138,8 +176,61 @@ class _InterfacesTab extends StatelessWidget {
         child: _RawCard(
           copy: copy,
           title: copy.diagnostics.controlAgentModules,
-          result: snapshot?.result('agent.modules'),
+          result: modules,
         ),
+      ),
+    );
+  }
+}
+
+class _IssueCard extends StatelessWidget {
+  const _IssueCard({required this.issue});
+
+  final DiagnosticIssueView issue;
+
+  @override
+  Widget build(BuildContext context) {
+    final details = <String>[
+      '${issue.component} / ${issue.stage}',
+      issue.code,
+      if (issue.detail != null && issue.detail!.isNotEmpty) issue.detail!,
+      if (issue.consecutiveFailures > 0)
+        'consecutive failures: ${issue.consecutiveFailures}',
+      if (issue.blockingCapabilities.isNotEmpty)
+        'affected: ${issue.blockingCapabilities.join(', ')}',
+      if (issue.firstSeenAt != null) 'first: ${issue.firstSeenAt}',
+      if (issue.lastSeenAt != null) 'latest: ${issue.lastSeenAt}',
+      if (issue.remediation != null && issue.remediation!.isNotEmpty)
+        'remediation: ${issue.remediation}',
+    ];
+    final isError = issue.severity.toLowerCase() == 'error';
+    return AppPanel(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            isError ? Icons.error_outline_rounded : Icons.warning_amber_rounded,
+            color: isError
+                ? context.consoleColors.bad
+                : context.consoleColors.warn,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  issue.summary,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                SelectableText(details.join('\n')),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -158,9 +249,18 @@ class _RawTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final availableEndpoints = diagnosticRawIds(snapshot);
+    final selectedId =
+        availableEndpoints.any(
+          (endpoint) => endpoint == controller.state.selectedRawId,
+        )
+        ? controller.state.selectedRawId
+        : availableEndpoints.isEmpty
+        ? null
+        : availableEndpoints.first;
     final selected = selectedRawResult(
       snapshot,
-      controller.state.selectedRawId,
+      selectedId ?? controller.state.selectedRawId,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,13 +277,10 @@ class _RawTab extends StatelessWidget {
                 ),
               ),
               DropdownButton<String>(
-                value: controller.state.selectedRawId,
+                value: selectedId,
                 items: [
-                  for (final endpoint in readEndpointCatalog)
-                    DropdownMenuItem(
-                      value: endpoint.id,
-                      child: Text(endpoint.id),
-                    ),
+                  for (final endpoint in availableEndpoints)
+                    DropdownMenuItem(value: endpoint, child: Text(endpoint)),
                 ],
                 onChanged: (value) {
                   if (value != null) controller.setSelectedRawId(value);
@@ -197,7 +294,7 @@ class _RawTab extends StatelessWidget {
           left: AppPanel(
             child: _RawCard(
               copy: copy,
-              title: controller.state.selectedRawId,
+              title: selectedId ?? controller.state.selectedRawId,
               result: selected,
               maxChars: 3200,
             ),
@@ -407,6 +504,7 @@ class _EndpointTable extends StatelessWidget {
             rows: [
               for (final row in rows)
                 DataRow(
+                  key: ValueKey(row.id),
                   cells: [
                     DataCell(Text(row.id)),
                     DataCell(
@@ -546,6 +644,9 @@ class _EventTable extends StatelessWidget {
         rows: [
           for (final event in events)
             DataRow(
+              key: ValueKey(
+                '${event.timestamp.microsecondsSinceEpoch}:${event.message}',
+              ),
               cells: [
                 DataCell(
                   Text(TimeOfDay.fromDateTime(event.timestamp).format(context)),
@@ -641,6 +742,8 @@ String _connectionStatusLabel(AppCopy copy, ConnectionOverallStatus status) {
     ConnectionOverallStatus.probing => copy.probing,
     ConnectionOverallStatus.recovering => copy.recovering,
     ConnectionOverallStatus.fallback => copy.status.pollingFallback,
+    ConnectionOverallStatus.timedOut =>
+      copy.language == AppLanguage.zh ? '连接超时' : 'Connection timed out',
   };
 }
 

@@ -1,0 +1,534 @@
+﻿{
+    "ok":  true,
+    "request_id":  "b8e6880a46be4713b4e4792d69a6b32e",
+    "data":  {
+                 "events":  [
+                                {
+                                    "id":  "a399220c5ac7471ebdbf465f8f4ba7ff",
+                                    "timestamp":  "2026-07-10T13:03:38.542Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/bridge/status completed",
+                                    "requestId":  "640375a7628f4fc1906554257dc8b9b3",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/bridge/status",
+                                                   "statusCode":  200,
+                                                   "durationMs":  1
+                                               }
+                                },
+                                {
+                                    "id":  "f1cce24740ad49f39f5305cc3241afbc",
+                                    "timestamp":  "2026-07-10T13:03:37.385Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "POST /api/v1/media/bridge/stop completed",
+                                    "requestId":  "7e60b8c695664587960bcb990454bee8",
+                                    "detail":  {
+                                                   "method":  "POST",
+                                                   "path":  "/api/v1/media/bridge/stop",
+                                                   "statusCode":  200,
+                                                   "durationMs":  1317
+                                               }
+                                },
+                                {
+                                    "id":  "20b2f7b1d5f749c98bcdd547a34325c7",
+                                    "timestamp":  "2026-07-10T13:03:37.384Z",
+                                    "level":  "INFO",
+                                    "module":  "media",
+                                    "event":  "media_bridge_stop",
+                                    "message":  "Media bridge stop requested",
+                                    "requestId":  "7e60b8c695664587960bcb990454bee8",
+                                    "detail":  {
+                                                   "kind":  "media_bridge",
+                                                   "configured":  true,
+                                                   "running":  false,
+                                                   "pid":  null,
+                                                   "uptimeMs":  0,
+                                                   "source":  "daemon",
+                                                   "ingressId":  "IN_Ay6ekaXiabG8",
+                                                   "latestFramePath":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+                                                   "fps":  8.8,
+                                                   "frames":  2,
+                                                   "lastFrameAt":  "2026-07-10T12:54:24.041+00:00",
+                                                   "stdoutTail":  [
+                                                                      "{\"event\":\"bridge.starting\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"whipEndpoint\":\"http://127.0.0.1:8080/whip\",\"latestFramePath\":\"E:\\\\develop\\\\reachy_mini_flutter\\\\edge-media\\\\latest-frame.jpg\"}",
+                                                                      "{\"event\":\"bridge.stats\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"frames\":0,\"fps\":0.0,\"lastFrameAt\":\"\",\"latestFramePath\":\"E:\\\\develop\\\\reachy_mini_flutter\\\\edge-media\\\\latest-frame.jpg\",\"error\":\"\"}",
+                                                                      "{\"event\":\"bridge.stats\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"frames\":2,\"fps\":8.8,\"lastFrameAt\":\"2026-07-10T12:54:24.041+00:00\",\"latestFramePath\":\"E:\\\\develop\\\\reachy_mini_flutter\\\\edge-media\\\\latest-frame.jpg\",\"error\":\"livekit_whip: gst-stream-error-quark: There is no codec present that can handle the stream\u0027s type. (6)\"}"
+                                                                  ],
+                                                   "stderrTail":  [
+                                                                      "\u0027D:/Anaconda3/Lib/site-packages/gstreamer_plugins_libs/lib/gio/modules\\giolibproxy.dll\u0027: æ¾ä¸å°æå®çæ¨¡åã",
+                                                                      "Failed to load module: D:/Anaconda3/Lib/site-packages/gstreamer_plugins_libs/lib/gio/modules\\giolibproxy.dll",
+                                                                      "{\"event\":\"bridge.error\",\"source\":\"daemon\",\"ingressId\":\"IN_Ay6ekaXiabG8\",\"error\":\"livekit_whip: gst-stream-error-quark: There is no codec present that can handle the stream\u0027s type. (6)\",\"debug\":\"net\\\\webrtc\\\\src\\\\webrtcsink\\\\imp.rs(4908): gstrswebrtc::webrtcsink::imp::BaseWebRTCSink::start_stream_discovery_if_needed::{{closure}} (): /GstPipeline:reachy-livekit-whip-media-bridge/GstWhipWebRTCSink:livekit_whip:\\nFailed to look up output caps: Unsupported caps: video/x-h264, codec_data=(buffer)0164001fffe1001d6764001facb402802dd80b50101014000003000400000300ca3c60ca8001000468ef3cb0fdf8f800, stream-format=(string)avc, alignment=(string)au, level=(string)3.1, profile=(string)high, width=(int)1280, height=(int)720, pixel-aspect-ratio=(fraction)1/1, framerate=(fraction)25/1, interlace-mode=(string)progressive, colorimetry=(string)bt709, chroma-site=(string)mpeg2, multiview-mode=(string)mono, multiview-flags=(GstVideoMultiviewFlagsSet)0:ffffffff:/right-view-first/left-flipped/left-flopped/right-flipped/right-flopped/half-aspect/mixed-mono, coded-picture-structure=(string)frame, chroma-format=(string)4:2:0, bit-depth-luma=(uint)8, bit-depth-chroma=(uint)8, parsed=(boolean)true, lcevc=(boolean)false\"}"
+                                                                  ],
+                                                   "metrics":  {
+                                                                   "event":  "bridge.stats",
+                                                                   "source":  "daemon",
+                                                                   "ingressId":  "IN_Ay6ekaXiabG8",
+                                                                   "frames":  2,
+                                                                   "fps":  8.8,
+                                                                   "lastFrameAt":  "2026-07-10T12:54:24.041+00:00",
+                                                                   "latestFramePath":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+                                                                   "error":  "livekit_whip: gst-stream-error-quark: There is no codec present that can handle the stream\u0027s type. (6)"
+                                                               },
+                                                   "state":  "exited",
+                                                   "startedAt":  1783688046.598597,
+                                                   "lastExitCode":  0,
+                                                   "lastError":  "livekit_whip: gst-stream-error-quark: There is no codec present that can handle the stream\u0027s type. (6)",
+                                                   "blockedReason":  ""
+                                               }
+                                },
+                                {
+                                    "id":  "e4a54c3fbfe74e2fbdbee8a4290bd340",
+                                    "timestamp":  "2026-07-10T13:03:13.234Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/status completed",
+                                    "requestId":  "98ca36980eef4288a6692b810cd47fa0",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/status",
+                                                   "statusCode":  200,
+                                                   "durationMs":  3
+                                               }
+                                },
+                                {
+                                    "id":  "268d670468fb4e69afd421613ef45d45",
+                                    "timestamp":  "2026-07-10T13:03:13.083Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "POST /api/v1/audio/bridge/stop completed",
+                                    "requestId":  "7ed60ad9cbde4ee69652d7749601ed5b",
+                                    "detail":  {
+                                                   "method":  "POST",
+                                                   "path":  "/api/v1/audio/bridge/stop",
+                                                   "statusCode":  200,
+                                                   "durationMs":  1262
+                                               }
+                                },
+                                {
+                                    "id":  "2287214d53404a48a84950b55d364e4f",
+                                    "timestamp":  "2026-07-10T13:03:13.082Z",
+                                    "level":  "INFO",
+                                    "module":  "audio",
+                                    "event":  "audio_bridge_stop",
+                                    "message":  "Audio bridge stop requested",
+                                    "requestId":  "7ed60ad9cbde4ee69652d7749601ed5b",
+                                    "detail":  {
+                                                   "kind":  "audio_bridge",
+                                                   "configured":  true,
+                                                   "running":  false,
+                                                   "pid":  null,
+                                                   "uptimeMs":  0,
+                                                   "source":  "daemon",
+                                                   "ingressId":  "",
+                                                   "latestFramePath":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+                                                   "fps":  0.0,
+                                                   "frames":  0,
+                                                   "lastFrameAt":  "",
+                                                   "stdoutTail":  [
+                                                                      "Daemon WebRTC client started; waiting for audio send chain",
+                                                                      "Starting audio bridge: ws://127.0.0.1:7880/reachy-mini-lan -\u003e ws://192.168.1.108:8443"
+                                                                  ],
+                                                   "stderrTail":  [
+                                                                      "\u0027D:/Anaconda3/Lib/site-packages/gstreamer_plugins_libs/lib/gio/modules\\giolibproxy.dll\u0027: æ¾ä¸å°æå®çæ¨¡åã",
+                                                                      "Failed to load module: D:/Anaconda3/Lib/site-packages/gstreamer_plugins_libs/lib/gio/modules\\giolibproxy.dll",
+                                                                      "No Reachy Mini Audio USB device found!",
+                                                                      "No camera_specs provided ï¿½ï¿½ defaulting to ReachyMiniLiteCamSpecs.",
+                                                                      "Error: gst-stream-error-quark: GStreamer encountered a general stream error. (1) net\\webrtc\\src\\webrtcsrc\\imp.rs(1735): gstrswebrtc::webrtcsrc::imp::BaseWebRTCSrc::connect_signaller::{{closure}}::{{closure}} (): /GstPipeline:audio_recorder/GstWebRTCSrc:webrtcsrc0:",
+                                                                      "Signalling error: Error message from server: Peer with ID \u0027\u0027 not found",
+                                                                      "Daemon audio send chain was not ready after 15s; LiveKit audio will be dropped until it appears",
+                                                                      "GStreamer error from livekit_audio: gst-stream-error-quark: GStreamer encountered a general stream error. (1) net\\webrtc\\src\\webrtcsrc\\imp.rs(1735): gstrswebrtc::webrtcsrc::imp::BaseWebRTCSrc::connect_signaller::{{closure}}::{{closure}} (): /GstPipeline:reachy-livekit-audio-bridge/GstLiveKitWebRTCSrc:livekit_audio:",
+                                                                      "Signalling error: Error: client error: 401 Unauthorized - no permissions to access the room"
+                                                                  ],
+                                                   "metrics":  {
+
+                                                               },
+                                                   "state":  "exited",
+                                                   "startedAt":  1783688437.6127787,
+                                                   "lastExitCode":  0,
+                                                   "lastError":  "",
+                                                   "blockedReason":  ""
+                                               }
+                                },
+                                {
+                                    "id":  "a6b738b1f12445e19b14476bf5829e99",
+                                    "timestamp":  "2026-07-10T13:02:39.597Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/recordings/status completed",
+                                    "requestId":  "571552d5798444a6aa6c1d7da275ceb3",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/recordings/status",
+                                                   "statusCode":  200,
+                                                   "durationMs":  1
+                                               }
+                                },
+                                {
+                                    "id":  "07c3004e305440d8bf595f32fd37c5de",
+                                    "timestamp":  "2026-07-10T13:02:06.481Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/status completed",
+                                    "requestId":  "e1582e742e9046139f19f7534b53b41c",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/status",
+                                                   "statusCode":  200,
+                                                   "durationMs":  3
+                                               }
+                                },
+                                {
+                                    "id":  "48798b93de8245bcb33d4430850ab17f",
+                                    "timestamp":  "2026-07-10T13:00:56.251Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/status completed",
+                                    "requestId":  "da05d06ad61645c4a14100aa68a8ca6b",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/status",
+                                                   "statusCode":  200,
+                                                   "durationMs":  8
+                                               }
+                                },
+                                {
+                                    "id":  "9ab7939e4dd34db4bfaa29297648d14f",
+                                    "timestamp":  "2026-07-10T13:00:37.615Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "POST /api/v1/audio/bridge/start completed",
+                                    "requestId":  "c22c9ad7f7284520b14a97e806987cb2",
+                                    "detail":  {
+                                                   "method":  "POST",
+                                                   "path":  "/api/v1/audio/bridge/start",
+                                                   "statusCode":  200,
+                                                   "durationMs":  16
+                                               }
+                                },
+                                {
+                                    "id":  "b8acddb853d246b69365ac79bb39e717",
+                                    "timestamp":  "2026-07-10T13:00:37.614Z",
+                                    "level":  "INFO",
+                                    "module":  "audio",
+                                    "event":  "audio_bridge_start",
+                                    "message":  "Audio bridge start requested",
+                                    "requestId":  "c22c9ad7f7284520b14a97e806987cb2",
+                                    "detail":  {
+                                                   "kind":  "audio_bridge",
+                                                   "configured":  true,
+                                                   "running":  true,
+                                                   "pid":  32096,
+                                                   "uptimeMs":  1,
+                                                   "source":  "daemon",
+                                                   "ingressId":  "",
+                                                   "latestFramePath":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+                                                   "fps":  0.0,
+                                                   "frames":  0,
+                                                   "lastFrameAt":  "",
+                                                   "stdoutTail":  [
+
+                                                                  ],
+                                                   "stderrTail":  [
+
+                                                                  ],
+                                                   "metrics":  {
+
+                                                               },
+                                                   "state":  "running",
+                                                   "startedAt":  1783688437.6127787,
+                                                   "lastExitCode":  null,
+                                                   "lastError":  "",
+                                                   "blockedReason":  ""
+                                               }
+                                },
+                                {
+                                    "id":  "13252589c17b4957854dab1e3eb00187",
+                                    "timestamp":  "2026-07-10T13:00:10.609Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/status completed",
+                                    "requestId":  "456b9adb15a04cea8917abbd17997064",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/status",
+                                                   "statusCode":  200,
+                                                   "durationMs":  7
+                                               }
+                                },
+                                {
+                                    "id":  "fdb4737870844d7ca35378d9ad6d0589",
+                                    "timestamp":  "2026-07-10T12:59:40.257Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/status completed",
+                                    "requestId":  "a8e79290378d43e0921ec410e38f47b5",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/status",
+                                                   "statusCode":  200,
+                                                   "durationMs":  7
+                                               }
+                                },
+                                {
+                                    "id":  "f99392ee06dc4945beca45d4cf48a434",
+                                    "timestamp":  "2026-07-10T12:59:25.110Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/logs completed",
+                                    "requestId":  "e17c9be8fdd2489bb635fefa6e7d78c2",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/logs",
+                                                   "statusCode":  200,
+                                                   "durationMs":  1
+                                               }
+                                },
+                                {
+                                    "id":  "bc699cb6f2664994b70a699277f741b9",
+                                    "timestamp":  "2026-07-10T12:59:12.750Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/library/files completed",
+                                    "requestId":  "7547a73e137347fe83dbcbe33a7bf358",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/library/files",
+                                                   "statusCode":  200,
+                                                   "durationMs":  13
+                                               }
+                                },
+                                {
+                                    "id":  "37803667ec1340af87a3a19c6360d364",
+                                    "timestamp":  "2026-07-10T12:59:12.736Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/library/status completed",
+                                    "requestId":  "82e333a204b649439470887f60002a76",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/library/status",
+                                                   "statusCode":  200,
+                                                   "durationMs":  6
+                                               }
+                                },
+                                {
+                                    "id":  "99332401d7bd40ca98d9834549a70b31",
+                                    "timestamp":  "2026-07-10T12:59:12.688Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "POST /api/v1/media/screenshots completed",
+                                    "requestId":  "2d01d113922247af9ad4e540180e7c94",
+                                    "detail":  {
+                                                   "method":  "POST",
+                                                   "path":  "/api/v1/media/screenshots",
+                                                   "statusCode":  200,
+                                                   "durationMs":  6
+                                               }
+                                },
+                                {
+                                    "id":  "2cf02de7d01445a4a5e7308048849f5f",
+                                    "timestamp":  "2026-07-10T12:59:12.688Z",
+                                    "level":  "INFO",
+                                    "module":  "media",
+                                    "event":  "screenshot_captured",
+                                    "message":  "Screenshot captured from latest decoded frame",
+                                    "requestId":  "2d01d113922247af9ad4e540180e7c94",
+                                    "detail":  {
+                                                   "ok":  true,
+                                                   "id":  "Y2FwdHVyZXMvMjAyNi0wNy0xMC9yZWFjaHktc2NyZWVuc2hvdC0yMDI2MDcxMC0yMDU5MTIuanBn",
+                                                   "name":  "reachy-screenshot-20260710-205912.jpg",
+                                                   "relativePath":  "captures/2026-07-10/reachy-screenshot-20260710-205912.jpg",
+                                                   "mediaType":  "image/jpeg",
+                                                   "capture":  {
+                                                                   "source":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+                                                                   "path":  "E:\\develop\\reachy_mini_flutter\\edge-media\\captures\\2026-07-10\\reachy-screenshot-20260710-205912.jpg"
+                                                               }
+                                               }
+                                },
+                                {
+                                    "id":  "25d88f26d04643abaf127a543ec20875",
+                                    "timestamp":  "2026-07-10T12:56:34.001Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/logs completed",
+                                    "requestId":  "996ec6d8afbb4901afbcbaa88309e0d6",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/logs",
+                                                   "statusCode":  200,
+                                                   "durationMs":  2
+                                               }
+                                },
+                                {
+                                    "id":  "8619eb1f46a04b5eac0ec70574157960",
+                                    "timestamp":  "2026-07-10T12:54:45.215Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/bridge/status completed",
+                                    "requestId":  "d570dacff2b34d24b2207662f140b9fd",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/bridge/status",
+                                                   "statusCode":  200,
+                                                   "durationMs":  1
+                                               }
+                                },
+                                {
+                                    "id":  "dfd69ae24dcb45a8b6b8c244aab4f21d",
+                                    "timestamp":  "2026-07-10T12:54:18.588Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/bridge/status completed",
+                                    "requestId":  "c2537aeeb0094145b168189e5c643202",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/bridge/status",
+                                                   "statusCode":  200,
+                                                   "durationMs":  1
+                                               }
+                                },
+                                {
+                                    "id":  "b023658060f6464fa35bec9eff87aee8",
+                                    "timestamp":  "2026-07-10T12:54:06.600Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "POST /api/v1/media/bridge/start completed",
+                                    "requestId":  "3d697148830942558473c2753c0af2b4",
+                                    "detail":  {
+                                                   "method":  "POST",
+                                                   "path":  "/api/v1/media/bridge/start",
+                                                   "statusCode":  200,
+                                                   "durationMs":  3807
+                                               }
+                                },
+                                {
+                                    "id":  "6fb1af9526bd4752922dc2ec4f2fbfac",
+                                    "timestamp":  "2026-07-10T12:54:06.600Z",
+                                    "level":  "INFO",
+                                    "module":  "media",
+                                    "event":  "media_bridge_start",
+                                    "message":  "Media bridge start requested",
+                                    "requestId":  "3d697148830942558473c2753c0af2b4",
+                                    "detail":  {
+                                                   "kind":  "media_bridge",
+                                                   "configured":  true,
+                                                   "running":  true,
+                                                   "pid":  42992,
+                                                   "uptimeMs":  1,
+                                                   "source":  "daemon",
+                                                   "ingressId":  "IN_Ay6ekaXiabG8",
+                                                   "latestFramePath":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+                                                   "fps":  0.0,
+                                                   "frames":  0,
+                                                   "lastFrameAt":  "",
+                                                   "stdoutTail":  [
+
+                                                                  ],
+                                                   "stderrTail":  [
+
+                                                                  ],
+                                                   "metrics":  {
+
+                                                               },
+                                                   "state":  "running",
+                                                   "startedAt":  1783688046.598597,
+                                                   "lastExitCode":  null,
+                                                   "lastError":  "",
+                                                   "blockedReason":  "",
+                                                   "whipEndpoint":  "http://127.0.0.1:8080/whip"
+                                               }
+                                },
+                                {
+                                    "id":  "d8d8fc7c0ff14730b87f475ee0a8f633",
+                                    "timestamp":  "2026-07-10T12:54:02.784Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "POST /api/v1/livekit/token completed",
+                                    "requestId":  "3cc183409e994eed8b344a888dee6d57",
+                                    "detail":  {
+                                                   "method":  "POST",
+                                                   "path":  "/api/v1/livekit/token",
+                                                   "statusCode":  200,
+                                                   "durationMs":  93
+                                               }
+                                },
+                                {
+                                    "id":  "0e6f3a0339374b9fb985e1d8ebe69bc3",
+                                    "timestamp":  "2026-07-10T12:54:02.783Z",
+                                    "level":  "INFO",
+                                    "module":  "livekit",
+                                    "event":  "token_issued",
+                                    "message":  "LiveKit room token issued",
+                                    "requestId":  "3cc183409e994eed8b344a888dee6d57",
+                                    "detail":  {
+                                                   "room":  "reachy-mini-lan",
+                                                   "identity":  "flutter-1783688042678"
+                                               }
+                                },
+                                {
+                                    "id":  "ff3faab975494ae59e3e0907fd0f8315",
+                                    "timestamp":  "2026-07-10T12:53:53.320Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/media/status completed",
+                                    "requestId":  "996db800d8934870a9a76fe1cb8edfd9",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/media/status",
+                                                   "statusCode":  200,
+                                                   "durationMs":  13
+                                               }
+                                },
+                                {
+                                    "id":  "758a6629d69c424cbf52f7c631320771",
+                                    "timestamp":  "2026-07-10T12:50:56.508Z",
+                                    "level":  "INFO",
+                                    "module":  "http",
+                                    "event":  "request_completed",
+                                    "message":  "GET /api/v1/health completed",
+                                    "requestId":  "b4e2d46e4dea48f9ba2444f05b581fa6",
+                                    "detail":  {
+                                                   "method":  "GET",
+                                                   "path":  "/api/v1/health",
+                                                   "statusCode":  200,
+                                                   "durationMs":  2
+                                               }
+                                },
+                                {
+                                    "id":  "c99dc6eb4eb54639a61cfedd518c1638",
+                                    "timestamp":  "2026-07-10T12:50:45.296Z",
+                                    "level":  "INFO",
+                                    "module":  "edge",
+                                    "event":  "service_started",
+                                    "message":  "Windows Edge Backend foundation started",
+                                    "detail":  {
+                                                   "version":  "0.1.0"
+                                               }
+                                }
+                            ],
+                 "retentionLimit":  200
+             },
+    "error":  null
+}

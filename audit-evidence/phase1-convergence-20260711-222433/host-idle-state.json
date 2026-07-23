@@ -1,0 +1,23 @@
+﻿{
+    "observedAt":  "2026-07-11T22:26:03.7719178+08:00",
+    "edgeService":  {
+                        "Name":  "ReachyMiniEdge",
+                        "Status":  4,
+                        "StartType":  2
+                    },
+    "edgeProcess":  {
+                        "pid":  47016,
+                        "workingSetBytes":  77312000,
+                        "privateBytes":  57208832,
+                        "threadCount":  7
+                    },
+    "runStateExists":  false,
+    "bridgeProcesses":  [
+
+                        ],
+    "latestFrame":  {
+                        "FullName":  "E:\\develop\\reachy_mini_flutter\\edge-media\\latest-frame.jpg",
+                        "Length":  64658,
+                        "LastWriteTimeUtc":  "\/Date(1783732260125)\/"
+                    }
+}

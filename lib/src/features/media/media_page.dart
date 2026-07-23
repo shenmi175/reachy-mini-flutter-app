@@ -1,53 +1,89 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 
 import '../../app/app_copy.dart';
 import '../../core/config/app_config.dart';
 import '../../core/logging/event_log.dart';
 import '../../features/control/command_controller.dart';
 import '../../features/control/control_panels.dart';
-import '../../features/overview/overview_controller.dart';
 import '../../services/commands/reachy_command_models.dart';
-import '../../services/endpoints/agent_catalog.dart';
+import '../../services/endpoints/edge_catalog.dart';
 import '../../services/http/url_builder.dart';
-import '../../services/monitoring/monitoring_snapshot.dart';
 import '../../services/monitoring/runtime_mode.dart';
-import '../../services/webrtc/reachy_webrtc_runtime.dart';
 import '../../shared/theme/console_theme.dart';
 import '../../shared/widgets/widgets.dart';
 import 'media_controller.dart';
 import 'media_models.dart';
 
-class MediaPage extends StatelessWidget {
+class MediaPage extends StatefulWidget {
   const MediaPage({
     super.key,
-    required this.agentOnline,
     required this.commandState,
     required this.config,
     required this.controller,
     required this.copy,
     required this.events,
     required this.onCommand,
-    required this.overviewState,
     required this.runtimeMode,
   });
 
-  final bool agentOnline;
   final CommandState commandState;
   final AppConfig config;
   final MediaController controller;
   final AppCopy copy;
   final List<EventLogEntry> events;
   final CommandIntentHandler onCommand;
-  final OverviewState overviewState;
   final RuntimeMode runtimeMode;
 
   @override
+  State<MediaPage> createState() => _MediaPageState();
+}
+
+class _MediaPageState extends State<MediaPage> {
+  int _lastNoticeSequence = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_handleControllerNotice);
+  }
+
+  @override
+  void didUpdateWidget(covariant MediaPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.controller, widget.controller)) {
+      oldWidget.controller.removeListener(_handleControllerNotice);
+      widget.controller.addListener(_handleControllerNotice);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_handleControllerNotice);
+    super.dispose();
+  }
+
+  void _handleControllerNotice() {
+    final notice = widget.controller.state.operationNotice;
+    if (notice == null || notice.sequence <= _lastNoticeSequence || !mounted) {
+      return;
+    }
+    _lastNoticeSequence = notice.sequence;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(notice.message),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final state = controller.state;
+    final state = widget.controller.state;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -55,49 +91,36 @@ class MediaPage extends StatelessWidget {
           child: SegmentedTabs<MediaTab>(
             selected: state.tab,
             values: MediaTab.values,
-            labelBuilder: (tab) => _tabLabel(copy, tab),
+            labelBuilder: (tab) => _tabLabel(widget.copy, tab),
             onChanged: (tab) {
-              controller.setTab(tab, copy.media);
-              if (tab == MediaTab.library) {
-                unawaited(controller.refresh(config));
-              }
+              widget.controller.setTab(tab, widget.copy.media);
             },
           ),
         ),
         const SizedBox(height: 14),
         switch (state.tab) {
           MediaTab.camera => _CameraTab(
-            agentOnline: agentOnline,
-            config: config,
-            controller: controller,
-            copy: copy,
-            events: events,
-            snapshot: overviewState.snapshot,
-            state: state,
-          ),
-          MediaTab.library => _LibraryTab(
-            config: config,
-            controller: controller,
-            copy: copy,
+            config: widget.config,
+            controller: widget.controller,
+            copy: widget.copy,
+            events: widget.events,
             state: state,
           ),
           MediaTab.audio => _AudioTab(
-            agentOnline: agentOnline,
-            commandState: commandState,
-            config: config,
-            controller: controller,
-            copy: copy,
-            onCommand: onCommand,
-            snapshot: overviewState.snapshot,
-            runtimeMode: runtimeMode,
+            commandState: widget.commandState,
+            config: widget.config,
+            controller: widget.controller,
+            copy: widget.copy,
+            onCommand: widget.onCommand,
+            runtimeMode: widget.runtimeMode,
           ),
           MediaTab.bluetooth => _BluetoothTab(
-            agentOnline: agentOnline,
-            commandState: commandState,
-            copy: copy,
-            onCommand: onCommand,
-            snapshot: overviewState.snapshot,
-            runtimeMode: runtimeMode,
+            commandState: widget.commandState,
+            config: widget.config,
+            controller: widget.controller,
+            copy: widget.copy,
+            onCommand: widget.onCommand,
+            runtimeMode: widget.runtimeMode,
           ),
         },
       ],
@@ -107,107 +130,88 @@ class MediaPage extends StatelessWidget {
 
 class _CameraTab extends StatelessWidget {
   const _CameraTab({
-    required this.agentOnline,
     required this.config,
     required this.controller,
     required this.copy,
     required this.events,
-    required this.snapshot,
     required this.state,
   });
 
-  final bool agentOnline;
   final AppConfig config;
   final MediaController controller;
   final AppCopy copy;
   final List<EventLogEntry> events;
-  final MonitoringSnapshot? snapshot;
   final MediaState state;
 
   @override
   Widget build(BuildContext context) {
-    final media = normalizeMediaSnapshot(
-      mediaSnapshotValue(snapshot, 'daemon.media'),
-    );
-    final mediaRuntime = normalizeMediaRuntime(
-      mediaSnapshotValue(snapshot, 'daemon.media_runtime') ?? media.raw,
-    );
-    final cameraRuntime = mediaRuntime.camera;
-    final cameraPayload = mediaSnapshotValue(snapshot, 'daemon.camera');
-    final sources = normalizeCameraSources(cameraPayload);
-    final primarySource = sources.isEmpty ? null : sources.first;
-    final cameraDiagnostic = primarySource == null
-        ? _cameraCatalogDiagnostic(cameraPayload)
-        : primarySource.diagnosticCode;
-    final sourceReady = primarySource?.ready == true;
-    final livePreviewAvailable = !_cameraHardUnavailable(
-      media,
-      primarySource,
-      cameraDiagnostic,
-    );
-    final cameraStatusReady =
-        primarySource != null && sourceReady && livePreviewAvailable;
-    final libraryStatus = normalizeMediaLibraryStatus(state.libraryStatus);
-    final mediaRootWritable =
-        state.libraryStatus == null || libraryStatus.ready;
-    final captureAvailable = livePreviewAvailable && mediaRootWritable;
-    final webRtc = state.webRtc;
+    final edge = state.runtime;
+    final cameraDiagnostic = !edge.available
+        ? copy.media.edgeServiceOffline
+        : !edge.daemonAvailable
+        ? copy.media.daemonCameraOffline
+        : edge.errorMessage.isNotEmpty
+        ? edge.errorMessage
+        : _edgeVideoStateLabel(copy, edge);
+    final livePreviewAvailable =
+        edge.available && edge.daemonAvailable && edge.videoState != 'faulted';
+    final liveKit = state.liveKit;
     final recording = normalizeRecordingStatus(state.recordingStatus);
-    final recordingBlockedReason = _recordingBlockedReason(
+    final recordingBlockedReason = _edgeRecordingBlockedReason(
       copy: copy,
-      agentOnline: agentOnline,
-      livePreviewAvailable: livePreviewAvailable,
-      mediaRootWritable: mediaRootWritable,
-      recording: recording,
-      webRtc: webRtc,
+      runtime: edge,
     );
-    final recordingAvailable = recordingBlockedReason == null;
-    final mixer = normalizeAudioMixer(_audioMixerSnapshotValue(snapshot));
-    final fpsLabel = _webRtcFpsLabel(webRtc);
-    final sourceName = primarySource?.name ?? 'Agent Local Camera';
-    final resolution = _cameraResolutionLabel(
-      mediaSnapshotValue(snapshot, 'daemon.camera'),
+    final fpsLabel = edge.videoFps <= 0
+        ? _liveKitStatsLabel(liveKit)
+        : '${edge.videoFps.toStringAsFixed(1)} FPS';
+    final sourceName = _localizedText(
+      copy,
+      'Reachy daemon 摄像头 / Edge 原生 LiveKit',
+      'Reachy daemon camera / Edge native LiveKit',
     );
+    final resolution = edge.videoWidth > 0 && edge.videoHeight > 0
+        ? '${edge.videoWidth} x ${edge.videoHeight}'
+        : '--';
     return Column(
       children: [
         _MetricGrid(
           children: [
             MetricCard(
               icon: Icons.dns_outlined,
-              label: copy.media.daemonMediaStatus,
-              value: _daemonCameraRuntimeLabel(copy, media, cameraRuntime),
-              detail: cameraRuntime.known ? cameraRuntime.detail : media.detail,
-              tone: cameraRuntime.running
+              label: copy.media.edgeMediaRuntime,
+              value: _edgeVideoStateLabel(copy, edge),
+              detail: edge.available
+                  ? 'revision ${edge.revision} / ${edge.observedAt}'
+                  : _localizedText(
+                      copy,
+                      'Edge 服务未运行',
+                      'Edge service is not running',
+                    ),
+              tone: edge.videoLive
                   ? StatusTone.good
-                  : media.available
+                  : edge.available
                   ? StatusTone.idle
-                  : StatusTone.warn,
+                  : StatusTone.bad,
             ),
             MetricCard(
               icon: Icons.videocam_outlined,
-              label: 'Agent Camera',
-              value: _webRtcLabel(copy, webRtc.status),
-              detail: webRtc.detail.isEmpty
-                  ? copy.media.webRtcDeferred
-                  : webRtc.detail,
-              tone: _webRtcTone(webRtc.status),
+              label: 'LiveKit',
+              value: _liveKitLabel(copy, liveKit.status),
+              detail: liveKit.detail.isEmpty
+                  ? 'LiveKit video starts after you click Start live video'
+                  : liveKit.detail,
+              tone: _liveKitTone(liveKit.status),
             ),
             MetricCard(
               icon: Icons.photo_camera_outlined,
               label: copy.media.cameraSources,
-              value: '${sources.length}',
-              detail: sourceReady
-                  ? sourceName
-                  : '$sourceName / $cameraDiagnostic',
-              tone: sources.isEmpty
-                  ? StatusTone.idle
-                  : sourceReady
-                  ? StatusTone.good
-                  : StatusTone.warn,
+              value: edge.daemonAvailable ? '1' : '0',
+              detail: sourceName,
+              tone: edge.daemonAvailable ? StatusTone.good : StatusTone.bad,
             ),
             MetricCard(
               icon: Icons.fit_screen_outlined,
-              label: _localizedText(copy, '当前分辨率', 'Current resolution'),
+              label: copy.media.currentResolution,
               value: resolution,
               detail: fpsLabel,
               tone: resolution == '--' ? StatusTone.idle : StatusTone.info,
@@ -218,7 +222,7 @@ class _CameraTab extends StatelessWidget {
           const SizedBox(height: 12),
           StatusPill(
             icon: Icons.error_outline_rounded,
-            label: _localizedText(copy, '媒体操作失败', 'Media operation failed'),
+            label: copy.media.mediaOperationFailed,
             value: _mediaOperationErrorLabel(copy, state.errorMessage!),
             tone: StatusTone.bad,
             expanded: true,
@@ -229,32 +233,23 @@ class _CameraTab extends StatelessWidget {
           builder: (context, constraints) {
             final wide = constraints.maxWidth >= 1120;
             final preview = _CameraPreviewDashboard(
-              agentOnline: agentOnline,
-              captureAvailable: captureAvailable,
               cameraDiagnostic: cameraDiagnostic,
               config: config,
               controller: controller,
               copy: copy,
-              livePreviewAvailable: livePreviewAvailable,
               fpsLabel: fpsLabel,
               recording: recording,
-              recordingAvailable: recordingAvailable,
               recordingBlockedReason: recordingBlockedReason,
               state: state,
             );
             final controls = _CameraControlDashboard(
-              agentOnline: agentOnline,
-              captureAvailable: captureAvailable,
               cameraDiagnostic: cameraDiagnostic,
               config: config,
               controller: controller,
               copy: copy,
               livePreviewAvailable: livePreviewAvailable,
-              mixer: mixer,
               recording: recording,
-              recordingAvailable: recordingAvailable,
               recordingBlockedReason: recordingBlockedReason,
-              sourceReady: cameraStatusReady,
               sourceName: sourceName,
               state: state,
             );
@@ -279,10 +274,14 @@ class _CameraTab extends StatelessWidget {
           const SizedBox(height: 14),
           StatusPill(
             icon: Icons.movie_creation_outlined,
-            label: _localizedText(copy, '最近录制', 'Last recording'),
+            label: recording.recoveredFromMediaRoot
+                ? copy.media.recoveredRecordingUnverified
+                : copy.media.recentRecording,
             value:
-                '${_formatDurationMs(recording.durationMs)} · ${_formatMediaBytes(recording.sizeBytes)} · ${recording.videoCodec}/${recording.audioCodec}',
-            tone: recording.hasAudio ? StatusTone.good : StatusTone.warn,
+                '${_formatDurationMs(recording.durationMs)} · ${_formatMediaBytes(recording.sizeBytes)} · ${recording.videoCodec}${recording.hasAudio ? '/${recording.audioCodec}' : ''}',
+            tone: recording.recoveredFromMediaRoot
+                ? StatusTone.warn
+                : StatusTone.good,
             expanded: true,
           ),
         ],
@@ -295,50 +294,48 @@ class _CameraTab extends StatelessWidget {
 
 class _CameraPreviewDashboard extends StatelessWidget {
   const _CameraPreviewDashboard({
-    required this.agentOnline,
-    required this.captureAvailable,
     required this.cameraDiagnostic,
     required this.config,
     required this.controller,
     required this.copy,
-    required this.livePreviewAvailable,
     required this.fpsLabel,
     required this.recording,
-    required this.recordingAvailable,
     required this.recordingBlockedReason,
     required this.state,
   });
 
-  final bool agentOnline;
-  final bool captureAvailable;
   final String cameraDiagnostic;
   final AppConfig config;
   final MediaController controller;
   final AppCopy copy;
-  final bool livePreviewAvailable;
   final String fpsLabel;
   final MediaRecordingSummary recording;
-  final bool recordingAvailable;
   final String? recordingBlockedReason;
   final MediaState state;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.consoleColors;
-    final webRtc = state.webRtc;
+    final liveKit = state.liveKit;
+    final runtime = state.runtime;
     final liveVideo =
-        webRtc.status == DaemonWebRtcSessionStatus.live &&
-        (webRtc.frameFresh || webRtc.surface?.rendererVisibleFrame == true);
+        runtime.videoLive &&
+        liveKit.status == LiveKitSessionStatus.live &&
+        liveKit.surface?.hasVideo == true;
     final placeholder = EmptyState(
       icon: Icons.videocam_off_outlined,
-      title: webRtc.status == DaemonWebRtcSessionStatus.error
+      title: !runtime.available || liveKit.status == LiveKitSessionStatus.error
           ? copy.media.webRtcError
           : copy.media.camera,
-      description: webRtc.status == DaemonWebRtcSessionStatus.error
-          ? webRtc.detail
-          : webRtc.capabilities.available
-          ? copy.media.webRtcDeferred
-          : copy.media.webRtcRuntimeUnavailable,
+      description: !runtime.available
+          ? _localizedText(copy, 'Edge 服务未运行', 'Edge service is not running')
+          : !runtime.daemonAvailable
+          ? copy.media.daemonCameraOffline
+          : liveKit.status == LiveKitSessionStatus.error
+          ? liveKit.detail
+          : liveKit.capabilities.available
+          ? copy.media.liveKitReadyHint
+          : 'LiveKit runtime is unavailable',
     );
     return AspectRatio(
       aspectRatio: 16 / 9,
@@ -361,19 +358,9 @@ class _CameraPreviewDashboard extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               Center(
-                child: webRtc.frameUrl.isNotEmpty
-                    ? _AgentFramePreview(
-                        frameUri: agentHttpUri(
-                          config,
-                          AgentEndpoints.mediaCameraFrame,
-                        ),
-                        running:
-                            webRtc.status == DaemonWebRtcSessionStatus.live &&
-                            webRtc.frameFresh,
-                        placeholder: placeholder,
-                      )
-                    : webRtc.surface?.buildView(placeholder: placeholder) ??
-                          placeholder,
+                child:
+                    liveKit.surface?.buildView(placeholder: placeholder) ??
+                    placeholder,
               ),
               Positioned.fill(
                 child: IgnorePointer(
@@ -392,16 +379,17 @@ class _CameraPreviewDashboard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (webRtc.running && !liveVideo)
+              if ((liveKit.running || runtime.videoState == 'starting') &&
+                  !liveVideo)
                 Center(
                   child: _VideoWaitingOverlay(
                     title: 'WAIT',
-                    detail: webRtc.detail.isEmpty
-                        ? 'WebRTC connected; waiting for video frames'
-                        : webRtc.detail,
+                    detail: liveKit.detail.isEmpty
+                        ? 'LiveKit connected; waiting for robot video track'
+                        : liveKit.detail,
                   ),
                 ),
-              if (!webRtc.running && !livePreviewAvailable)
+              if (!runtime.available || runtime.videoState == 'faulted')
                 Center(
                   child: _VideoWaitingOverlay(
                     title: 'ERROR',
@@ -415,16 +403,16 @@ class _CameraPreviewDashboard extends StatelessWidget {
                   icon: Icons.circle,
                   label: liveVideo
                       ? 'LIVE'
-                      : !livePreviewAvailable && !webRtc.running
+                      : !runtime.available || runtime.videoState == 'faulted'
                       ? 'ERROR'
-                      : webRtc.running
+                      : liveKit.running
                       ? 'WAIT'
                       : copy.status.ready,
                   tone: liveVideo
                       ? StatusTone.good
-                      : !livePreviewAvailable && !webRtc.running
+                      : !runtime.available || runtime.videoState == 'faulted'
                       ? StatusTone.bad
-                      : webRtc.running
+                      : liveKit.running
                       ? StatusTone.warn
                       : StatusTone.idle,
                 ),
@@ -464,7 +452,7 @@ class _CameraPreviewDashboard extends StatelessWidget {
                           : Icons.photo_camera_outlined,
                       tooltip: copy.media.captureStill,
                       onPressed:
-                          !agentOnline || state.capturing || !captureAvailable
+                          state.capturing || !runtime.canScreenshot.allowed
                           ? null
                           : () => unawaited(
                               controller.captureStill(config, copy.media),
@@ -475,13 +463,13 @@ class _CameraPreviewDashboard extends StatelessWidget {
                           ? Icons.stop_circle_outlined
                           : Icons.fiber_manual_record_outlined,
                       tooltip: recording.running
-                          ? _localizedText(copy, '停止录制', 'Stop recording')
-                          : recordingBlockedReason ??
-                                _localizedText(copy, '开始录制', 'Start recording'),
+                          ? copy.media.stopRecording
+                          : recordingBlockedReason ?? copy.media.startRecording,
                       onPressed:
-                          !agentOnline ||
-                              state.recordingBusy ||
-                              (!recording.running && !recordingAvailable)
+                          state.recordingBusy ||
+                              (recording.running
+                                  ? !runtime.canStopRecording.allowed
+                                  : !runtime.canStartRecording.allowed)
                           ? null
                           : () => unawaited(
                               recording.running
@@ -510,41 +498,31 @@ class _CameraPreviewDashboard extends StatelessWidget {
 
 class _CameraControlDashboard extends StatelessWidget {
   const _CameraControlDashboard({
-    required this.agentOnline,
-    required this.captureAvailable,
     required this.cameraDiagnostic,
     required this.config,
     required this.controller,
     required this.copy,
     required this.livePreviewAvailable,
-    required this.mixer,
     required this.recording,
-    required this.recordingAvailable,
     required this.recordingBlockedReason,
-    required this.sourceReady,
     required this.sourceName,
     required this.state,
   });
 
-  final bool agentOnline;
-  final bool captureAvailable;
   final String cameraDiagnostic;
   final AppConfig config;
   final MediaController controller;
   final AppCopy copy;
   final bool livePreviewAvailable;
-  final AudioMixerSummary mixer;
   final MediaRecordingSummary recording;
-  final bool recordingAvailable;
   final String? recordingBlockedReason;
-  final bool sourceReady;
   final String sourceName;
   final MediaState state;
 
   @override
   Widget build(BuildContext context) {
-    final webRtc = state.webRtc;
-    final bluetoothPriority = _cameraBluetoothInterlockActive();
+    final liveKit = state.liveKit;
+    final bluetoothPriority = state.runtime.bluetoothRunning;
     return AppPanel(
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -553,33 +531,47 @@ class _CameraControlDashboard extends StatelessWidget {
             config: config,
             controller: controller,
             copy: copy,
-            agentOnline: agentOnline,
-            captureAvailable: captureAvailable,
-            livePreviewAvailable: livePreviewAvailable,
             recording: recording,
-            recordingAvailable: recordingAvailable,
             recordingBlockedReason: recordingBlockedReason,
             state: state,
-            webRtc: webRtc,
+            liveKit: liveKit,
           );
           final status = _StatusOverview(
-            cameraDetail: cameraDiagnostic,
-            cameraReady: sourceReady,
             copy: copy,
-            mixer: mixer,
-            webRtc: webRtc,
+            runtime: state.runtime,
+            localVideoVisible:
+                liveKit.status == LiveKitSessionStatus.live &&
+                liveKit.surface?.hasVideo == true,
           );
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _SectionTitle(
                 icon: Icons.photo_camera_outlined,
-                title: _localizedText(copy, '摄像头控制', 'Camera control'),
+                title: copy.media.cameraControl,
                 subtitle: copy.media.manualTraffic,
+              ),
+              Material(
+                type: MaterialType.transparency,
+                child: SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  value: state.runtime.captureEnabled,
+                  onChanged: state.runtime.available
+                      ? (enabled) => unawaited(
+                          controller.setCaptureEnabled(config, enabled),
+                        )
+                      : null,
+                  title: Text(copy.media.captureMaster),
+                  subtitle: Text(
+                    state.runtime.captureEnabled
+                        ? copy.media.captureOnDemand
+                        : copy.media.captureDisabled,
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
               _ReadOnlySourceSelector(
-                label: _localizedText(copy, '流媒体源', 'Stream source'),
+                label: copy.media.streamSource,
                 value: livePreviewAvailable
                     ? sourceName
                     : '$sourceName / $cameraDiagnostic',
@@ -608,8 +600,8 @@ class _CameraControlDashboard extends StatelessWidget {
                   label: 'Agent Camera',
                   value: _localizedText(
                     copy,
-                    '蓝牙音乐优先，停止蓝牙音频后再启动实时画面',
-                    'Bluetooth music has priority; stop Bluetooth audio before live video',
+                    '蓝牙继续播放 · 机器人实时音频与 PTT 已暂停',
+                    'Bluetooth continues; robot live audio and PTT are paused',
                   ),
                   tone: StatusTone.warn,
                   expanded: true,
@@ -623,185 +615,180 @@ class _CameraControlDashboard extends StatelessWidget {
   }
 }
 
-class _AgentFramePreview extends StatefulWidget {
-  const _AgentFramePreview({
-    required this.frameUri,
-    required this.placeholder,
-    required this.running,
-  });
-
-  final Uri frameUri;
-  final Widget placeholder;
-  final bool running;
-
-  @override
-  State<_AgentFramePreview> createState() => _AgentFramePreviewState();
-}
-
-class _AgentFramePreviewState extends State<_AgentFramePreview> {
-  static const _targetInterval = Duration(milliseconds: 100);
-  static const _errorBackoff = Duration(milliseconds: 300);
-  static const _requestTimeout = Duration(milliseconds: 1800);
-
-  http.Client? _client;
-  Uint8List? _bytes;
-  String? _lastFrameCount;
-  int _generation = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _restartLoop();
-  }
-
-  @override
-  void didUpdateWidget(covariant _AgentFramePreview oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.frameUri != widget.frameUri ||
-        oldWidget.running != widget.running) {
-      _restartLoop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _generation += 1;
-    _client?.close();
-    _client = null;
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bytes = _bytes;
-    if (bytes == null) return widget.placeholder;
-    return Image.memory(
-      bytes,
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-      gaplessPlayback: true,
-      filterQuality: FilterQuality.low,
-    );
-  }
-
-  void _restartLoop() {
-    _generation += 1;
-    _client?.close();
-    _client = null;
-    _lastFrameCount = null;
-    if (!widget.running) return;
-    final client = http.Client();
-    _client = client;
-    unawaited(_frameLoop(client, _generation));
-  }
-
-  Future<void> _frameLoop(http.Client client, int generation) async {
-    while (mounted && widget.running && generation == _generation) {
-      final started = DateTime.now();
-      var delay = _targetInterval;
-      try {
-        final uri = widget.frameUri.replace(
-          queryParameters: {
-            ...widget.frameUri.queryParameters,
-            'quality': '35',
-            'maxWidth': '320',
-            'maxHeight': '180',
-            'ts': DateTime.now().millisecondsSinceEpoch.toString(),
-          },
-        );
-        final response = await client.get(uri).timeout(_requestTimeout);
-        if (!mounted || generation != _generation) return;
-        if (response.statusCode >= 200 && response.statusCode < 300) {
-          final frameCount = response.headers['x-reachy-frame-count'];
-          if (frameCount == null ||
-              frameCount.isEmpty ||
-              frameCount != _lastFrameCount) {
-            _lastFrameCount = frameCount;
-            setState(() {
-              _bytes = response.bodyBytes;
-            });
-          }
-        } else {
-          delay = _errorBackoff;
-        }
-      } catch (_) {
-        if (!mounted || generation != _generation) return;
-        delay = _errorBackoff;
-      }
-      final elapsed = DateTime.now().difference(started);
-      final remaining = delay - elapsed;
-      if (remaining > Duration.zero) {
-        await Future<void>.delayed(remaining);
-      }
-    }
-  }
-}
-
 class _CameraActionsColumn extends StatelessWidget {
   const _CameraActionsColumn({
-    required this.agentOnline,
-    required this.captureAvailable,
     required this.config,
     required this.controller,
     required this.copy,
-    required this.livePreviewAvailable,
     required this.recording,
-    required this.recordingAvailable,
     required this.recordingBlockedReason,
     required this.state,
-    required this.webRtc,
+    required this.liveKit,
   });
 
-  final bool agentOnline;
-  final bool captureAvailable;
   final AppConfig config;
   final MediaController controller;
   final AppCopy copy;
-  final bool livePreviewAvailable;
   final MediaRecordingSummary recording;
-  final bool recordingAvailable;
   final String? recordingBlockedReason;
   final MediaState state;
-  final DaemonWebRtcSessionState webRtc;
+  final LiveKitSessionState liveKit;
 
   @override
   Widget build(BuildContext context) {
+    final runtime = state.runtime;
+    final recordingActive =
+        recording.running ||
+        state.recordingUiPhase == RecordingUiPhase.recording;
+    final recordingLabel = switch (state.recordingUiPhase) {
+      RecordingUiPhase.starting => copy.media.recordingStarting,
+      RecordingUiPhase.finalizing => copy.media.recordingEnding,
+      RecordingUiPhase.recording => copy.media.stopRecording,
+      RecordingUiPhase.idle =>
+        recording.running
+            ? copy.media.stopRecording
+            : copy.media.startRecording,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Material(
+          type: MaterialType.transparency,
+          child: SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            value: liveKit.desktopListenDesired,
+            onChanged: liveKit.live && !runtime.bluetoothRunning
+                ? (enabled) => unawaited(
+                    controller.setDesktopListenEnabled(config, enabled),
+                  )
+                : null,
+            title: Text(
+              _localizedText(
+                copy,
+                '听取机器人声音（机器人→电脑）',
+                'Listen to robot audio (robot → computer)',
+              ),
+            ),
+            subtitle: Text(
+              liveKit.desktopListenDesired
+                  ? _localizedText(
+                      copy,
+                      '机器人声音已按需传到电脑',
+                      'Robot audio is enabled on demand',
+                    )
+                  : _localizedText(
+                      copy,
+                      '默认关闭；视频不会处理或播放机器人音频',
+                      'Off by default; video does not process or play robot audio',
+                    ),
+            ),
+          ),
+        ),
+        Material(
+          type: MaterialType.transparency,
+          child: SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            value: liveKit.captureAudioEvidenceArmed,
+            onChanged: liveKit.live && !liveKit.voiceDiagnosticsActive
+                ? controller.setCaptureAudioEvidenceArmed
+                : null,
+            title: Text(
+              _localizedText(
+                copy,
+                '下一次真实 PTT 或回声探测保存最多 15 秒音频',
+                'Save up to 15 seconds for the next real PTT or echo probe',
+              ),
+            ),
+            subtitle: Text(
+              _localizedText(
+                copy,
+                '一次性本地开关；未开启时只记录指标，完成后自动关闭',
+                'One-shot local switch; metrics only by default and resets automatically',
+              ),
+            ),
+          ),
+        ),
+        Material(
+          type: MaterialType.transparency,
+          child: SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            value: liveKit.voiceDiagnosticsActive,
+            onChanged: liveKit.live && !runtime.bluetoothRunning
+                ? (enabled) => unawaited(
+                    controller.setVoiceDiagnosticsEnabled(config, enabled),
+                  )
+                : null,
+            title: Text(_localizedText(copy, '语音诊断', 'Voice diagnostics')),
+            subtitle: Text(
+              _localizedText(
+                copy,
+                '仅在诊断期间创建电脑麦克风轨道；通过真实听音前不作为正式通话功能',
+                'Creates the computer microphone only for diagnostics; not a released calling feature yet',
+              ),
+            ),
+          ),
+        ),
         Wrap(
           spacing: 10,
           runSpacing: 10,
           children: [
             ActionButton(
-              icon: webRtc.running
+              icon: liveKit.running
                   ? Icons.play_circle_fill_rounded
                   : Icons.play_circle_outline_rounded,
               label: copy.media.startCameraLive,
               onPressed:
-                  !agentOnline ||
-                      webRtc.running ||
-                      !webRtc.capabilities.available ||
-                      !livePreviewAvailable
+                  liveKit.running ||
+                      !liveKit.capabilities.available ||
+                      !runtime.canStartLive.allowed
                   ? null
                   : () => unawaited(
-                      controller.startDaemonWebRtc(config, copy.media),
+                      controller.startLiveKitPreview(config, copy.media),
                     ),
             ),
             ActionButton(
               icon: Icons.stop_circle_outlined,
               label: copy.media.stopCameraLive,
-              onPressed: !agentOnline || !webRtc.running
+              onPressed: !runtime.canStopLive.allowed && !liveKit.running
                   ? null
-                  : () => unawaited(controller.stopDaemonWebRtc(copy.media)),
+                  : () => unawaited(
+                      controller.stopLiveKitPreview(config, copy.media),
+                    ),
             ),
+            if (liveKit.voiceDiagnosticsActive)
+              _PushToTalkButton(
+                enabled: liveKit.running && liveKit.pttReady,
+                active: liveKit.pttActive,
+                label: _localizedText(copy, '按住说话', 'Hold to talk'),
+                onStart: () => controller.startPushToTalk(config),
+                onStop: () => controller.stopPushToTalk(config),
+              ),
+            if (liveKit.voiceDiagnosticsActive)
+              ActionButton(
+                icon: Icons.graphic_eq_rounded,
+                label: _localizedText(
+                  copy,
+                  liveKit.echoProbeState == 'running'
+                      ? '机器端回声探测中'
+                      : '运行机器端回声探测',
+                  liveKit.echoProbeState == 'running'
+                      ? 'Robot echo probe running'
+                      : 'Run robot echo probe',
+                ),
+                onPressed:
+                    liveKit.pttReady &&
+                        !liveKit.pttActive &&
+                        liveKit.echoProbeState != 'running' &&
+                        liveKit.echoProbeState != 'starting'
+                    ? () => unawaited(controller.startEchoProbe(config))
+                    : null,
+              ),
             ActionButton(
               icon: state.capturing
                   ? Icons.hourglass_top_rounded
                   : Icons.photo_camera_outlined,
               label: copy.media.captureStill,
-              onPressed: !agentOnline || state.capturing || !captureAvailable
+              onPressed: state.capturing || !runtime.canScreenshot.allowed
                   ? null
                   : () =>
                         unawaited(controller.captureStill(config, copy.media)),
@@ -809,30 +796,45 @@ class _CameraActionsColumn extends StatelessWidget {
             ActionButton(
               icon: state.recordingBusy
                   ? Icons.hourglass_top_rounded
-                  : recording.running
+                  : recordingActive
                   ? Icons.stop_circle_outlined
                   : Icons.fiber_manual_record_outlined,
-              label: recording.running
-                  ? _localizedText(copy, 'Stop recording', 'Stop recording')
-                  : _localizedText(copy, 'Start recording', 'Start recording'),
+              label: recordingLabel,
               onPressed:
-                  !agentOnline ||
-                      state.recordingBusy ||
-                      (!recording.running && !recordingAvailable)
+                  state.recordingBusy ||
+                      (recordingActive
+                          ? !runtime.canStopRecording.allowed
+                          : !runtime.canStartRecording.allowed)
                   ? null
                   : () => unawaited(
-                      recording.running
+                      recordingActive
                           ? controller.stopRecording(config, copy.media)
                           : controller.startRecording(config, copy.media),
                     ),
             ),
           ],
         ),
+        if (liveKit.voiceDiagnosticsActive) ...[
+          const SizedBox(height: 8),
+          Text(
+            _localizedText(
+              copy,
+              '机器端回声探测只测 Reachy 扬声器 → XMOS 麦克风的声学残留；不覆盖电脑麦克风、LiveKit 或 Edge 的真实 PTT 重复传输。PTT 是否通过仍以链路计数和现场听感为准。',
+              'The robot echo probe only measures acoustic leakage from the Reachy speaker into the XMOS microphone. It does not validate the computer microphone, LiveKit, or Edge PTT transport.',
+            ),
+          ),
+        ],
+        if (liveKit.echoProbeDetail.isNotEmpty)
+          Text(
+            liveKit.echoEvidencePath.isEmpty
+                ? liveKit.echoProbeDetail
+                : '${liveKit.echoProbeDetail}\n${liveKit.echoEvidencePath}',
+          ),
         if (!recording.running && recordingBlockedReason != null) ...[
           const SizedBox(height: 10),
           StatusPill(
             icon: Icons.info_outline_rounded,
-            label: _localizedText(copy, '录像', 'Recording'),
+            label: copy.media.recording,
             value: recordingBlockedReason!,
             tone: StatusTone.warn,
             expanded: true,
@@ -843,56 +845,22 @@ class _CameraActionsColumn extends StatelessWidget {
   }
 }
 
-String _daemonCameraRuntimeLabel(
-  AppCopy copy,
-  DaemonMediaStatus media,
-  MediaRuntimeGateSummary cameraRuntime,
-) {
-  if (cameraRuntime.running) {
-    return _localizedText(copy, '采集中', 'Capturing');
-  }
-  if (media.available) {
-    return _localizedText(copy, '待机', 'Stopped');
-  }
-  return media.state;
-}
-
-String? _recordingBlockedReason({
+String? _edgeRecordingBlockedReason({
   required AppCopy copy,
-  required bool agentOnline,
-  required bool livePreviewAvailable,
-  required bool mediaRootWritable,
-  required MediaRecordingSummary recording,
-  required DaemonWebRtcSessionState webRtc,
+  required EdgeMediaRuntimeState runtime,
 }) {
-  if (!agentOnline) {
-    return _localizedText(copy, 'Agent 离线', 'Agent offline');
+  if (runtime.recordingRunning || runtime.canStartRecording.allowed) {
+    return null;
   }
-  if (!mediaRootWritable) {
-    return _localizedText(
-      copy,
-      '媒体存储不可写，无法录像',
-      'Media storage is not writable',
-    );
-  }
-  if (!livePreviewAvailable) {
-    return _localizedText(copy, '摄像头不可用，无法录像', 'Camera is unavailable');
-  }
-  final visibleLive =
-      webRtc.status == DaemonWebRtcSessionStatus.live &&
-      (webRtc.frameFresh || webRtc.surface?.rendererVisibleFrame == true);
-  if (!visibleLive) {
-    return _localizedText(
-      copy,
-      '先启动实时画面并等待画面出现，再开始录像',
-      'Start live video and wait for a visible frame before recording',
-    );
-  }
-  return null;
+  return _mediaAbilityReason(copy, runtime.canStartRecording.reasonCode);
 }
 
 String _mediaOperationErrorLabel(AppCopy copy, String error) {
   final normalized = error.toLowerCase();
+  if (normalized.contains('edge_service_unavailable') ||
+      normalized.contains('edge_not_checked')) {
+    return copy.media.edgeServiceOffline;
+  }
   if (normalized.contains('media_recording_empty_file')) {
     return _localizedText(
       copy,
@@ -935,38 +903,14 @@ String _mediaOperationErrorLabel(AppCopy copy, String error) {
       'media_recording_missing_video: Recording has no valid video track; file deleted',
     );
   }
-  return error;
-}
-
-bool _cameraHardUnavailable(
-  DaemonMediaStatus media,
-  CameraSourceSummary? source,
-  String diagnostic,
-) {
-  if (media.released == true) return true;
-  if (!media.available && media.state.toLowerCase() == 'unavailable') {
-    return true;
+  if (normalized.contains('bluealsa_player_version_unsupported')) {
+    return _localizedText(
+      copy,
+      'bluealsa_player_version_unsupported: 当前 bluealsa-aplay 缺少独占单流播放所需参数',
+      'bluealsa_player_version_unsupported: bluealsa-aplay lacks the required exclusive single-stream options',
+    );
   }
-  final status = source?.status.toLowerCase().trim();
-  if (status == 'unavailable' || status == 'offline') return true;
-  final code = diagnostic.toLowerCase().trim();
-  return const {
-    'daemon_media_released',
-    'daemon_media_unavailable',
-  }.contains(code);
-}
-
-String _cameraCatalogDiagnostic(Object? value) {
-  final payload = unwrapEnvelope(value);
-  final record = _map(payload);
-  final raw = _map(record?['raw']);
-  final errorType = raw?['errorType']?.toString();
-  if (errorType != null && errorType.isNotEmpty) return errorType;
-  final error = raw?['error']?.toString();
-  if (error != null && error.isNotEmpty) return error;
-  final detail = record?['detail']?.toString();
-  if (detail != null && detail.isNotEmpty) return detail;
-  return 'daemon_camera_unavailable';
+  return error;
 }
 
 class _ReadOnlySourceSelector extends StatelessWidget {
@@ -1034,25 +978,18 @@ class _ReadOnlySourceSelector extends StatelessWidget {
 
 class _StatusOverview extends StatelessWidget {
   const _StatusOverview({
-    required this.cameraDetail,
-    required this.cameraReady,
     required this.copy,
-    required this.mixer,
-    required this.webRtc,
+    required this.runtime,
+    required this.localVideoVisible,
   });
 
-  final bool cameraReady;
-  final String cameraDetail;
   final AppCopy copy;
-  final AudioMixerSummary mixer;
-  final DaemonWebRtcSessionState webRtc;
+  final EdgeMediaRuntimeState runtime;
+  final bool localVideoVisible;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.consoleColors;
-    final liveVideo =
-        webRtc.status == DaemonWebRtcSessionStatus.live &&
-        (webRtc.frameFresh || webRtc.surface?.rendererVisibleFrame == true);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surfaceAlt,
@@ -1065,42 +1002,100 @@ class _StatusOverview extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              _localizedText(copy, 'Status overview', 'Status overview'),
+              copy.media.statusOverview,
               style: TextStyle(color: colors.text, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 12),
             _StatusCheckRow(
-              label: _localizedText(
-                copy,
-                'Camera available',
-                'Camera available',
-              ),
-              ok: cameraReady,
-              detail: cameraReady ? null : cameraDetail,
-            ),
-            _StatusCheckRow(
-              label: _localizedText(copy, '实时画面可见', 'Live video visible'),
-              ok: liveVideo,
-              warnWhenFalse: webRtc.running,
-              detail: liveVideo
+              label: copy.media.edgeServiceOnline,
+              ok: runtime.available,
+              detail: runtime.available
                   ? null
-                  : webRtc.running
-                  ? webRtc.detail
-                  : _localizedText(copy, '实时画面已停止', 'Live video stopped'),
+                  : _localizedText(
+                      copy,
+                      'Edge 服务未运行',
+                      'Edge service is not running',
+                    ),
             ),
             _StatusCheckRow(
-              label: _localizedText(
-                copy,
-                'Audio sync reported',
-                'Audio sync reported',
-              ),
-              ok: mixer.available,
+              label: copy.media.liveVideoVisible,
+              ok: runtime.videoLive,
+              warnWhenFalse: runtime.videoState == 'starting',
+              detail: runtime.videoLive
+                  ? null
+                  : runtime.videoState == 'starting'
+                  ? _edgeVideoStateLabel(copy, runtime)
+                  : copy.media.liveVideoStopped,
+            ),
+            _StatusCheckRow(
+              label: copy.media.localVideoRendered,
+              ok: localVideoVisible,
+              warnWhenFalse: runtime.videoLive,
+            ),
+            _StatusCheckRow(
+              label: _localizedText(copy, '实时音频', 'Live audio'),
+              ok:
+                  runtime.audioMode == 'idle' ||
+                  runtime.audioMode == 'robot_audio' ||
+                  runtime.audioMode == 'ptt',
+              warnWhenFalse:
+                  runtime.videoLive &&
+                  const {'bluetooth', 'faulted'}.contains(runtime.audioMode),
+              detail: runtime.videoLive && runtime.audioMode == 'bluetooth'
+                  ? _localizedText(
+                      copy,
+                      '视频运行中 · 实时音频因蓝牙暂停',
+                      'Video live · real-time audio paused for Bluetooth',
+                    )
+                  : runtime.videoLive && runtime.audioMode == 'faulted'
+                  ? _localizedText(
+                      copy,
+                      '视频可用 · 实时语音故障',
+                      'Video available · live voice faulted',
+                    )
+                  : runtime.audioMode == 'idle'
+                  ? _localizedText(
+                      copy,
+                      '默认关闭；实时视频不处理或播放机器人声音',
+                      'Off by default; live video does not process or play robot audio',
+                    )
+                  : runtime.audioMode,
+            ),
+            _StatusCheckRow(
+              label: _localizedText(copy, '视频意图', 'Video intent'),
+              ok: runtime.videoDesiredState == 'live'
+                  ? runtime.videoBridgeState == 'running'
+                  : runtime.videoDesiredState == 'idle',
+              warnWhenFalse: runtime.videoDesiredState == 'live',
+              detail:
+                  '${runtime.videoDesiredState} / bridge ${runtime.videoBridgeState}',
+            ),
+            _StatusCheckRow(
+              label: _localizedText(copy, '视频租约', 'Video lease'),
+              ok: runtime.videoLeaseOwner.isNotEmpty
+                  ? runtime.videoDesiredState == 'live'
+                  : runtime.videoDesiredState == 'idle',
+              warnWhenFalse: runtime.videoDesiredState == 'live',
+              detail: _bridgeLeaseDetail(runtime),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+String _bridgeLeaseDetail(EdgeMediaRuntimeState runtime) {
+  if (runtime.videoLeaseOwner.isEmpty) return '--';
+  final renewed = runtime.videoLastLeaseRenewedAt > 0
+      ? DateTime.fromMillisecondsSinceEpoch(
+          (runtime.videoLastLeaseRenewedAt * 1000).round(),
+        ).toLocal()
+      : null;
+  final renewedLabel = renewed == null
+      ? '--'
+      : '${renewed.hour.toString().padLeft(2, '0')}:${renewed.minute.toString().padLeft(2, '0')}:${renewed.second.toString().padLeft(2, '0')}';
+  return '${runtime.videoLeaseOwner} / age ${runtime.videoLeaseAgeSeconds.toStringAsFixed(1)}s / renew $renewedLabel';
 }
 
 class _StatusCheckRow extends StatelessWidget {
@@ -1301,12 +1296,8 @@ class _RecentMediaEventsPanel extends StatelessWidget {
         children: [
           _SectionTitle(
             icon: Icons.monitor_heart_outlined,
-            title: _localizedText(copy, 'Recent events', 'Recent events'),
-            subtitle: _localizedText(
-              copy,
-              'Media control and backend errors',
-              'Media control and backend errors',
-            ),
+            title: copy.media.recentEvents,
+            subtitle: copy.media.mediaControlErrors,
           ),
           const SizedBox(height: 12),
           if (events.isEmpty)
@@ -1414,359 +1405,6 @@ class _RecentEventCard extends StatelessWidget {
 }
 
 // ignore: unused_element
-class _CameraPanel extends StatelessWidget {
-  const _CameraPanel({
-    required this.config,
-    required this.controller,
-    required this.copy,
-    required this.mixer,
-    required this.state,
-  });
-
-  final AppConfig config;
-  final MediaController controller;
-  final AppCopy copy;
-  final AudioMixerSummary mixer;
-  final MediaState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.consoleColors;
-    final webRtc = state.webRtc;
-    final bluetoothPriority = _cameraBluetoothInterlockActive();
-    final placeholder = EmptyState(
-      icon: Icons.videocam_off_outlined,
-      title: webRtc.status == DaemonWebRtcSessionStatus.error
-          ? copy.media.webRtcError
-          : copy.media.camera,
-      description: webRtc.status == DaemonWebRtcSessionStatus.error
-          ? webRtc.detail
-          : webRtc.capabilities.available
-          ? copy.media.webRtcDeferred
-          : copy.media.webRtcRuntimeUnavailable,
-    );
-    return AppPanel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _SectionTitle(
-            icon: Icons.videocam_outlined,
-            title: copy.media.camera,
-            subtitle: copy.media.manualTraffic,
-          ),
-          const SizedBox(height: 16),
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.surfaceAlt,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: colors.border),
-              ),
-              child: Center(
-                child: webRtc.frameUrl.isNotEmpty
-                    ? Image.network(
-                        webRtc.frameUrl,
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                        height: double.infinity,
-                        gaplessPlayback: true,
-                        errorBuilder: (context, error, stackTrace) =>
-                            placeholder,
-                      )
-                    : webRtc.surface?.buildView(placeholder: placeholder) ??
-                          placeholder,
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              StatusPill(
-                icon: Icons.cable_outlined,
-                label: copy.media.signalUrl,
-                value: webRtc.signalUrl.isEmpty
-                    ? config.agentBaseUrl
-                    : webRtc.signalUrl,
-                tone: _webRtcTone(webRtc.status),
-              ),
-              if (webRtc.stats.isNotEmpty)
-                StatusPill(
-                  icon: Icons.query_stats_outlined,
-                  label: copy.media.stats,
-                  value: webRtc.stats,
-                  tone: StatusTone.info,
-                ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              ActionButton(
-                icon: Icons.play_circle_outline_rounded,
-                label: copy.media.startCameraLive,
-                onPressed:
-                    webRtc.running ||
-                        !webRtc.capabilities.available ||
-                        bluetoothPriority
-                    ? null
-                    : () => unawaited(
-                        controller.startDaemonWebRtc(config, copy.media),
-                      ),
-              ),
-              ActionButton(
-                icon: Icons.stop_circle_outlined,
-                label: copy.media.stopCameraLive,
-                onPressed: webRtc.status == DaemonWebRtcSessionStatus.idle
-                    ? null
-                    : () => unawaited(controller.stopDaemonWebRtc(copy.media)),
-              ),
-            ],
-          ),
-          if (bluetoothPriority) ...[
-            const SizedBox(height: 10),
-            StatusPill(
-              icon: Icons.settings_input_antenna_outlined,
-              label: 'Agent Camera',
-              value: _localizedText(
-                copy,
-                '蓝牙音乐优先，停止蓝牙音乐后再启动实时画面',
-                'Bluetooth music has priority; stop Bluetooth audio before live video',
-              ),
-              tone: StatusTone.warn,
-              expanded: true,
-            ),
-          ],
-          const SizedBox(height: 16),
-          _VoiceControlPanel(
-            config: config,
-            controller: controller,
-            copy: copy,
-            webRtc: webRtc,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _VoiceControlPanel extends StatelessWidget {
-  const _VoiceControlPanel({
-    required this.config,
-    required this.controller,
-    required this.copy,
-    required this.webRtc,
-  });
-
-  final AppConfig config;
-  final MediaController controller;
-  final AppCopy copy;
-  final DaemonWebRtcSessionState webRtc;
-
-  @override
-  Widget build(BuildContext context) {
-    final audio = webRtc.audio;
-    final upstreamBlocked = audio.upstreamNegotiated == false;
-    final canTalk =
-        webRtc.running &&
-        audio.mode == WebRtcAudioMode.pushToTalk &&
-        !upstreamBlocked;
-    final remoteMuteControlEnabled =
-        webRtc.running && audio.mode != WebRtcAudioMode.pushToTalk;
-    return AppPanel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _SectionTitle(
-            icon: Icons.record_voice_over_outlined,
-            title: copy.media.webRtcAudio,
-            subtitle: copy.media.pushToTalkHint,
-          ),
-          const SizedBox(height: 12),
-          SegmentedTabs<WebRtcAudioMode>(
-            selected: audio.mode,
-            values: WebRtcAudioMode.values,
-            labelBuilder: (mode) => _audioModeLabel(copy, mode),
-            onChanged: (mode) => unawaited(
-              controller.setWebRtcAudioMode(config, mode, copy.media),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              StatusPill(
-                icon: audio.localMicEnabled
-                    ? Icons.mic_outlined
-                    : Icons.mic_off_outlined,
-                label: copy.media.audioMode,
-                value: audio.localMicEnabled
-                    ? copy.media.micLive
-                    : copy.media.micMuted,
-                tone: audio.localMicEnabled ? StatusTone.warn : StatusTone.idle,
-              ),
-              StatusPill(
-                icon: audio.remoteAudioMuted
-                    ? Icons.volume_off_outlined
-                    : Icons.volume_up_outlined,
-                label: copy.media.remoteAudio,
-                value: audio.remoteAudioMuted
-                    ? copy.media.muteRemoteAudio
-                    : audio.remoteAudioActive
-                    ? copy.online
-                    : copy.media.volumeNotReported,
-                tone: audio.remoteAudioMuted
-                    ? StatusTone.idle
-                    : audio.remoteAudioActive
-                    ? StatusTone.good
-                    : StatusTone.idle,
-              ),
-              StatusPill(
-                icon: Icons.hearing_outlined,
-                label: 'AEC / NS / AGC',
-                value: [
-                  if (audio.echoCancellation) copy.media.echoCancellation,
-                  if (audio.noiseSuppression) copy.media.noiseSuppression,
-                  if (audio.autoGainControl) copy.media.autoGain,
-                ].join(' · '),
-                tone: StatusTone.info,
-              ),
-            ],
-          ),
-          if (audio.detail.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            StatusPill(
-              icon: Icons.info_outline_rounded,
-              label: copy.media.webRtcAudio,
-              value: audio.detail,
-              tone: upstreamBlocked
-                  ? StatusTone.bad
-                  : audio.localCaptureReady
-                  ? StatusTone.good
-                  : StatusTone.warn,
-              expanded: true,
-            ),
-          ],
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              Listener(
-                onPointerDown: canTalk
-                    ? (_) => unawaited(
-                        controller.setPushToTalkActive(
-                          config,
-                          true,
-                          copy.media,
-                        ),
-                      )
-                    : null,
-                onPointerUp: canTalk
-                    ? (_) => unawaited(
-                        controller.setPushToTalkActive(
-                          config,
-                          false,
-                          copy.media,
-                        ),
-                      )
-                    : null,
-                onPointerCancel: canTalk
-                    ? (_) => unawaited(
-                        controller.setPushToTalkActive(
-                          config,
-                          false,
-                          copy.media,
-                        ),
-                      )
-                    : null,
-                child: ActionButton(
-                  icon: audio.localMicEnabled
-                      ? Icons.mic_outlined
-                      : Icons.mic_none_outlined,
-                  label: copy.media.holdToTalk,
-                  onPressed: canTalk ? () {} : null,
-                ),
-              ),
-              ActionButton(
-                icon: audio.remoteAudioMuted
-                    ? Icons.volume_up_outlined
-                    : Icons.volume_off_outlined,
-                label: audio.remoteAudioMuted
-                    ? copy.media.unmuteRemoteAudio
-                    : copy.media.muteRemoteAudio,
-                onPressed: remoteMuteControlEnabled
-                    ? () => unawaited(
-                        controller.setRemoteAudioMuted(
-                          !audio.remoteAudioMuted,
-                          copy.media,
-                        ),
-                      )
-                    : null,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ignore: unused_element
-class _CameraSourcesPanel extends StatelessWidget {
-  const _CameraSourcesPanel({required this.copy, required this.sources});
-
-  final AppCopy copy;
-  final List<CameraSourceSummary> sources;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppPanel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _SectionTitle(
-            icon: Icons.settings_input_component_outlined,
-            title: copy.media.cameraSources,
-            subtitle: copy.media.webRtcPath,
-          ),
-          const SizedBox(height: 12),
-          if (sources.isEmpty)
-            EmptyState(
-              icon: Icons.photo_camera_back_outlined,
-              title: copy.media.cameraSources,
-              description: copy.media.noPayload,
-            )
-          else
-            for (final source in sources) ...[
-              _InfoRow(
-                title: source.name,
-                subtitle: [
-                  source.kind,
-                  source.detail,
-                ].where((item) => item.isNotEmpty && item != '--').join(' / '),
-                trailing: StatusPill(
-                  label: source.id,
-                  value: source.status,
-                  tone: source.status.toLowerCase().contains('ready')
-                      ? StatusTone.good
-                      : StatusTone.idle,
-                ),
-              ),
-              const Divider(height: 18),
-            ],
-        ],
-      ),
-    );
-  }
-}
-
 class _LibraryTab extends StatelessWidget {
   const _LibraryTab({
     required this.config,
@@ -1926,8 +1564,8 @@ class _LibraryItemRow extends StatelessWidget {
     final anyBusy = busy != null;
     final thumbnailPath = item.thumbnailUrl.isNotEmpty
         ? item.thumbnailUrl
-        : AgentEndpoints.mediaLibraryThumbnail(item.id);
-    final thumbnailUrl = agentHttpUri(config, thumbnailPath).toString();
+        : EdgeEndpoints.mediaLibraryThumbnail(item.id);
+    final thumbnailUrl = edgeHttpUri(config, thumbnailPath).toString();
     final subtitle = [
       item.category,
       item.mediaType,
@@ -2254,67 +1892,49 @@ class _LibraryHardErrorPanel extends StatelessWidget {
 
 class _AudioTab extends StatelessWidget {
   const _AudioTab({
-    required this.agentOnline,
     required this.commandState,
     required this.config,
     required this.controller,
     required this.copy,
     required this.onCommand,
-    required this.snapshot,
     required this.runtimeMode,
   });
 
-  final bool agentOnline;
   final CommandState commandState;
   final AppConfig config;
   final MediaController controller;
   final AppCopy copy;
   final CommandIntentHandler onCommand;
-  final MonitoringSnapshot? snapshot;
   final RuntimeMode runtimeMode;
 
   @override
   Widget build(BuildContext context) {
-    final audioRaw = _firstSnapshotValue(snapshot, const [
-      'agent.audio_routes',
-      'agent.audio',
-    ]);
-    final outputVolumeRaw = _firstSnapshotValue(snapshot, const [
-      'daemon.output_volume',
-    ]);
-    final microphoneVolumeRaw = _firstSnapshotValue(snapshot, const [
-      'daemon.microphone_volume',
-    ]);
-    final mixerRaw = _audioMixerSnapshotValue(snapshot);
-    final bluetoothRaw = _firstSnapshotValue(snapshot, const [
-      'agent.bluetooth_status',
-      'agent.bluetooth',
-    ]);
+    final edgeRuntime = controller.state.runtime;
+    final audioRaw = edgeRuntime.audioStatus;
+    final audio = _map(audioRaw);
+    final outputVolumeRaw = audio?['outputVolume'];
+    final microphoneVolumeRaw = audio?['microphoneVolume'];
+    final mixerRaw = audio?['mixer'];
     final routes = normalizeAudioRoutes(audioRaw);
     final mixer = normalizeAudioMixer(mixerRaw);
-    final bluetoothStatus = normalizeBluetoothStatus(bluetoothRaw);
-    final bluetoothAudioAddress = _selectedBluetoothAudioAddress(
-      bluetoothStatus,
-    );
-    final bluetoothStartDisabledReason = _bluetoothAudioStartDisabledReason(
+    final bluetoothAudioAddress = edgeRuntime.bluetoothAddress.isEmpty
+        ? null
+        : edgeRuntime.bluetoothAddress;
+    final bluetoothStartDisabledReason = _edgeBluetoothStartDisabledReason(
       copy,
-      agentOnline: agentOnline,
-      commandState: commandState,
-      runtimeMode: runtimeMode,
-      mixer: mixer,
-      bluetoothAudioAddress: bluetoothAudioAddress,
+      runtime: edgeRuntime,
+      busy: controller.state.bluetoothBusy,
+      address: bluetoothAudioAddress,
     );
-    final bluetoothStopDisabledReason = _bluetoothAudioStopDisabledReason(
+    final bluetoothStopDisabledReason = _edgeBluetoothStopDisabledReason(
       copy,
-      agentOnline: agentOnline,
-      commandState: commandState,
-      runtimeMode: runtimeMode,
-      mixer: mixer,
+      runtime: edgeRuntime,
+      busy: controller.state.bluetoothBusy,
     );
     final clearMixerDisabledReason = _mediaCommandDisabledReason(
       copy,
       ReachyCommandId.mediaAudioMixerClear,
-      agentOnline: agentOnline,
+      agentOnline: edgeRuntime.agentAvailable,
       commandState: commandState,
       runtimeMode: runtimeMode,
       allowInDeepStandby: true,
@@ -2387,6 +2007,20 @@ class _AudioTab extends StatelessWidget {
             ),
           ],
         ),
+        if (controller.state.errorMessage != null &&
+            controller.state.errorMessage!.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          StatusPill(
+            icon: Icons.error_outline_rounded,
+            label: copy.media.mediaOperationFailed,
+            value: _mediaOperationErrorLabel(
+              copy,
+              controller.state.errorMessage!,
+            ),
+            tone: StatusTone.bad,
+            expanded: true,
+          ),
+        ],
         const SizedBox(height: 14),
         AppPanel(
           child: Column(
@@ -2399,13 +2033,14 @@ class _AudioTab extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               _CommandAvailabilityPill(
-                agentOnline: agentOnline,
+                agentOnline: edgeRuntime.agentAvailable,
                 copy: copy,
                 runtimeMode: runtimeMode,
               ),
               const SizedBox(height: 10),
               _BluetoothAudioCommandStatus(
                 copy: copy,
+                running: edgeRuntime.bluetoothRunning,
                 startDisabledReason: bluetoothStartDisabledReason,
                 stopDisabledReason: bluetoothStopDisabledReason,
                 clearDisabledReason: clearMixerDisabledReason,
@@ -2484,49 +2119,26 @@ class _AudioTab extends StatelessWidget {
                 runSpacing: 10,
                 children: [
                   ActionButton(
-                    icon:
-                        commandState.isBusy(
-                          ReachyCommandId.mediaBluetoothAudioStart.value,
-                        )
+                    icon: controller.state.bluetoothBusy
                         ? Icons.hourglass_top_rounded
                         : Icons.settings_input_antenna_outlined,
                     label: copy.media.startBluetoothAudio,
                     onPressed: bluetoothStartDisabledReason == null
-                        ? () async {
-                            await controller.prepareBluetoothAudioPlayback(
+                        ? () => unawaited(
+                            controller.startBluetoothAudio(
                               config,
-                              copy.media,
-                            );
-                            if (!context.mounted) return;
-                            await onCommand(
-                              context,
-                              buildBluetoothAudioSourceCommand(
-                                BluetoothAudioSourceAction.start,
-                                address: bluetoothAudioAddress,
-                              ),
-                              label: copy.media.startBluetoothAudio,
-                              requiresConfirmation: false,
-                            );
-                          }
+                              bluetoothAudioAddress!,
+                            ),
+                          )
                         : null,
                   ),
                   ActionButton(
-                    icon:
-                        commandState.isBusy(
-                          ReachyCommandId.mediaBluetoothAudioStop.value,
-                        )
+                    icon: controller.state.bluetoothBusy
                         ? Icons.hourglass_top_rounded
                         : Icons.stop_circle_outlined,
                     label: copy.media.stopBluetoothAudio,
                     onPressed: bluetoothStopDisabledReason == null
-                        ? () => onCommand(
-                            context,
-                            buildBluetoothAudioSourceCommand(
-                              BluetoothAudioSourceAction.stop,
-                            ),
-                            label: copy.media.stopBluetoothAudio,
-                            requiresConfirmation: false,
-                          )
+                        ? () => unawaited(controller.stopBluetoothAudio(config))
                         : null,
                   ),
                   ActionButton(
@@ -2671,11 +2283,10 @@ class _AudioTab extends StatelessWidget {
   }
 
   bool _canRunMediaCommand(ReachyCommandId commandId) {
-    if (!agentOnline) return false;
+    if (!controller.state.runtime.agentAvailable) return false;
     if (commandState.isBusy(commandId.value)) return false;
     if (commandState.busy) return false;
     if (runtimeMode == RuntimeMode.deepStandby &&
-        commandId != ReachyCommandId.mediaBluetoothAudioStop &&
         commandId != ReachyCommandId.mediaAudioMixerClear) {
       return false;
     }
@@ -2685,30 +2296,39 @@ class _AudioTab extends StatelessWidget {
 
 class _BluetoothTab extends StatelessWidget {
   const _BluetoothTab({
-    required this.agentOnline,
     required this.commandState,
+    required this.config,
+    required this.controller,
     required this.copy,
     required this.onCommand,
-    required this.snapshot,
     required this.runtimeMode,
   });
 
-  final bool agentOnline;
   final CommandState commandState;
+  final AppConfig config;
+  final MediaController controller;
   final AppCopy copy;
   final CommandIntentHandler onCommand;
-  final MonitoringSnapshot? snapshot;
   final RuntimeMode runtimeMode;
 
   @override
   Widget build(BuildContext context) {
-    final bluetoothRaw = _firstSnapshotValue(snapshot, const [
-      'agent.bluetooth_status',
-      'agent.bluetooth',
-    ]);
-    final mixerRaw = _audioMixerSnapshotValue(snapshot);
-    final status = normalizeBluetoothStatus(bluetoothRaw);
-    final mixer = normalizeAudioMixer(mixerRaw);
+    final edgeRuntime = controller.state.runtime;
+    final status = normalizeBluetoothStatus(edgeRuntime.bluetoothController);
+    final bluetoothAudioAddress = edgeRuntime.bluetoothAddress.isEmpty
+        ? null
+        : edgeRuntime.bluetoothAddress;
+    final bluetoothStartDisabledReason = _edgeBluetoothStartDisabledReason(
+      copy,
+      runtime: edgeRuntime,
+      busy: controller.state.bluetoothBusy,
+      address: bluetoothAudioAddress,
+    );
+    final bluetoothStopDisabledReason = _edgeBluetoothStopDisabledReason(
+      copy,
+      runtime: edgeRuntime,
+      busy: controller.state.bluetoothBusy,
+    );
     return Column(
       children: [
         _MetricGrid(
@@ -2743,26 +2363,26 @@ class _BluetoothTab extends StatelessWidget {
             MetricCard(
               icon: Icons.settings_input_antenna_outlined,
               label: copy.media.daemonAudioMixer,
-              value: mixer.bluetoothRunning
-                  ? copy.media.mixerRunning
-                  : mixer.available
-                  ? copy.media.mixerReady
-                  : copy.media.mixerUnavailable,
-              detail: _mixerDetail(copy, mixer),
-              tone: mixer.errors.isNotEmpty || mixer.stutterLevel == 'bad'
-                  ? StatusTone.bad
-                  : mixer.stutterRisk
-                  ? StatusTone.warn
-                  : mixer.audiblePathReady
-                  ? StatusTone.good
-                  : mixer.bluetoothWaitingForAudio
-                  ? StatusTone.info
-                  : mixer.available
-                  ? StatusTone.info
-                  : StatusTone.warn,
+              value: _edgeBluetoothStateLabel(copy, edgeRuntime),
+              detail: _edgeBluetoothMetricsLabel(copy, edgeRuntime),
+              tone: _edgeBluetoothTone(edgeRuntime),
             ),
           ],
         ),
+        if (controller.state.errorMessage != null &&
+            controller.state.errorMessage!.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          StatusPill(
+            icon: Icons.error_outline_rounded,
+            label: copy.media.mediaOperationFailed,
+            value: _mediaOperationErrorLabel(
+              copy,
+              controller.state.errorMessage!,
+            ),
+            tone: StatusTone.bad,
+            expanded: true,
+          ),
+        ],
         const SizedBox(height: 14),
         AppPanel(
           child: Column(
@@ -2774,10 +2394,55 @@ class _BluetoothTab extends StatelessWidget {
                 subtitle: copy.media.controlNotice,
               ),
               const SizedBox(height: 12),
-              _CommandAvailabilityPill(
-                agentOnline: agentOnline,
+              StatusPill(
+                icon: edgeRuntime.available
+                    ? Icons.check_circle_outline_rounded
+                    : Icons.error_outline_rounded,
+                label: 'Edge',
+                value: edgeRuntime.available
+                    ? _edgeBluetoothStateLabel(copy, edgeRuntime)
+                    : copy.media.edgeServiceOffline,
+                tone: edgeRuntime.available
+                    ? _edgeBluetoothTone(edgeRuntime)
+                    : StatusTone.bad,
+              ),
+              const SizedBox(height: 10),
+              _BluetoothAudioCommandStatus(
                 copy: copy,
-                runtimeMode: runtimeMode,
+                running: edgeRuntime.bluetoothRunning,
+                startDisabledReason: bluetoothStartDisabledReason,
+                stopDisabledReason: bluetoothStopDisabledReason,
+                clearDisabledReason: null,
+              ),
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  ActionButton(
+                    icon: controller.state.bluetoothBusy
+                        ? Icons.hourglass_top_rounded
+                        : Icons.play_arrow_rounded,
+                    label: copy.media.startBluetoothAudio,
+                    onPressed: bluetoothStartDisabledReason == null
+                        ? () => unawaited(
+                            controller.startBluetoothAudio(
+                              config,
+                              bluetoothAudioAddress!,
+                            ),
+                          )
+                        : null,
+                  ),
+                  ActionButton(
+                    icon: controller.state.bluetoothBusy
+                        ? Icons.hourglass_top_rounded
+                        : Icons.stop_circle_outlined,
+                    label: copy.media.stopBluetoothAudio,
+                    onPressed: bluetoothStopDisabledReason == null
+                        ? () => unawaited(controller.stopBluetoothAudio(config))
+                        : null,
+                  ),
+                ],
               ),
               const SizedBox(height: 14),
               Wrap(
@@ -2824,41 +2489,6 @@ class _BluetoothTab extends StatelessWidget {
                             requiresConfirmation: false,
                           )
                         : null,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  StatusPill(
-                    icon: Icons.phone_android_outlined,
-                    label: copy.media.bluetoothAudioSource,
-                    value: mixer.bluetoothSource,
-                    tone: mixer.audiblePathReady
-                        ? StatusTone.good
-                        : mixer.bluetoothWaitingForAudio
-                        ? StatusTone.info
-                        : StatusTone.idle,
-                  ),
-                  StatusPill(
-                    icon: Icons.speaker_outlined,
-                    label: copy.media.speakerSink,
-                    value: mixer.speakerSink,
-                    tone: mixer.speakerSink == '--'
-                        ? StatusTone.idle
-                        : StatusTone.info,
-                  ),
-                  StatusPill(
-                    icon: mixer.stutterRisk
-                        ? Icons.warning_amber_rounded
-                        : mixer.overloaded
-                        ? Icons.report_problem_outlined
-                        : Icons.speed_outlined,
-                    label: copy.media.stats,
-                    value: _mixerRealtimeStats(mixer),
-                    tone: _mixerStatsTone(mixer),
                   ),
                 ],
               ),
@@ -2958,9 +2588,8 @@ class _BluetoothTab extends StatelessWidget {
           rows: [
             _RawPayload(
               title: copy.media.bluetoothController,
-              value: bluetoothRaw,
+              value: edgeRuntime.bluetoothController,
             ),
-            _RawPayload(title: copy.media.daemonAudioMixer, value: mixerRaw),
           ],
         ),
       ],
@@ -2968,7 +2597,7 @@ class _BluetoothTab extends StatelessWidget {
   }
 
   bool _canRunBluetoothCommand(ReachyCommandId commandId) {
-    if (!agentOnline) return false;
+    if (!controller.state.runtime.agentAvailable) return false;
     if (commandState.isBusy(commandId.value)) return false;
     if (commandState.busy) return false;
     if (runtimeMode == RuntimeMode.deepStandby &&
@@ -2979,7 +2608,7 @@ class _BluetoothTab extends StatelessWidget {
   }
 
   bool _canRunDeviceCommand(BluetoothDeviceAction action) {
-    if (!agentOnline) return false;
+    if (!controller.state.runtime.agentAvailable) return false;
     if (commandState.isBusy(action.commandId.value)) return false;
     if (commandState.busy) return false;
     if (runtimeMode == RuntimeMode.deepStandby &&
@@ -3177,12 +2806,14 @@ class _CommandAvailabilityPill extends StatelessWidget {
 class _BluetoothAudioCommandStatus extends StatelessWidget {
   const _BluetoothAudioCommandStatus({
     required this.copy,
+    required this.running,
     required this.startDisabledReason,
     required this.stopDisabledReason,
     required this.clearDisabledReason,
   });
 
   final AppCopy copy;
+  final bool running;
   final String? startDisabledReason;
   final String? stopDisabledReason;
   final String? clearDisabledReason;
@@ -3190,9 +2821,9 @@ class _BluetoothAudioCommandStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final blocked = [
-      if (startDisabledReason != null)
+      if (!running && startDisabledReason != null)
         '${copy.media.startBluetoothAudio}: $startDisabledReason',
-      if (stopDisabledReason != null)
+      if (running && stopDisabledReason != null)
         '${copy.media.stopBluetoothAudio}: $stopDisabledReason',
       if (clearDisabledReason != null)
         '${copy.media.clearAudioMixer}: $clearDisabledReason',
@@ -3462,10 +3093,21 @@ List<EventLogEntry> _recentMediaEvents(List<EventLogEntry> entries) {
       .where((entry) {
         final tags = entry.tags.map((tag) => tag.toLowerCase()).toSet();
         final message = entry.message.toLowerCase();
-        return tags.contains('media') ||
-            message.contains('media') ||
-            message.contains('webrtc') ||
-            message.contains('capture') ||
+        if (!tags.contains('media')) return false;
+        if (message.contains('websocket fallback') ||
+            message.contains('/ws/v2/live')) {
+          return false;
+        }
+        return tags.any(
+              const {
+                'edge',
+                'livekit',
+                'recording',
+                'capture',
+                'bluetooth',
+              }.contains,
+            ) ||
+            message.contains('screenshot') ||
             message.contains('recording');
       })
       .take(4)
@@ -3489,6 +3131,87 @@ IconData _eventIcon(EventLogEntry event) {
   return Icons.monitor_heart_outlined;
 }
 
+class _PushToTalkButton extends StatefulWidget {
+  const _PushToTalkButton({
+    required this.enabled,
+    required this.active,
+    required this.label,
+    required this.onStart,
+    required this.onStop,
+  });
+
+  final bool enabled;
+  final bool active;
+  final String label;
+  final Future<void> Function() onStart;
+  final Future<void> Function() onStop;
+
+  @override
+  State<_PushToTalkButton> createState() => _PushToTalkButtonState();
+}
+
+class _PushToTalkButtonState extends State<_PushToTalkButton> {
+  final FocusNode _focusNode = FocusNode();
+  bool _pointerHeld = false;
+
+  @override
+  void didUpdateWidget(covariant _PushToTalkButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.enabled && _pointerHeld) _release();
+  }
+
+  @override
+  void dispose() {
+    if (_pointerHeld || widget.active) unawaited(widget.onStop());
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _press() {
+    if (!widget.enabled || _pointerHeld) return;
+    _pointerHeld = true;
+    _focusNode.requestFocus();
+    unawaited(widget.onStart());
+    setState(() {});
+  }
+
+  void _release() {
+    if (!_pointerHeld && !widget.active) return;
+    _pointerHeld = false;
+    unawaited(widget.onStop());
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Focus(
+      focusNode: _focusNode,
+      onFocusChange: (focused) {
+        if (!focused) _release();
+      },
+      child: Listener(
+        onPointerDown: (_) => _press(),
+        onPointerUp: (_) => _release(),
+        onPointerCancel: (_) => _release(),
+        child: FilledButton.icon(
+          onPressed: widget.enabled ? () {} : null,
+          icon: Icon(
+            widget.active || _pointerHeld
+                ? Icons.mic_rounded
+                : Icons.mic_none_outlined,
+            size: 18,
+          ),
+          label: Text(widget.label),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 42),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 String _formatEventTime(DateTime timestamp) {
   final hour = timestamp.hour.toString().padLeft(2, '0');
   final minute = timestamp.minute.toString().padLeft(2, '0');
@@ -3496,6 +3219,7 @@ String _formatEventTime(DateTime timestamp) {
   return '$hour:$minute:$second';
 }
 
+// ignore: unused_element
 String _cameraResolutionLabel(Object? value) {
   final payload = unwrapEnvelope(value);
   final record = _map(payload);
@@ -3512,9 +3236,14 @@ String _cameraResolutionLabel(Object? value) {
   return '$width x $height';
 }
 
-String _webRtcFpsLabel(DaemonWebRtcSessionState webRtc) {
-  final fps = webRtc.videoFps;
-  return fps == null || fps <= 0 ? '-- FPS' : '$fps FPS';
+String _liveKitStatsLabel(LiveKitSessionState liveKit) {
+  if (liveKit.status == LiveKitSessionStatus.live) {
+    return liveKit.remoteParticipants <= 0
+        ? 'LiveKit video'
+        : 'LiveKit video / peers ${liveKit.remoteParticipants}';
+  }
+  if (liveKit.running) return 'LiveKit wait';
+  return 'LiveKit idle';
 }
 
 Map<String, Object?>? _map(Object? value) {
@@ -3556,63 +3285,154 @@ int? _intFromAny(Object? value) {
 String _tabLabel(AppCopy copy, MediaTab tab) {
   return switch (tab) {
     MediaTab.camera => copy.media.camera,
-    MediaTab.library => copy.media.library,
     MediaTab.audio => copy.media.audio,
     MediaTab.bluetooth => copy.media.bluetooth,
   };
 }
 
-String _audioModeLabel(AppCopy copy, WebRtcAudioMode mode) {
-  return switch (mode) {
-    WebRtcAudioMode.listenOnly => copy.media.listenOnly,
-    WebRtcAudioMode.pushToTalk => copy.media.pushToTalk,
-    WebRtcAudioMode.headsetConversation => copy.media.headsetConversation,
+String _liveKitLabel(AppCopy copy, LiveKitSessionStatus status) {
+  return switch (status) {
+    LiveKitSessionStatus.idle => copy.pollingPaused,
+    LiveKitSessionStatus.connecting => copy.media.webRtcConnecting,
+    LiveKitSessionStatus.connected => copy.media.webRtcSession,
+    LiveKitSessionStatus.live => copy.status.live,
+    LiveKitSessionStatus.closed => copy.media.webRtcClosed,
+    LiveKitSessionStatus.error => copy.unavailable,
   };
 }
 
-bool _cameraBluetoothInterlockActive() {
-  return false;
-}
-
-String _webRtcLabel(AppCopy copy, DaemonWebRtcStatus status) {
-  return switch (status) {
-    DaemonWebRtcStatus.idle => copy.pollingPaused,
-    DaemonWebRtcStatus.deferred => copy.unavailable,
-    DaemonWebRtcStatus.error => copy.unavailable,
-    DaemonWebRtcStatus.live => copy.status.live,
-    DaemonWebRtcStatus.closed => copy.media.webRtcClosed,
-    DaemonWebRtcStatus.connecting => copy.media.webRtcConnecting,
-    DaemonWebRtcStatus.signalling => copy.media.webRtcSignalling,
-    DaemonWebRtcStatus.session => copy.media.webRtcSession,
+String _edgeVideoStateLabel(AppCopy copy, EdgeMediaRuntimeState runtime) {
+  if (!runtime.available) return copy.media.edgeServiceOffline;
+  if (runtime.videoState == 'live' && runtime.audioMode == 'bluetooth') {
+    return _localizedText(
+      copy,
+      '视频运行中 · 实时音频因蓝牙暂停',
+      'Video live · real-time audio paused for Bluetooth',
+    );
+  }
+  return switch (runtime.videoState) {
+    'disabled' => copy.media.captureDisabled,
+    'starting' => copy.media.videoStarting,
+    'live' => copy.media.videoLiveState,
+    'faulted' => copy.media.videoFaulted,
+    _ => copy.media.videoIdle,
   };
 }
 
-StatusTone _webRtcTone(DaemonWebRtcStatus status) {
-  return switch (status) {
-    DaemonWebRtcStatus.live => StatusTone.good,
-    DaemonWebRtcStatus.error || DaemonWebRtcStatus.deferred => StatusTone.warn,
-    DaemonWebRtcStatus.idle || DaemonWebRtcStatus.closed => StatusTone.idle,
-    _ => StatusTone.info,
+String _edgeBluetoothStateLabel(AppCopy copy, EdgeMediaRuntimeState runtime) {
+  if (!runtime.available) return copy.media.edgeServiceOffline;
+  return switch (runtime.bluetoothState) {
+    'connected' => copy.media.connected,
+    'bluetooth_switching' => copy.media.bluetoothWaitingAudio,
+    'bluetooth' => copy.media.bluetoothPlaying,
+    'video_restoring' => copy.media.videoStarting,
+    'waiting_audio' => copy.media.bluetoothWaitingAudio,
+    'playing' => copy.media.bluetoothPlaying,
+    'degraded' => copy.media.bluetoothDegraded,
+    'faulted' => copy.media.bluetoothFaulted,
+    _ => copy.media.bluetoothDisconnected,
   };
 }
 
-// ignore: unused_element
-String _runtimeStatusLabel(AppCopy copy, WebRtcRuntimeStatus status) {
-  return switch (status) {
-    WebRtcRuntimeStatus.unknown => copy.unknown,
-    WebRtcRuntimeStatus.checking => copy.probing,
-    WebRtcRuntimeStatus.available => copy.status.ready,
-    WebRtcRuntimeStatus.unavailable => copy.unavailable,
+String _edgeBluetoothMetricsLabel(AppCopy copy, EdgeMediaRuntimeState runtime) {
+  if (!runtime.available) return copy.media.edgeServiceOffline;
+  if (runtime.bluetoothVideoDecoderActive) {
+    return copy.media.bluetoothDecoderUnexpected;
+  }
+  if (!runtime.bluetoothRunning) {
+    final device = runtime.bluetoothDeviceName.isNotEmpty
+        ? runtime.bluetoothDeviceName
+        : runtime.bluetoothAddress;
+    return device.isEmpty ? copy.media.bluetoothMetricsIdle : device;
+  }
+  return [
+    'A2DP ${runtime.bluetoothTransportState}',
+    'player ${runtime.bluetoothPlayerPid > 0 ? 'RUNNING' : 'stopped'}',
+    'ALSA ${runtime.bluetoothAlsaSinkOpen ? 'OPEN' : 'CLOSED'}',
+    if (runtime.bluetoothAlsaPcmDevice.isNotEmpty)
+      runtime.bluetoothAlsaPcmDevice,
+    if (runtime.bluetoothOutputPcm.isNotEmpty) runtime.bluetoothOutputPcm,
+    if (runtime.bluetoothPcmRunning) '机器播放链路已建立',
+    if (runtime.bluetoothAudioOpenError.isNotEmpty)
+      'ALSA error ${runtime.bluetoothAudioOpenError}',
+    if (runtime.bluetoothPlayerPid > 0) 'PID ${runtime.bluetoothPlayerPid}',
+    'underrun ${runtime.bluetoothUnderrunCount}',
+    'CPU ${runtime.bluetoothCpuPercent.toStringAsFixed(1)}%',
+    'RSS ${_formatMediaBytes(runtime.bluetoothRssBytes)}',
+  ].join(' / ');
+}
+
+StatusTone _edgeBluetoothTone(EdgeMediaRuntimeState runtime) {
+  if (!runtime.available || runtime.bluetoothState == 'faulted') {
+    return StatusTone.bad;
+  }
+  if (runtime.bluetoothRunning && !runtime.bluetoothPcmRunning) {
+    return StatusTone.warn;
+  }
+  return switch (runtime.bluetoothState) {
+    'playing' || 'bluetooth' => StatusTone.good,
+    'waiting_audio' ||
+    'connected' ||
+    'bluetooth_switching' ||
+    'video_restoring' => StatusTone.info,
+    'degraded' => StatusTone.warn,
+    _ => StatusTone.idle,
   };
 }
 
-// ignore: unused_element
-StatusTone _runtimeTone(WebRtcRuntimeStatus status) {
+String _mediaAbilityReason(AppCopy copy, String reasonCode) {
+  return switch (reasonCode) {
+    'edge_unavailable' ||
+    'edge_service_unavailable' ||
+    'daemon_offline' ||
+    'livekit_offline' => copy.media.edgeServiceOffline,
+    'capture_disabled' => copy.media.captureDisabled,
+    'validated_video_required' => copy.media.validatedVideoRequired,
+    'agent_unavailable' ||
+    'bluetooth_not_running' ||
+    'recording_not_running' => copy.media.commandUnavailable,
+    'bluetooth_device_not_connected' => copy.media.bluetoothDeviceNotConnected,
+    'bluetooth_already_running' => copy.media.bluetoothAlreadyRunning,
+    'bluetooth_audio_official_path_unsupported' =>
+      copy.media.bluetoothOfficialPathUnsupported,
+    'bridge_not_configured' => copy.media.videoFaulted,
+    _ => copy.media.validatedVideoRequired,
+  };
+}
+
+String? _edgeBluetoothStartDisabledReason(
+  AppCopy copy, {
+  required EdgeMediaRuntimeState runtime,
+  required bool busy,
+  required String? address,
+}) {
+  if (busy) return copy.media.edgeOperationBusy;
+  if (!runtime.available) return copy.media.edgeServiceOffline;
+  if (address == null || address.isEmpty) {
+    return copy.media.bluetoothDeviceNotConnected;
+  }
+  if (runtime.canStartBluetooth.allowed) return null;
+  return _mediaAbilityReason(copy, runtime.canStartBluetooth.reasonCode);
+}
+
+String? _edgeBluetoothStopDisabledReason(
+  AppCopy copy, {
+  required EdgeMediaRuntimeState runtime,
+  required bool busy,
+}) {
+  if (busy) return copy.media.edgeOperationBusy;
+  if (!runtime.available) return copy.media.edgeServiceOffline;
+  if (runtime.canStopBluetooth.allowed) return null;
+  return _mediaAbilityReason(copy, runtime.canStopBluetooth.reasonCode);
+}
+
+StatusTone _liveKitTone(LiveKitSessionStatus status) {
   return switch (status) {
-    WebRtcRuntimeStatus.available => StatusTone.good,
-    WebRtcRuntimeStatus.unavailable => StatusTone.warn,
-    WebRtcRuntimeStatus.checking => StatusTone.info,
-    WebRtcRuntimeStatus.unknown => StatusTone.idle,
+    LiveKitSessionStatus.live => StatusTone.good,
+    LiveKitSessionStatus.connected ||
+    LiveKitSessionStatus.connecting => StatusTone.info,
+    LiveKitSessionStatus.error => StatusTone.warn,
+    LiveKitSessionStatus.idle || LiveKitSessionStatus.closed => StatusTone.idle,
   };
 }
 
@@ -3732,139 +3552,6 @@ StatusTone _mixerStatsTone(AudioMixerSummary mixer) {
   return StatusTone.info;
 }
 
-String? _selectedBluetoothAudioAddress(BluetoothStatusSummary status) {
-  BluetoothDeviceSummary? fallback;
-  for (final device in status.connectedDevices) {
-    final address = device.address.trim();
-    if (!device.connected || address.isEmpty || address == '--') continue;
-    fallback ??= device;
-    if (_bluetoothDeviceLooksA2dp(device)) return address;
-  }
-  return fallback?.address.trim();
-}
-
-bool _bluetoothDeviceLooksA2dp(BluetoothDeviceSummary device) {
-  final detail = '${device.detail} ${device.raw}'.toLowerCase();
-  return detail.contains('a2dp');
-}
-
-bool _mixerBluetoothSourceMatchesAddress(
-  AudioMixerSummary mixer,
-  String? address,
-) {
-  final normalized = address?.trim().toUpperCase();
-  if (normalized == null || normalized.isEmpty || normalized == '--') {
-    return true;
-  }
-  return mixer.bluetoothSource.toUpperCase().contains(normalized);
-}
-
-String? _bluetoothAudioStartDisabledReason(
-  AppCopy copy, {
-  required bool agentOnline,
-  required CommandState commandState,
-  required RuntimeMode runtimeMode,
-  required AudioMixerSummary mixer,
-  required String? bluetoothAudioAddress,
-}) {
-  final base = _mediaCommandDisabledReason(
-    copy,
-    ReachyCommandId.mediaBluetoothAudioStart,
-    agentOnline: agentOnline,
-    commandState: commandState,
-    runtimeMode: runtimeMode,
-  );
-  if (base != null) return base;
-  if (bluetoothAudioAddress == null ||
-      bluetoothAudioAddress.isEmpty ||
-      bluetoothAudioAddress == '--') {
-    return _localizedText(
-      copy,
-      '未连接蓝牙 A2DP 设备',
-      'No connected Bluetooth A2DP device',
-    );
-  }
-  if (!mixer.workerDependenciesReady) {
-    final detail = mixer.workerBlockedReason.isEmpty
-        ? 'media_webrtc_dependency_missing'
-        : mixer.workerBlockedReason;
-    return _localizedText(
-      copy,
-      'WebRTC 音频桥依赖缺失：$detail',
-      'WebRTC audio bridge dependency missing: $detail',
-    );
-  }
-  if (!mixer.machineInputReady &&
-      !mixer.bluetoothPcmActive &&
-      !mixer.bluetoothRunning) {
-    return _localizedText(
-      copy,
-      '手机尚未输出 A2DP 音频，请先播放音乐',
-      'No active Bluetooth A2DP PCM; start music on the phone first',
-    );
-  }
-  if (mixer.bluetoothRunning) {
-    if (mixer.bluetoothWaitingForAudio) {
-      return null;
-    }
-    if (mixer.stutterRisk ||
-        !_mixerBluetoothSourceMatchesAddress(mixer, bluetoothAudioAddress)) {
-      return null;
-    }
-    return _localizedText(
-      copy,
-      '蓝牙音频桥已启动',
-      'Bluetooth audio bridge already active',
-    );
-  }
-  if (mixer.bluetoothFailed) {
-    if (_isRecoverableBluetoothStartFailure(mixer)) return null;
-    final detail = mixer.errors.isEmpty ? '' : ': ${mixer.errors.first}';
-    return _localizedText(
-      copy,
-      '蓝牙音频桥失败$detail',
-      'Bluetooth audio bridge failed$detail',
-    );
-  }
-  return null;
-}
-
-bool _isRecoverableBluetoothStartFailure(AudioMixerSummary mixer) {
-  return mixer.errors.any((error) {
-    final normalized = error.toLowerCase();
-    return normalized.contains('bluetooth_audio_no_first_buffer') ||
-        normalized.contains('no audio buffers received from bluealsa') ||
-        normalized.contains('device has been disconnected') ||
-        normalized.contains('gst-stream-error-quark');
-  });
-}
-
-String? _bluetoothAudioStopDisabledReason(
-  AppCopy copy, {
-  required bool agentOnline,
-  required CommandState commandState,
-  required RuntimeMode runtimeMode,
-  required AudioMixerSummary mixer,
-}) {
-  final base = _mediaCommandDisabledReason(
-    copy,
-    ReachyCommandId.mediaBluetoothAudioStop,
-    agentOnline: agentOnline,
-    commandState: commandState,
-    runtimeMode: runtimeMode,
-    allowInDeepStandby: true,
-  );
-  if (base != null) return base;
-  if (!mixer.bluetoothRunning) {
-    return _localizedText(
-      copy,
-      '蓝牙音频桥未启动',
-      'Bluetooth audio bridge is not active',
-    );
-  }
-  return null;
-}
-
 String? _mediaCommandDisabledReason(
   AppCopy copy,
   ReachyCommandId commandId, {
@@ -3884,34 +3571,6 @@ String? _mediaCommandDisabledReason(
     return copy.media.blockedDeepStandby;
   }
   return null;
-}
-
-Object? _firstSnapshotValue(MonitoringSnapshot? snapshot, List<String> ids) {
-  for (final id in ids) {
-    final value = mediaSnapshotValue(snapshot, id);
-    if (value != null) return value;
-  }
-  return null;
-}
-
-Object? _audioMixerSnapshotValue(MonitoringSnapshot? snapshot) {
-  final agentAudio = _firstSnapshotValue(snapshot, const [
-    'agent.audio_routes',
-    'agent.audio',
-    'audio.routes',
-  ]);
-  if (_hasBluetoothBridge(agentAudio)) return agentAudio;
-  return _firstSnapshotValue(snapshot, const ['daemon.audio_mixer']) ??
-      agentAudio;
-}
-
-bool _hasBluetoothBridge(Object? value) {
-  final payload = unwrapEnvelope(value);
-  final record = _map(payload);
-  if (record == null) return false;
-  return record['bluetoothBridge'] is Map ||
-      record['bluetooth_bridge'] is Map ||
-      record['kind'] == 'webrtc-audio-bridge';
 }
 
 num? _readVolume(

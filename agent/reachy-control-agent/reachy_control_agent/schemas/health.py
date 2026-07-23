@@ -12,7 +12,6 @@ class HealthPayload(BaseModel):
     mode: str | None = None
     agent: dict[str, Any] | None = None
     daemon: dict[str, Any] | None = None
-    testbench: dict[str, Any] | None = None
     runtime: dict[str, Any] | None = None
     diagnostics: dict[str, Any] | None = None
 

@@ -338,17 +338,37 @@ async def metrics_recent(
             )
         return fetched[chart_id]
 
-    cpu = await fetch("system.cpu")
-    ram = await fetch("system.ram")
-    io = await fetch("system.io")
-    network_meta = await _network_metadata()
-    net_chart_id = _preferred_network_chart(charts, network_meta)
-    net = await fetch(net_chart_id)
-    disk_space = await fetch("disk_space./")
-    uptime = await fetch("system.uptime")
+    network_meta: dict[str, dict[str, Any]] = {}
+    mount_meta: dict[str, dict[str, Any]] = {}
+    net_chart_id: str | None = None
     await_chart_id = _first_chart(charts, ("disk_await.",))
-    disk_await = await fetch(await_chart_id)
-    mount_meta = await _mount_metadata()
+
+    requested_chart_ids: list[str] = []
+    if view == "overview":
+        requested_chart_ids = ["system.cpu", "system.ram", "disk_space./"]
+        if await_chart_id:
+            requested_chart_ids.append(await_chart_id)
+    elif view == "disk":
+        requested_chart_ids = ["system.io", "disk_space./"]
+        if await_chart_id:
+            requested_chart_ids.append(await_chart_id)
+        mount_meta = await _mount_metadata()
+    elif view == "network":
+        network_meta = await _network_metadata()
+        net_chart_id = _preferred_network_chart(charts, network_meta)
+        if net_chart_id:
+            requested_chart_ids.append(net_chart_id)
+
+    requested_chart_ids = list(dict.fromkeys(requested_chart_ids))
+    requested_payloads = await asyncio.gather(*(fetch(chart_id) for chart_id in requested_chart_ids))
+    requested = dict(zip(requested_chart_ids, requested_payloads))
+
+    cpu = requested.get("system.cpu")
+    ram = requested.get("system.ram")
+    io = requested.get("system.io")
+    net = requested.get(net_chart_id) if net_chart_id else None
+    disk_space = requested.get("disk_space./")
+    disk_await = requested.get(await_chart_id) if await_chart_id else None
 
     cpu_series = _series("cpu_percent", "CPU", "%", cpu, lambda row: _sum_dimensions(cpu, row, exclude={"idle"}) if cpu else None)
     mem_series = _series("memory_percent", "Memory", "%", ram, lambda row: _memory_percent(ram, row) if ram else None)
@@ -361,13 +381,25 @@ async def metrics_recent(
     await_read_series = _series("disk_await_read_ms", "Read await", "ms", disk_await, lambda row: abs(_dimension_map(disk_await, row).get("reads", 0)) if disk_await else None)
     await_write_series = _series("disk_await_write_ms", "Write await", "ms", disk_await, lambda row: abs(_dimension_map(disk_await, row).get("writes", 0)) if disk_await else None)
 
-    process_groups = await _process_group_payload(client, netdata_url, charts, seconds=seconds, points=points)
+    process_groups = (
+        await _process_group_payload(client, netdata_url, charts, seconds=seconds, points=points)
+        if view == "processes"
+        else {"groups": [], "series": []}
+    )
     fetch_latency_ms = int((time.monotonic() - started) * 1000)
 
+    cards_by_view = {
+        "overview": [
+            _card("cpu", "CPU", _latest_from_series(cpu_series), "%", "memory"),
+            _card("memory", "Memory", _latest_from_series(mem_series), "%", "storage"),
+            _card("disk", "Disk", _latest_from_series(disk_series), "%", "disk"),
+        ],
+        "disk": [_card("disk", "Disk", _latest_from_series(disk_series), "%", "disk")],
+        "network": [],
+        "processes": [],
+    }
     cards = [
-        _card("cpu", "CPU", _latest_from_series(cpu_series), "%", "memory"),
-        _card("memory", "Memory", _latest_from_series(mem_series), "%", "storage"),
-        _card("disk", "Disk", _latest_from_series(disk_series), "%", "disk"),
+        *cards_by_view[view],
         _card("latency", "Fetch latency", float(fetch_latency_ms), "ms", "latency"),
     ]
     series_by_view = {
@@ -377,25 +409,48 @@ async def metrics_recent(
         "processes": process_groups["series"],
     }
     tables = {
-        "diskMounts": _disk_mounts(charts, disk_space, mount_meta),
-        "networkInterfaces": _network_interfaces(charts, net, network_meta),
+        "diskMounts": _disk_mounts(charts, disk_space, mount_meta) if view == "disk" else [],
+        "networkInterfaces": _network_interfaces(charts, net, network_meta) if view == "network" else [],
         "processGroups": process_groups["groups"],
-        "recentSamples": _recent_samples([cpu_series, mem_series, disk_series, rx_series, tx_series]),
+        "recentSamples": _recent_samples(series_by_view[view]),
     }
-    if uptime is not None:
-        latest_uptime = _latest_sum(uptime)
-        if latest_uptime is not None:
-            tables["host"] = {"uptimeSeconds": latest_uptime}
+    required_charts = {
+        "overview": ["system.cpu", "system.ram", "disk_space./", "disk_await.*"],
+        "disk": ["system.io", "disk_space./", "disk_await.*"],
+        "network": [net_chart_id or "net.*"],
+        "processes": ["apps.*.cpu_utilization"],
+    }[view]
+    missing_charts = [
+        chart_id
+        for chart_id in required_charts
+        if (
+            not any(key.startswith(chart_id[:-1]) for key in charts)
+            if chart_id.endswith("*")
+            else chart_id not in charts
+        )
+    ]
+    source_components = ["netdata_history"]
+    if view == "disk":
+        source_components.append("host_mount_snapshot")
+    elif view == "network":
+        source_components.append("host_network_snapshot")
     return {
         "view": view,
         "range": range_id,
         "step": step,
-        "source": {"kind": "netdata", "url": netdata_url, "reachable": True, "latencyMs": fetch_latency_ms},
+        "source": {
+            "kind": "netdata",
+            "url": netdata_url,
+            "reachable": True,
+            "latencyMs": fetch_latency_ms,
+            "components": source_components,
+            "observedAt": int(time.time() * 1000),
+        },
         "series": [item for item in series_by_view[view] if item],
         "cards": [item for item in cards if item.get("value") is not None],
         "tables": tables,
         "events": _events(view, tables, cards),
-        "missingCharts": sorted(chart_id for chart_id in IMPORTANT_CHARTS if chart_id not in charts),
+        "missingCharts": sorted(missing_charts),
     }
 
 
@@ -441,13 +496,25 @@ async def _process_group_payload(
     }
     groups: list[dict[str, Any]] = []
     series: list[dict[str, Any]] = []
-    for group_id, chart_id in sorted(cpu_charts.items()):
-        cpu_chart = await _fetch_chart(client, netdata_url, charts, chart_id, after_seconds=seconds, points=points)
+
+    async def fetch_group(group_id: str, chart_id: str) -> tuple[str, str, ChartPayload | None, ChartPayload | None]:
+        mem_chart_id = mem_charts.get(group_id)
+        cpu_chart, mem_chart = await asyncio.gather(
+            _fetch_chart(client, netdata_url, charts, chart_id, after_seconds=seconds, points=points),
+            _fetch_chart(client, netdata_url, charts, mem_chart_id, after_seconds=seconds, points=points)
+            if mem_chart_id
+            else asyncio.sleep(0, result=None),
+        )
+        return group_id, chart_id, cpu_chart, mem_chart
+
+    group_payloads = await asyncio.gather(
+        *(fetch_group(group_id, chart_id) for group_id, chart_id in sorted(cpu_charts.items()))
+    )
+    for group_id, chart_id, cpu_chart, mem_chart in group_payloads:
         if cpu_chart is None:
             continue
         cpu_value = _latest_sum(cpu_chart)
         mem_chart_id = mem_charts.get(group_id)
-        mem_chart = await _fetch_chart(client, netdata_url, charts, mem_chart_id, after_seconds=seconds, points=points) if mem_chart_id else None
         mem_mb = _latest_sum(mem_chart) if mem_chart else None
         label = _display_group_name(group_id)
         groups.append(

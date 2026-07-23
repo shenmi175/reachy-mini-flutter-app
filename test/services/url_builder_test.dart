@@ -6,22 +6,22 @@ import 'package:reachy_mini_flutter/src/services/http/url_builder.dart';
 void main() {
   test('builds endpoint URLs with trimmed base URLs and normalized paths', () {
     final config = defaultAppConfig.copyWith(
-      agentBaseUrl: 'http://192.168.1.108:8044///',
+      edgeBaseUrl: 'http://127.0.0.1:8050///',
     );
 
     expect(
       agentHttpUri(config, 'api/v2/health').toString(),
-      'http://192.168.1.108:8044/api/v2/health',
+      'http://127.0.0.1:8050/api/v1/robot/agent/api/v2/health',
     );
     expect(
       buildEndpointUri(config, endpointById('daemon.status')).toString(),
-      'http://192.168.1.108:8000/api/daemon/status',
+      'http://127.0.0.1:8050/api/v1/robot/daemon/api/daemon/status',
     );
   });
 
-  test('builds agent WebSocket URLs from the agent HTTP base', () {
+  test('builds agent WebSocket URLs through Edge', () {
     final config = defaultAppConfig.copyWith(
-      agentBaseUrl: 'https://reachy.local:8044/base/',
+      edgeBaseUrl: 'https://edge.local:8050/base/',
     );
 
     expect(
@@ -30,7 +30,7 @@ void main() {
         AgentEndpoints.wsLive,
         queryParameters: {'topics': 'health,motors'},
       ).toString(),
-      'wss://reachy.local:8044/base/ws/v2/live?topics=health%2Cmotors',
+      'wss://edge.local:8050/base/api/v1/robot/agent/ws/v2/live?topics=health%2Cmotors',
     );
   });
 
@@ -41,8 +41,8 @@ void main() {
     );
   });
 
-  test('extracts robot host from valid URLs only', () {
-    expect(robotHostFromUrl(defaultAppConfig.agentBaseUrl), '192.168.1.108');
+  test('extracts host from valid URLs only', () {
+    expect(robotHostFromUrl(defaultAppConfig.edgeBaseUrl), '127.0.0.1');
     expect(robotHostFromUrl('not a url'), '');
   });
 }

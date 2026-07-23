@@ -1,4 +1,3 @@
-import '../../core/config/app_config.dart';
 import '../../core/result/api_result.dart';
 
 enum ReachyCommandId {
@@ -10,6 +9,7 @@ enum ReachyCommandId {
   resume('robot.resume'),
   motorsEnable('motors.enable'),
   motorsDisable('motors.disable'),
+  motorsSelfTest('motors.self_test'),
   audioReadOutputVolume('audio.read_output_volume'),
   audioSetOutputVolume('audio.set_output_volume'),
   audioSetMicrophoneVolume('audio.set_microphone_volume'),
@@ -23,11 +23,6 @@ enum ReachyCommandId {
   mediaBluetoothAudioStart('media.bluetooth_audio.start'),
   mediaBluetoothAudioStop('media.bluetooth_audio.stop'),
   mediaBluetoothAudioStatus('media.bluetooth_audio.status'),
-  mediaCameraRuntimeStart('media.camera_runtime.start'),
-  mediaCameraRuntimeStop('media.camera_runtime.stop'),
-  mediaCameraRuntimeStatus('media.camera_runtime.status'),
-  mediaWebRtcPttStart('media.webrtc_ptt.start'),
-  mediaWebRtcPttStop('media.webrtc_ptt.stop'),
   mediaClearIncomingAudio('media.clear_incoming_audio'),
   mediaAudioMixerClear('media.audio_mixer.clear');
 
@@ -156,14 +151,12 @@ class SleepPolicyParams {
   const SleepPolicyParams({
     required this.stopCurrentApp,
     required this.stopAppNames,
-    required this.stopTestbench,
     required this.stopProcessPatterns,
     this.currentAppName,
   });
 
   final bool stopCurrentApp;
   final List<String> stopAppNames;
-  final bool stopTestbench;
   final List<String> stopProcessPatterns;
   final String? currentAppName;
 
@@ -171,7 +164,6 @@ class SleepPolicyParams {
     return {
       'stopCurrentApp': stopCurrentApp,
       'stopAppNames': stopAppNames,
-      'stopTestbench': stopTestbench,
       'stopProcessPatterns': stopProcessPatterns,
       if (currentAppName != null && currentAppName!.trim().isNotEmpty)
         'currentAppName': currentAppName!.trim(),
@@ -221,15 +213,11 @@ class ReachyCommandResult {
   final Object? raw;
 }
 
-SleepPolicyParams buildSleepPolicyParams(
-  AppConfig config, {
-  String? currentAppName,
-}) {
+SleepPolicyParams buildSleepPolicyParams({String? currentAppName}) {
   return SleepPolicyParams(
-    stopCurrentApp: config.sleepStopCurrentApp,
-    stopAppNames: config.sleepStopAppNames,
-    stopTestbench: config.sleepStopTestbench,
-    stopProcessPatterns: _processPatterns(config.sleepStopProcessPatterns),
+    stopCurrentApp: true,
+    stopAppNames: const [],
+    stopProcessPatterns: const [],
     currentAppName: currentAppName,
   );
 }
@@ -257,7 +245,7 @@ ReachyCommandRequest buildDeepStandbyCommand(SleepPolicyParams params) {
   );
 }
 
-ReachyCommandRequest buildResumeCommand(int outputVolume) {
+ReachyCommandRequest buildResumeCommand([int outputVolume = 60]) {
   return ReachyCommandRequest(
     commandId: ReachyCommandId.resume,
     params: {'outputVolume': outputVolume.clamp(0, 100)},
@@ -266,6 +254,10 @@ ReachyCommandRequest buildResumeCommand(int outputVolume) {
 
 ReachyCommandRequest buildMotorModeCommand(ReachyMotorMode mode) {
   return ReachyCommandRequest(commandId: mode.commandId);
+}
+
+ReachyCommandRequest buildMotorSelfTestCommand() {
+  return const ReachyCommandRequest(commandId: ReachyCommandId.motorsSelfTest);
 }
 
 ReachyCommandRequest buildAudioRouteCommand(String routeId) {
@@ -339,22 +331,6 @@ ReachyCommandRequest buildClearIncomingAudioCommand() {
   );
 }
 
-ReachyCommandRequest buildCameraRuntimeCommand({required bool active}) {
-  return ReachyCommandRequest(
-    commandId: active
-        ? ReachyCommandId.mediaCameraRuntimeStart
-        : ReachyCommandId.mediaCameraRuntimeStop,
-  );
-}
-
-ReachyCommandRequest buildWebRtcPttCommand({required bool active}) {
-  return ReachyCommandRequest(
-    commandId: active
-        ? ReachyCommandId.mediaWebRtcPttStart
-        : ReachyCommandId.mediaWebRtcPttStop,
-  );
-}
-
 ReachyCommandResult commandResultFromApi(
   ReachyCommandRequest command,
   ApiResult<Object?> result,
@@ -395,14 +371,6 @@ ReachyCommandResult commandResultFromApi(
     timestamp: result.timestamp,
     raw: result.data,
   );
-}
-
-List<String> _processPatterns(String value) {
-  return value
-      .split(RegExp(r'[\n\r,;]+'))
-      .map((item) => item.trim())
-      .where((item) => item.isNotEmpty)
-      .toList(growable: false);
 }
 
 Map<String, Object?>? _record(Object? value) {

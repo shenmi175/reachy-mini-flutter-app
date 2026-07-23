@@ -14,23 +14,28 @@ void main() {
     () async {
       final httpClient = ReachyHttpClient(
         client: MockClient((request) async {
-          if (request.url.path.endsWith('/api/v2/health')) {
-            return http.Response(
-              jsonEncode({
-                'ok': true,
-                'data': {'version': '0.1.0'},
-              }),
-              200,
-            );
-          }
-          expect(request.url.path, '/api/v2/snapshot');
+          expect(request.url.path, '/api/v1/status');
           return http.Response(
             jsonEncode({
-              'agent': {'ok': true, 'version': '0.1.0'},
-              'robot': {'state': 'running', 'ready': true},
-              'media': {'ready': true},
+              'ok': true,
+              'data': {
+                'observedAt': '2026-07-12T12:00:00.000Z',
+                'connections': {
+                  'machineAgent': {
+                    'state': 'online',
+                    'health': {'version': '0.1.0'},
+                    'snapshotReachable': true,
+                    'snapshot': {
+                      'agent': {'ok': true, 'version': '0.1.0'},
+                      'robot': {'state': 'running', 'ready': true},
+                      'media': {'ready': true},
+                    },
+                  },
+                },
+              },
             }),
             200,
+            headers: {'content-type': 'application/json'},
           );
         }),
       );
@@ -72,14 +77,25 @@ void main() {
     () async {
       final httpClient = ReachyHttpClient(
         client: MockClient((request) async {
-          if (request.url.path.endsWith('/api/v2/health')) {
-            return http.Response(
-              '{"ok":true,"data":{"version":"0.1.0"}}',
-              200,
-              headers: {'content-type': 'application/json'},
-            );
-          }
-          return http.Response('snapshot timeout', 503);
+          expect(request.url.path, '/api/v1/status');
+          return http.Response(
+            jsonEncode({
+              'ok': true,
+              'data': {
+                'observedAt': '2026-07-12T12:00:00.000Z',
+                'connections': {
+                  'machineAgent': {
+                    'state': 'online',
+                    'health': {'version': '0.1.0'},
+                    'snapshotReachable': false,
+                    'snapshotError': 'snapshot timeout',
+                  },
+                },
+              },
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
         }),
       );
       final collector = HttpSnapshotCollector(httpClient);
@@ -92,7 +108,7 @@ void main() {
       expect(snapshot.result('agent.health')?.ok, isTrue);
       expect(snapshot.result('agent.health')?.data, {'version': '0.1.0'});
       expect(snapshot.result('agent.snapshot')?.ok, isFalse);
-      expect(snapshot.result('agent.snapshot')?.status, 503);
+      expect(snapshot.result('agent.snapshot')?.status, 200);
     },
   );
 
@@ -121,14 +137,19 @@ void main() {
       );
 
       expect(snapshot.result('agent.modules')?.ok, isTrue);
-      expect(snapshot.result('agent.cameras')?.ok, isTrue);
-      expect(snapshot.result('agent.media_stream_quality')?.ok, isTrue);
+      expect(snapshot.result('agent.cameras'), isNull);
+      expect(snapshot.result('agent.media_stream_quality'), isNull);
       expect(snapshot.result('agent.media_camera_capture'), isNull);
       expect(snapshot.result('agent.media_recordings_start'), isNull);
-      expect(requested, contains('GET /api/v2/modules'));
-      expect(requested, contains('GET /api/v2/cameras'));
-      expect(requested, contains('GET /api/v2/media/stream-quality'));
-      expect(requested, isNot(contains('POST /api/v2/media/camera/captures')));
+      expect(
+        requested,
+        contains('GET /api/v1/robot/agent/api/v2/modules'),
+      );
+      expect(requested.any((path) => path.contains('/api/v2/cameras')), isFalse);
+      expect(
+        requested.any((path) => path.contains('/api/v2/media/stream-quality')),
+        isFalse,
+      );
       expect(requested.every((entry) => entry.startsWith('GET ')), isTrue);
     },
   );

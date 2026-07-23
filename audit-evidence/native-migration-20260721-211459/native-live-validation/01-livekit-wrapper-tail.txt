@@ -1,0 +1,4 @@
+﻿2026-07-21 22:38:57,269 DEBUG - Starting WinSW in service mode
+2026-07-21 22:38:57,502 INFO  - Starting E:\develop\reachy_mini_flutter\.reachy-edge\livekit\livekit-server.exe --config "E:\develop\reachy_mini_flutter\.reachy-edge\livekit\livekit.yaml"
+2026-07-21 22:38:58,752 INFO  - Started process 22192
+2026-07-21 22:38:58,801 DEBUG - Forwarding logs of the process System.Diagnostics.Process (livekit-server) to WinSW.RollingSizeTimeLogAppender

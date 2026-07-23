@@ -37,7 +37,6 @@ class LiveCollectorsServiceTests(unittest.IsolatedAsyncioTestCase):
                 get_json=get_json,
                 normalize_robot=lambda status, state: {"status": status, "state": state},
                 look_status_payload=client_payload,
-                camera_catalog=client_payload,
                 move_catalog=client_payload,
                 app_catalog=client_payload,
                 bluetooth_status=bluetooth_status,
@@ -58,11 +57,6 @@ class LiveCollectorsServiceTests(unittest.IsolatedAsyncioTestCase):
         payload = await collectors.collect_bluetooth()
         self.assertEqual(payload["available"], True)
         self.assertEqual(payload["devices"], [{"address": "00:11"}])
-
-    async def test_media_collector_formats_error_payload(self) -> None:
-        collectors = self.make_collectors((False, {"message": "media unavailable"}))
-        with self.assertRaisesRegex(RuntimeError, "media unavailable"):
-            await collectors.collect_media()
 
 
 if __name__ == "__main__":

@@ -5,7 +5,6 @@ from typing import Any
 import httpx
 
 from ..clients.daemon import daemon_start, play_move, set_motors_mode
-from ..clients.testbench import go_to_zero
 from .command_model import CommandDependencies, CommandResult
 
 
@@ -33,12 +32,24 @@ async def dispatch_robot_command(
     if command_id == "robot.sleep":
         await deps.stop_running_moves(client)
         return await play_move(client, deps.daemon_url, "goto_sleep", deps.post_json)
-    if command_id == "robot.zero":
-        return await go_to_zero(client, deps.testbench_url, deps.post_json)
     if command_id == "motors.enable":
         return await set_motors_mode(client, deps.daemon_url, "enabled", deps.post_json)
+    if command_id == "motors.self_test":
+        try:
+            return True, await deps.run_motor_self_test(client)
+        except Exception as exc:
+            from .command_helpers import command_failure_from_exception
+
+            failure = command_failure_from_exception(exc)
+            if failure is None:
+                raise
+            return False, failure
     if command_id == "motors.disable":
+        await deps.cancel_motor_self_test(client, "motors_disable")
         return await set_motors_mode(client, deps.daemon_url, "disabled", deps.post_json)
-    if command_id == "moves.stop" or command_id == "safety.stop_all":
+    if command_id == "safety.stop_all":
+        await deps.cancel_motor_self_test(client, command_id.replace(".", "_"))
+        return await deps.stop_running_moves(client)
+    if command_id == "moves.stop":
         return await deps.stop_running_moves(client)
     return None

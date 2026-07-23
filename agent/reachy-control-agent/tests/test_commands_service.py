@@ -16,11 +16,12 @@ class CommandServiceTests(unittest.IsolatedAsyncioTestCase):
         self.posts: list[tuple[str, Any | None]] = []
         self.look_stops: list[str] = []
         self.bluetooth_actions: list[tuple[str, str]] = []
-        self.bluetooth_audio_starts: list[tuple[str | None, str]] = []
         self.pairing_durations: list[int] = []
         self.default_audio_routes: list[str] = []
         self.runtime_mode_value = "active"
         self.stop_moves_called = 0
+        self.motor_self_test_called = 0
+        self.motor_self_test_cancel_reasons: list[str] = []
         self.get_responses: dict[str, tuple[bool, Any]] = {}
         self.post_responses: dict[str, tuple[bool, Any]] = {}
 
@@ -53,6 +54,14 @@ class CommandServiceTests(unittest.IsolatedAsyncioTestCase):
         async def start_look_mode(mode: str, amplitude: float, speed: float) -> dict[str, Any]:
             return {"ok": True, "mode": mode, "amplitude": amplitude, "speed": speed}
 
+        async def run_motor_self_test(_client: object) -> dict[str, Any]:
+            self.motor_self_test_called += 1
+            return {"ok": True, "steps": []}
+
+        async def cancel_motor_self_test(_client: object, reason: str) -> dict[str, Any]:
+            self.motor_self_test_cancel_reasons.append(reason)
+            return {"ok": True, "reason": reason}
+
         async def runtime_mode() -> str:
             return self.runtime_mode_value
 
@@ -71,25 +80,8 @@ class CommandServiceTests(unittest.IsolatedAsyncioTestCase):
             self.default_audio_routes.append(route_id)
             return {"ok": route_id != "bad-route", "routeId": route_id, "message": "route failed" if route_id == "bad-route" else "ok"}
 
-        async def start_bluetooth_audio(address: str | None, daemon_url: str) -> dict[str, Any]:
-            self.bluetooth_audio_starts.append((address, daemon_url))
-            return {
-                "ok": True,
-                "kind": "webrtc-audio-bridge",
-                "running": True,
-                "address": address,
-                "audiblePathReady": False,
-            }
-
-        async def stop_bluetooth_audio() -> dict[str, Any]:
-            return {"ok": True, "kind": "webrtc-audio-bridge", "running": False}
-
-        async def bluetooth_audio_status() -> dict[str, Any]:
-            return {"ok": True, "kind": "webrtc-audio-bridge", "running": False}
-
         self.deps = CommandDependencies(
             daemon_url="http://daemon",
-            testbench_url="http://testbench",
             get_json=get_json,  # type: ignore[arg-type]
             post_json=post_json,  # type: ignore[arg-type]
             apply_sleep_policy=passthrough,  # type: ignore[arg-type]
@@ -102,15 +94,14 @@ class CommandServiceTests(unittest.IsolatedAsyncioTestCase):
             look_target=look_target,
             look_neutral=look_neutral,
             start_look_mode=start_look_mode,
+            run_motor_self_test=run_motor_self_test,  # type: ignore[arg-type]
+            cancel_motor_self_test=cancel_motor_self_test,  # type: ignore[arg-type]
             runtime_mode=runtime_mode,
             start_bluetooth_pairing=start_bluetooth_pairing,
             stop_bluetooth_pairing=stop_bluetooth_pairing,
             bluetooth_device_action=bluetooth_device_action,
             set_default_audio_route=set_default_audio_route,
             dataset_for_category=lambda category: f"dataset/{category}" if category else "",
-            start_bluetooth_audio=start_bluetooth_audio,
-            stop_bluetooth_audio=stop_bluetooth_audio,
-            bluetooth_audio_status=bluetooth_audio_status,
         )
 
     async def test_safety_stop_all_uses_stop_moves_handler(self) -> None:
@@ -119,6 +110,14 @@ class CommandServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(ok)
         self.assertEqual(payload, {"stopped": True})
         self.assertEqual(self.stop_moves_called, 1)
+        self.assertEqual(self.motor_self_test_cancel_reasons, ["safety_stop_all"])
+
+    async def test_motor_self_test_uses_dedicated_handler(self) -> None:
+        ok, payload = await dispatch_command(object(), "motors.self_test", {}, self.deps)  # type: ignore[arg-type]
+
+        self.assertTrue(ok)
+        self.assertEqual(payload, {"ok": True, "steps": []})
+        self.assertEqual(self.motor_self_test_called, 1)
 
     async def test_restart_commands_use_controlled_service_handlers(self) -> None:
         ok_daemon, daemon_payload = await dispatch_command(
@@ -139,7 +138,7 @@ class CommandServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(ok_agent)
         self.assertEqual(agent_payload, {"params": {}})
 
-    async def test_bluetooth_audio_command_uses_agent_webrtc_bridge_without_posting(self) -> None:
+    async def test_retired_bluetooth_audio_command_is_rejected(self) -> None:
         ok, payload = await dispatch_command(
             object(),  # type: ignore[arg-type]
             "media.bluetooth_audio.start",
@@ -147,52 +146,9 @@ class CommandServiceTests(unittest.IsolatedAsyncioTestCase):
             self.deps,
         )
 
-        self.assertTrue(ok)
-        self.assertEqual(payload["kind"], "webrtc-audio-bridge")
-        self.assertEqual(payload["address"], "11:22:33:44:55:66")
-        self.assertEqual(self.bluetooth_audio_starts, [("11:22:33:44:55:66", "http://daemon")])
+        self.assertFalse(ok)
+        self.assertEqual(payload["error"], "unsupported command: media.bluetooth_audio.start")
         self.assertEqual(self.posts, [])
-
-    async def test_camera_runtime_start_reacquires_official_media_when_released(self) -> None:
-        self.get_responses["http://daemon/api/media/status"] = (
-            True,
-            {"available": False, "released": True},
-        )
-
-        ok, payload = await dispatch_command(
-            object(),  # type: ignore[arg-type]
-            "media.camera_runtime.start",
-            {},
-            self.deps,
-        )
-
-        self.assertTrue(ok)
-        self.assertEqual(payload["mediaStatus"]["released"], True)
-        self.assertEqual(self.posts, [("http://daemon/api/media/acquire", None)])
-
-    async def test_camera_runtime_stop_is_client_side_noop(self) -> None:
-        ok, payload = await dispatch_command(
-            object(),  # type: ignore[arg-type]
-            "media.camera_runtime.stop",
-            {},
-            self.deps,
-        )
-
-        self.assertTrue(ok)
-        self.assertIn("no per-client camera runtime stop", payload["message"])
-        self.assertEqual(self.posts, [])
-
-    async def test_webrtc_ptt_start_is_flutter_track_control_ack(self) -> None:
-        ok, payload = await dispatch_command(
-            object(),  # type: ignore[arg-type]
-            "media.webrtc_ptt.start",
-            {},
-            self.deps,
-        )
-
-        self.assertTrue(ok)
-        self.assertTrue(payload["degraded"])
-        self.assertEqual(payload["limitation"]["error"], "unsupported_official_daemon_capability")
 
     async def test_move_play_stops_look_and_uses_dataset_route(self) -> None:
         ok, payload = await dispatch_command(
